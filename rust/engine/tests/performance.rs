@@ -1,0 +1,30 @@
+use rustkey_engine::{Engine, Key, ToneStyle};
+use std::time::Instant;
+
+#[test]
+fn processes_a_hundred_thousand_keys_within_budget() {
+    let mut engine = Engine::new(ToneStyle::Old);
+    let keys: Vec<char> = "vietj".chars().collect();
+    let count = 100_000;
+
+    let start = Instant::now();
+    for i in 0..count {
+        if i % 10 == 0 {
+            engine.press(Key::Space);
+        }
+        engine.press(Key::Char(keys[i % keys.len()]));
+    }
+    let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / count as f64;
+    assert!(per_key_ms < 1.0, "{per_key_ms:.4} ms per key");
+
+    // An abandoned word of thousands of keys: no Space resets the buffer, so
+    // this phase is timed on its own instead of diluted into the fast words.
+    let long_word: Vec<char> = (0..5_000).map(|i| keys[i % keys.len()]).collect();
+    let long_start = Instant::now();
+    for &key in &long_word {
+        engine.press(Key::Char(key));
+    }
+    engine.press(Key::Space);
+    let long_per_key_ms = long_start.elapsed().as_secs_f64() * 1000.0 / long_word.len() as f64;
+    assert!(long_per_key_ms < 1.0, "long word: {long_per_key_ms:.4} ms per key");
+}

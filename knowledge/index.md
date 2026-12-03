@@ -15,7 +15,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [decisions/scaling-roadmap.md](decisions/scaling-roadmap.md) — growth steps and their triggers; a met trigger sizes a change L
 
 ## Gotchas
--
+- [gotchas/telex-tone-placement.md](gotchas/telex-tone-placement.md) — tone placement rules and why a leading tone key is a letter
 
 ## Runbooks
 -

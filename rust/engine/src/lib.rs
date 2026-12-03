@@ -1,6 +1,31 @@
-//! Rustkey engine: Vietnamese input transforms (Telex/VNI), syllable validation
-//! and English auto-restore. Pure `std`, no OS dependencies, so it builds and
-//! tests without macOS.
+//! Rustkey engine: Vietnamese input transforms. Pure `std`, no OS
+//! dependencies, so it builds and tests without macOS.
+
+mod buffer;
+mod telex;
+mod tone;
+
+pub use buffer::Engine;
 
 /// The engine's version, taken from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// One key the shell (or the CLI) sends to the engine.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Key {
+    /// A printable character as typed on the keyboard.
+    Char(char),
+    Backspace,
+    Escape,
+    Space,
+    Enter,
+}
+
+/// Where the tone mark sits in a diphthong such as `oa`, `oe` or `uy`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToneStyle {
+    /// Old (UniKey default) style: `hòa`, `khỏe`.
+    Old,
+    /// New style: `hoà`, `khoẻ`.
+    New,
+}
