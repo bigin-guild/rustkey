@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo fetch:*)",
+      "Bash(cargo test:*)",
+      "Bash(cargo clippy --all-targets -- -D warnings:*)",
+      "Bash(cargo check --all-targets:*)",
+      "Bash(cargo build --release:*)"
+    ]
+  }
+}
