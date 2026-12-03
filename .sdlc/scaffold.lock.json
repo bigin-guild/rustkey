@@ -175,9 +175,10 @@
       "design-system",
       "knowledge",
       "secrets",
-      "done"
+      "done",
+      "finalize"
     ],
-    "complete": false
+    "complete": true
   },
   "declined": [],
   "command_runs": {
