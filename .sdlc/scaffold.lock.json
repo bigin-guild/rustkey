@@ -139,7 +139,14 @@
       "enabledPlugins.sdlc-extras@sdlc",
       "enabledPlugins.sdlc-stepper@sdlc"
     ],
-    ".claude/settings.local.json#plugin": []
+    ".claude/settings.local.json#plugin": [],
+    ".gitignore": [
+      ".sdlc/.work/",
+      ".sdlc/state/*.json",
+      ".sdlc/state/*.events.jsonl",
+      ".sdlc/state/*.commands/",
+      ".claude/*.local.md"
+    ]
   },
   "migrations": {
     "applied": [],
@@ -160,7 +167,8 @@
       "enable-plugin",
       "review-rounds",
       "deploy",
-      "context-diet"
+      "context-diet",
+      "agents"
     ],
     "complete": false
   },
