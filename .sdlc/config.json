@@ -32,5 +32,8 @@
     "environments": [],
     "runbook": "knowledge/runbooks/deploy.md"
   },
-  "prd": "docs/sdlc/prd.md"
+  "prd": "docs/sdlc/prd.md",
+  "secrets": {
+    "store": "none"
+  }
 }
