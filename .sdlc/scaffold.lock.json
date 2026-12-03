@@ -158,7 +158,8 @@
       "lint",
       "allowlist",
       "enable-plugin",
-      "review-rounds"
+      "review-rounds",
+      "deploy"
     ],
     "complete": false
   },
