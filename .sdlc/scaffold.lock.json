@@ -132,7 +132,14 @@
       "Bash(cargo clippy --all-targets -- -D warnings:*)",
       "Bash(cargo check --all-targets:*)",
       "Bash(cargo build --release:*)"
-    ]
+    ],
+    ".claude/settings.json#plugin": [
+      "extraKnownMarketplaces.sdlc",
+      "enabledPlugins.sdlc@sdlc",
+      "enabledPlugins.sdlc-extras@sdlc",
+      "enabledPlugins.sdlc-stepper@sdlc"
+    ],
+    ".claude/settings.local.json#plugin": []
   },
   "migrations": {
     "applied": [],
@@ -148,7 +155,8 @@
       "ci",
       "rules",
       "guardrails",
-      "lint"
+      "lint",
+      "allowlist"
     ],
     "complete": false
   },

@@ -25,5 +25,11 @@
         "build": "cargo build --release"
       }
     }
-  ]
+  ],
+  "review_rounds": 2,
+  "deploy": {
+    "target": "none",
+    "environments": [],
+    "runbook": "knowledge/runbooks/deploy.md"
+  }
 }
