@@ -1,0 +1,244 @@
+//! C ABI bridge from the Swift shell to the pure Rust engine.
+//!
+//! The shell sends one macOS keycode at a time and gets back either
+//! PASS_THROUGH (forward the original event) or REPLACE (delete `backspaces`
+//! characters and type `text`). All key mapping and pass/replace decisions live
+//! here, so the shell holds no input logic.
+
+mod keycode;
+
+use std::ffi::c_char;
+use std::sync::Mutex;
+
+use rustkey_engine::{Engine, Key, ToneStyle};
+
+/// A chord's modifier bit, from `CGEventFlags`.
+const SHIFT: u64 = 1 << 17;
+const CONTROL: u64 = 1 << 18;
+const OPTION: u64 = 1 << 19;
+const COMMAND: u64 = 1 << 20;
+const CAPS_LOCK: u64 = 1 << 16;
+
+/// What the shell should do with the key it just captured.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum VietkeyAction {
+    PassThrough = 0,
+    Replace = 1,
+}
+
+/// The action plus what to type. `text` is valid until the next FFI call.
+#[repr(C)]
+#[derive(Clone, Copy, Debug)]
+pub struct VietkeyResult {
+    pub action: VietkeyAction,
+    pub text: *const c_char,
+    pub text_len: usize,
+    pub backspaces: usize,
+}
+
+struct State {
+    style: ToneStyle,
+    engine: Engine,
+    // The keys typed since the last word boundary, mirroring the engine's buffer.
+    raw: String,
+    // What the focused field currently shows for this word.
+    shown: String,
+    // NUL-terminated UTF-8 for `VietkeyResult::text`.
+    text: Vec<u8>,
+}
+
+impl State {
+    fn new(style: ToneStyle) -> Self {
+        Self {
+            style,
+            engine: Engine::new(style),
+            raw: String::new(),
+            shown: String::new(),
+            text: Vec::new(),
+        }
+    }
+
+    fn end_word(&mut self) {
+        self.engine = Engine::new(self.style);
+        self.raw.clear();
+        self.shown.clear();
+        self.text.clear();
+    }
+}
+
+static STATE: Mutex<Option<State>> = Mutex::new(None);
+
+fn pass_through() -> VietkeyResult {
+    VietkeyResult {
+        action: VietkeyAction::PassThrough,
+        text: std::ptr::null(),
+        text_len: 0,
+        backspaces: 0,
+    }
+}
+
+fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
+    state.text.clear();
+    state.text.extend_from_slice(text.as_bytes());
+    state.text.push(0);
+    VietkeyResult {
+        action: VietkeyAction::Replace,
+        text: state.text.as_ptr().cast(),
+        text_len: text.len(),
+        backspaces,
+    }
+}
+
+fn replace_word(state: &mut State, backspaces: usize) -> VietkeyResult {
+    let text = state.shown.clone();
+    replace_with(state, &text, backspaces)
+}
+
+/// Starts a word-less engine. `tone_style` is 0 for old, 1 for new.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_init(tone_style: i32) {
+    let style = if tone_style == 1 {
+        ToneStyle::New
+    } else {
+        ToneStyle::Old
+    };
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    *guard = Some(State::new(style));
+}
+
+/// Ends the current word without injecting anything.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_reset() {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.end_word();
+    }
+}
+
+/// Processes one key and returns what the shell should do.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let Some(state) = guard.as_mut() else {
+        return pass_through();
+    };
+
+    // `text` is only valid until this call; never keep the last word's bytes.
+    state.text.clear();
+
+    // Secure Input must never be read: the key passes untouched and the word is
+    // dropped, not kept for later (Constitution § III).
+    if secure_input != 0 || flags & (SHIFT | CONTROL | OPTION | COMMAND | CAPS_LOCK) != 0 {
+        state.end_word();
+        return pass_through();
+    }
+
+    let Some(key) = keycode::key_for(keycode) else {
+        state.end_word();
+        return pass_through();
+    };
+
+    match key {
+        Key::Char(ch) => {
+            let before = state.shown.clone();
+            state.raw.push(ch);
+            let word = state.engine.press(key);
+            let passed = word == format!("{before}{ch}");
+            state.shown = word;
+            if passed {
+                return pass_through();
+            }
+            let backspaces = before.chars().count();
+            replace_word(state, backspaces)
+        }
+        Key::Backspace => {
+            let before = state.shown.clone();
+            let mut expected = before.clone();
+            expected.pop();
+            state.raw.pop();
+            let word = state.engine.press(Key::Backspace);
+            let passed = word == expected;
+            state.shown = word;
+            if passed {
+                return pass_through();
+            }
+            replace_word(state, before.chars().count())
+        }
+        Key::Escape => {
+            // Escape is an undo, not a key to own: with nothing transformed there
+            // is nothing to restore, so it passes through to the app.
+            if state.raw == state.shown {
+                state.end_word();
+                return pass_through();
+            }
+            let raw = state.raw.clone();
+            let backspaces = state.shown.chars().count();
+            state.end_word();
+            replace_with(state, &raw, backspaces)
+        }
+        Key::Space | Key::Enter => {
+            state.end_word();
+            pass_through()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_passing_key_after_escape_drops_the_restored_word() {
+        vietkey_init(0);
+        for keycode in [9u16, 34, 14, 14, 38] {
+            vietkey_process_key(keycode, 0, 0);
+        }
+        vietkey_process_key(53, 0, 0); // Escape restores `vieej`
+        vietkey_process_key(7, 0, 0); // x starts a new word and passes through
+
+        let guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = guard.as_ref().expect("initialized");
+        assert!(
+            state.text.is_empty(),
+            "the restored word outlived its word"
+        );
+    }
+
+    #[test]
+    fn ending_a_word_drops_the_result_text() {
+        vietkey_init(0);
+        for keycode in [9u16, 34, 14, 14, 38] {
+            vietkey_process_key(keycode, 0, 0);
+        }
+        {
+            let guard = STATE
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let state = guard.as_ref().expect("initialized");
+            assert!(
+                !state.text.is_empty(),
+                "a REPLACE should have written the word"
+            );
+        }
+
+        vietkey_process_key(49, 0, 0); // Space ends the word
+
+        let guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = guard.as_ref().expect("initialized");
+        assert!(
+            state.text.is_empty(),
+            "the ended word's bytes outlived the word"
+        );
+    }
+}

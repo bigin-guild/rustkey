@@ -24,6 +24,18 @@
         "typecheck": "cargo check --all-targets",
         "build": "cargo build --release"
       }
+    },
+    {
+      "name": "ffi",
+      "path": "rust/ffi",
+      "stack": "rust",
+      "commands": {
+        "install": "cargo fetch",
+        "test": "cargo test",
+        "lint": "cargo clippy --all-targets -- -D warnings",
+        "typecheck": "cargo check --all-targets",
+        "build": "cargo build --release"
+      }
     }
   ],
   "review_rounds": 2,

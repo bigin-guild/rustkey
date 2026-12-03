@@ -57,6 +57,10 @@ jobs:
         working-directory: rust/engine
         run: |
           cargo fetch
+      - name: "ffi · install"
+        working-directory: rust/ffi
+        run: |
+          cargo fetch
       - name: "engine · lint"
         working-directory: rust/engine
         run: |
@@ -71,5 +75,21 @@ jobs:
           cargo build --release
       - name: "engine · test"
         working-directory: rust/engine
+        run: |
+          cargo test
+      - name: "ffi · lint"
+        working-directory: rust/ffi
+        run: |
+          cargo clippy --all-targets -- -D warnings
+      - name: "ffi · typecheck"
+        working-directory: rust/ffi
+        run: |
+          cargo check --all-targets
+      - name: "ffi · build"
+        working-directory: rust/ffi
+        run: |
+          cargo build --release
+      - name: "ffi · test"
+        working-directory: rust/ffi
         run: |
           cargo test

@@ -1,0 +1,31 @@
+#ifndef VIETKEY_H
+#define VIETKEY_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+    VIETKEY_PASS_THROUGH = 0,
+    VIETKEY_REPLACE = 1,
+} vietkey_action;
+
+typedef struct {
+    vietkey_action action;
+    const char *text;
+    size_t text_len;
+    size_t backspaces;
+} vietkey_result;
+
+void vietkey_init(int tone_style);
+vietkey_result vietkey_process_key(uint16_t keycode, uint64_t flags, int secure_input);
+void vietkey_reset(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
