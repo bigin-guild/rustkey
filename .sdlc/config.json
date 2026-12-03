@@ -7,6 +7,11 @@
     ]
   },
   "docs_dir": "docs/sdlc",
+  "areas": {
+    "ui": [
+      "macos/Sources/**"
+    ]
+  },
   "packages": [
     {
       "name": "engine",
