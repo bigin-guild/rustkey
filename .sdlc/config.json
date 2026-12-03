@@ -35,5 +35,10 @@
   "prd": "docs/sdlc/prd.md",
   "secrets": {
     "store": "none"
-  }
+  },
+  "done": [
+    "README and docs updated where behaviour or the privacy claims changed",
+    "The change's record links the PRD section it implements",
+    "A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists)"
+  ]
 }
