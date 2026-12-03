@@ -1,0 +1,44 @@
+{
+  "min_plugin_version": "3.26.1",
+  "project": {
+    "kind": "greenfield",
+    "stack": [
+      "rust"
+    ]
+  },
+  "docs_dir": "docs/sdlc",
+  "areas": {
+    "ui": [
+      "macos/Sources/**"
+    ]
+  },
+  "packages": [
+    {
+      "name": "engine",
+      "path": "rust/engine",
+      "stack": "rust",
+      "commands": {
+        "install": "cargo fetch",
+        "test": "cargo test",
+        "lint": "cargo clippy --all-targets -- -D warnings",
+        "typecheck": "cargo check --all-targets",
+        "build": "cargo build --release"
+      }
+    }
+  ],
+  "review_rounds": 2,
+  "deploy": {
+    "target": "none",
+    "environments": [],
+    "runbook": "knowledge/runbooks/deploy.md"
+  },
+  "prd": "docs/sdlc/prd.md",
+  "secrets": {
+    "store": "none"
+  },
+  "done": [
+    "README and docs updated where behaviour or the privacy claims changed",
+    "The change's record links the PRD section it implements",
+    "A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists)"
+  ]
+}

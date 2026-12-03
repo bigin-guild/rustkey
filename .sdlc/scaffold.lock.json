@@ -1,0 +1,218 @@
+{
+  "scaffold_version": "3.26.1",
+  "hosts": [
+    "claude-code"
+  ],
+  "files": {
+    ".github/workflows/sdlc-verify.yml": {
+      "class": "seeded",
+      "sha256": "b0ea77a2aa890b9bde29d90689054e2227832a0badddb86e2c5d61c2a894068b",
+      "template": "builtin:ci"
+    },
+    ".sdlc/ci/invariants.py": {
+      "class": "seeded",
+      "sha256": "bd2f2f4ad85fd61ee185b8876817bac2b871fc7d564e6f5802f0626b4b54192e",
+      "template": "templates/project/ci/invariants.py"
+    },
+    ".claude/rules/sdlc.md": {
+      "class": "generated",
+      "sha256": "c33771f446177a7ab3c37125b0e7bcc34357eb7e8dad6069cff5c381d410f55b",
+      "template": "templates/project/rules/sdlc.md"
+    },
+    ".claude/rules/sdlc-code-style.md": {
+      "class": "generated",
+      "sha256": "9ff365706544902b4bee328c53b8be1772e367c6b7389e2c8383c13286d2f52a",
+      "template": "templates/project/rules/code-style.md"
+    },
+    ".claude/rules/sdlc-tests.md": {
+      "class": "generated",
+      "sha256": "1cd6d5f6d1051633b06ad54e12f45978118ea73a1fe168d8be6438acde9ea1e7",
+      "template": "templates/project/rules/tests.md"
+    },
+    ".claude/rules/sdlc-migrations.md": {
+      "class": "generated",
+      "sha256": "4a6e17bb2ed83ca5d3eb8c44e6b7f380ea9bc9883e1eb2c7d4ea364af05dda36",
+      "template": "templates/project/rules/migrations.md"
+    },
+    ".claude/rules/sdlc-sensitive.md": {
+      "class": "generated",
+      "sha256": "69fa86217566da9d58f04c372411a4f32d5ab482faf0432e12a7712b12fe0d02",
+      "template": "templates/project/rules/sensitive.md"
+    },
+    ".claude/rules/sdlc-ci.md": {
+      "class": "generated",
+      "sha256": "61bb7bccd17de0a1ce4a8560cc0ecdfe8b8631b5fc01860bda39e1db7bcf2268",
+      "template": "templates/project/rules/ci.md"
+    },
+    ".claude/rules/sdlc-ui.md": {
+      "class": "generated",
+      "sha256": "e8f14f2d48e54720682202e6e14a11854adcb2cf2f4c1e1895704d98ac35bd4d",
+      "template": "templates/project/rules/ui.md"
+    },
+    ".claude/hookify/sdlc-console-log.md": {
+      "class": "seeded",
+      "sha256": "75ddf4fc5e106d0df2d5c1902544332cb1c35646152df3f94b4c9041482a834e",
+      "template": "templates/project/hookify/sdlc-console-log.md"
+    },
+    ".claude/hookify/sdlc-dangerous-rm.md": {
+      "class": "seeded",
+      "sha256": "0b2bcb23948e669f6abdeba8dead63b3bb4a73b2a32377e312d58ae8a9a47aee",
+      "template": "templates/project/hookify/sdlc-dangerous-rm.md"
+    },
+    ".claude/hookify/sdlc-focused-tests.md": {
+      "class": "seeded",
+      "sha256": "937cba76d9c4096283ba71c39cfe32791f50b424c3c0617f833e768eacf587bf",
+      "template": "templates/project/hookify/sdlc-focused-tests.md"
+    },
+    ".claude/hookify/sdlc-force-push-main.md": {
+      "class": "seeded",
+      "sha256": "6ef9de76ad0eaa7e985980ac77a23862981f78568adc8939c4c7a670226b6ed9",
+      "template": "templates/project/hookify/sdlc-force-push-main.md"
+    },
+    ".claude/hookify/sdlc-history-comments.md": {
+      "class": "seeded",
+      "sha256": "97c4777a5a222ee5365717a0b083c2368a225ef9378422bc3c87dee568f16240",
+      "template": "templates/project/hookify/sdlc-history-comments.md"
+    },
+    ".claude/hookify/sdlc-long-doc-comments.md": {
+      "class": "seeded",
+      "sha256": "72b3cff3bea6f3bc00ad5a7b6c04d7afcccf0f4ccf1e0535504b3e290ad8ae92",
+      "template": "templates/project/hookify/sdlc-long-doc-comments.md"
+    },
+    ".claude/hookify/sdlc-narration-comments.md": {
+      "class": "seeded",
+      "sha256": "209e97bd490cf7acc327ce26c6ada550a63376ef50264e8dde54026a49e930ee",
+      "template": "templates/project/hookify/sdlc-narration-comments.md"
+    },
+    ".claude/hookify/sdlc-protect-guardrails-bash.md": {
+      "class": "seeded",
+      "sha256": "6faa4edfedac5b8fc658988c2dc36811bf4cda5e4ccb02ddf8d09340004a464d",
+      "template": "templates/project/hookify/sdlc-protect-guardrails-bash.md"
+    },
+    ".claude/hookify/sdlc-protect-guardrails-file.md": {
+      "class": "seeded",
+      "sha256": "f1531350f6da1c48d8743a67c0dd86141a0af7a5b5cef6d1e17ce540bc3afdfa",
+      "template": "templates/project/hookify/sdlc-protect-guardrails-file.md"
+    },
+    ".claude/hookify/sdlc-reset-hard.md": {
+      "class": "seeded",
+      "sha256": "b31a319c922e9acefb369328b3e031f308882220f702d613db73c316c6e5eb74",
+      "template": "templates/project/hookify/sdlc-reset-hard.md"
+    },
+    ".claude/hookify/sdlc-secret-values-bash.md": {
+      "class": "seeded",
+      "sha256": "dd2aff3218e97d8f098e1239de0b313123ae60993b355c0df6a571167dff4735",
+      "template": "templates/project/hookify/sdlc-secret-values-bash.md"
+    },
+    ".claude/hookify/sdlc-secret-values.md": {
+      "class": "seeded",
+      "sha256": "79642ca6dd4ad88277c628cae5e46a4a73a3e08aa1fedef4da1ff914730aceea",
+      "template": "templates/project/hookify/sdlc-secret-values.md"
+    },
+    ".claude/hookify/sdlc-sensitive-files.md": {
+      "class": "seeded",
+      "sha256": "18b55b3d70b3db4ad5d0f35ad9e5f3820765c76d4852acff6578109f9088646c",
+      "template": "templates/project/hookify/sdlc-sensitive-files.md"
+    },
+    ".claude/hookify/sdlc-suppressions.md": {
+      "class": "seeded",
+      "sha256": "debaed36546d04c3336c71e31ce3e59ca0a40202e8bf440bf876fa66fa957e03",
+      "template": "templates/project/hookify/sdlc-suppressions.md"
+    },
+    ".claude/hookify/sdlc-ui-hardcoded-values.md": {
+      "class": "seeded",
+      "sha256": "d7f4d41d1230d4c7b1b6de2b58597556b9783ab160ba8cf2471a79e8e9934cd2",
+      "template": "templates/project/hookify/sdlc-ui-hardcoded-values.md"
+    }
+  },
+  "merged": {
+    ".claude/settings.json": [
+      "Bash(cargo fetch:*)",
+      "Bash(cargo test:*)",
+      "Bash(cargo clippy --all-targets -- -D warnings:*)",
+      "Bash(cargo check --all-targets:*)",
+      "Bash(cargo build --release:*)"
+    ],
+    ".claude/settings.json#plugin": [
+      "extraKnownMarketplaces.sdlc",
+      "enabledPlugins.sdlc@sdlc",
+      "enabledPlugins.sdlc-extras@sdlc",
+      "enabledPlugins.sdlc-stepper@sdlc"
+    ],
+    ".claude/settings.local.json#plugin": [],
+    ".gitignore": [
+      ".sdlc/.work/",
+      ".sdlc/state/*.json",
+      ".sdlc/state/*.events.jsonl",
+      ".sdlc/state/*.commands/",
+      ".claude/*.local.md"
+    ]
+  },
+  "migrations": {
+    "applied": [],
+    "skipped": {}
+  },
+  "setup": {
+    "kind": "greenfield",
+    "completed_steps": [
+      "detect",
+      "stack",
+      "skeleton",
+      "commands",
+      "ci",
+      "rules",
+      "guardrails",
+      "lint",
+      "allowlist",
+      "enable-plugin",
+      "review-rounds",
+      "deploy",
+      "context-diet",
+      "agents",
+      "gitignore",
+      "prd",
+      "constitution",
+      "design-system",
+      "knowledge",
+      "secrets",
+      "done",
+      "finalize"
+    ],
+    "complete": true
+  },
+  "declined": [],
+  "command_runs": {
+    "engine": {
+      "install": {
+        "command": "cargo fetch",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-03T13:37:19Z"
+      },
+      "lint": {
+        "command": "cargo clippy --all-targets -- -D warnings",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-03T13:37:19Z"
+      },
+      "typecheck": {
+        "command": "cargo check --all-targets",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-03T13:37:19Z"
+      },
+      "build": {
+        "command": "cargo build --release",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-03T13:37:19Z"
+      },
+      "test": {
+        "command": "cargo test",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-03T13:37:20Z"
+      }
+    }
+  }
+}
