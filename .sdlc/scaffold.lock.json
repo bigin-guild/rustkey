@@ -156,7 +156,8 @@
       "rules",
       "guardrails",
       "lint",
-      "allowlist"
+      "allowlist",
+      "enable-plugin"
     ],
     "complete": false
   },
