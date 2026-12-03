@@ -3,7 +3,18 @@
   "hosts": [
     "claude-code"
   ],
-  "files": {},
+  "files": {
+    ".github/workflows/sdlc-verify.yml": {
+      "class": "seeded",
+      "sha256": "b0ea77a2aa890b9bde29d90689054e2227832a0badddb86e2c5d61c2a894068b",
+      "template": "builtin:ci"
+    },
+    ".sdlc/ci/invariants.py": {
+      "class": "seeded",
+      "sha256": "bd2f2f4ad85fd61ee185b8876817bac2b871fc7d564e6f5802f0626b4b54192e",
+      "template": "templates/project/ci/invariants.py"
+    }
+  },
   "merged": {},
   "migrations": {
     "applied": [],
@@ -15,7 +26,8 @@
       "detect",
       "stack",
       "skeleton",
-      "commands"
+      "commands",
+      "ci"
     ],
     "complete": false
   },
