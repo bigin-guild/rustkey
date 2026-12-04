@@ -131,7 +131,6 @@ tests
 text
 texts
 theirs
-theme
 thread
 time
 those
@@ -167,3 +166,18 @@ yes
 yours
 zest
 zoom
+photo
+photos
+piece
+pieces
+gene
+genes
+genre
+dense
+tense
+meters
+metres
+donor
+refuse
+papa
+ghana

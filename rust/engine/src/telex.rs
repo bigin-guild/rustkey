@@ -111,8 +111,59 @@ impl Word {
                 self.cancel_keys.push(raw_index);
                 self.letters.push(Letter::plain(base, upper, raw_index));
             }
-            _ => self.letters.push(Letter::plain(base, upper, raw_index)),
+            _ => match self.circumflex_target(base) {
+                Some(index) => {
+                    self.letters[index].modifier = modifier;
+                    self.letters[index].keys.push(raw_index);
+                }
+                None => self.letters.push(Letter::plain(base, upper, raw_index)),
+            },
         }
+    }
+
+    // A repeated a/e/o reaches back over a trailing glide or final consonant
+    // to the vowel group, like `w` (`tienge` → tiêng, `homo` → hôm). Only
+    // groups with a Vietnamese reading take it, so `seven` and `people` don't.
+    fn circumflex_target(&self, base: char) -> Option<usize> {
+        if !matches!(base, 'a' | 'e' | 'o') {
+            return None;
+        }
+        let (start, last_vowel) = self.vowel_group()?;
+        let tail: String = self.letters[last_vowel + 1..].iter().map(|l| l.base).collect();
+        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+            return None;
+        }
+        let group: String = self.letters[start..=last_vowel]
+            .iter()
+            .map(Letter::marked)
+            .collect();
+        let offset = match (base, group.as_str()) {
+            ('a', "a" | "ay" | "au") | ('e', "e" | "eu") | ('o', "o" | "oi") => 0,
+            ('a', "ua" | "uay")
+            | ('e', "ie" | "ye" | "ue" | "ieu" | "yeu")
+            | ('o', "uo" | "uoi") => 1,
+            ('e', "uye") => 2,
+            _ => return None,
+        };
+        let target = start + offset;
+        // An adjacent repeat is the ordinary doubling (or its escape).
+        (target + 1 < self.letters.len()).then_some(target)
+    }
+
+    // The word's last vowel group, without the u of `qu` or the i of `gi`.
+    fn vowel_group(&self) -> Option<(usize, usize)> {
+        let last_vowel = self.letters.iter().rposition(Letter::is_vowel)?;
+        let mut start = last_vowel;
+        while start > 0 && self.letters[start - 1].is_vowel() {
+            start -= 1;
+        }
+        if start == 1
+            && last_vowel > 1
+            && matches!((self.letters[0].base, self.letters[1].base), ('q', 'u') | ('g', 'i'))
+        {
+            start = 2;
+        }
+        Some((start, last_vowel))
     }
 
     fn press_w(&mut self, upper: bool, raw_index: usize) {
@@ -141,18 +192,7 @@ impl Word {
     // consonant to the word's vowel group (`oiw` → ơi, `truongw` → trương).
     // A group with no Telex reading for `w` gets none, and the `w` is a letter.
     fn w_targets(&self) -> Option<Vec<(usize, Modifier)>> {
-        let last_vowel = self.letters.iter().rposition(Letter::is_vowel)?;
-        let mut start = last_vowel;
-        while start > 0 && self.letters[start - 1].is_vowel() {
-            start -= 1;
-        }
-        // In `qu` and `gi` the u and i belong to the initial, not the vowel group.
-        if start == 1
-            && last_vowel > 1
-            && matches!((self.letters[0].base, self.letters[1].base), ('q', 'u') | ('g', 'i'))
-        {
-            start = 2;
-        }
+        let (start, last_vowel) = self.vowel_group()?;
         let group: String = self.letters[start..=last_vowel]
             .iter()
             .map(Letter::marked)

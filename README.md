@@ -117,6 +117,12 @@ the bundle-ID mapping and the decision-path budget.
 letter follows it (`dduowcj` → `được`), while `huow` and `thuowr` keep `huơ`
 and `thuở`.
 
+A repeated `a`, `e` or `o` reaches back the same way, over a final consonant or
+a glide: `tienges` gives `tiếng`, `vietej` gives `việt`, `homo` gives `hôm` and
+`toio` gives `tôi`. English words whose rendering is not Vietnamese (`photo`,
+`data`, `piece`) come back as typed; a few that render a real word (`theme` →
+`thêm`) stay Vietnamese, and Escape restores them.
+
 Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `đ`)
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.
