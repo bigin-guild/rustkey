@@ -37,6 +37,7 @@ for triple in $triples; do
     macos/Sources/Input/TextInjector.swift \
     macos/Sources/System/AppState.swift \
     macos/Sources/System/ModeShortcut.swift \
+    macos/Sources/System/SingleInstance.swift \
     -L "rust/target/$triple/release" -lrustkey_ffi \
     -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
     -o "$slices/Rustkey-$arch"

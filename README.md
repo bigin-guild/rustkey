@@ -65,7 +65,10 @@ Terminals, IDEs and Adobe apps start in English; choosing a language in the
 menu remembers it for that app, and Option+Z or a tap of the Globe (fn) key toggles the current app. A
 Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
 second never toggles. The menu also holds Settings
-and Quit, and shows a lock with a hint while Secure Input is on.
+and Quit, and shows a lock with a hint while Secure Input is on. Opening Rustkey
+again while it runs shows its Settings. A second copy (say a build beside the
+installed app) quits at once, and the copy already running shows its Settings,
+so only one copy ever reads the keyboard.
 
 Settings has five tabs. General holds the default language (for apps without
 a remembered mode), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by

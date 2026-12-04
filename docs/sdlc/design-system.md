@@ -101,6 +101,9 @@ its own.
   opens the Accessibility pane) and **Quit** (Escape). The app quits after either. It
   is the only surface before the menu-bar item exists. A missing permission is
   not a launch failure: macOS's own prompt asks, and the app waits in the menu bar.
+- Settings opens three ways: the menu's Settings item, opening Rustkey again
+  while it runs, and launching a second copy, which shows nothing of its own and
+  quits while the running copy brings its Settings forward on the last tab used.
 - Every interactive control has a visible label; the status item carries an
   accessibility label naming the language.
 
