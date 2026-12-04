@@ -13,7 +13,10 @@ brew install --cask bigin-io/tap/rustkey
 ```
 
 `brew upgrade --cask rustkey` updates it. The app is notarized; open it once
-and grant Accessibility access (below). Releases with the DMG are on
+and grant Accessibility access (below). The first time it runs from `/Applications` (or
+`~/Applications`), Rustkey adds itself to System Settings → General → Login
+Items so typing is ready after every restart; Settings → General → Open at login
+turns that off, and Rustkey never adds itself back. Releases with the DMG are on
 [GitHub](https://github.com/bigin-io/rustkey/releases).
 
 ## Build and run
@@ -65,7 +68,7 @@ second never toggles. The menu also holds Settings
 and Quit, and shows a lock with a hint while Secure Input is on.
 
 Settings has five tabs. General holds the default language (for apps without
-a remembered mode) and whether the menu bar shows the Rustkey mark (on by
+a remembered mode), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
 default; off leaves `VI` / `EN`); Typing the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
 default); Learned Words the count and Clear; About the version, the license

@@ -38,6 +38,13 @@ its own.
   pane's fitting height and keeps its top edge in place.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
+- General's sections, in order: Default language, Startup, Menu bar. Startup is
+  one `Toggle` ("Open at login"), on only while macOS reports the login item
+  enabled; a plain `Button` ("Open Login Items Settings…") only while macOS
+  reports it switched off or awaiting approval; and a footer for the state
+  (ready, awaiting approval, refused to add or remove, or a copy outside
+  Applications, where the toggle is disabled). A change to these rows refits
+  the window, as About's update result does.
 - The menu bar item is one template image: the RK mark
   (`macos/Assets/rustkey-rk-mark.svg`, bundled as `StatusMark.svg`), 12 pt high
   and centred on the capitals of the text that follows a 4 pt gap, `VI` / `EN`

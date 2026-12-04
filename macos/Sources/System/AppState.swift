@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import ServiceManagement
 
 enum InputMode: String {
     case vietnamese = "vi"
@@ -197,6 +198,52 @@ struct AppModes {
     }
 }
 
+enum LoginItemStatus: Equatable {
+    case enabled
+    case needsApproval
+    case off
+}
+
+enum LoginItemRequest: Equatable {
+    case add
+    case remove
+}
+
+// The system calls as values, so tests never register their own binary.
+struct LoginItem {
+    var status: () -> LoginItemStatus
+    var register: () throws -> Void
+    var unregister: () throws -> Void
+
+    static let none = LoginItem(status: { .off }, register: {}, unregister: {})
+
+    static let mainApp = LoginItem(
+        status: {
+            switch SMAppService.mainApp.status {
+            case .enabled: return .enabled
+            case .requiresApproval: return .needsApproval
+            default: return .off
+            }
+        },
+        register: { try SMAppService.mainApp.register() },
+        unregister: { try SMAppService.mainApp.unregister() }
+    )
+
+    static func openSystemSettings() {
+        SMAppService.openSystemSettingsLoginItems()
+    }
+
+    // A login item for a copy on the DMG, in Downloads (translocated) or in a
+    // build folder would point at a path that goes away.
+    static func isInstalled(_ appURL: URL) -> Bool {
+        let folder = appURL.deletingLastPathComponent().standardizedFileURL.path
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        return ["/Applications", home + "/Applications"].contains {
+            folder == $0 || folder.hasPrefix($0 + "/")
+        }
+    }
+}
+
 struct ShortcutSettings: Equatable {
     var optionZ: Bool
     var globe: Bool
@@ -209,16 +256,23 @@ final class AppState: ObservableObject {
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
     @Published private(set) var showMark: Bool
+    @Published private(set) var launchAtLogin: LoginItemStatus = .off
+    /// The request macOS refused last, until it succeeds or the status moves.
+    @Published private(set) var loginItemFailure: LoginItemRequest?
+    let loginItemInstalled: Bool
     private(set) var bundleID: String?
     private let defaults: UserDefaults
     private let modes: AppModes
     private let learned: LearnedWords
     private let ownBundleID: String?
+    private let loginItem: LoginItem
 
     init(
         defaults: UserDefaults = .standard,
         ownBundleID: String? = Bundle.main.bundleIdentifier,
-        learnedDirectory: URL? = nil
+        learnedDirectory: URL? = nil,
+        loginItem: LoginItem = .none,
+        appURL: URL = Bundle.main.bundleURL
     ) {
         self.defaults = defaults
         self.ownBundleID = ownBundleID
@@ -234,6 +288,23 @@ final class AppState: ObservableObject {
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
+        self.loginItem = loginItem
+        loginItemInstalled = LoginItem.isInstalled(appURL)
+        // On by default, tried once: after that the system's status is the
+        // user's choice, including a removal in System Settings.
+        if defaults.object(forKey: "rustkey.loginItemOffered") == nil {
+            if loginItem.status() != .off {
+                defaults.set(true, forKey: "rustkey.loginItemOffered")
+            } else if loginItemInstalled {
+                defaults.set(true, forKey: "rustkey.loginItemOffered")
+                do {
+                    try loginItem.register()
+                } catch {
+                    loginItemFailure = .add
+                }
+            }
+        }
+        launchAtLogin = loginItem.status()
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         learned.applyToEngine()
@@ -300,6 +371,33 @@ final class AppState: ObservableObject {
     func setShowMark(_ showMark: Bool) {
         self.showMark = showMark
         defaults.set(showMark, forKey: "rustkey.showMark")
+    }
+
+    func setLaunchAtLogin(_ on: Bool) {
+        if on && !loginItemInstalled {
+            return
+        }
+        defaults.set(true, forKey: "rustkey.loginItemOffered")
+        do {
+            try on ? loginItem.register() : loginItem.unregister()
+            loginItemFailure = nil
+        } catch {
+            loginItemFailure = on ? .add : .remove
+        }
+        launchAtLogin = loginItem.status()
+    }
+
+    /// Re-reads the system's status; a refusal note goes once the status moves.
+    func refreshLoginItem() {
+        let status = loginItem.status()
+        if status != launchAtLogin {
+            loginItemFailure = nil
+        }
+        launchAtLogin = status
+    }
+
+    var loginItemFailed: Bool {
+        loginItemFailure != nil
     }
 
     func learn(_ word: String) {

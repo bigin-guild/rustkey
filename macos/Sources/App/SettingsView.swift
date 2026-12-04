@@ -58,6 +58,26 @@ struct GeneralPane: View {
             } footer: {
                 Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
             }
+            Section {
+                Toggle("Open at login", isOn: Binding(
+                    get: { LoginItemCopy.isOn(state.launchAtLogin) },
+                    set: { state.setLaunchAtLogin($0) }
+                ))
+                .disabled(!LoginItemCopy.canToggle(status: state.launchAtLogin, installed: state.loginItemInstalled))
+                if state.launchAtLogin == .needsApproval {
+                    Button("Open Login Items Settings…") {
+                        LoginItem.openSystemSettings()
+                    }
+                }
+            } header: {
+                Text("Startup")
+            } footer: {
+                Text(LoginItemCopy.footer(
+                    status: state.launchAtLogin,
+                    failure: state.loginItemFailure,
+                    installed: state.loginItemInstalled
+                ))
+            }
             Section("Menu bar") {
                 Toggle("Show the Rustkey mark", isOn: Binding(
                     get: { state.showMark },
@@ -66,6 +86,38 @@ struct GeneralPane: View {
             }
         }
         .settingsPane()
+        .onAppear { state.refreshLoginItem() }
+    }
+}
+
+enum LoginItemCopy {
+    // A login item the user switched off in System Settings also reads as
+    // awaiting approval, so only an enabled item shows as on.
+    static func isOn(_ status: LoginItemStatus) -> Bool {
+        status == .enabled
+    }
+
+    // A copy outside Applications may still turn an existing item off.
+    static func canToggle(status: LoginItemStatus, installed: Bool) -> Bool {
+        installed || isOn(status)
+    }
+
+    static func footer(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> String {
+        switch failure {
+        case .add:
+            return "macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items."
+        case .remove:
+            return "macOS didn't remove Rustkey from Login Items. Try again, or remove it in System Settings → General → Login Items."
+        case nil:
+            break
+        }
+        if !canToggle(status: status, installed: installed) {
+            return "Move Rustkey to the Applications folder to open it at login."
+        }
+        if status == .needsApproval {
+            return "Rustkey is switched off or awaiting approval in System Settings → General → Login Items."
+        }
+        return "Starts Rustkey when you log in, so Vietnamese typing is ready."
     }
 }
 
@@ -250,6 +302,8 @@ private extension Array {
 final class SettingsWindowController: NSWindowController {
     private let tabs = SettingsTabController()
     private var statusObserver: AnyCancellable?
+    private var loginItemObservers: [AnyCancellable] = []
+    private var keyObserver: NSObjectProtocol?
 
     init(state: AppState, updates: UpdateChecker = .live()) {
         tabs.tabStyle = .toolbar
@@ -267,6 +321,18 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         super.init(window: window)
         tabs.fitWindow()
+        // The Startup section gains or loses a row and footer lines.
+        loginItemObservers = [
+            state.$launchAtLogin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+        ]
+        // Approving or removing Rustkey happens in System Settings, so the
+        // status is re-read whenever the user comes back to this window.
+        keyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification,
+            object: window,
+            queue: .main
+        ) { _ in state.refreshLoginItem() }
         // A result adds lines to About; the window grows once SwiftUI has laid them out.
         // VoiceOver stays on the button, so the result is announced.
         statusObserver = updates.$status.dropFirst().sink { [weak self] status in
@@ -286,6 +352,17 @@ final class SettingsWindowController: NSWindowController {
 
     required init?(coder: NSCoder) {
         fatalError("SettingsWindowController is never loaded from a nib")
+    }
+
+    deinit {
+        if let keyObserver {
+            NotificationCenter.default.removeObserver(keyObserver)
+        }
+    }
+
+    // After SwiftUI has laid out the changed pane.
+    private func refit() {
+        DispatchQueue.main.async { [weak self] in self?.tabs.fitWindow() }
     }
 
     var selectedTab: SettingsTab {

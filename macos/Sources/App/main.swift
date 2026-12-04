@@ -23,7 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let manager = EventTapManager()
         // The engine exists before the persisted mode and tone style are applied.
         vietkey_init(0)
-        let state = AppState(learnedDirectory: LearnedWords.defaultDirectory())
+        let state = AppState(learnedDirectory: LearnedWords.defaultDirectory(), loginItem: .mainApp)
         self.state = state
         manager.onAppChange = { state.frontmostChanged(bundleID: $0) }
         manager.onModeToggle = { state.toggleMode() }

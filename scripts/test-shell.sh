@@ -69,6 +69,8 @@ swiftc -O \
   -o "$learned"
 "$learned"
 
+sh ./scripts/test-login-item.sh
+
 sh ./scripts/test-globe.sh
 
 sh ./scripts/test-menu-icon.sh
