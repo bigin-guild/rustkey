@@ -3,18 +3,20 @@ use crate::{Key, ToneStyle};
 
 /// Holds the word being typed and renders it after each key.
 pub struct Engine {
+    word: telex::Word,
     raw: Vec<char>,
-    rendered: String,
     style: ToneStyle,
+    rendered: String,
 }
 
 impl Engine {
     /// Starts a word-less engine using `style` for tone placement.
     pub fn new(style: ToneStyle) -> Self {
         Self {
+            word: telex::Word::new(),
             raw: Vec::new(),
-            rendered: String::new(),
             style,
+            rendered: String::new(),
         }
     }
 
@@ -23,20 +25,33 @@ impl Engine {
         match key {
             Key::Char(ch) => {
                 self.raw.push(ch);
-                self.rendered = telex::render(&self.raw, self.style);
+                self.word.press(ch, self.raw.len() - 1);
+                self.rendered = self.word.render(self.style);
             }
             Key::Backspace => {
-                self.raw.pop();
-                self.rendered = telex::render(&self.raw, self.style);
+                let removed = self.word.backspace(self.style);
+                if removed.is_empty() {
+                    self.raw.clear();
+                    self.rendered.clear();
+                } else {
+                    let mut sorted = removed;
+                    sorted.sort_unstable();
+                    for &index in sorted.iter().rev() {
+                        self.raw.remove(index);
+                    }
+                    self.word.remap(&sorted);
+                    self.rendered = self.word.render(self.style);
+                }
             }
             Key::Escape => {
-                let restored = self.raw.iter().collect();
-                self.raw.clear();
+                let restored = std::mem::take(&mut self.raw).into_iter().collect();
+                self.word = telex::Word::new();
                 self.rendered.clear();
                 return restored;
             }
             Key::Space | Key::Enter => {
                 self.raw.clear();
+                self.word = telex::Word::new();
                 self.rendered.clear();
             }
         }
@@ -46,6 +61,11 @@ impl Engine {
     /// The word as it should currently be displayed.
     pub fn word(&self) -> &str {
         &self.rendered
+    }
+
+    /// The raw keys still in the word; Escape returns them.
+    pub fn raw(&self) -> String {
+        self.raw.iter().collect()
     }
 }
 

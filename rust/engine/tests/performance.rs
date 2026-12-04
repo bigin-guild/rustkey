@@ -28,3 +28,22 @@ fn processes_a_hundred_thousand_keys_within_budget() {
     let long_per_key_ms = long_start.elapsed().as_secs_f64() * 1000.0 / long_word.len() as f64;
     assert!(long_per_key_ms < 1.0, "long word: {long_per_key_ms:.4} ms per key");
 }
+
+#[test]
+fn backspace_stays_within_budget() {
+    let keys: Vec<char> = "vieejt".chars().collect();
+    let mut engine = Engine::new(ToneStyle::Old);
+
+    let count = 100_000;
+    let start = Instant::now();
+    for _ in 0..count {
+        for &key in &keys {
+            engine.press(Key::Char(key));
+        }
+        engine.press(Key::Backspace);
+        engine.press(Key::Space);
+    }
+    let events = count * (keys.len() + 2);
+    let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / events as f64;
+    assert!(per_key_ms < 1.0, "backspace: {per_key_ms:.4} ms per event");
+}

@@ -10,17 +10,19 @@ pub(crate) enum Modifier {
     Stroke,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct Letter {
     pub base: char,
     pub modifier: Modifier,
+    keys: Vec<usize>,
 }
 
 impl Letter {
-    fn plain(base: char) -> Self {
+    fn plain(base: char, key: usize) -> Self {
         Self {
             base,
             modifier: Modifier::None,
+            keys: vec![key],
         }
     }
 
@@ -43,80 +45,119 @@ impl Letter {
     }
 }
 
-struct Word {
+pub(crate) struct Word {
     letters: Vec<Letter>,
     tone: Option<Tone>,
-}
-
-pub(crate) fn render(keys: &[char], style: ToneStyle) -> String {
-    let mut word = Word {
-        letters: Vec::new(),
-        tone: None,
-    };
-    for &key in keys {
-        word.press(key);
-    }
-    word.render(style)
+    tone_key: Option<usize>,
 }
 
 impl Word {
-    fn press(&mut self, key: char) {
-        match key {
-            's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(key),
-            'w' => self.press_w(),
-            'a' => self.press_doubling('a', Modifier::Circumflex),
-            'e' => self.press_doubling('e', Modifier::Circumflex),
-            'o' => self.press_doubling('o', Modifier::Circumflex),
-            'd' => self.press_doubling('d', Modifier::Stroke),
-            _ => self.letters.push(Letter::plain(key)),
+    pub(crate) fn new() -> Self {
+        Self {
+            letters: Vec::new(),
+            tone: None,
+            tone_key: None,
         }
     }
 
-    fn press_tone(&mut self, key: char) {
+    pub(crate) fn press(&mut self, key: char, raw_index: usize) {
+        match key {
+            's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(key, raw_index),
+            'w' => self.press_w(raw_index),
+            'a' => self.press_doubling('a', Modifier::Circumflex, raw_index),
+            'e' => self.press_doubling('e', Modifier::Circumflex, raw_index),
+            'o' => self.press_doubling('o', Modifier::Circumflex, raw_index),
+            'd' => self.press_doubling('d', Modifier::Stroke, raw_index),
+            _ => self.letters.push(Letter::plain(key, raw_index)),
+        }
+    }
+
+    fn press_tone(&mut self, key: char, raw_index: usize) {
         if !self.letters.iter().any(Letter::is_vowel) {
-            self.letters.push(Letter::plain(key));
+            self.letters.push(Letter::plain(key, raw_index));
             return;
         }
         let tone = Tone::of_key(key).expect("a tone key maps to a tone");
         if self.tone == Some(tone) {
             self.tone = None;
-            self.letters.push(Letter::plain(key));
+            self.tone_key = None;
+            self.letters.push(Letter::plain(key, raw_index));
         } else {
             self.tone = Some(tone);
+            self.tone_key = Some(raw_index);
         }
     }
 
-    fn press_doubling(&mut self, base: char, modifier: Modifier) {
+    fn press_doubling(&mut self, base: char, modifier: Modifier, raw_index: usize) {
         match self.letters.last_mut() {
             Some(last) if last.base == base && last.modifier == Modifier::None => {
                 last.modifier = modifier;
+                last.keys.push(raw_index);
             }
             Some(last) if last.base == base && last.modifier == modifier => {
                 last.modifier = Modifier::None;
-                self.letters.push(Letter::plain(base));
+                self.letters.push(Letter::plain(base, raw_index));
             }
-            _ => self.letters.push(Letter::plain(base)),
+            _ => self.letters.push(Letter::plain(base, raw_index)),
         }
     }
 
-    fn press_w(&mut self) {
+    fn press_w(&mut self, raw_index: usize) {
         let Some(index) = self.letters.len().checked_sub(1) else {
-            self.letters.push(Letter::plain('w'));
+            self.letters.push(Letter::plain('w', raw_index));
             return;
         };
         let last = &mut self.letters[index];
         match (last.base, last.modifier) {
-            ('a', Modifier::None) => last.modifier = Modifier::Breve,
-            ('o' | 'u', Modifier::None) => last.modifier = Modifier::Horn,
+            ('a', Modifier::None) => {
+                last.modifier = Modifier::Breve;
+                last.keys.push(raw_index);
+            }
+            ('o' | 'u', Modifier::None) => {
+                last.modifier = Modifier::Horn;
+                last.keys.push(raw_index);
+            }
             ('a', Modifier::Breve) | ('o' | 'u', Modifier::Horn) => {
                 last.modifier = Modifier::None;
-                self.letters.push(Letter::plain('w'));
+                self.letters.push(Letter::plain('w', raw_index));
             }
-            _ => self.letters.push(Letter::plain('w')),
+            _ => self.letters.push(Letter::plain('w', raw_index)),
         }
     }
 
-    fn render(&self, style: ToneStyle) -> String {
+    // Removes the last visible letter and returns the raw key indices it took.
+    pub(crate) fn backspace(&mut self, style: ToneStyle) -> Vec<usize> {
+        let Some(last_index) = self.letters.len().checked_sub(1) else {
+            return Vec::new();
+        };
+        let target = tone::tone_index(&self.letters, style);
+        let last_is_vowel = self.letters[last_index].is_vowel();
+        let mut removed = self.letters.pop().expect("checked above").keys;
+        if self.tone.is_some() && (target == Some(last_index) || (target.is_none() && last_is_vowel))
+        {
+            self.tone = None;
+            if let Some(key) = self.tone_key.take() {
+                removed.push(key);
+            }
+        }
+        removed
+    }
+
+    pub(crate) fn remap(&mut self, removed: &[usize]) {
+        let mut sorted = removed.to_vec();
+        sorted.sort_unstable();
+        let shift = |index: usize| index - sorted.iter().filter(|&&r| r < index).count();
+        for letter in &mut self.letters {
+            for key in &mut letter.keys {
+                *key = shift(*key);
+            }
+        }
+        if let Some(key) = &mut self.tone_key {
+            *key = shift(*key);
+        }
+    }
+
+    pub(crate) fn render(&self, style: ToneStyle) -> String {
         let target = self
             .tone
             .and_then(|tone| tone::tone_index(&self.letters, style).map(|index| (index, tone)));

@@ -16,6 +16,7 @@ const A: u16 = 0;
 const S: u16 = 1;
 const F: u16 = 3;
 const H: u16 = 4;
+const G: u16 = 5;
 const X: u16 = 7;
 const V: u16 = 9;
 const E: u16 = 14;
@@ -139,16 +140,14 @@ fn ac_002_plain_word_passes_through() {
 fn ac_003_backspace_recomputes_the_word() {
     let _guard = lock();
 
-    // The tone moved to `o`, so the app's own backspace would delete the wrong letter.
+    // The tone stays on `o` after the `a` goes, so the app's own backspace is exact.
     vietkey_init(OLD_STYLE);
     let mut screen = Screen::new();
     type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
     assert_eq!(screen.text, "hòa");
     let gone = screen.press(BACKSPACE, None);
-    assert!(gone.replace);
-    assert_eq!(gone.backspaces, 3);
-    assert_eq!(gone.text.as_deref(), Some("hoa"));
-    assert_eq!(screen.text, "hoa");
+    assert!(!gone.replace);
+    assert_eq!(screen.text, "hò");
 
     // Here deleting the last character is exactly what the app would do.
     vietkey_init(OLD_STYLE);
@@ -161,6 +160,31 @@ fn ac_003_backspace_recomputes_the_word() {
     let gone = screen.press(BACKSPACE, None);
     assert!(!gone.replace);
     assert_eq!(screen.text, "việ");
+}
+
+#[test]
+fn backspace_passes_when_only_the_last_letter_goes() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+
+    let mut screen = Screen::new();
+    type_keys(
+        &mut screen,
+        &[(H, 'h'), (O, 'o'), (A, 'a'), (N, 'n'), (G, 'g'), (F, 'f')],
+    );
+    assert_eq!(screen.text, "hoàng");
+
+    // hoàn is the field minus its last letter, so the app deletes it.
+    let first = screen.press(BACKSPACE, None);
+    assert!(!first.replace);
+    assert_eq!(screen.text, "hoàn");
+
+    // Old-style hòa is not hoàn minus a letter; the tone has to move.
+    let second = screen.press(BACKSPACE, None);
+    assert!(second.replace);
+    assert_eq!(second.backspaces, 4);
+    assert_eq!(second.text.as_deref(), Some("hòa"));
+    assert_eq!(screen.text, "hòa");
 }
 
 #[test]

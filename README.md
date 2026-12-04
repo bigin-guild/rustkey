@@ -49,6 +49,12 @@ cannot freeze the tap. Every event is posted to the app that was frontmost when 
 key arrived, and marked so the tap never reprocesses it. `make test-shell` checks
 the bundle-ID mapping and the decision-path budget.
 
+## Editing
+
+Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `đ`)
+and the tone that belongs to it go together; Escape restores the raw keys still
+typed.
+
 ## Limitations
 
 The keycode table assumes the US keyboard layout. Other layouts are not supported

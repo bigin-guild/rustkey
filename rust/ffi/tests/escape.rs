@@ -92,16 +92,17 @@ fn escape_restores_a_key_that_changed_nothing() {
 }
 
 #[test]
-fn escape_after_backspace_makes_raw_keys_match_passes_through() {
+fn escape_after_backspace_restores_the_remaining_keys() {
     let _guard = lock();
     vietkey_init(OLD_STYLE);
     for keycode in [H, O, A, F] {
         process(keycode);
     }
-    process(BACKSPACE);
-    // Backspace recomputed `hòa` to `hoa`, so the raw keys now match the word.
-    let (replace, _, _) = process(ESCAPE);
-    assert!(!replace, "Escape was consumed although raw keys match the word");
+    process(BACKSPACE); // hòa -> hò; the a key is gone, the tone key stays
+    let (replace, text, backspaces) = process(ESCAPE);
+    assert!(replace);
+    assert_eq!(text.as_deref(), Some("hof"));
+    assert_eq!(backspaces, 2);
 }
 
 #[test]
