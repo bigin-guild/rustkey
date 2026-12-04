@@ -24,7 +24,7 @@ Security → Accessibility, then relaunch the app. Until it is granted, Rustkey
 shows an alert with a button that opens that pane, and quits. Type `vieejt` in TextEdit and it
 reads `việt`.
 
-Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission; `RUSTKEY_SIGN_IDENTITY` overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.
+Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission. It skips revoked certificates and signs by the certificate's SHA-1, so two certificates with the same name don't clash; `RUSTKEY_SIGN_IDENTITY` (a name or a SHA-1) overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.
 
 macOS can disable the tap under load or on a user-session switch. Rustkey notices within a second, re-enables or rebuilds the tap, and drops the half-typed word. Revoking Accessibility while it runs stops the tap at once instead of leaving the keyboard hanging, and granting it again brings typing back.
 

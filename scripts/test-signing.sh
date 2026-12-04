@@ -81,13 +81,25 @@ EOF
 
 : > "$tmp/none"
 
+cat > "$tmp/revoked" <<'EOF'
+  1) B852FDD4219E4E24F03905778DE4704B490F0DBC "Apple Development: Tam Mai (OLDID)" (CSSMERR_TP_CERT_REVOKED)
+  2) 1877F728C9C155D0E51F98C19D7F8077F4290124 "Apple Development: Tam Mai (OLDID)" (CSSMERR_TP_CERT_REVOKED)
+  3) 3A2536DE5899908456E02EC6E3A4E18D7E992BE3 "Apple Development: Tam Mai (NEWID)"
+     3 valid identities found
+EOF
+
+cat > "$tmp/only-revoked" <<'EOF'
+  1) B852FDD4219E4E24F03905778DE4704B490F0DBC "Apple Development: Tam Mai (OLDID)" (CSSMERR_TP_CERT_REVOKED)
+     1 valid identities found
+EOF
+
 # AC-001: Developer ID carries the hardened runtime and a secure timestamp.
 : > "$log"
 if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/devid" RUSTKEY_TEST_LOG="$log" \
   ./scripts/sign.sh "$app" >/dev/null 2>&1; then
   fail "Developer ID: sign.sh exited non-zero"
 fi
-grep -Fq -- '--force --options runtime --timestamp --sign Developer ID Application: Tam Mai (TEAMID)' "$log" \
+grep -Fq -- '--force --options runtime --timestamp --sign 1234567890ABCDEF1234567890ABCDEF12345678' "$log" \
   || fail "Developer ID: codesign did not receive the hardened runtime and timestamp"
 
 # AC-001: Developer ID wins when Apple Development is listed first.
@@ -96,7 +108,7 @@ if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/appledev-first"
   ./scripts/sign.sh "$app" >/dev/null 2>&1; then
   fail "precedence: sign.sh exited non-zero"
 fi
-grep -Fq -- '--sign Developer ID Application: Tam Mai (TEAMID)' "$log" \
+grep -Fq -- '--sign 1234567890ABCDEF1234567890ABCDEF12345678' "$log" \
   || fail "precedence: the Developer ID identity was not preferred"
 
 # AC-001: an explicit identity wins over detection.
@@ -119,8 +131,8 @@ if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/devid" RUSTKEY_
   ./scripts/sign.sh "$app" >/dev/null 2>&1; then
   fail "SHA-1 override: sign.sh exited non-zero"
 fi
-grep -Fq -- '--force --options runtime --timestamp --sign Developer ID Application: Tam Mai (TEAMID)' "$log" \
-  || fail "SHA-1 override: the identity was not resolved to its Developer ID name"
+grep -Fq -- '--force --options runtime --timestamp --sign 1234567890ABCDEF1234567890ABCDEF12345678' "$log" \
+  || fail "SHA-1 override: the identity did not get its Developer ID flags"
 
 # AC-002: Apple Development signs plainly.
 : > "$log"
@@ -128,7 +140,7 @@ if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/appledev" RUSTK
   ./scripts/sign.sh "$app" >/dev/null 2>&1; then
   fail "Apple Development: sign.sh exited non-zero"
 fi
-grep -Fq -- '--force --sign Apple Development: Tam Mai (TEAMID)' "$log" \
+grep -Fq -- '--force --sign ABCDEF1234567890ABCDEF1234567890ABCDEF12' "$log" \
   || fail "Apple Development: codesign did not receive the identity"
 if grep -Fq -- '--options runtime' "$log" || grep -Fq -- '--timestamp' "$log"; then
   fail "Apple Development: signed with hardening or a timestamp"
@@ -143,13 +155,32 @@ fi
 printf '%s' "$out" | grep -Fq "warning:" || fail "no identity: no warning was printed"
 grep -Fq -- '--force --sign -' "$log" || fail "no identity: codesign did not sign ad-hoc"
 
+# revoked duplicates: revoked identities sharing a name are skipped, and the
+# usable one is named by its SHA-1.
+: > "$log"
+if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/revoked" RUSTKEY_TEST_LOG="$log" \
+  ./scripts/sign.sh "$app" >/dev/null 2>&1; then
+  fail "revoked duplicates: sign.sh exited non-zero"
+fi
+grep -Fxq -- "--force --sign 3A2536DE5899908456E02EC6E3A4E18D7E992BE3 $app" "$log" \
+  || fail "revoked duplicates: codesign did not receive the valid identity's SHA-1"
+
+# only revoked: a keychain with nothing usable signs ad-hoc.
+: > "$log"
+if ! out="$(fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/only-revoked" RUSTKEY_TEST_LOG="$log" \
+  ./scripts/sign.sh "$app" 2>&1)"; then
+  fail "only revoked: sign.sh exited non-zero"
+fi
+printf '%s' "$out" | grep -Fq "warning:" || fail "only revoked: no warning was printed"
+grep -Fxq -- "--force --sign - $app" "$log" || fail "only revoked: codesign did not sign ad-hoc"
+
 # AC-004: a disk image is signed with a Developer ID and never ad-hoc.
 : > "$log"
 if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/devid" RUSTKEY_TEST_LOG="$log" \
   ./scripts/sign.sh "$tmp/distribution.dmg" dmg >/dev/null 2>&1; then
   fail "dmg signing: sign.sh exited non-zero"
 fi
-grep -Fq -- '--force --timestamp --sign Developer ID Application: Tam Mai (TEAMID)' "$log" \
+grep -Fq -- '--force --timestamp --sign 1234567890ABCDEF1234567890ABCDEF12345678' "$log" \
   || fail "dmg signing: the disk image was not signed with a timestamp"
 if grep -Fq -- '--options runtime' "$log"; then
   fail "dmg signing: hardened runtime was applied to a disk image"
@@ -200,7 +231,7 @@ if ! fakes_env PATH="$fakes:$PATH" RUSTKEY_TEST_IDENTITIES="$tmp/devid" RUSTKEY_
   fail "package: a valid Developer ID app was refused"
 fi
 [ -f "$tmp/good.dmg" ] || fail "package: no DMG was created"
-grep -Fq -- '--force --timestamp --sign Developer ID Application: Tam Mai (TEAMID)' "$log" \
+grep -Fq -- '--force --timestamp --sign 1234567890ABCDEF1234567890ABCDEF12345678' "$log" \
   || fail "package: the DMG was not signed with the Developer ID identity"
 
 # AC-005: notarization submits with the profile, waits and staples.
