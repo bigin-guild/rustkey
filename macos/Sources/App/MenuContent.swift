@@ -11,9 +11,21 @@ struct PermissionNotice: Equatable {
 
     static let accessibilityMissing = PermissionNotice(
         title: "Rustkey needs Accessibility access",
-        message: "Turn on Rustkey in System Settings → Privacy & Security → Accessibility, then open Rustkey again.",
+        message: "Turn on Rustkey in System Settings → Privacy & Security → Accessibility. Typing starts once it is on.",
         settingsURL: accessibilityPane
     )
+
+    static let openSettingsTitle = "Open Accessibility Settings…"
+
+    // NSMenu items never wrap, so the alert-length message is split for the menu.
+    static let menuHints = [
+        "Turn on Rustkey in Privacy & Security → Accessibility.",
+        "Typing starts once it is on.",
+    ]
+
+    static func forTrust(_ trusted: Bool) -> PermissionNotice? {
+        trusted ? nil : accessibilityMissing
+    }
 
     static let tapFailed = PermissionNotice(
         title: "Rustkey could not start",

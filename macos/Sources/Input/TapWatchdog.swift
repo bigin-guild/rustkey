@@ -1,5 +1,11 @@
 import Foundation
 
+enum TapStart: Equatable {
+    case running
+    case waitingForPermission
+    case failed
+}
+
 /// Keeps the event tap alive: re-enables or rebuilds it, and cancels it when
 /// the permission is gone or the session ends.
 final class TapWatchdog {
@@ -30,6 +36,15 @@ final class TapWatchdog {
         self.tearDown = tearDown
         self.rebuild = rebuild
         self.resetBuffer = resetBuffer
+    }
+
+    /// Installs the tap only with the permission; without it the watchdog's
+    /// tick installs it once the permission is granted.
+    static func startOutcome(trusted: Bool, install: () -> Bool) -> TapStart {
+        guard trusted else {
+            return .waitingForPermission
+        }
+        return install() ? .running : .failed
     }
 
     func start() {
