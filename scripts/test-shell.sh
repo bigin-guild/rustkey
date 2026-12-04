@@ -53,3 +53,5 @@ swiftc -O \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
 "$learned"
+
+sh ./scripts/test-signing.sh

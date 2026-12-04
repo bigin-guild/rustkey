@@ -21,6 +21,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/english-list-collisions.md](gotchas/english-list-collisions.md) — why the English list drops entries that render a Vietnamese word
 - [gotchas/published-willset.md](gotchas/published-willset.md) — a Combine sink on @Published still sees the old value
 - [gotchas/frontmost-app-tracking.md](gotchas/frontmost-app-tracking.md) — ignore the app's own bundle ID; consume shortcut autorepeats
+- [gotchas/script-tests-and-red-at.md](gotchas/script-tests-and-red-at.md) — red-at copies tests without the exec bit; run them with sh
 
 ## Runbooks
 -

@@ -1,5 +1,7 @@
 /rust/target/
 /Rustkey.app/
+/Rustkey.dmg
+/build/
 .sdlc/.work/
 .sdlc/state/*.json
 .sdlc/state/*.events.jsonl

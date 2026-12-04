@@ -27,5 +27,5 @@ swiftc -O \
   -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
   -o "$app/Contents/MacOS/Rustkey"
 
-codesign --force --sign - "$app"
+./scripts/sign.sh "$app"
 echo "Built $app"

@@ -17,9 +17,21 @@ macOS asks for Accessibility permission; grant it in System Settings → Privacy
 Security → Accessibility, then relaunch the app. Type `vieejt` in TextEdit and it
 reads `việt`.
 
-The app is ad-hoc signed, so a rebuild may require granting Accessibility again.
+Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission; `RUSTKEY_SIGN_IDENTITY` overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.
 
 macOS can disable the tap under load or on a user-session switch. Rustkey notices within a second, re-enables or rebuilds the tap, and drops the half-typed word. Revoking Accessibility while it runs stops the tap at once instead of leaving the keyboard hanging, and granting it again brings typing back.
+
+## Signing and distribution
+
+Distributing Rustkey outside the App Store needs a paid Apple Developer account, a **Developer ID Application** certificate in the keychain and a notary profile:
+
+```sh
+xcrun notarytool store-credentials rustkey-notary --apple-id you@example.com --team-id TEAMID
+make dmg
+make notarize
+```
+
+`make dmg` builds the app, refuses to continue unless it carries a Developer ID signature with the hardened runtime, and writes a signed `Rustkey.dmg`. `make notarize` submits that image, waits for the result and staples the ticket. Set `RUSTKEY_NOTARY_PROFILE` if the profile has another name. The password is never written to the repository or a command line.
 
 ## Menu bar and Settings
 
