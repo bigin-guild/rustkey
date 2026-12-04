@@ -26,6 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         vietkey_init(0)
         let state = AppState()
         self.state = state
+        manager.onAppChange = { state.frontmostChanged(bundleID: $0) }
+        manager.onModeToggle = { state.toggleMode() }
         guard manager.start() else {
             report("Rustkey could not create the event tap. Check Accessibility permission and relaunch.")
             NSApp.terminate(nil)

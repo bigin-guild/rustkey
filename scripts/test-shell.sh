@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 strategy="$(mktemp "${TMPDIR:-/tmp}/rustkey-strategy-tests.XXXXXX")"
 menu="$(mktemp "${TMPDIR:-/tmp}/rustkey-menu-tests.XXXXXX")"
 settings="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings"' EXIT
+modes="$(mktemp "${TMPDIR:-/tmp}/rustkey-app-mode-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$modes"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -29,3 +30,13 @@ swiftc -O \
   -framework AppKit -framework SwiftUI \
   -o "$settings"
 "$settings"
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
+  macos/Tests/AppModesTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -framework CoreGraphics \
+  -o "$modes"
+"$modes"

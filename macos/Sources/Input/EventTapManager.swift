@@ -16,6 +16,9 @@ final class EventTapManager {
     private var lastKeyApp: AppIdentity?
     private var observer: NSObjectProtocol?
 
+    var onAppChange: ((String?) -> Void)?
+    var onModeToggle: (() -> Void)?
+
     func start() -> Bool {
         observeFrontmost()
         // The tapDisabledBy* events reach the callback regardless of this mask;
@@ -64,6 +67,7 @@ final class EventTapManager {
             bundleID: app?.bundleIdentifier,
             pid: app?.processIdentifier ?? 0
         )
+        onAppChange?(frontmost.bundleID)
     }
 
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
@@ -83,6 +87,21 @@ final class EventTapManager {
         if type == .keyDown {
             let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
             let secure = IsSecureEventInputEnabled()
+            switch ModeShortcut.action(
+                keycode: keycode,
+                flags: event.flags,
+                secure: secure,
+                autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat)
+            ) {
+            case .toggle:
+                processor.reset()
+                onModeToggle?()
+                return nil
+            case .consume:
+                return nil
+            case .passThrough:
+                break
+            }
             let app = frontmost
             if app != lastKeyApp {
                 // A word typed in another app must not be replaced here.

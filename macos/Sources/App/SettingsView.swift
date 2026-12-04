@@ -6,15 +6,19 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Input") {
-                Picker("Language", selection: Binding(
-                    get: { state.mode },
-                    set: { state.setMode($0) }
+            Section {
+                Picker("Default language", selection: Binding(
+                    get: { state.defaultMode },
+                    set: { state.setDefaultMode($0) }
                 )) {
                     Text("Vietnamese").tag(InputMode.vietnamese)
                     Text("English").tag(InputMode.english)
                 }
                 .pickerStyle(.segmented)
+            } header: {
+                Text("Input")
+            } footer: {
+                Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
             }
             Section("Tone") {
                 Picker("Style", selection: Binding(

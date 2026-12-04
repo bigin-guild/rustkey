@@ -12,3 +12,5 @@ One line per defect: what it looks like, then the severity.
 - **A Telex escape read as an invalid syllable:** `xooong` renders the loanword `xoong`, but the raw-keys restore fires because `oo` is not in the rhyme table. High.
 - **An observer reads a `@Published` property inside its own sink:** `willSet` still holds the old value, so a menu-bar title or label shows the previous state; build from the emitted element. High.
 - **A test seeds global state through the same setter it tests:** the write and the read share a path, so removing the setter still passes; reset the state between the write and the read. Medium.
+- **A frontmost-app observer trusts the app's own window:** opening Settings reports the app's own bundle ID, so the mode switches away from the user's app; ignore `Bundle.main.bundleIdentifier` in the mode tracking. High.
+- **An event-tap shortcut consumes only the first press:** autorepeats fall through and leak the key into the app; consume every matching event and gate only the action on the repeat flag. High.

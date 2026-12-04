@@ -21,18 +21,21 @@ The app is ad-hoc signed, so a rebuild may require granting Accessibility again.
 
 ## Menu bar and Settings
 
-Rustkey shows `VI` or `EN` in the menu bar. Click it to switch the language,
-open Settings, or quit. Settings holds the language and the tone style (Old
-`hòa` / New `hoà`); both are remembered across launches. While Secure Input is
-on, the menu shows a lock and a hint that keys pass through untouched.
+Rustkey shows `VI` or `EN` for the frontmost app. Terminals, IDEs and Adobe
+apps start in English; choosing a language in the menu remembers it for that
+app, and Option+Z toggles the current app. The menu also holds Settings and
+Quit, and shows a lock with a hint while Secure Input is on.
+
+Settings holds the default language (for apps without a remembered mode) and
+the tone style (Old `hòa` / New `hoà`); both are remembered across launches.
 
 ## Privacy
 
 Rustkey never logs typed characters, never stores typed text, never uses the
 clipboard and never opens a network connection. Only the word currently being
-typed is held in RAM. The language and tone style are the only preferences
-stored (in `UserDefaults`). When Secure Input is enabled, every key passes through
-untouched and the word buffer is dropped.
+typed is held in RAM. The only preferences stored are the language per app (by
+bundle ID), the default language and the tone style. When Secure Input is
+enabled, every key passes through untouched and the word buffer is dropped.
 
 ## Layout
 

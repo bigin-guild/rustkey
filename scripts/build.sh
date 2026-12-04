@@ -21,6 +21,7 @@ swiftc -O \
   macos/Sources/Input/KeyProcessor.swift \
   macos/Sources/Input/TextInjector.swift \
   macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
   -o "$app/Contents/MacOS/Rustkey"

@@ -27,7 +27,7 @@ its own.
 
 - The Settings window is a SwiftUI `Form` with the grouped style, 20 pt padding
   and 380 pt wide (`SettingsLayout.windowWidth`). The controller sizes the window
-  to the form's fitting height (about 243 pt), with a 380×240 fallback.
+  to the form's fitting height, with a 380×240 fallback.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
 - The menu bar title is text (`VI` / `EN`), not a glyph, so it stays legible at
@@ -40,8 +40,14 @@ its own.
 - `NSMenu` items: a check mark on the active language, a disabled Secure Input
   lock item plus its hint, Settings, Quit. The Secure Input item is present only
   while `IsSecureEventInputEnabled()` is true.
-- SwiftUI `Picker` with the segmented style for language, and the radio-group
-  style for tone style.
+- SwiftUI `Picker` with the segmented style for the default language, and the
+  radio-group style for tone style.
+- The status item's title, its accessibility label and the menu check marks
+  follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
+  English; a language chosen for an app is remembered and wins from then on.
+- Settings' "Default language" is the fallback for apps without a remembered
+  mode; a one-line `Section` footer states that scope. The menu shows a disabled
+  "Option+Z switches the language" hint.
 - Every interactive control has a visible label; the status item carries an
   accessibility label naming the language.
 
