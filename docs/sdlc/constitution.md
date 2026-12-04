@@ -1,3 +1,4 @@
+<!-- sync v1.3.0 (2026-12-04): amended §IV to define the RAM budget as the app's physical footprint at idle, before Settings is first opened, measured by `make test-memory` (user-approved 2026-12-04). -->
 <!-- sync v1.2.0 (2026-12-04): amended §III bullet 2 to allow the learned-word set in RAM, which the same section already requires to be stored. -->
 <!-- sync v1.1.0 (2026-12-04): amended §IV to scope the 1 ms budget to the key-decision path and exclude bounded, synchronous per-app injection pacing (user-approved 2026-12-04). -->
 # Rustkey Constitution
@@ -28,7 +29,8 @@ Rationale: Telex/VNI correctness is hundreds of small cases (trương, thủy, d
 Rationale: an input method sees every keystroke; users choose an open-source one for exactly this reason, so a single unexpected data flow breaks the product's promise.
 
 ### IV. Performance budgets are testable
-- Every change touching key handling MUST keep the measured key-decision cost (key capture, engine, FFI result) under 1 ms and process RAM under 10 MB.
+- Every change touching key handling MUST keep the measured key-decision cost (key capture, engine, FFI result) under 1 ms.
+- The app's physical footprint at idle (3 seconds after launch, before Settings is first opened) MUST stay under 10 MB, as `make test-memory` measures it. A change to the shell's launch or key path MUST run it. Opening Settings loads SwiftUI and is outside this budget.
 - Deliberate injection pacing that an app requires (for example Terminal or Adobe) is excluded from that budget: it MUST stay synchronous with the key so events stay ordered, and MUST be bounded so one key's pacing stays far below the event-tap timeout.
 - A change touching the hot path MUST include a measurement (a benchmark or a timed test) showing the budget still holds.
 
@@ -63,4 +65,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.3.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04

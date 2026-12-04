@@ -35,9 +35,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         tap = manager
 
-        let settings = SettingsWindowController(state: state)
+        menuBar = MenuBar(state: state, openSettings: { [weak self] in self?.presentSettings(state: state) })
+    }
+
+    // Built on first use: SwiftUI's runtime costs about 10 MB once a hosting
+    // view exists, and most sessions never open Settings.
+    private func presentSettings(state: AppState) {
+        let settings = self.settings ?? SettingsWindowController(state: state)
         self.settings = settings
-        menuBar = MenuBar(state: state, openSettings: { settings.present() })
+        settings.present()
     }
 
     // Launched from Finder there is no terminal, so the reason must be shown;

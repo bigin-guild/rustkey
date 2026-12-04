@@ -126,6 +126,10 @@ cannot freeze the tap. Every event is posted to the app that was frontmost when 
 key arrived, and marked so the tap never reprocesses it. `make test-shell` checks
 the bundle-ID mapping and the decision-path budget.
 
+At idle Rustkey stays under 10 MB of memory: the Settings window, whose SwiftUI
+costs about 10 MB, is built only when you first open it. `make test-memory`
+launches the built app and checks its footprint; quit the running Rustkey first.
+
 ## Editing
 
 `w` marks the word's vowel group wherever you type it: `oiw` gives `ơi`,
