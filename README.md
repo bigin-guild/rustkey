@@ -106,6 +106,11 @@ the bundle-ID mapping and the decision-path budget.
 
 ## Editing
 
+`w` marks the word's vowel group wherever you type it: `oiw` gives `ơi`,
+`nguoiwf` gives `người` and `truongw` gives `trương`. `uo` becomes `ươ` once a
+letter follows it (`dduowcj` → `được`), while `huow` and `thuowr` keep `huơ`
+and `thuở`.
+
 Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `đ`)
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.

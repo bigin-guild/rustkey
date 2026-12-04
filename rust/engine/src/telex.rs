@@ -80,6 +80,7 @@ impl Word {
             'd' => self.press_doubling('d', Modifier::Stroke, upper, raw_index),
             _ => self.letters.push(Letter::plain(lower, upper, raw_index)),
         }
+        self.complete_uo();
     }
 
     fn press_tone(&mut self, key: char, upper: bool, raw_index: usize) {
@@ -115,26 +116,76 @@ impl Word {
     }
 
     fn press_w(&mut self, upper: bool, raw_index: usize) {
-        let Some(index) = self.letters.len().checked_sub(1) else {
+        if let Some(last) = self.letters.last_mut()
+            && matches!(
+                (last.base, last.modifier),
+                ('a', Modifier::Breve) | ('o' | 'u', Modifier::Horn)
+            )
+        {
+            last.modifier = Modifier::None;
+            self.cancel_keys.push(raw_index);
+            self.letters.push(Letter::plain('w', upper, raw_index));
+            return;
+        }
+        let Some(targets) = self.w_targets() else {
             self.letters.push(Letter::plain('w', upper, raw_index));
             return;
         };
-        let last = &mut self.letters[index];
-        match (last.base, last.modifier) {
-            ('a', Modifier::None) => {
-                last.modifier = Modifier::Breve;
-                last.keys.push(raw_index);
+        for &(index, modifier) in &targets {
+            self.letters[index].modifier = modifier;
+        }
+        self.letters[targets[0].0].keys.push(raw_index);
+    }
+
+    // The letters `w` marks: it reaches back over a trailing glide or final
+    // consonant to the word's vowel group (`oiw` → ơi, `truongw` → trương).
+    // A group with no Telex reading for `w` gets none, and the `w` is a letter.
+    fn w_targets(&self) -> Option<Vec<(usize, Modifier)>> {
+        let last_vowel = self.letters.iter().rposition(Letter::is_vowel)?;
+        let mut start = last_vowel;
+        while start > 0 && self.letters[start - 1].is_vowel() {
+            start -= 1;
+        }
+        // In `qu` and `gi` the u and i belong to the initial, not the vowel group.
+        if start == 1
+            && last_vowel > 1
+            && matches!((self.letters[0].base, self.letters[1].base), ('q', 'u') | ('g', 'i'))
+        {
+            start = 2;
+        }
+        let group: String = self.letters[start..=last_vowel]
+            .iter()
+            .map(Letter::marked)
+            .collect();
+        let open = last_vowel + 1 == self.letters.len();
+        let horn = Modifier::Horn;
+        Some(match group.as_str() {
+            "a" => vec![(start, Modifier::Breve)],
+            "o" | "u" | "oi" | "ui" | "uu" => vec![(start, horn)],
+            "ua" if open => vec![(start, horn)],
+            "oa" => vec![(start + 1, Modifier::Breve)],
+            // An open `uơ` is a word of its own (huơ, thuở); anything after
+            // it makes the pair ươ.
+            "uo" if open => vec![(start + 1, horn)],
+            "uo" | "uoi" | "uou" => vec![(start, horn), (start + 1, horn)],
+            "ưo" | "ưoi" | "ưou" => vec![(start + 1, horn)],
+            _ => return None,
+        })
+    }
+
+    // `uơ` followed by another letter is always `ươ` (đươc → được, ngươi).
+    fn complete_uo(&mut self) {
+        let skip_qu = self.letters.first().is_some_and(|first| first.base == 'q');
+        for index in 0..self.letters.len().saturating_sub(2) {
+            if index == 1 && skip_qu {
+                continue;
             }
-            ('o' | 'u', Modifier::None) => {
-                last.modifier = Modifier::Horn;
-                last.keys.push(raw_index);
+            let (u, o) = (&self.letters[index], &self.letters[index + 1]);
+            if (u.base, u.modifier, o.base, o.modifier)
+                == ('u', Modifier::None, 'o', Modifier::Horn)
+            {
+                self.letters[index].modifier = Modifier::Horn;
             }
-            ('a', Modifier::Breve) | ('o' | 'u', Modifier::Horn) => {
-                last.modifier = Modifier::None;
-                self.cancel_keys.push(raw_index);
-                self.letters.push(Letter::plain('w', upper, raw_index));
-            }
-            _ => self.letters.push(Letter::plain('w', upper, raw_index)),
         }
     }
 
