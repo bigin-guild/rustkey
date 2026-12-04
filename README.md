@@ -45,6 +45,13 @@ its rendering, and your own Space or Enter still reaches the app. The list is
 An English word that both looks like valid Vietnamese and is not on the list
 still needs Escape.
 
+## Abbreviations
+
+A shortcut from the built-in list expands when the word ends: `vn` becomes
+`Việt Nam`, `ny` becomes `người yêu`, `mn` becomes `mọi người`. The list is
+`rust/engine/data/abbreviations.tsv`. Words that are not shortcuts are left
+alone, and an exact shortcut wins over auto-restore.
+
 ## Injection strategies
 
 The frontmost app's bundle ID decides how the replacement is injected:

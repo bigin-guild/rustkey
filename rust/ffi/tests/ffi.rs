@@ -323,3 +323,18 @@ fn auto_restore_keeps_the_terminator() {
     assert!(space.pass);
     assert_eq!(screen.text, "việt ");
 }
+
+#[test]
+fn abbreviation_expands_at_word_end() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(V, 'v'), (N, 'n')]);
+    assert_eq!(screen.text, "vn");
+    let space = screen.press(SPACE, Some(' '));
+    assert!(space.replace);
+    assert!(space.pass);
+    assert_eq!(space.backspaces, 2);
+    assert_eq!(space.text.as_deref(), Some("Việt Nam"));
+    assert_eq!(screen.text, "Việt Nam ");
+}

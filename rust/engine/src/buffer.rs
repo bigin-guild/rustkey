@@ -1,3 +1,4 @@
+use crate::abbreviations;
 use crate::auto_restore;
 use crate::telex;
 use crate::{Key, ToneStyle};
@@ -57,14 +58,17 @@ impl Engine {
         self.rendered.clone()
     }
 
-    /// Ends the word: the typed keys when they should replace the rendering, or
-    /// `None` when the rendering stands.
+    /// Ends the word: the text to type instead of the rendering (a shortcut
+    /// expansion or the raw English keys), or `None` when the rendering stands.
     pub fn end_word(&mut self) -> Option<String> {
-        let restore = if self.raw.is_empty() {
+        let replacement = if self.raw.is_empty() {
             None
         } else {
             let raw: String = self.raw.iter().collect();
-            if raw != self.rendered && auto_restore::should_restore(&raw, self.word.letters()) {
+            if let Some(expansion) = abbreviations::expand(&raw) {
+                Some(expansion.to_string())
+            } else if raw != self.rendered && auto_restore::should_restore(&raw, self.word.letters())
+            {
                 Some(raw)
             } else {
                 None
@@ -73,7 +77,7 @@ impl Engine {
         self.word = telex::Word::new();
         self.raw.clear();
         self.rendered.clear();
-        restore
+        replacement
     }
 
     /// The word as it should currently be displayed.

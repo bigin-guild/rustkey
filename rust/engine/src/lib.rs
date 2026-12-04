@@ -1,6 +1,7 @@
 //! Rustkey engine: Vietnamese input transforms. Pure `std`, no OS
 //! dependencies, so it builds and tests without macOS.
 
+mod abbreviations;
 mod auto_restore;
 mod buffer;
 mod telex;
