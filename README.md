@@ -4,6 +4,18 @@ Vietnamese input for macOS: a pure-Rust Telex engine and a Swift shell that taps
 keys and injects the transformed word, so there is no underlined composition and
 no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other apps.
 
+## Install
+
+With Homebrew, on macOS 13 or newer:
+
+```sh
+brew install --cask bigin-io/tap/rustkey
+```
+
+`brew upgrade --cask rustkey` updates it. The app is notarized; open it once
+and grant Accessibility access (below). Releases with the DMG are on
+[GitHub](https://github.com/bigin-io/rustkey/releases).
+
 ## Build and run
 
 Requires macOS with the Command Line Tools and Rust, with both Mac targets
@@ -40,6 +52,8 @@ make notarize
 ```
 
 `make dmg` builds the app, refuses to continue unless it carries a Developer ID signature with the hardened runtime, and writes a signed `Rustkey.dmg`. `make notarize` submits that image, waits for the result and staples the ticket. Set `RUSTKEY_NOTARY_PROFILE` if the profile has another name. The password is never written to the repository or a command line.
+
+`make release` does both for the version in `macos/Info.plist`. Before building, it stops if any of these hold: the version isn't `<major>.<minor>.<patch>`, the working tree is dirty, the commit isn't pushed, `gh` isn't logged in, or the version's release or tag already exists. It then publishes the GitHub Release `v<version>` with the DMG and writes the Homebrew cask to `build/rustkey.rb`, which goes to the `bigin-io/homebrew-tap` repository (`knowledge/runbooks/release.md`).
 
 ## Menu bar and Settings
 
