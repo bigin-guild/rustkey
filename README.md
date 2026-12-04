@@ -82,7 +82,12 @@ writes: `cert` shows `cẻt` while you type it and becomes `cert` at Space. Doub
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, while `error` and
-`passport` stay); three in a row end as two (`passs` → `pass`). A Vietnamese word keeps
+`passport` stay); three in a row end as two (`passs` → `pass`). Otherwise the
+typed keys stay when they are one of 97,592 English words (`berry`, `gossip`),
+the word without the undo keys when it is (`toolbarr` → `toolbar`), and what
+the screen shows when neither is (`befforr` → `befor`). A rare word outside that
+list with a real double `s`, `f`, `r`, `x` or `j` loses a letter; Escape
+restores it. A Vietnamese word keeps
 its rendering, and your own Space or Enter still reaches the app. The list is
 `rust/engine/data/english_words.txt`, compiled into the engine.
 

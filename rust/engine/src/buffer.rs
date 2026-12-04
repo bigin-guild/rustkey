@@ -14,6 +14,7 @@ pub struct Engine {
 impl Engine {
     /// Starts a word-less engine using `style` for tone placement.
     pub fn new(style: ToneStyle) -> Self {
+        auto_restore::load_dictionary();
         Self {
             word: telex::Word::new(),
             raw: Vec::new(),
@@ -71,9 +72,12 @@ impl Engine {
                 (raw != self.rendered).then_some(raw)
             } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
                 // A real double letter (`mass`) and an undo (`worrk`) are the
-                // same keys, so the typed keys stand, unless only the spelling
-                // without the undo keys is a common English word. The middle
-                // key of a run of three always goes (`passs` → `pass`).
+                // same keys: the spelling without the undo keys wins when only
+                // it is a common English word, then the typed keys when they
+                // are an English word, then the spelling without the undo keys
+                // (`toolbarr` → `toolbar`), and the screen text otherwise
+                // (`befforr` → `befor`). The middle key of a run of three always goes
+                // (`passs` → `pass`).
                 let cancel = self.word.cancel_keys();
                 let typed: String = self
                     .raw
@@ -104,8 +108,14 @@ impl Engine {
                     && !auto_restore::is_common_english(&typed)
                 {
                     undone
-                } else {
+                } else if undone == typed || auto_restore::is_dictionary_english(&typed) {
                     typed
+                } else if auto_restore::is_dictionary_english(&undone) {
+                    undone
+                } else {
+                    // Neither spelling is English: the cancel keys were Telex
+                    // commands, so the word stays as the screen shows it.
+                    self.rendered.clone()
                 };
                 (chosen != self.rendered).then_some(chosen)
             } else {

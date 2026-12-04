@@ -49,6 +49,11 @@ fn ac_001_an_undo_ends_as_the_english_word() {
 }
 
 #[test]
+fn ac_001_a_cancelled_tone_keeps_the_screen() {
+    check("SCREEN");
+}
+
+#[test]
 fn real_double_letters_are_kept() {
     check("KEEP");
 }

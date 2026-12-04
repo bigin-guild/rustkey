@@ -34,6 +34,7 @@ SOFTWARE.
 
 `rust/engine/tests/corpus/english_common_words.tsv` is taken from https://github.com/khaphanspace/gonhanh.org, `core/tests/data/english_100k.txt`.
 `rust/engine/data/english_common_10k.txt` is the first 10,000 lines of the same file, letters-only entries kept.
+`rust/engine/data/english_100k.txt` is the whole file, letters-only entries kept, sorted.
 
 ```text
 BSD 3-Clause License

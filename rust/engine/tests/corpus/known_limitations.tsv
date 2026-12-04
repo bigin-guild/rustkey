@@ -1,7 +1,6 @@
 # keys	renders	why
 sees	sế	English word that forms a valid Vietnamese syllable and is not on the auto-restore list; Escape restores it (prd.md §6.3)
 msa	msa	Tone key typed before any vowel, intended "má" (prd.md §5.2); needs syllable validation, deferred
-cerrt	cerrt	Same as carr; plain cert restores through the stop-final rule
 theme	thêm	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 congo	công	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 laura	lẩu	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it

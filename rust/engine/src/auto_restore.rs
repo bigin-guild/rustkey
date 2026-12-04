@@ -2,6 +2,8 @@
 //! rendering: an English word from the embedded list, or a rendering that is
 //! not a valid Vietnamese syllable (prd.md § 6.1).
 
+use std::sync::OnceLock;
+
 use crate::telex::Letter;
 use crate::tone::Tone;
 
@@ -11,6 +13,25 @@ const ENGLISH_WORDS: &str = include_str!("../data/english_words.txt");
 // 3-Clause; ATTRIBUTION.md). Only read to tell a Telex undo from a real
 // double letter, so it never decides a word that has no undo key.
 const COMMON_ENGLISH: &str = include_str!("../data/english_common_10k.txt");
+
+// The letters-only words of Gõ Nhanh's english_100k.txt, sorted (BSD 3-Clause;
+// ATTRIBUTION.md). Only read to keep a real double letter (`berry`) after a
+// cancelled tone key, so it never decides a word that has no undo key.
+const DICTIONARY_ENGLISH: &str = include_str!("../data/english_100k.txt");
+static DICTIONARY: OnceLock<Vec<&'static str>> = OnceLock::new();
+
+fn dictionary() -> &'static [&'static str] {
+    DICTIONARY.get_or_init(|| DICTIONARY_ENGLISH.lines().collect())
+}
+
+/// Splits the dictionary up front, so no key pays for it.
+pub(crate) fn load_dictionary() {
+    dictionary();
+}
+
+pub(crate) fn is_dictionary_english(word: &str) -> bool {
+    dictionary().binary_search(&word.to_lowercase().as_str()).is_ok()
+}
 
 const INITIALS: &[&str] = &[
     "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh",
