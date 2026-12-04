@@ -52,3 +52,36 @@
 ## Review
 
 No review ran: no trigger fired.
+
+## Intel Mac check (AC-003)
+
+The check ran on 2026-12-04, following `build/intel-handoff/HANDOFF.md`, against `741bb56`. The fixes it led to merged in PR #1 (https://github.com/bigin-io/rustkey/pull/1), `9e646e9`–`11c9ef6`.
+
+```
+Intel Mac model / macOS:            MacBookPro16,4 (i9-9980HK) / macOS 26.7.3
+uname -m / rustc --version:         x86_64 / rustc 1.97.1
+engine cargo test:                  ok (failed on 741bb56: undo_english_corpus ac_002 at 1.41 ms per word end; fixed in 7ae6754)
+ffi cargo test:                     ok
+clippy (engine, ffi):               clean (failed on 741bb56: manual_option_zip, new in Rust 1.97; fixed in 9e646e9)
+performance tests (engine, ffi):    ok
+make test-shell:                    ok, all 11 suites (failed on 741bb56: ambiguous signing identity; fixed in 29f98f6)
+lipo -info:                         x86_64 arm64
+Permission alert (which in front?): Rustkey's alert was in front of macOS's prompt; 504fa6e removes Rustkey's alert
+Typing rows that failed (#, got):   none (26 skipped: Globe, by the owner's choice)
+Lag noticed (app, words):           no
+```
+
+How the hand checks ran: keys were posted at `kCGHIDEventTap` from a process with Accessibility permission, so Rustkey's tap sees them as it sees a key press (`knowledge/gotchas/testing-the-event-tap.md`). Each result was read back from the app.
+
+- **Rows 1–24 (TextEdit):** all pass, including the in-between states `cẻt` and `đi` before Space.
+- **Row 25 (Option+Z):** English leaves `hoaf` raw; Vietnamese again gives `hòa`; the menu bar label follows.
+- **Row 27 (Terminal):** Vietnamese worked, but Terminal started in Vietnamese because this Mac had already remembered Vietnamese for Terminal. A remembered choice wins over the English default, so this is expected.
+- **Row 28 (password field):** with a hidden-answer dialog focused, Secure Input was on and the keys came through raw.
+- **Lag:** one long Vietnamese and English sentence, typed at several speeds:
+  - TextEdit and Chrome's address bar: the same output at 40 and 12 ms per key.
+  - Terminal: 18 of 18 runs correct from 60 down to 15 ms per key. One run at 12 ms per key (about 80 keys a second, beyond human speed) garbled `trường đại` into `trườn dđại`.
+  - VS Code (switched to Vietnamese): correct at 60, 40, 25 and 15 ms per key.
+- **Not checked:** the first launch after `504fa6e`, from a reset permission.
+- **Memory:** Rustkey's physical footprint was 22 MB, and the constitution §IV budget is under 10 MB. Not investigated yet.
+
+**Verdict:** AC-003 met. The universal app opens and runs its `x86_64` half on Intel, passes the automated checks and the hand checks, and shows no lag at human typing speeds.
