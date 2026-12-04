@@ -40,6 +40,7 @@ struct TapWatchdogTests {
         failures += disabledTickFailures()
         failures += untrustedTickFailures()
         failures += trustRestoredFailures()
+        failures += startFailures()
         failures += sessionResignFailures()
         failures += sessionReturnFailures()
         if failures > 0 {
@@ -127,6 +128,35 @@ struct TapWatchdogTests {
         watchdog.tick()
         failures += expect(fake.tearDownCalls == 1, "a tick after resign touched the tap")
         failures += expect(fake.rebuildCalls == 0, "a tick after resign rebuilt the tap")
+        return failures
+    }
+
+    static func startFailures() -> Int {
+        var failures = 0
+        var installs = 0
+        let waiting = TapWatchdog.startOutcome(trusted: false) {
+            installs += 1
+            return true
+        }
+        failures += expect(waiting == .waitingForPermission, "an untrusted start did not wait: \(waiting)")
+        failures += expect(installs == 0, "an untrusted start installed a tap")
+
+        let running = TapWatchdog.startOutcome(trusted: true) { true }
+        failures += expect(running == .running, "a trusted start did not run: \(running)")
+        let refused = TapWatchdog.startOutcome(trusted: true) { false }
+        failures += expect(refused == .failed, "a refused tap did not fail: \(refused)")
+
+        let fake = FakeTap()
+        fake.trusted = false
+        fake.present = false
+        let watchdog = fake.makeWatchdog()
+        watchdog.tick()
+        failures += expect(fake.rebuildCalls == 0, "a tick without the permission installed a tap")
+        fake.trusted = true
+        watchdog.tick()
+        failures += expect(fake.rebuildCalls == 1, "granting the permission did not install the tap once")
+        watchdog.tick()
+        failures += expect(fake.rebuildCalls == 1, "a later tick installed the tap again")
         return failures
     }
 

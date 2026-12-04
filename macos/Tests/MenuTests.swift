@@ -156,12 +156,35 @@ struct MenuTests {
             failures += 1
         }
         if !missing.message.contains("Privacy & Security → Accessibility")
-            || !missing.message.contains("open Rustkey again") {
+            || !missing.message.contains("Typing starts")
+            || missing.message.contains("open Rustkey again") {
             print("FAIL missing-permission message: \(missing.message)")
             failures += 1
         }
         if missing.settingsURL.absoluteString != pane {
             print("FAIL missing-permission URL: \(missing.settingsURL)")
+            failures += 1
+        }
+
+        if PermissionNotice.forTrust(false) != missing {
+            print("FAIL an untrusted menu shows no notice")
+            failures += 1
+        }
+        if PermissionNotice.forTrust(true) != nil {
+            print("FAIL a trusted menu shows a notice")
+            failures += 1
+        }
+        if PermissionNotice.openSettingsTitle != "Open Accessibility Settings…" {
+            print("FAIL open-settings title: \(PermissionNotice.openSettingsTitle)")
+            failures += 1
+        }
+        // NSMenu items never wrap: a long line widens the whole menu.
+        let hints = PermissionNotice.menuHints
+        if hints.count != 2
+            || !hints[0].contains("Privacy & Security → Accessibility")
+            || !hints[1].contains("Typing starts")
+            || hints.contains(where: { $0.count > 60 }) {
+            print("FAIL menu hints: \(hints)")
             failures += 1
         }
 

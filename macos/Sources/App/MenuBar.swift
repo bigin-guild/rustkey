@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import Carbon
 import Combine
 
@@ -39,6 +40,25 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+
+        if let notice = PermissionNotice.forTrust(AXIsProcessTrusted()) {
+            let title = NSMenuItem(title: notice.title, action: nil, keyEquivalent: "")
+            title.isEnabled = false
+            menu.addItem(title)
+            for line in PermissionNotice.menuHints {
+                let hint = NSMenuItem(title: line, action: nil, keyEquivalent: "")
+                hint.isEnabled = false
+                menu.addItem(hint)
+            }
+            let open = NSMenuItem(
+                title: PermissionNotice.openSettingsTitle,
+                action: #selector(openAccessibilitySettings),
+                keyEquivalent: ""
+            )
+            open.target = self
+            menu.addItem(open)
+            menu.addItem(.separator())
+        }
 
         let vietnamese = NSMenuItem(
             title: "Vietnamese (VI)",
@@ -96,6 +116,10 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func useEnglish() {
         state.setMode(.english)
+    }
+
+    @objc private func openAccessibilitySettings() {
+        NSWorkspace.shared.open(PermissionNotice.accessibilityMissing.settingsURL)
     }
 
     @objc private func openSettingsAction() {

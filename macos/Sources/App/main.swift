@@ -14,11 +14,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settings: SettingsWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // The prompt adds Rustkey to the Accessibility list. Without the
+        // permission the app waits in the menu bar; the tap's watchdog starts
+        // typing once it is on, so no alert of ours competes with the system's.
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
-        guard AXIsProcessTrustedWithOptions(options as CFDictionary) else {
-            fail(with: .accessibilityMissing)
-            return
-        }
+        _ = AXIsProcessTrustedWithOptions(options as CFDictionary)
 
         let manager = EventTapManager()
         // The engine exists before the persisted mode and tone style are applied.

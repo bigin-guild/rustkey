@@ -54,7 +54,7 @@ final class EventTapManager {
             }
         )
         self.watchdog = watchdog
-        guard installTap() else {
+        guard TapWatchdog.startOutcome(trusted: AXIsProcessTrusted(), install: installTap) != .failed else {
             return false
         }
         watchdog.start()

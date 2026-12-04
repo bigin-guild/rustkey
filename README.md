@@ -20,8 +20,9 @@ with macOS 13 or newer; it stops with the `rustup` command to run if a target is
 missing.
 
 macOS asks for Accessibility permission; grant it in System Settings → Privacy &
-Security → Accessibility, then relaunch the app. Until it is granted, Rustkey
-shows an alert with a button that opens that pane, and quits. Type `vieejt` in TextEdit and it
+Security → Accessibility. Until it is granted, Rustkey waits in the menu bar: its
+menu says what is missing and opens that pane, and typing starts within a second
+of the permission being turned on, without a relaunch. Type `vieejt` in TextEdit and it
 reads `việt`.
 
 Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission. It skips revoked certificates and signs by the certificate's SHA-1, so two certificates with the same name don't clash; `RUSTKEY_SIGN_IDENTITY` (a name or a SHA-1) overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.
