@@ -1,0 +1,27 @@
+# ac	keys	expected
+AC-001	worrk	work
+AC-001	carr	car
+AC-001	jusst	just
+AC-001	starrt	start
+AC-001	firrst	first
+AC-001	lasst	last
+AC-001	mixx	mix
+AC-001	Worrk	Work
+KEEP	error	error
+KEEP	pass	pass
+KEEP	passport	passport
+KEEP	classroom	classroom
+KEEP	address	address
+KEEP	mass	mass
+KEEP	different	different
+KEEP	necessary	necessary
+KEEP	success	success
+KEEP	offline	offline
+KEEP	passs	pass
+KEEP	cerrt	cerrt
+KEEP	hocj	học
+KEEP	vieets	viết
+KEEP	absences	absences
+KEEP	adjusts	adjusts
+KEEP	acoustics	acoustics
+KEEP	dessert	desert

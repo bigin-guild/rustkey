@@ -1,7 +1,6 @@
 # keys	renders	why
 sees	sế	English word that forms a valid Vietnamese syllable and is not on the auto-restore list; Escape restores it (prd.md §6.3)
 msa	msa	Tone key typed before any vowel, intended "má" (prd.md §5.2); needs syllable validation, deferred
-carr	carr	A Telex undo of a tone in a restored word stays as typed: a real double letter (mass, different) is the same key sequence; Escape gives car and learns it
 cerrt	cerrt	Same as carr; plain cert restores through the stop-final rule
 theme	thêm	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 congo	công	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
@@ -10,3 +9,4 @@ maya	mây	English word whose repeated vowel reaches back to a real Vietnamese wo
 mama	mâm	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 honor	hổn	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 motors	mốt	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
+dessert	desert	A doubled tone key undone at word end when only the spelling without it is a common English word; 78 of Gõ Nhanh's 100k (canvass, basses), none in the top 10,000; Escape restores and learns it

@@ -70,9 +70,10 @@ impl Engine {
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
             } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
-                // A real double letter (`mass`) and an undo (`carr`) are the
-                // same keys, so the typed keys stand; only the middle key of
-                // a run of three goes (`passs` → `pass`).
+                // A real double letter (`mass`) and an undo (`worrk`) are the
+                // same keys, so the typed keys stand, unless only the spelling
+                // without the undo keys is a common English word. The middle
+                // key of a run of three always goes (`passs` → `pass`).
                 let cancel = self.word.cancel_keys();
                 let typed: String = self
                     .raw
@@ -86,7 +87,27 @@ impl Engine {
                     })
                     .map(|(_, &ch)| ch)
                     .collect();
-                (typed != self.rendered).then_some(typed)
+                let undone: String = self
+                    .raw
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, &ch)| {
+                        let doubled = index > 0 && self.raw[index - 1].eq_ignore_ascii_case(&ch);
+                        !(cancel.contains(&index)
+                            && doubled
+                            && matches!(ch.to_ascii_lowercase(), 's' | 'f' | 'r' | 'x' | 'j'))
+                    })
+                    .map(|(_, &ch)| ch)
+                    .collect();
+                let chosen = if undone != typed
+                    && auto_restore::is_common_english(&undone)
+                    && !auto_restore::is_common_english(&typed)
+                {
+                    undone
+                } else {
+                    typed
+                };
+                (chosen != self.rendered).then_some(chosen)
             } else {
                 None
             }

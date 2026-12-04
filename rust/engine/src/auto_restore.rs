@@ -7,6 +7,11 @@ use crate::tone::Tone;
 
 const ENGLISH_WORDS: &str = include_str!("../data/english_words.txt");
 
+// The 10,000 most frequent English words (Gõ Nhanh's english_100k.txt, BSD
+// 3-Clause; ATTRIBUTION.md). Only read to tell a Telex undo from a real
+// double letter, so it never decides a word that has no undo key.
+const COMMON_ENGLISH: &str = include_str!("../data/english_common_10k.txt");
+
 const INITIALS: &[&str] = &[
     "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh",
     "nh", "p", "ph", "q", "qu", "r", "s", "t", "th", "tr", "v", "x",
@@ -25,6 +30,11 @@ pub(crate) fn is_english(raw: &str) -> bool {
     ENGLISH_WORDS
         .lines()
         .any(|word| word.eq_ignore_ascii_case(raw))
+}
+
+pub(crate) fn is_common_english(word: &str) -> bool {
+    let lower = word.to_lowercase();
+    COMMON_ENGLISH.lines().any(|common| common == lower)
 }
 
 /// A syllable ending in a stop (`c`, `ch`, `p`, `t`) takes only sắc or nặng.
