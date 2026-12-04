@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">RustKey app icon</title>
+  <desc id="desc">The RK monogram in black on a white rounded-square tile.</desc>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#FFFFFF"/>
+  <g fill="#000000" fill-rule="evenodd" transform="translate(202 327.9375) scale(1.2109375)">
+    <path d="M35 0H225C270 0 307 31 307 74C307 111 282 144 240 164L350 294Q353 301 345 301H263C253 301 245 296 238 287L169 205C158 190 149 181 136 181C123 181 113 187 104 200L35 293C30 300 26 301 18 301H9C1 301-2 296 1 286L30 188C41 153 67 119 105 118H212C230 118 242 106 242 90C242 74 230 63 212 63H94C63 63 37 44 26 14Q22 0 35 0Z"/>
+    <path d="M405 0H496Q501 0 497 6L391 127C379 141 379 150 390 164L505 294Q510 301 502 301H414C404 301 400 298 393 290L292 166C282 153 282 143 293 130L397 9C400 5 402 2 405 0Z"/>
+  </g>
+</svg>

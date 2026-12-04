@@ -6,8 +6,9 @@ cargo build --release --manifest-path rust/ffi/Cargo.toml
 
 app="Rustkey.app"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
+cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
