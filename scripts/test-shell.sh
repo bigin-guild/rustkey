@@ -9,7 +9,8 @@ updates="$(mktemp "${TMPDIR:-/tmp}/rustkey-update-tests.XXXXXX")"
 modes="$(mktemp "${TMPDIR:-/tmp}/rustkey-app-mode-tests.XXXXXX")"
 learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
 watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog"' EXIT
+single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -70,6 +71,11 @@ swiftc -O \
 "$learned"
 
 sh ./scripts/test-login-item.sh
+
+swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o "$single"
+"$single"
+swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceOrderTests.swift -o "$single"
+"$single"
 
 sh ./scripts/test-globe.sh
 

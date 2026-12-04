@@ -14,6 +14,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settings: SettingsPresenter?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let current = NSRunningApplication.current
+        let me = SingleInstance.Copy(pid: current.processIdentifier, launched: current.launchDate, terminated: false)
+        let running = NSWorkspace.shared.runningApplications
+            .filter {
+                SingleInstance.yields(me, to: .init(pid: $0.processIdentifier, launched: $0.launchDate, terminated: $0.isTerminated))
+            }
+            .map { ($0.bundleIdentifier, $0.processIdentifier) }
+        if SingleInstance.other(
+            bundleID: Bundle.main.bundleIdentifier,
+            ownPID: ProcessInfo.processInfo.processIdentifier,
+            running: running
+        ) != nil {
+            DistributedNotificationCenter.default().postNotificationName(
+                SingleInstance.showSettings, object: nil, userInfo: nil, deliverImmediately: true
+            )
+            NSApp.terminate(nil)
+            return
+        }
+
         // The prompt adds Rustkey to the Accessibility list. Without the
         // permission the app waits in the menu bar; the tap's watchdog starts
         // typing once it is on, so no alert of ours competes with the system's.
@@ -38,6 +57,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let settings = SettingsPresenter(state: state)
         self.settings = settings
         menuBar = MenuBar(state: state, openSettings: { settings.present() })
+        DistributedNotificationCenter.default().addObserver(
+            forName: SingleInstance.showSettings, object: nil, queue: .main
+        ) { _ in settings.present() }
+    }
+
+    // A menu-bar app has no window: opening it again shows Settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        settings?.present()
+        return false
     }
 
     // Launched from Finder there is no terminal, so the reason must be shown;
