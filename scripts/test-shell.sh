@@ -10,7 +10,8 @@ modes="$(mktemp "${TMPDIR:-/tmp}/rustkey-app-mode-tests.XXXXXX")"
 learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
 watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
 single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single"' EXIT
+layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -71,6 +72,11 @@ swiftc -O \
 "$learned"
 
 sh ./scripts/test-login-item.sh
+
+swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
+"$layout"
+swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
+"$layout"
 
 swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o "$single"
 "$single"

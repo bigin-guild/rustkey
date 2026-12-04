@@ -1,10 +1,43 @@
-//! macOS virtual keycodes (US layout) to the keys the engine understands.
+//! macOS virtual keycodes and layout characters to the keys the engine understands.
 
 use rustkey_engine::Key;
 
+/// What a captured key means for the word.
+pub(crate) enum Input {
+    Key(Key),
+    /// A digit or punctuation mark: it ends the word the way Space does.
+    EndsWord,
+    /// Anything else: the word ends and the key passes untouched.
+    Other,
+}
+
+/// The input for a keycode on the US layout.
+pub(crate) fn input_for(keycode: u16) -> Input {
+    match key_for(keycode) {
+        Some(key) => Input::Key(key),
+        None if ends_word(keycode) => Input::EndsWord,
+        None => Input::Other,
+    }
+}
+
+/// The input for the character the active layout prints on `keycode`, so
+/// AZERTY or Dvorak letters reach the engine as typed. Space, Return,
+/// Backspace, Escape and the keypad are the same keys on every layout; 0 (no
+/// layout data) reads the keycode as US.
+pub(crate) fn input_for_char(keycode: u16, ch: u32) -> Input {
+    if ch == 0 || matches!(keycode, 36 | 49 | 51 | 53 | 65..=92) {
+        return input_for(keycode);
+    }
+    match char::from_u32(ch) {
+        Some(c) if c.is_ascii_alphabetic() => Input::Key(Key::Char(c.to_ascii_lowercase())),
+        Some(c) if c.is_ascii_digit() || c.is_ascii_punctuation() => Input::EndsWord,
+        _ => Input::Other,
+    }
+}
+
 /// The engine key for a captured keycode; `None` means the shell forwards the
 /// event and the current word ends.
-pub(crate) fn key_for(keycode: u16) -> Option<Key> {
+fn key_for(keycode: u16) -> Option<Key> {
     Some(match keycode {
         0 => Key::Char('a'),
         1 => Key::Char('s'),
@@ -42,7 +75,7 @@ pub(crate) fn key_for(keycode: u16) -> Option<Key> {
 
 /// Digit and punctuation keys: they type a character that cannot be part of a
 /// word, so they end it the way Space does (prd.md § 5.2, § 6.1).
-pub(crate) fn ends_word(keycode: u16) -> bool {
+fn ends_word(keycode: u16) -> bool {
     matches!(
         keycode,
         18..=23 | 25 | 26 | 28 | 29 | 24 | 27 | 30 | 33 | 39 | 41 | 42 | 43 | 44 | 47 | 50

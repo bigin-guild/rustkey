@@ -32,6 +32,7 @@ for triple in $triples; do
     macos/Sources/App/UpdateCheck.swift \
     macos/Sources/Input/EventTapManager.swift \
     macos/Sources/Input/InjectionStrategy.swift \
+    macos/Sources/Input/KeyLayout.swift \
     macos/Sources/Input/KeyProcessor.swift \
     macos/Sources/Input/TapWatchdog.swift \
     macos/Sources/Input/TextInjector.swift \
