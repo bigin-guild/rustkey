@@ -199,6 +199,10 @@ final class SettingsWindowController: NSWindowController {
         fatalError("SettingsWindowController is never loaded from a nib")
     }
 
+    var selectedTab: SettingsTab {
+        SettingsTab.allCases[safe: tabs.selectedTabViewItemIndex] ?? .general
+    }
+
     func select(_ tab: SettingsTab) {
         tabs.selectedTabViewItemIndex = SettingsTab.allCases.firstIndex(of: tab) ?? 0
     }
@@ -207,5 +211,57 @@ final class SettingsWindowController: NSWindowController {
         NSApp.activate(ignoringOtherApps: true)
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
+    }
+}
+
+/// Builds the Settings window on first open, since its SwiftUI panes cost more memory than the rest of the app, and drops it on close.
+final class SettingsPresenter {
+    private let state: AppState
+    private(set) var controller: SettingsWindowController?
+    private var closeObserver: NSObjectProtocol?
+    // A rebuilt window opens where the closed one was, as a kept window would.
+    private var lastTab: SettingsTab?
+    private var lastTopLeft: NSPoint?
+
+    init(state: AppState) {
+        self.state = state
+    }
+
+    func present() {
+        if controller == nil {
+            let controller = SettingsWindowController(state: state)
+            if let lastTab {
+                controller.select(lastTab)
+            }
+            if let lastTopLeft {
+                controller.window?.setFrameTopLeftPoint(lastTopLeft)
+            }
+            self.controller = controller
+            closeObserver = NotificationCenter.default.addObserver(
+                forName: NSWindow.willCloseNotification,
+                object: controller.window,
+                queue: .main
+            ) { [weak self] _ in
+                // AppKit still messages the window while it closes.
+                DispatchQueue.main.async { self?.release() }
+            }
+        }
+        controller?.present()
+    }
+
+    private func release() {
+        // "Settings…" chosen again before this ran has shown the window again.
+        guard let controller, controller.window?.isVisible != true else {
+            return
+        }
+        lastTab = controller.selectedTab
+        if let frame = controller.window?.frame {
+            lastTopLeft = NSPoint(x: frame.minX, y: frame.maxY)
+        }
+        if let closeObserver {
+            NotificationCenter.default.removeObserver(closeObserver)
+        }
+        closeObserver = nil
+        self.controller = nil
     }
 }

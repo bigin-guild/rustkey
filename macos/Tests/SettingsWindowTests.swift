@@ -53,6 +53,49 @@ struct SettingsWindowTests {
         }
         expect(heights.count > 1, "every tab has the same height: \(heights)")
 
+        // Objects made outside a pool would stay alive and hide a leak.
+        let presenter = SettingsPresenter(state: state)
+        expect(presenter.controller == nil, "Settings was built before it was opened")
+        func waitForRelease() {
+            let deadline = Date().addingTimeInterval(2)
+            while presenter.controller != nil && Date() < deadline {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+            }
+        }
+        let movedTop = NSPoint(x: 140, y: 620)
+        weak var first: SettingsWindowController?
+        autoreleasepool {
+            presenter.present()
+            first = presenter.controller
+            expect(first?.window?.isVisible == true, "Settings did not open")
+            presenter.present()
+            expect(presenter.controller === first, "a second Settings… built another window")
+            first?.select(.shortcuts)
+            first?.window?.setFrameTopLeftPoint(movedTop)
+            first?.window?.performClose(nil)
+        }
+        waitForRelease()
+        expect(presenter.controller == nil, "closing Settings kept its controller")
+        expect(first == nil, "the closed Settings window was not freed")
+
+        weak var second: SettingsWindowController?
+        autoreleasepool {
+            presenter.present()
+            second = presenter.controller
+            expect(second?.window?.isVisible == true, "Settings did not open again")
+            expect(second?.selectedTab == .shortcuts, "a reopened Settings lost its tab: \(String(describing: second?.selectedTab))")
+            if let frame = second?.window?.frame {
+                let top = NSPoint(x: frame.minX, y: frame.maxY)
+                expect(abs(top.x - movedTop.x) < 1 && abs(top.y - movedTop.y) < 1, "a reopened Settings lost its place: \(top)")
+            }
+            // "Settings…" again before the release runs keeps the window.
+            second?.window?.performClose(nil)
+            presenter.present()
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        expect(presenter.controller === second, "reopening during the release built another window")
+        expect(presenter.controller?.window?.isVisible == true, "reopening during the release closed Settings")
+
         if failures > 0 {
             exit(1)
         }

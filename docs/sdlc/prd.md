@@ -51,7 +51,7 @@ cơ chế gạch chân này nên gõ mượt hơn trên mọi ứng dụng.
 | Chỉ số | Mục tiêu |
 |---|---|
 | Độ trễ xử lý phím | < 1ms |
-| RAM | < 10MB |
+| RAM (physical footprint) | < 15MB khi chờ trong menu bar và khi gõ; không tính khi cửa sổ Settings đã mở |
 | Tỷ lệ auto-restore tiếng Anh đúng | ≥ 95% |
 | Từ còn lại xử lý bằng | 1 lần ESC hoặc phím tắt |
 | Trải nghiệm đích | Người dùng không bao giờ phải nghĩ đến bộ gõ |
@@ -190,7 +190,7 @@ KeyDown → CGEventTap (Swift)
 ### 5.1. Nguyên tắc
 
 - **Thuần `std`, không crate ngoài** trong hot path — logic Telex/VNI là xử lý
-  chuỗi thuần, không cần tokio hay serde. Mục tiêu latency <1ms, RAM <10MB.
+  chuỗi thuần, không cần tokio hay serde. Mục tiêu latency <1ms, RAM <15MB.
 - **Test data-driven bằng TSV:** mỗi dòng là `input → expected_output`. Đây là
   cách GõViệt quản lý 14 test suite và hàng trăm edge case tiếng Việt
   (trương, thủy, dưồng...) mà không viết test thủ công.
