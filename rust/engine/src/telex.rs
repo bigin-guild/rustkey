@@ -14,14 +14,18 @@ pub(crate) enum Modifier {
 pub(crate) struct Letter {
     pub base: char,
     pub modifier: Modifier,
+    // `base` is always lowercase so the Telex and syllable tables stay
+    // case-free; the typed case is put back when the word is rendered.
+    upper: bool,
     keys: Vec<usize>,
 }
 
 impl Letter {
-    fn plain(base: char, key: usize) -> Self {
+    fn plain(base: char, upper: bool, key: usize) -> Self {
         Self {
             base,
             modifier: Modifier::None,
+            upper,
             keys: vec![key],
         }
     }
@@ -65,20 +69,22 @@ impl Word {
     }
 
     pub(crate) fn press(&mut self, key: char, raw_index: usize) {
-        match key {
-            's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(key, raw_index),
-            'w' => self.press_w(raw_index),
-            'a' => self.press_doubling('a', Modifier::Circumflex, raw_index),
-            'e' => self.press_doubling('e', Modifier::Circumflex, raw_index),
-            'o' => self.press_doubling('o', Modifier::Circumflex, raw_index),
-            'd' => self.press_doubling('d', Modifier::Stroke, raw_index),
-            _ => self.letters.push(Letter::plain(key, raw_index)),
+        let lower = key.to_lowercase().next().unwrap_or(key);
+        let upper = lower != key;
+        match lower {
+            's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(lower, upper, raw_index),
+            'w' => self.press_w(upper, raw_index),
+            'a' => self.press_doubling('a', Modifier::Circumflex, upper, raw_index),
+            'e' => self.press_doubling('e', Modifier::Circumflex, upper, raw_index),
+            'o' => self.press_doubling('o', Modifier::Circumflex, upper, raw_index),
+            'd' => self.press_doubling('d', Modifier::Stroke, upper, raw_index),
+            _ => self.letters.push(Letter::plain(lower, upper, raw_index)),
         }
     }
 
-    fn press_tone(&mut self, key: char, raw_index: usize) {
+    fn press_tone(&mut self, key: char, upper: bool, raw_index: usize) {
         if !self.letters.iter().any(Letter::is_vowel) {
-            self.letters.push(Letter::plain(key, raw_index));
+            self.letters.push(Letter::plain(key, upper, raw_index));
             return;
         }
         let tone = Tone::of_key(key).expect("a tone key maps to a tone");
@@ -86,14 +92,14 @@ impl Word {
             self.tone = None;
             self.tone_key = None;
             self.cancel_keys.push(raw_index);
-            self.letters.push(Letter::plain(key, raw_index));
+            self.letters.push(Letter::plain(key, upper, raw_index));
         } else {
             self.tone = Some(tone);
             self.tone_key = Some(raw_index);
         }
     }
 
-    fn press_doubling(&mut self, base: char, modifier: Modifier, raw_index: usize) {
+    fn press_doubling(&mut self, base: char, modifier: Modifier, upper: bool, raw_index: usize) {
         match self.letters.last_mut() {
             Some(last) if last.base == base && last.modifier == Modifier::None => {
                 last.modifier = modifier;
@@ -102,15 +108,15 @@ impl Word {
             Some(last) if last.base == base && last.modifier == modifier => {
                 last.modifier = Modifier::None;
                 self.cancel_keys.push(raw_index);
-                self.letters.push(Letter::plain(base, raw_index));
+                self.letters.push(Letter::plain(base, upper, raw_index));
             }
-            _ => self.letters.push(Letter::plain(base, raw_index)),
+            _ => self.letters.push(Letter::plain(base, upper, raw_index)),
         }
     }
 
-    fn press_w(&mut self, raw_index: usize) {
+    fn press_w(&mut self, upper: bool, raw_index: usize) {
         let Some(index) = self.letters.len().checked_sub(1) else {
-            self.letters.push(Letter::plain('w', raw_index));
+            self.letters.push(Letter::plain('w', upper, raw_index));
             return;
         };
         let last = &mut self.letters[index];
@@ -126,9 +132,9 @@ impl Word {
             ('a', Modifier::Breve) | ('o' | 'u', Modifier::Horn) => {
                 last.modifier = Modifier::None;
                 self.cancel_keys.push(raw_index);
-                self.letters.push(Letter::plain('w', raw_index));
+                self.letters.push(Letter::plain('w', upper, raw_index));
             }
-            _ => self.letters.push(Letter::plain('w', raw_index)),
+            _ => self.letters.push(Letter::plain('w', upper, raw_index)),
         }
     }
 
@@ -187,9 +193,18 @@ impl Word {
         self.letters
             .iter()
             .enumerate()
-            .map(|(index, letter)| match target {
-                Some((target_index, tone)) if target_index == index => tone::accented(letter, tone),
-                _ => letter.marked(),
+            .map(|(index, letter)| {
+                let shown = match target {
+                    Some((target_index, tone)) if target_index == index => {
+                        tone::accented(letter, tone)
+                    }
+                    _ => letter.marked(),
+                };
+                if letter.upper {
+                    shown.to_uppercase().next().unwrap_or(shown)
+                } else {
+                    shown
+                }
             })
             .collect()
     }

@@ -210,7 +210,7 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
-    if secure_input != 0 || flags & (SHIFT | CONTROL | OPTION | COMMAND | CAPS_LOCK) != 0 {
+    if secure_input != 0 || flags & (CONTROL | OPTION | COMMAND) != 0 {
         state.end_word();
         return pass_through();
     }
@@ -225,6 +225,10 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
     let Some(key) = keycode::key_for(keycode) else {
         state.end_word();
         return pass_through();
+    };
+    let key = match key {
+        Key::Char(ch) if flags & (SHIFT | CAPS_LOCK) != 0 => Key::Char(ch.to_ascii_uppercase()),
+        other => other,
     };
 
     match key {

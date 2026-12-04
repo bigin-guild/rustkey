@@ -22,7 +22,9 @@ const VOWELS: &[&str] = &[
 const FINALS: &[&str] = &["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
 
 pub(crate) fn is_english(raw: &str) -> bool {
-    ENGLISH_WORDS.lines().any(|word| word == raw)
+    ENGLISH_WORDS
+        .lines()
+        .any(|word| word.eq_ignore_ascii_case(raw))
 }
 
 /// A syllable ending in a stop (`c`, `ch`, `p`, `t`) takes only sắc or nặng.

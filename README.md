@@ -111,5 +111,12 @@ typed.
 
 The keycode table assumes the US keyboard layout. Other layouts are not supported
 yet: a keycode is still mapped to its US letter, so the engine may transform a
-character the user did not type. Uppercase typing also passes through
-untransformed until the engine's case handling lands.
+character the user did not type.
+
+## Capitals
+
+Shift and Caps Lock type Vietnamese capitals: `VIEETJ` gives `VIỆT`, and
+`Ddaf` gives `Đà`. Each letter keeps the case you typed it in, and a mark key
+takes the case of the letter it marks. English words come back with their
+capitals (`Text`, `BUILD`). Shortcuts with Control, Option or Command still
+pass through untouched.
