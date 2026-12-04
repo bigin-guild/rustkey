@@ -13,6 +13,16 @@ const ENGLISH_WORDS: &str = include_str!("../data/english_words.txt");
 // 3-Clause; ATTRIBUTION.md). Only read to tell a Telex undo from a real
 // double letter, so it never decides a word that has no undo key.
 const COMMON_ENGLISH: &str = include_str!("../data/english_common_10k.txt");
+static COMMON: OnceLock<Vec<&'static str>> = OnceLock::new();
+
+fn common() -> &'static [&'static str] {
+    COMMON.get_or_init(|| {
+        let mut words: Vec<&'static str> = COMMON_ENGLISH.lines().collect();
+        // The file is in frequency order; binary search needs it sorted.
+        words.sort_unstable();
+        words
+    })
+}
 
 // The letters-only words of Gõ Nhanh's english_100k.txt, sorted (BSD 3-Clause;
 // ATTRIBUTION.md). Only read to keep a real double letter (`berry`) after a
@@ -24,9 +34,10 @@ fn dictionary() -> &'static [&'static str] {
     DICTIONARY.get_or_init(|| DICTIONARY_ENGLISH.lines().collect())
 }
 
-/// Splits the dictionary up front, so no key pays for it.
+/// Splits the word lists up front, so no key pays for it.
 pub(crate) fn load_dictionary() {
     dictionary();
+    common();
 }
 
 pub(crate) fn is_dictionary_english(word: &str) -> bool {
@@ -54,8 +65,7 @@ pub(crate) fn is_english(raw: &str) -> bool {
 }
 
 pub(crate) fn is_common_english(word: &str) -> bool {
-    let lower = word.to_lowercase();
-    COMMON_ENGLISH.lines().any(|common| common == lower)
+    common().binary_search(&word.to_lowercase().as_str()).is_ok()
 }
 
 /// A syllable ending in a stop (`c`, `ch`, `p`, `t`) takes only sắc or nặng.
@@ -134,6 +144,17 @@ mod tests {
     use super::*;
     use crate::ToneStyle;
     use crate::telex;
+
+    #[test]
+    fn common_english_matches_the_list() {
+        for word in COMMON_ENGLISH.lines() {
+            assert!(is_common_english(word), "{word} is on the list");
+            assert!(is_common_english(&word.to_uppercase()), "{word} in capitals");
+        }
+        for word in ["worrk", "vieejt", "zzzz", ""] {
+            assert!(!is_common_english(word), "{word} is not on the list");
+        }
+    }
 
     // Entries whose rendering is a valid syllable but whose English reading is
     // the likely one (prd.md § 6.3). Each was checked against Vietnamese: the
