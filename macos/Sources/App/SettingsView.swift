@@ -44,6 +44,12 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.radioGroup)
             }
+            Section("Menu bar") {
+                Toggle("Show the Rustkey mark", isOn: Binding(
+                    get: { state.showMark },
+                    set: { state.setShowMark($0) }
+                ))
+            }
             Section {
                 HStack {
                     Text(

@@ -34,7 +34,8 @@ its own.
   (`macos/Assets/rustkey-rk-mark.svg`, bundled as `StatusMark.svg`), 12 pt high
   and centred on the capitals of the text that follows a 4 pt gap, `VI` / `EN`
   in the system font, semibold, at the menu bar's size. Drawn together because the button centres an
-  image and a title separately. Without the mark the title is `VI` / `EN`.
+  image and a title separately. Without the mark (Settings' "Show the Rustkey
+  mark" off, or the file missing) the title is the text `VI` / `EN`.
 
 ## Components and states
 
@@ -53,6 +54,8 @@ its own.
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
   language"), absent when both are off.
+- Settings' "Menu bar" section holds one system `Toggle`, "Show the Rustkey
+  mark", on by default.
 - Settings' "Switch language with" section holds a system `Toggle` per shortcut
   ("Option+Z", "Globe (fn) key"), both on by default, and a footer telling the
   user to set "Press 🌐 key to" to Do Nothing (the quoted macOS label is the

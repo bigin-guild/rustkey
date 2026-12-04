@@ -6,6 +6,8 @@ struct MenuIconTests {
         var failures = 0
         failures += markFailures()
         failures += titleFailures()
+        failures += settingFailures()
+        failures += contentFailures()
         if failures > 0 {
             exit(1)
         }
@@ -77,6 +79,59 @@ struct MenuIconTests {
                 && AppState.statusAccessibilityLabel(for: .vietnamese) == "Rustkey: Vietnamese",
             "the accessibility label lost the language"
         )
+        return failures
+    }
+
+    static func freshSuite() -> String {
+        "dev.rustkey.mark-tests.\(UUID().uuidString)"
+    }
+
+    static func settingFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let suite = freshSuite()
+        let corruptSuite = freshSuite()
+        defer {
+            UserDefaults().removePersistentDomain(forName: suite)
+            UserDefaults().removePersistentDomain(forName: corruptSuite)
+        }
+        // Each launch opens the suite anew, as the app does at start-up.
+        let first = AppState(defaults: UserDefaults(suiteName: suite)!)
+        failures += check(first.showMark, "the mark is hidden on a fresh install")
+        first.setShowMark(false)
+        let second = AppState(defaults: UserDefaults(suiteName: suite)!)
+        failures += check(!second.showMark, "hiding the mark was not remembered")
+        second.setShowMark(true)
+        failures += check(
+            AppState(defaults: UserDefaults(suiteName: suite)!).showMark,
+            "showing the mark again was not remembered"
+        )
+        let corrupt = UserDefaults(suiteName: corruptSuite)!
+        corrupt.set("bogus", forKey: "rustkey.showMark")
+        failures += check(AppState(defaults: corrupt).showMark, "a corrupt value did not fall back to shown")
+        return failures
+    }
+
+    static func contentFailures() -> Int {
+        var failures = 0
+        guard let mark = StatusMark.load(from: URL(fileURLWithPath: "macos/Assets/rustkey-rk-mark.svg")) else {
+            print("FAIL the mark did not load")
+            return 1
+        }
+        switch StatusMark.content(for: .vietnamese, mark: mark, showMark: true) {
+        case .image(let image):
+            failures += check(image.isTemplate, "the shown mark is not the template status image")
+        case .title(let title):
+            failures += check(false, "the mark is on but the item shows \(title)")
+        }
+        if case .title("EN") = StatusMark.content(for: .english, mark: mark, showMark: false) {
+        } else {
+            failures += check(false, "the mark is off but the item is not the text EN")
+        }
+        if case .title("VI") = StatusMark.content(for: .vietnamese, mark: nil, showMark: true) {
+        } else {
+            failures += check(false, "a missing mark is not the text VI")
+        }
         return failures
     }
 }

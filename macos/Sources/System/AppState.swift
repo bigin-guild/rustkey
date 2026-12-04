@@ -208,6 +208,7 @@ final class AppState: ObservableObject {
     @Published private(set) var toneStyle: ToneStyle
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
+    @Published private(set) var showMark: Bool
     private(set) var bundleID: String?
     private let defaults: UserDefaults
     private let modes: AppModes
@@ -232,6 +233,7 @@ final class AppState: ObservableObject {
             optionZ: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
         )
+        showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         learned.applyToEngine()
@@ -293,6 +295,11 @@ final class AppState: ObservableObject {
         self.shortcuts = shortcuts
         defaults.set(shortcuts.optionZ, forKey: "rustkey.shortcut.optionZ")
         defaults.set(shortcuts.globe, forKey: "rustkey.shortcut.globe")
+    }
+
+    func setShowMark(_ showMark: Bool) {
+        self.showMark = showMark
+        defaults.set(showMark, forKey: "rustkey.showMark")
     }
 
     func learn(_ word: String) {

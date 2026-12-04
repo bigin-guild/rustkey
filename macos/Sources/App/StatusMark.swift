@@ -24,6 +24,18 @@ enum StatusMark {
         return image
     }
 
+    enum Content {
+        case image(NSImage)
+        case title(String)
+    }
+
+    static func content(for mode: InputMode, mark: NSImage?, showMark: Bool) -> Content {
+        guard showMark, let mark else {
+            return .title(title(for: mode))
+        }
+        return .image(image(for: mode, mark: mark))
+    }
+
     static func title(for mode: InputMode) -> String {
         AppState.statusTitle(for: mode)
     }

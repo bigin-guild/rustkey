@@ -45,7 +45,9 @@ and Quit, and shows a lock with a hint while Secure Input is on.
 
 Settings holds the default language (for apps without a remembered mode), the
 tone style (Old `hòa` / New `hoà`) and which shortcuts switch the language
-(Option+Z and Globe, both on by default); all are remembered across launches.
+(Option+Z and Globe, both on by default), and whether the menu bar shows the
+Rustkey mark (on by default; off leaves `VI` / `EN`); all are remembered across
+launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
 

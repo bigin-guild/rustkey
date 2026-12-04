@@ -18,18 +18,21 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
-        // @Published emits the new mode before the property is set, so the
-        // title is built from the emitted value, not from `state.mode`.
-        modeObserver = state.$mode.sink { [weak self] mode in
-            self?.apply(mode)
+        // @Published emits before the property is set, so the item is built
+        // from the emitted values, not from `state.mode` or `state.showMark`.
+        modeObserver = state.$mode.combineLatest(state.$showMark).sink { [weak self] mode, showMark in
+            self?.apply(mode, showMark: showMark)
         }
     }
 
-    private func apply(_ mode: InputMode) {
-        if let mark {
-            statusItem.button?.image = StatusMark.image(for: mode, mark: mark)
-        } else {
-            statusItem.button?.title = StatusMark.title(for: mode)
+    private func apply(_ mode: InputMode, showMark: Bool) {
+        switch StatusMark.content(for: mode, mark: mark, showMark: showMark) {
+        case .image(let image):
+            statusItem.button?.title = ""
+            statusItem.button?.image = image
+        case .title(let title):
+            statusItem.button?.image = nil
+            statusItem.button?.title = title
         }
         statusItem.button?.setAccessibilityLabel(AppState.statusAccessibilityLabel(for: mode))
     }
