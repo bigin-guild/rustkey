@@ -20,14 +20,20 @@ its own.
 
 ## Icons
 
-- SF Symbols only, sized by the system: `lock.fill` for Secure Input.
+- SF Symbols only, sized by the system: `lock.fill` for Secure Input; the
+  Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
+  (Shortcuts) and `book` (Learned Words).
 - One exception: the status item's RK mark (`StatusMark.svg`). No emoji as icons and no other custom image assets in the UI.
 
 ## Layout
 
-- The Settings window is a SwiftUI `Form` with the grouped style, 20 pt padding
-  and 380 pt wide (`SettingsLayout.windowWidth`). The controller sizes the window
-  to the form's fitting height, with a 380×240 fallback.
+- The Settings window is toolbar tabs: an `NSTabViewController` with the
+  toolbar tab style in a window with the preference toolbar style, four tabs in
+  the order General, Typing, Shortcuts, Learned Words, and the selected tab's
+  name as the window title. Each tab is a SwiftUI `Form` with the grouped style
+  and its own margins (no extra padding), 380 pt wide
+  (`SettingsLayout.windowWidth`), never scrolling: the window takes the selected
+  pane's fitting height and keeps its top edge in place.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
 - The menu bar item is one template image: the RK mark
@@ -55,17 +61,17 @@ its own.
 - The status item's title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins from then on.
-- Settings' "Default language" is the fallback for apps without a remembered
+- Settings' General tab: "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
   language"), absent when both are off.
-- Settings' "Menu bar" section holds one system `Toggle`, "Show the Rustkey
+- Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the Rustkey
   mark", on by default.
-- Settings' "Switch language with" section holds a system `Toggle` per shortcut
+- Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut
   ("Option+Z", "Globe (fn) key"), both on by default, and a footer telling the
   user to set "Press 🌐 key to" to Do Nothing (the quoted macOS label is the
   only place the glyph appears).
-- Settings' "Learned words" shows "1 word learned" or "N words learned" and a
+- Settings' Learned Words tab shows "1 word learned" or "N words learned" and a
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
   words"). A `Section` footer states that the words are stored on this Mac and
   never sent, and that Clear removes them.
