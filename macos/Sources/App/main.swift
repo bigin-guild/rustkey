@@ -24,10 +24,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let manager = EventTapManager()
         // The engine exists before the persisted mode and tone style are applied.
         vietkey_init(0)
-        let state = AppState()
+        let state = AppState(learnedDirectory: LearnedWords.defaultDirectory())
         self.state = state
         manager.onAppChange = { state.frontmostChanged(bundleID: $0) }
         manager.onModeToggle = { state.toggleMode() }
+        manager.onEscapeWord = { state.learn($0) }
         guard manager.start() else {
             report("Rustkey could not create the event tap. Check Accessibility permission and relaunch.")
             NSApp.terminate(nil)

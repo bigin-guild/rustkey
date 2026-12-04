@@ -7,7 +7,8 @@ use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{
-    VietkeyAction, vietkey_init, vietkey_process_key, vietkey_set_mode, vietkey_set_tone_style,
+    VietkeyAction, vietkey_add_learned_word, vietkey_clear_learned_words, vietkey_init,
+    vietkey_process_key, vietkey_set_mode, vietkey_set_tone_style,
 };
 
 const OLD_STYLE: i32 = 0;
@@ -339,6 +340,71 @@ fn abbreviation_expands_at_word_end() {
     assert_eq!(space.backspaces, 2);
     assert_eq!(space.text.as_deref(), Some("Việt Nam"));
     assert_eq!(screen.text, "Việt Nam ");
+}
+
+#[test]
+fn learned_words_restore_at_word_end() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+
+    // `sees` renders `sế` and is not in the embedded English list.
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    assert_eq!(screen.text, "sế");
+    let space = screen.press(SPACE, Some(' '));
+    assert!(!space.replace);
+    assert_eq!(screen.text, "sế ");
+
+    unsafe { vietkey_add_learned_word(c"sees".as_ptr()) };
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    let space = screen.press(SPACE, Some(' '));
+    assert!(space.replace);
+    assert!(space.pass);
+    assert_eq!(space.text.as_deref(), Some("sees"));
+    assert_eq!(screen.text, "sees ");
+
+    // Another word is unaffected.
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(V, 'v'), (I, 'i'), (E, 'e'), (E, 'e'), (J, 'j'), (T, 't')]);
+    assert_eq!(screen.text, "việt");
+    let end = screen.press(SPACE, Some(' '));
+    assert!(!end.replace);
+    assert_eq!(screen.text, "việt ");
+
+    vietkey_clear_learned_words();
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    let space = screen.press(SPACE, Some(' '));
+    assert!(!space.replace, "after clear: {space:?}");
+    assert_eq!(screen.text, "sế ");
+}
+
+#[test]
+fn learned_word_inputs_are_validated() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+
+    unsafe {
+        vietkey_add_learned_word(std::ptr::null());
+        vietkey_add_learned_word(c"".as_ptr());
+        vietkey_add_learned_word(c"   ".as_ptr());
+        vietkey_add_learned_word(c"\xff".as_ptr());
+    }
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    let space = screen.press(SPACE, Some(' '));
+    assert!(!space.replace, "an invalid input learned a word");
+
+    unsafe {
+        vietkey_add_learned_word(c"sees".as_ptr());
+        vietkey_add_learned_word(c"sees".as_ptr());
+    }
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    let space = screen.press(SPACE, Some(' '));
+    assert!(space.replace);
+    assert_eq!(space.text.as_deref(), Some("sees"));
 }
 
 #[test]

@@ -26,6 +26,8 @@ vietkey_result vietkey_process_key(uint16_t keycode, uint64_t flags, int secure_
 void vietkey_reset(void);
 void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
+void vietkey_add_learned_word(const char *word);
+void vietkey_clear_learned_words(void);
 
 #ifdef __cplusplus
 }

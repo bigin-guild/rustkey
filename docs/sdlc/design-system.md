@@ -48,6 +48,10 @@ its own.
 - Settings' "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   "Option+Z switches the language" hint.
+- Settings' "Learned words" shows "1 word learned" or "N words learned" and a
+  system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
+  words"). A `Section` footer states that the words are stored on this Mac and
+  never sent, and that Clear removes them.
 - Every interactive control has a visible label; the status item carries an
   accessibility label naming the language.
 

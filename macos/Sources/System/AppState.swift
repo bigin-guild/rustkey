@@ -11,6 +11,127 @@ enum ToneStyle: String {
     case new
 }
 
+enum Learning {
+    // Escape (keycode 53) with a replacement is the user's explicit signal.
+    static func shouldLearn(keycode: UInt16, action: vietkey_action) -> Bool {
+        keycode == 53 && action == VIETKEY_REPLACE
+    }
+}
+
+final class LearnedWords {
+    private(set) var words: Set<String>
+    private let directory: URL?
+
+    init(directory: URL?) {
+        self.directory = directory
+        words = directory.map(LearnedWords.load) ?? []
+    }
+
+    static func defaultDirectory() -> URL {
+        let base = FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)
+            .first ?? URL(fileURLWithPath: NSHomeDirectory())
+            .appendingPathComponent("Library/Application Support")
+        return base.appendingPathComponent("Rustkey", isDirectory: true)
+    }
+
+    var count: Int {
+        words.count
+    }
+
+    /// False when the word could not be persisted, so the session is a no-op.
+    @discardableResult
+    func add(_ word: String) -> Bool {
+        let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return false
+        }
+        if words.contains(trimmed) {
+            return true
+        }
+        var updated = words
+        updated.insert(trimmed)
+        guard save(updated) else {
+            return false
+        }
+        words = updated
+        vietkey_add_learned_word(trimmed)
+        return true
+    }
+
+    /// False when Clear could not make the empty list durable.
+    @discardableResult
+    func clear() -> Bool {
+        guard let directory else {
+            words.removeAll()
+            vietkey_clear_learned_words()
+            return true
+        }
+        let url = directory.appendingPathComponent("learned_words.txt")
+        if FileManager.default.fileExists(atPath: url.path) {
+            do {
+                // An empty file loads back as no words, and the atomic replace
+                // fails cleanly when the directory is not writable.
+                try Data().write(to: url, options: .atomic)
+            } catch {
+                return false
+            }
+        }
+        words.removeAll()
+        vietkey_clear_learned_words()
+        return true
+    }
+
+    func applyToEngine() {
+        for word in words {
+            vietkey_add_learned_word(word)
+        }
+    }
+
+    private func save(_ words: Set<String>) -> Bool {
+        guard let directory else {
+            return true
+        }
+        do {
+            try FileManager.default.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+            try? FileManager.default.setAttributes(
+                [.posixPermissions: 0o700],
+                ofItemAtPath: directory.path
+            )
+            let url = directory.appendingPathComponent("learned_words.txt")
+            let text = words.sorted().joined(separator: "\n") + "\n"
+            try Data(text.utf8).write(to: url, options: .atomic)
+            try? FileManager.default.setAttributes(
+                [.posixPermissions: 0o600],
+                ofItemAtPath: url.path
+            )
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    private static func load(from directory: URL) -> Set<String> {
+        let url = directory.appendingPathComponent("learned_words.txt")
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else {
+            return []
+        }
+        var words: Set<String> = []
+        for line in text.split(separator: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if trimmed.isEmpty || trimmed.unicodeScalars.contains(where: { $0.value < 0x20 }) {
+                continue
+            }
+            words.insert(trimmed)
+        }
+        return words
+    }
+}
+
 // The mode for the frontmost app: a remembered choice, else the built-in
 // English default for terminals, IDEs and Adobe apps, else the default language.
 struct AppModes {
@@ -80,21 +201,30 @@ final class AppState: ObservableObject {
     @Published private(set) var mode: InputMode
     @Published private(set) var defaultMode: InputMode
     @Published private(set) var toneStyle: ToneStyle
+    @Published private(set) var learnedCount: Int
     private(set) var bundleID: String?
     private let defaults: UserDefaults
     private let modes: AppModes
+    private let learned: LearnedWords
     private let ownBundleID: String?
 
-    init(defaults: UserDefaults = .standard, ownBundleID: String? = Bundle.main.bundleIdentifier) {
+    init(
+        defaults: UserDefaults = .standard,
+        ownBundleID: String? = Bundle.main.bundleIdentifier,
+        learnedDirectory: URL? = nil
+    ) {
         self.defaults = defaults
         self.ownBundleID = ownBundleID
         modes = AppModes(defaults: defaults)
+        learned = LearnedWords(directory: learnedDirectory)
+        learnedCount = learned.words.count
         defaultMode = modes.defaultMode
         bundleID = nil
         mode = modes.mode(for: nil)
         toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+        learned.applyToEngine()
     }
 
     static func statusTitle(for mode: InputMode) -> String {
@@ -147,6 +277,18 @@ final class AppState: ObservableObject {
         self.toneStyle = toneStyle
         defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+    }
+
+    func learn(_ word: String) {
+        if learned.add(word) {
+            learnedCount = learned.count
+        }
+    }
+
+    func clearLearnedWords() {
+        if learned.clear() {
+            learnedCount = 0
+        }
     }
 
     private func apply(_ mode: InputMode) {

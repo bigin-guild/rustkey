@@ -30,6 +30,25 @@ struct SettingsView: View {
                 }
                 .pickerStyle(.radioGroup)
             }
+            Section {
+                HStack {
+                    Text(
+                        state.learnedCount == 1
+                            ? "1 word learned"
+                            : "\(state.learnedCount) words learned"
+                    )
+                    Spacer()
+                    Button("Clear") {
+                        state.clearLearnedWords()
+                    }
+                    .disabled(state.learnedCount == 0)
+                    .accessibilityLabel("Clear learned words")
+                }
+            } header: {
+                Text("Learned words")
+            } footer: {
+                Text("Words you Escape-roll back are stored on this Mac and never sent. Clear removes them.")
+            }
         }
         .formStyle(.grouped)
         .padding(SettingsLayout.padding)

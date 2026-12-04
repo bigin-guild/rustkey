@@ -1,3 +1,4 @@
+<!-- sync v1.2.0 (2026-12-04): amended §III bullet 2 to allow the learned-word set in RAM, which the same section already requires to be stored. -->
 <!-- sync v1.1.0 (2026-12-04): amended §IV to scope the 1 ms budget to the key-decision path and exclude bounded, synchronous per-app injection pacing (user-approved 2026-12-04). -->
 # Rustkey Constitution
 
@@ -20,7 +21,7 @@ Rationale: Telex/VNI correctness is hundreds of small cases (trương, thủy, d
 
 ### III. Privacy by default (NON-NEGOTIABLE)
 - The engine and shell MUST NOT log typed characters, persist typed text, read or write the clipboard, or open a network connection.
-- Only the current word MAY be held, in RAM; nothing else.
+- Only the current word and the words the user has learned MAY be held, in RAM; nothing else.
 - Words learned from the user MUST be stored locally under `~/Library/Application Support/`.
 - When Secure Input is enabled, input MUST pass through untouched and MUST NOT be logged.
 
@@ -62,4 +63,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04

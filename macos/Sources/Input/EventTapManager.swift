@@ -18,9 +18,13 @@ final class EventTapManager {
 
     var onAppChange: ((String?) -> Void)?
     var onModeToggle: (() -> Void)?
+    var onEscapeWord: ((String) -> Void)?
 
     func start() -> Bool {
         observeFrontmost()
+        processor.onEscape = { [weak self] word in
+            self?.onEscapeWord?(word)
+        }
         // The tapDisabledBy* events reach the callback regardless of this mask;
         // `handle` re-enables the tap when it sees them.
         let mask = 1 << CGEventType.keyDown.rawValue

@@ -8,7 +8,7 @@
 
 mod keycode;
 
-use std::ffi::c_char;
+use std::ffi::{CStr, c_char};
 use std::sync::Mutex;
 
 use rustkey_engine::{Engine, Key, ToneStyle};
@@ -44,6 +44,8 @@ struct State {
     style: ToneStyle,
     english: bool,
     engine: Engine,
+    // Words the user Escape-rolled back; restored at word end (prd.md § 6.1).
+    learned: Vec<String>,
     // What the focused field currently shows for this word.
     shown: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
@@ -56,6 +58,7 @@ impl State {
             style,
             english: false,
             engine: Engine::new(style),
+            learned: Vec::new(),
             shown: String::new(),
             text: Vec::new(),
         }
@@ -155,6 +158,43 @@ pub extern "C" fn vietkey_set_tone_style(tone_style: i32) {
     }
 }
 
+/// Adds a word the user Escape-rolled back; it is restored at word end.
+///
+/// # Safety
+/// `word` must be a valid NUL-terminated UTF-8 string or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vietkey_add_learned_word(word: *const c_char) {
+    if word.is_null() {
+        return;
+    }
+    let Ok(text) = unsafe { CStr::from_ptr(word) }.to_str() else {
+        return;
+    };
+    let text = text.trim();
+    if text.is_empty() {
+        return;
+    }
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut()
+        && !state.learned.iter().any(|known| known == text)
+    {
+        state.learned.push(text.to_owned());
+    }
+}
+
+/// Forgets every learned word.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_clear_learned_words() {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.learned.clear();
+    }
+}
+
 /// Processes one key and returns what the shell should do.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
@@ -225,7 +265,12 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
         }
         Key::Space | Key::Enter => {
             let backspaces = state.shown.chars().count();
-            let restored = state.engine.end_word();
+            let raw = state.engine.raw();
+            let restored = if state.learned.iter().any(|word| word == &raw) {
+                Some(raw)
+            } else {
+                state.engine.end_word()
+            };
             state.end_word();
             match restored {
                 Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),

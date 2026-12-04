@@ -14,3 +14,4 @@ One line per defect: what it looks like, then the severity.
 - **A test seeds global state through the same setter it tests:** the write and the read share a path, so removing the setter still passes; reset the state between the write and the read. Medium.
 - **A frontmost-app observer trusts the app's own window:** opening Settings reports the app's own bundle ID, so the mode switches away from the user's app; ignore `Bundle.main.bundleIdentifier` in the mode tracking. High.
 - **An event-tap shortcut consumes only the first press:** autorepeats fall through and leak the key into the app; consume every matching event and gate only the action on the repeat flag. High.
+- **A file-backed store swallows write errors:** the UI count and the engine set claim persistence the file lacks; commit memory only after a successful write, and make Clear durable (empty the file atomically). High.

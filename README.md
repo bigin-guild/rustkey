@@ -31,11 +31,14 @@ the tone style (Old `hòa` / New `hoà`); both are remembered across launches.
 
 ## Privacy
 
-Rustkey never logs typed characters, never stores typed text, never uses the
-clipboard and never opens a network connection. Only the word currently being
-typed is held in RAM. The only preferences stored are the language per app (by
-bundle ID), the default language and the tone style. When Secure Input is
-enabled, every key passes through untouched and the word buffer is dropped.
+Rustkey never logs typed characters, never uses the clipboard and never opens
+a network connection. Only the word currently being typed and the words you
+have learned are held in memory. It stores the words you Escape-roll back, one
+per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
+is sent anywhere, and Settings shows the count and can clear the list. The other
+preferences are the language per app (by bundle ID), the default language and
+the tone style. When Secure Input is enabled, every key passes through
+untouched, the word buffer is dropped and nothing is learned.
 
 ## Layout
 
@@ -54,7 +57,8 @@ its rendering, and your own Space or Enter still reaches the app. The list is
 `rust/engine/data/english_words.txt`, compiled into the engine.
 
 An English word that both looks like valid Vietnamese and is not on the list
-still needs Escape.
+still needs Escape — and once you press Escape, the word is remembered and
+stays English from then on.
 
 ## Abbreviations
 

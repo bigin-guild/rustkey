@@ -2,6 +2,7 @@ import Foundation
 
 final class KeyProcessor {
     private let injector = TextInjector()
+    var onEscape: ((String) -> Void)?
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
     func process(keycode: UInt16, flags: UInt64, secure: Bool, bundleID: String?, pid: pid_t) -> Bool {
@@ -10,6 +11,9 @@ final class KeyProcessor {
             return false
         }
         let text = result.text.map { String(cString: $0) } ?? ""
+        if Learning.shouldLearn(keycode: keycode, action: result.action), !text.isEmpty {
+            onEscape?(text)
+        }
         let strategy = InjectionStrategy.forBundleID(bundleID)
         if !injector.replace(
             backspaces: Int(result.backspaces),
