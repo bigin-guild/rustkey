@@ -31,9 +31,21 @@ struct SettingsWindowTests {
         expect(tabs.tabStyle == .toolbar, "tabs are not toolbar tabs")
         expect(window.toolbarStyle == .preference, "the toolbar is not in the preference style")
         let labels = tabs.tabViewItems.map(\.label)
-        expect(labels == ["General", "Typing", "Shortcuts", "Learned Words"], "tab labels: \(labels)")
+        expect(labels == ["General", "Typing", "Shortcuts", "Learned Words", "About"], "tab labels: \(labels)")
         let symbols = SettingsTab.allCases.map(\.symbol)
-        expect(symbols == ["gearshape", "keyboard", "command", "book"], "tab symbols: \(symbols)")
+        expect(symbols == ["gearshape", "keyboard", "command", "book", "info.circle"], "tab symbols: \(symbols)")
+
+        let full = AboutInfo.versionLine(["CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "1"])
+        expect(full == "Version 0.1.0 (1)", "version with a build: \(full)")
+        let noBuild = AboutInfo.versionLine(["CFBundleShortVersionString": "0.1.0"])
+        expect(noBuild == "Version 0.1.0", "version without a build: \(noBuild)")
+        let none = AboutInfo.versionLine(nil)
+        expect(none == "Version unknown", "no version: \(none)")
+        expect(AboutInfo.license == "GNU GPL v3.0", "license: \(AboutInfo.license)")
+        expect(
+            AboutInfo.sourceURL.absoluteString == "https://github.com/bigin-io/rustkey",
+            "source link: \(AboutInfo.sourceURL)"
+        )
         for item in tabs.tabViewItems {
             expect(item.image != nil, "\(item.label) has no icon")
         }

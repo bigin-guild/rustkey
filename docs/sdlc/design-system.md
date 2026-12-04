@@ -22,14 +22,16 @@ its own.
 
 - SF Symbols only, sized by the system: `lock.fill` for Secure Input; the
   Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
-  (Shortcuts) and `book` (Learned Words).
-- One exception: the status item's RK mark (`StatusMark.svg`). No emoji as icons and no other custom image assets in the UI.
+  (Shortcuts), `book` (Learned Words) and `info.circle` (About).
+- Two exceptions: the status item's RK mark (`StatusMark.svg`), and the app's
+  own icon (`NSApp.applicationIconImage`, 64 pt) at the top of Settings' About
+  tab. No emoji as icons and no other custom image assets in the UI.
 
 ## Layout
 
 - The Settings window is toolbar tabs: an `NSTabViewController` with the
-  toolbar tab style in a window with the preference toolbar style, four tabs in
-  the order General, Typing, Shortcuts, Learned Words, and the selected tab's
+  toolbar tab style in a window with the preference toolbar style, five tabs in
+  the order General, Typing, Shortcuts, Learned Words, About, and the selected tab's
   name as the window title. Each tab is a SwiftUI `Form` with the grouped style
   and its own margins (no extra padding), 380 pt wide
   (`SettingsLayout.windowWidth`), never scrolling: the window takes the selected
@@ -75,6 +77,11 @@ its own.
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
   words"). A `Section` footer states that the words are stored on this Mac and
   never sent, and that Clear removes them.
+- Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
+  "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
+  "Vietnamese Telex input for macOS" (both `.secondary`). A second `Section`
+  holds `LabeledContent` rows: License "GNU GPL v3.0", and Source code, a
+  SwiftUI `Link` to the repository that opens in the default browser.
 - A launch failure (the keyboard tap refused while Accessibility is allowed) is
   a system `NSAlert`, warning style, with the title and message from
   `PermissionNotice` and two buttons: **Open System Settings** (the default;

@@ -6,6 +6,7 @@ enum SettingsTab: CaseIterable {
     case typing
     case shortcuts
     case learnedWords
+    case about
 
     var title: String {
         switch self {
@@ -13,6 +14,7 @@ enum SettingsTab: CaseIterable {
         case .typing: return "Typing"
         case .shortcuts: return "Shortcuts"
         case .learnedWords: return "Learned Words"
+        case .about: return "About"
         }
     }
 
@@ -22,6 +24,7 @@ enum SettingsTab: CaseIterable {
         case .typing: return "keyboard"
         case .shortcuts: return "command"
         case .learnedWords: return "book"
+        case .about: return "info.circle"
         }
     }
 
@@ -32,6 +35,7 @@ enum SettingsTab: CaseIterable {
         case .typing: return AnyView(TypingPane(state: state))
         case .shortcuts: return AnyView(ShortcutsPane(state: state))
         case .learnedWords: return AnyView(LearnedWordsPane(state: state))
+        case .about: return AnyView(AboutPane())
         }
     }
 }
@@ -129,6 +133,51 @@ struct LearnedWordsPane: View {
                 }
             } footer: {
                 Text("Words you Escape-roll back are stored on this Mac and never sent. Clear removes them.")
+            }
+        }
+        .settingsPane()
+    }
+}
+
+enum AboutInfo {
+    static let summary = "Vietnamese Telex input for macOS"
+    static let license = "GNU GPL v3.0"
+    static let sourceURL = URL(string: "https://github.com/bigin-io/rustkey")!
+
+    static func versionLine(_ info: [String: Any]?) -> String {
+        guard let version = info?["CFBundleShortVersionString"] as? String else {
+            return "Version unknown"
+        }
+        guard let build = info?["CFBundleVersion"] as? String else {
+            return "Version \(version)"
+        }
+        return "Version \(version) (\(build))"
+    }
+}
+
+struct AboutPane: View {
+    var body: some View {
+        Form {
+            Section {
+                VStack {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 64, height: 64)
+                        .accessibilityHidden(true)
+                    Text("Rustkey")
+                        .font(.headline)
+                    Text(AboutInfo.versionLine(Bundle.main.infoDictionary))
+                        .foregroundStyle(.secondary)
+                    Text(AboutInfo.summary)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            Section {
+                LabeledContent("License", value: AboutInfo.license)
+                LabeledContent("Source code") {
+                    Link("github.com/bigin-io/rustkey", destination: AboutInfo.sourceURL)
+                }
             }
         }
         .settingsPane()
