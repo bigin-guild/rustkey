@@ -9,6 +9,7 @@
 mod keycode;
 
 use std::ffi::{CStr, c_char};
+use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Mutex;
 
 use rustkey_engine::{Engine, Key, ToneStyle};
@@ -82,6 +83,20 @@ fn pass_through() -> VietkeyResult {
     }
 }
 
+// A panic unwinding out of an `extern "C"` function aborts the process, and
+// with it the user's keyboard: drop the word and give the harmless answer.
+fn guarded<T>(fallback: T, body: impl FnOnce() -> T) -> T {
+    catch_unwind(AssertUnwindSafe(body)).unwrap_or_else(|_| {
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(state) = guard.as_mut() {
+            state.end_word();
+        }
+        fallback
+    })
+}
+
 fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
     state.text.clear();
     state.text.extend_from_slice(text.as_bytes());
@@ -108,6 +123,10 @@ fn replace_and_pass(state: &mut State, text: &str, backspaces: usize) -> Vietkey
 /// Starts a word-less engine. `tone_style` is 0 for old, 1 for new.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_init(tone_style: i32) {
+    guarded((), || init(tone_style))
+}
+
+fn init(tone_style: i32) {
     let style = if tone_style == 1 {
         ToneStyle::New
     } else {
@@ -122,6 +141,10 @@ pub extern "C" fn vietkey_init(tone_style: i32) {
 /// Ends the current word without injecting anything.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_reset() {
+    guarded((), reset)
+}
+
+fn reset() {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -133,6 +156,10 @@ pub extern "C" fn vietkey_reset() {
 /// Passes every key through while `english` is non-zero, dropping the word.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_mode(english: i32) {
+    guarded((), || set_mode(english))
+}
+
+fn set_mode(english: i32) {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -145,6 +172,10 @@ pub extern "C" fn vietkey_set_mode(english: i32) {
 /// Sets the tone style and starts a new word. `tone_style` is 0 for old, 1 for new.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_tone_style(tone_style: i32) {
+    guarded((), || set_tone_style(tone_style))
+}
+
+fn set_tone_style(tone_style: i32) {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -170,6 +201,10 @@ pub unsafe extern "C" fn vietkey_add_learned_word(word: *const c_char) {
     let Ok(text) = unsafe { CStr::from_ptr(word) }.to_str() else {
         return;
     };
+    guarded((), || add_learned_word(text))
+}
+
+fn add_learned_word(text: &str) {
     let text = text.trim();
     if text.is_empty() {
         return;
@@ -187,6 +222,10 @@ pub unsafe extern "C" fn vietkey_add_learned_word(word: *const c_char) {
 /// Forgets every learned word.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_clear_learned_words() {
+    guarded((), clear_learned_words)
+}
+
+fn clear_learned_words() {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -198,6 +237,10 @@ pub extern "C" fn vietkey_clear_learned_words() {
 /// Processes one key and returns what the shell should do.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
+    guarded(pass_through(), || process_key(keycode, flags, secure_input))
+}
+
+fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -290,6 +333,9 @@ fn finish_word(state: &mut State) -> VietkeyResult {
         _ => pass_through(),
     }
 }
+
+#[cfg(test)]
+mod panic_guard_tests;
 
 #[cfg(test)]
 mod tests {

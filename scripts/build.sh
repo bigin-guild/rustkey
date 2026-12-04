@@ -19,7 +19,7 @@ rm -rf "$slices"
 mkdir -p "$slices"
 
 for triple in $triples; do
-  cargo build --release --manifest-path rust/ffi/Cargo.toml --target "$triple"
+  cargo build --release --locked --manifest-path rust/ffi/Cargo.toml --target "$triple"
   arch="${triple%%-*}"
   [ "$arch" = "aarch64" ] && arch="arm64"
   swiftc -O -target "$arch-apple-macos$minos" \
