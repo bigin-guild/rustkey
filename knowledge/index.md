@@ -18,6 +18,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/telex-tone-placement.md](gotchas/telex-tone-placement.md) — tone placement rules and why a leading tone key is a letter
 - [gotchas/testing-the-event-tap.md](gotchas/testing-the-event-tap.md) — synthetic input bypasses the tap; verify with a real key press
 - [gotchas/key-positions-are-chars.md](gotchas/key-positions-are-chars.md) — buffer positions are char indices; byte offsets panic
+- [gotchas/english-list-collisions.md](gotchas/english-list-collisions.md) — why the English list drops entries that render a Vietnamese word
 
 ## Runbooks
 -

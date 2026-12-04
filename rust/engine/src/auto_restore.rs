@@ -1,0 +1,113 @@
+//! Decides whether a finished word keeps its typed keys instead of the Telex
+//! rendering: an English word from the embedded list, or a rendering that is
+//! not a valid Vietnamese syllable (prd.md § 6.1).
+
+use crate::telex::Letter;
+
+const ENGLISH_WORDS: &str = include_str!("../data/english_words.txt");
+
+const INITIALS: &[&str] = &[
+    "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh",
+    "nh", "p", "ph", "q", "qu", "r", "s", "t", "th", "tr", "v", "x",
+];
+
+const VOWELS: &[&str] = &[
+    "a", "ă", "â", "e", "ê", "i", "o", "ô", "ơ", "u", "ư", "y", "ai", "ao", "au", "ay", "âu",
+    "ây", "eo", "êu", "ia", "iê", "iu", "oa", "oă", "oe", "oi", "ôi", "ơi", "oo", "ua", "uâ",
+    "uê", "ui", "uô", "uơ", "uy", "ưa", "ưi", "ưu", "ươ", "yê", "iêu", "oai", "oao", "oay",
+    "oeo", "uây", "uôi", "uya", "uyê", "uyu", "ươi", "ươu", "yêu",
+];
+
+const FINALS: &[&str] = &["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
+
+pub(crate) fn should_restore(raw: &str, letters: &[Letter]) -> bool {
+    ENGLISH_WORDS.lines().any(|word| word == raw) || !is_valid_syllable(letters)
+}
+
+fn is_vowel(c: char) -> bool {
+    matches!(c, 'a' | 'ă' | 'â' | 'e' | 'ê' | 'i' | 'o' | 'ô' | 'ơ' | 'u' | 'ư' | 'y')
+}
+
+// A multi-vowel rhyme ending in a glide (i, o, u, y) is open in Vietnamese, so
+// it takes no final consonant; `uynh`, `uych` and the Telex `oo` escape are the
+// exceptions.
+fn takes_no_final(vowel: &str, final_consonant: &str) -> bool {
+    let multi = vowel.chars().count() > 1;
+    let glide = matches!(vowel.chars().next_back(), Some('i' | 'o' | 'u' | 'y'));
+    multi
+        && glide
+        && vowel != "oo"
+        && !final_consonant.is_empty()
+        && !(vowel == "uy" && matches!(final_consonant, "nh" | "ch"))
+}
+
+// A word is valid when it is `initial + vowel cluster + final`, each from the
+// Vietnamese tables. The tone mark does not change that structure.
+fn is_valid_syllable(letters: &[Letter]) -> bool {
+    let chars: Vec<char> = letters.iter().map(Letter::marked).collect();
+    let Some(first_vowel) = chars.iter().position(|&c| is_vowel(c)) else {
+        return false;
+    };
+    let last_vowel = chars
+        .iter()
+        .rposition(|&c| is_vowel(c))
+        .expect("the first vowel exists");
+
+    // `gi` and `qu` are initials, so the vowel after them starts the rhyme.
+    let mut initial_end = first_vowel;
+    let mut vowel_start = first_vowel;
+    if first_vowel == 1
+        && chars.len() > 2
+        && chars[2..=last_vowel].iter().any(|&c| is_vowel(c))
+        && ((chars[0] == 'g' && chars[1] == 'i') || (chars[0] == 'q' && chars[1] == 'u'))
+    {
+        initial_end = 2;
+        vowel_start = 2;
+    }
+
+    // A consonant between the first and last vowel means there is no single rhyme.
+    if chars[vowel_start..=last_vowel].iter().any(|&c| !is_vowel(c)) {
+        return false;
+    }
+
+    let initial: String = chars[..initial_end].iter().collect();
+    let vowel: String = chars[vowel_start..=last_vowel].iter().collect();
+    let final_consonant: String = chars[last_vowel + 1..].iter().collect();
+    INITIALS.contains(&initial.as_str())
+        && VOWELS.contains(&vowel.as_str())
+        && FINALS.contains(&final_consonant.as_str())
+        && !takes_no_final(&vowel, &final_consonant)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ToneStyle;
+    use crate::telex;
+
+    // Entries whose rendering is a valid syllable but whose English reading is
+    // the likely one (prd.md § 6.3). Each was checked against Vietnamese: the
+    // rendering is not a lexical word, or (`is`, `us`, `test`, `texts`) the
+    // English reading deliberately wins. Every other entry that renders a
+    // valid syllable must be dropped instead, or a Vietnamese word is corrupted.
+    const ALLOWED_VALID_SYLLABLES: &[&str] = &[
+        "does", "error", "her", "is", "next", "per", "pest", "port", "post", "sort", "term",
+        "test", "text", "texts", "those", "us",
+    ];
+
+    #[test]
+    fn every_list_entry_is_triaged() {
+        for raw in ENGLISH_WORDS.lines() {
+            let mut word = telex::Word::new();
+            for (index, ch) in raw.chars().enumerate() {
+                word.press(ch, index);
+            }
+            if word.render(ToneStyle::Old) != raw && is_valid_syllable(word.letters()) {
+                assert!(
+                    ALLOWED_VALID_SYLLABLES.contains(&raw),
+                    "{raw} renders as a valid Vietnamese syllable; drop it or allow it explicitly"
+                );
+            }
+        }
+    }
+}

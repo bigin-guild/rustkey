@@ -1,3 +1,4 @@
+use crate::auto_restore;
 use crate::telex;
 use crate::{Key, ToneStyle};
 
@@ -50,12 +51,29 @@ impl Engine {
                 return restored;
             }
             Key::Space | Key::Enter => {
-                self.raw.clear();
-                self.word = telex::Word::new();
-                self.rendered.clear();
+                self.end_word();
             }
         }
         self.rendered.clone()
+    }
+
+    /// Ends the word: the typed keys when they should replace the rendering, or
+    /// `None` when the rendering stands.
+    pub fn end_word(&mut self) -> Option<String> {
+        let restore = if self.raw.is_empty() {
+            None
+        } else {
+            let raw: String = self.raw.iter().collect();
+            if raw != self.rendered && auto_restore::should_restore(&raw, self.word.letters()) {
+                Some(raw)
+            } else {
+                None
+            }
+        };
+        self.word = telex::Word::new();
+        self.raw.clear();
+        self.rendered.clear();
+        restore
     }
 
     /// The word as it should currently be displayed.

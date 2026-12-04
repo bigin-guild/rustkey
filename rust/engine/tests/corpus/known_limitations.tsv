@@ -1,5 +1,3 @@
 # keys	renders	why
-test	tét	English word that forms a valid Vietnamese syllable; auto-restore is a later phase (prd.md §6.3)
-list	lít	English word that forms a valid Vietnamese syllable; auto-restore is a later phase (prd.md §6.3)
-text	tẽt	English word that forms a valid Vietnamese syllable; auto-restore is a later phase (prd.md §6.3)
+sees	sế	English word that forms a valid Vietnamese syllable and is not on the auto-restore list; Escape restores it (prd.md §6.3)
 msa	msa	Tone key typed before any vowel, intended "má" (prd.md §5.2); needs syllable validation, deferred

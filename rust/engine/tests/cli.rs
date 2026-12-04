@@ -16,3 +16,17 @@ fn type_prints_the_telex_result() {
         "việt"
     );
 }
+
+#[test]
+fn type_prints_the_restored_word() {
+    let output = Command::new(env!("CARGO_BIN_EXE_rustkey"))
+        .args(["type", "text"])
+        .output()
+        .expect("rustkey binary runs");
+    assert!(
+        output.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim_end(), "text");
+}

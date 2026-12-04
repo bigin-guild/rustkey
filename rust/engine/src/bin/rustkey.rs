@@ -16,12 +16,13 @@ fn type_keys(keys: &str) -> String {
     let mut current = String::new();
     for key in keys.chars() {
         if key == ' ' {
-            engine.press(Key::Space);
-            words.push(std::mem::take(&mut current));
+            let shown = std::mem::take(&mut current);
+            words.push(engine.end_word().unwrap_or(shown));
         } else {
             current = engine.press(Key::Char(key));
         }
     }
-    words.push(current);
+    let last = std::mem::take(&mut current);
+    words.push(engine.end_word().unwrap_or(last));
     words.join(" ")
 }

@@ -11,6 +11,7 @@ extern "C" {
 typedef enum {
     VIETKEY_PASS_THROUGH = 0,
     VIETKEY_REPLACE = 1,
+    VIETKEY_REPLACE_AND_PASS = 2,
 } vietkey_action;
 
 typedef struct {

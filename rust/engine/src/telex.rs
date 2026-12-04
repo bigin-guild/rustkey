@@ -157,6 +157,10 @@ impl Word {
         }
     }
 
+    pub(crate) fn letters(&self) -> &[Letter] {
+        &self.letters
+    }
+
     pub(crate) fn render(&self, style: ToneStyle) -> String {
         let target = self
             .tone

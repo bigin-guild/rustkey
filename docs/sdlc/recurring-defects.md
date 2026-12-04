@@ -8,3 +8,5 @@ One line per defect: what it looks like, then the severity.
 - **Backspace tone rule keyed on a missing target:** a pending tone (`qu` + a later consonant) is dropped when a consonant goes; clear only when the removed letter carried the tone. High.
 - **Derived state loses provenance:** reconstructing raw keys from the rendered word drops consumed or overridden keys; keep the typed keys and remove only the deleted ones. High.
 - **Byte index used as a char index:** `String::len()`/`remove` on a buffer holding a multi-byte character panics. High.
+- **An English list entry that renders a real Vietnamese word overrides it at word end:** `max` typed for `mã` comes back as `max`; triage every entry against a Vietnamese-word check, not only the syllable table. High.
+- **A Telex escape read as an invalid syllable:** `xooong` renders the loanword `xoong`, but the raw-keys restore fires because `oo` is not in the rhyme table. High.

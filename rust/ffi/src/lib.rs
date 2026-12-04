@@ -1,9 +1,10 @@
 //! C ABI bridge from the Swift shell to the pure Rust engine.
 //!
-//! The shell sends one macOS keycode at a time and gets back either
-//! PASS_THROUGH (forward the original event) or REPLACE (delete `backspaces`
-//! characters and type `text`). All key mapping and pass/replace decisions live
-//! here, so the shell holds no input logic.
+//! The shell sends one macOS keycode at a time and gets back PASS_THROUGH
+//! (forward the original event), REPLACE (delete `backspaces` characters and
+//! type `text`), or REPLACE_AND_PASS (do the replacement, then forward the key,
+//! so a restored word keeps the user's own Space or Enter). All key mapping and
+//! pass/replace decisions live here, so the shell holds no input logic.
 
 mod keycode;
 
@@ -25,6 +26,8 @@ const CAPS_LOCK: u64 = 1 << 16;
 pub enum VietkeyAction {
     PassThrough = 0,
     Replace = 1,
+    /// Replace the word, then let the captured key reach the app.
+    ReplaceAndPass = 2,
 }
 
 /// The action plus what to type. `text` is valid until the next FFI call.
@@ -89,6 +92,12 @@ fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResu
 fn replace_word(state: &mut State, backspaces: usize) -> VietkeyResult {
     let text = state.shown.clone();
     replace_with(state, &text, backspaces)
+}
+
+fn replace_and_pass(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
+    let mut result = replace_with(state, text, backspaces);
+    result.action = VietkeyAction::ReplaceAndPass;
+    result
 }
 
 /// Starts a word-less engine. `tone_style` is 0 for old, 1 for new.
@@ -178,8 +187,13 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
             replace_with(state, &raw, backspaces)
         }
         Key::Space | Key::Enter => {
+            let backspaces = state.shown.chars().count();
+            let restored = state.engine.end_word();
             state.end_word();
-            pass_through()
+            match restored {
+                Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
+                _ => pass_through(),
+            }
         }
     }
 }

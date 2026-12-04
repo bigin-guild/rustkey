@@ -46,6 +46,7 @@ fn lock() -> MutexGuard<'static, ()> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Outcome {
     replace: bool,
+    pass: bool,
     text: Option<String>,
     backspaces: usize,
 }
@@ -63,7 +64,8 @@ fn process(keycode: u16, flags: u64, secure: i32) -> Outcome {
         )
     };
     Outcome {
-        replace: result.action == VietkeyAction::Replace,
+        replace: result.action != VietkeyAction::PassThrough,
+        pass: result.action != VietkeyAction::Replace,
         text,
         backspaces: result.backspaces,
     }
@@ -88,10 +90,13 @@ impl Screen {
             if let Some(text) = &outcome.text {
                 self.text.push_str(text);
             }
-        } else if keycode == BACKSPACE {
-            self.text.pop();
-        } else if let Some(ch) = typed {
-            self.text.push(ch);
+        }
+        if outcome.pass {
+            if keycode == BACKSPACE {
+                self.text.pop();
+            } else if let Some(ch) = typed {
+                self.text.push(ch);
+            }
         }
         outcome
     }
@@ -277,4 +282,44 @@ fn ac_007_tone_style_from_init() {
     let mut screen = Screen::new();
     type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
     assert_eq!(screen.text, "hòa");
+}
+
+#[test]
+fn auto_restore_keeps_the_terminator() {
+    let _guard = lock();
+
+    // `text` is on the English list: the typed keys replace the rendering and
+    // the user's own Space still reaches the app.
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(T, 't'), (E, 'e'), (X, 'x'), (T, 't')]);
+    assert_eq!(screen.text, "tẽt");
+    let space = screen.press(SPACE, Some(' '));
+    assert!(space.replace);
+    assert!(space.pass);
+    assert_eq!(space.backspaces, 3);
+    assert_eq!(space.text.as_deref(), Some("text"));
+    assert_eq!(screen.text, "text ");
+
+    // Enter ends a word the same way.
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(T, 't'), (E, 'e'), (X, 'x'), (T, 't')]);
+    let enter = screen.press(RETURN, Some('\n'));
+    assert!(enter.replace);
+    assert!(enter.pass);
+    assert_eq!(enter.text.as_deref(), Some("text"));
+    assert_eq!(screen.text, "text\n");
+
+    // A Vietnamese word keeps its rendering, and the ending key still passes.
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(
+        &mut screen,
+        &[(V, 'v'), (I, 'i'), (E, 'e'), (E, 'e'), (J, 'j'), (T, 't')],
+    );
+    let space = screen.press(SPACE, Some(' '));
+    assert!(!space.replace);
+    assert!(space.pass);
+    assert_eq!(screen.text, "việt ");
 }

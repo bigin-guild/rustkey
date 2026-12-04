@@ -33,6 +33,18 @@ untouched and the word buffer is dropped.
 - `rust/ffi` — the C ABI bridge; all key mapping and pass/replace decisions.
 - `macos` — the Swift shell: event tap and text injection.
 
+## English words
+
+An English word is restored to the keys you typed when the word ends. The engine
+checks the built-in list (`text`, `expect`, `window`) first, then whether the
+rendering is a valid Vietnamese syllable: `build` and `script` render strings no
+Vietnamese syllable allows, so they come back as typed. A Vietnamese word keeps
+its rendering, and your own Space or Enter still reaches the app. The list is
+`rust/engine/data/english_words.txt`, compiled into the engine.
+
+An English word that both looks like valid Vietnamese and is not on the list
+still needs Escape.
+
 ## Injection strategies
 
 The frontmost app's bundle ID decides how the replacement is injected:
