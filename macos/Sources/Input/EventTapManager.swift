@@ -1,13 +1,23 @@
+import AppKit
 import Carbon
 import CoreGraphics
 import Foundation
 
 final class EventTapManager {
+    private struct AppIdentity: Equatable {
+        let bundleID: String?
+        let pid: pid_t
+    }
+
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private let processor = KeyProcessor()
+    private var frontmost = AppIdentity(bundleID: nil, pid: 0)
+    private var lastKeyApp: AppIdentity?
+    private var observer: NSObjectProtocol?
 
     func start() -> Bool {
+        observeFrontmost()
         // The tapDisabledBy* events reach the callback regardless of this mask;
         // `handle` re-enables the tap when it sees them.
         let mask = 1 << CGEventType.keyDown.rawValue
@@ -29,6 +39,33 @@ final class EventTapManager {
         return true
     }
 
+    deinit {
+        if let observer {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+    }
+
+    // Caches the frontmost app so the key callback does no workspace lookup, and
+    // so a mouse-driven app switch is noticed on the next key.
+    private func observeFrontmost() {
+        setFrontmost(NSWorkspace.shared.frontmostApplication)
+        observer = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            self?.setFrontmost(app)
+        }
+    }
+
+    private func setFrontmost(_ app: NSRunningApplication?) {
+        frontmost = AppIdentity(
+            bundleID: app?.bundleIdentifier,
+            pid: app?.processIdentifier ?? 0
+        )
+    }
+
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
             if let tap {
@@ -46,7 +83,19 @@ final class EventTapManager {
         if type == .keyDown {
             let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
             let secure = IsSecureEventInputEnabled()
-            if processor.process(keycode: keycode, flags: event.flags.rawValue, secure: secure) {
+            let app = frontmost
+            if app != lastKeyApp {
+                // A word typed in another app must not be replaced here.
+                lastKeyApp = app
+                processor.reset()
+            }
+            if processor.process(
+                keycode: keycode,
+                flags: event.flags.rawValue,
+                secure: secure,
+                bundleID: app.bundleID,
+                pid: app.pid
+            ) {
                 return nil
             }
         }

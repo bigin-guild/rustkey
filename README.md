@@ -2,7 +2,7 @@
 
 Vietnamese input for macOS: a pure-Rust Telex engine and a Swift shell that taps
 keys and injects the transformed word, so there is no underlined composition and
-no raw keys left behind. This milestone types Vietnamese in TextEdit.
+no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other apps.
 
 ## Build and run
 
@@ -32,6 +32,22 @@ untouched and the word buffer is dropped.
   No OS code, no dependencies beyond `std`.
 - `rust/ffi` — the C ABI bridge; all key mapping and pass/replace decisions.
 - `macos` — the Swift shell: event tap and text injection.
+
+## Injection strategies
+
+The frontmost app's bundle ID decides how the replacement is injected:
+
+| App | Strategy |
+|---|---|
+| Chrome, Cốc Cốc, Edge | select the current word, then retype it |
+| Terminal, Cursor | keys 5 ms apart (backspaces and characters) |
+| Adobe apps | keys 20 ms apart |
+| everything else (TextEdit, Word, …) | fast |
+
+A replacement that would pace past 100 ms falls back to the fast path, so one key
+cannot freeze the tap. Every event is posted to the app that was frontmost when the
+key arrived, and marked so the tap never reprocesses it. `make test-shell` checks
+the bundle-ID mapping and the decision-path budget.
 
 ## Limitations
 

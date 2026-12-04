@@ -1,0 +1,97 @@
+import Foundation
+
+@main
+struct InjectionStrategyTests {
+    static func main() {
+        var failures = 0
+        failures += mappingFailures()
+        failures += capFailures()
+        failures += budgetFailures()
+        if failures > 0 {
+            exit(1)
+        }
+        print("strategy tests: all cases pass")
+    }
+
+    static func mappingFailures() -> Int {
+        let cases: [(String?, InjectionStrategy)] = [
+            ("com.google.Chrome", .selectThenRetype),
+            ("com.google.chrome", .selectThenRetype),
+            ("com.coccoc.CocCoc", .selectThenRetype),
+            ("com.microsoft.edgemac", .selectThenRetype),
+            ("com.apple.Terminal", .perCharacter),
+            ("com.todesktop.230313mzl4w4u92", .perCharacter),
+            ("com.adobe.Photoshop", .slowPerCharacter),
+            ("com.adobe.acrobat", .slowPerCharacter),
+            ("com.microsoft.Word", .normal),
+            ("com.apple.TextEdit", .normal),
+            ("", .normal),
+            (nil, .normal),
+        ]
+
+        var failures = 0
+        for (bundleID, expected) in cases {
+            let actual = InjectionStrategy.forBundleID(bundleID)
+            guard actual == expected else {
+                print("FAIL \(bundleID ?? "nil"): \(actual) != \(expected)")
+                failures += 1
+                continue
+            }
+        }
+        return failures
+    }
+
+    static func capFailures() -> Int {
+        let cases: [(InjectionStrategy, Int, Int, InjectionStrategy)] = [
+            (.perCharacter, 3, 4, .perCharacter),
+            (.perCharacter, 10, 11, .normal),
+            (.slowPerCharacter, 2, 2, .slowPerCharacter),
+            (.slowPerCharacter, 3, 3, .normal),
+            (.normal, 100, 100, .normal),
+            (.selectThenRetype, 100, 100, .selectThenRetype),
+        ]
+
+        var failures = 0
+        for (strategy, backspaces, characters, expected) in cases {
+            let actual = InjectionStrategy.effective(
+                strategy,
+                backspaces: backspaces,
+                characters: characters
+            )
+            guard actual == expected else {
+                print("FAIL cap \(strategy) \(backspaces)+\(characters): \(actual) != \(expected)")
+                failures += 1
+                continue
+            }
+        }
+        return failures
+    }
+
+    static func budgetFailures() -> Int {
+        let ids = [
+            "com.apple.TextEdit",
+            "com.google.Chrome",
+            "com.apple.Terminal",
+            "com.adobe.Photoshop",
+        ]
+        let count = 100_000
+        let started = Date()
+        var sink = 0
+        for index in 0..<count {
+            let strategy = InjectionStrategy.forBundleID(ids[index % ids.count])
+            let effective = InjectionStrategy.effective(
+                strategy,
+                backspaces: 3,
+                characters: 4
+            )
+            sink += effective == .normal ? 1 : 0
+        }
+        let perKeyMs = Date().timeIntervalSince(started) * 1000 / Double(count)
+        if perKeyMs >= 1.0 {
+            print("FAIL decision path: \(perKeyMs) ms per key")
+            return 1
+        }
+        print("decision path: \(String(format: "%.6f", perKeyMs)) ms per key (sink \(sink))")
+        return 0
+    }
+}

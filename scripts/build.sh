@@ -13,6 +13,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/App/main.swift \
   macos/Sources/Input/EventTapManager.swift \
+  macos/Sources/Input/InjectionStrategy.swift \
   macos/Sources/Input/KeyProcessor.swift \
   macos/Sources/Input/TextInjector.swift \
   -L rust/target/release -lrustkey_ffi \

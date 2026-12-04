@@ -5,15 +5,56 @@ final class TextInjector {
     /// Tags events this app posts so the tap can ignore them.
     static let marker: Int64 = 0x5253_544B
 
-    /// False when an event could not be created, so the caller can resync.
-    func replace(backspaces: Int, text: String) -> Bool {
-        let source = CGEventSource(stateID: .combinedSessionState)
-        for _ in 0..<backspaces where !postDelete(source: source) {
+    /// False when there is no target or an event cannot be created, so the
+    /// caller can resync the engine's word.
+    func replace(backspaces: Int, text: String, strategy: InjectionStrategy, pid: pid_t) -> Bool {
+        guard pid > 0 else {
             return false
         }
+        let effective = InjectionStrategy.effective(
+            strategy,
+            backspaces: backspaces,
+            characters: text.count
+        )
+        let delay = useconds_t(effective.delayMilliseconds) * 1000
+        let source = CGEventSource(stateID: .combinedSessionState)
+
+        if effective == .selectThenRetype && backspaces > 0 && !text.isEmpty {
+            guard postSelectWord(source: source, pid: pid) else {
+                return false
+            }
+        } else {
+            for _ in 0..<backspaces {
+                guard postDelete(source: source, pid: pid) else {
+                    return false
+                }
+                if delay > 0 {
+                    usleep(delay)
+                }
+            }
+        }
+
         guard !text.isEmpty else {
             return true
         }
+        switch effective {
+        case .perCharacter, .slowPerCharacter:
+            let characterCount = text.count
+            for (index, character) in text.enumerated() {
+                guard postText(String(character), source: source, pid: pid) else {
+                    return false
+                }
+                if index < characterCount - 1 {
+                    usleep(delay)
+                }
+            }
+            return true
+        case .normal, .selectThenRetype:
+            return postText(text, source: source, pid: pid)
+        }
+    }
+
+    private func postText(_ text: String, source: CGEventSource?, pid: pid_t) -> Bool {
         let units = Array(text.utf16)
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true),
               let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else {
@@ -25,21 +66,40 @@ final class TextInjector {
         }
         mark(down)
         mark(up)
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
+        post(down, pid: pid)
+        post(up, pid: pid)
         return true
     }
 
-    private func postDelete(source: CGEventSource?) -> Bool {
+    private func postDelete(source: CGEventSource?, pid: pid_t) -> Bool {
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0x33, keyDown: true),
               let up = CGEvent(keyboardEventSource: source, virtualKey: 0x33, keyDown: false) else {
             return false
         }
         mark(down)
         mark(up)
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
+        post(down, pid: pid)
+        post(up, pid: pid)
         return true
+    }
+
+    private func postSelectWord(source: CGEventSource?, pid: pid_t) -> Bool {
+        guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0x7B, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: 0x7B, keyDown: false) else {
+            return false
+        }
+        let flags: CGEventFlags = [.maskShift, .maskAlternate]
+        down.flags = flags
+        up.flags = flags
+        mark(down)
+        mark(up)
+        post(down, pid: pid)
+        post(up, pid: pid)
+        return true
+    }
+
+    private func post(_ event: CGEvent, pid: pid_t) {
+        event.postToPid(pid)
     }
 
     private func mark(_ event: CGEvent) {
