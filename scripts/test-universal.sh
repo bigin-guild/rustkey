@@ -39,6 +39,27 @@ grep -Fq "rustup target add x86_64-apple-darwin" "$tmp/missing.log" \
 [ ! -e Rustkey.app ] || fail "missing target case: an app was left behind"
 echo "missing target case: ok"
 
+# locked case: every Rust build uses Cargo.lock as committed.
+locked="$tmp/locked"
+mkdir -p "$locked"
+cat > "$locked/rustup" <<'SCRIPT'
+#!/bin/sh
+printf 'aarch64-apple-darwin\nx86_64-apple-darwin\n'
+SCRIPT
+cat > "$locked/cargo" <<SCRIPT
+#!/bin/sh
+echo "\$*" >> "$tmp/cargo-args"
+exit 1
+SCRIPT
+chmod +x "$locked/rustup" "$locked/cargo"
+PATH="$locked:$PATH" ./scripts/build.sh > "$tmp/locked.log" 2>&1 || true
+[ -s "$tmp/cargo-args" ] || fail "locked case: build.sh never ran cargo"
+if grep -v -- "--locked" "$tmp/cargo-args" > /dev/null; then
+  fail "locked case: a cargo build without --locked: $(grep -v -- '--locked' "$tmp/cargo-args")"
+fi
+rm -rf Rustkey.app
+echo "locked case: ok"
+
 # universal case: both slices, each for macOS 13.0, and a valid signature.
 ./scripts/build.sh > "$tmp/build.log" 2>&1 || fail "universal case: build failed: $(tail -20 "$tmp/build.log")"
 binary="Rustkey.app/Contents/MacOS/Rustkey"
