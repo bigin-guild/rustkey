@@ -29,6 +29,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
+  macos/Sources/App/MenuContent.swift \
   macos/Sources/App/SettingsView.swift \
   macos/Tests/SettingsWindowTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -53,5 +54,7 @@ swiftc -O \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
 "$learned"
+
+sh ./scripts/test-globe.sh
 
 sh ./scripts/test-signing.sh

@@ -22,6 +22,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/telex-undo-vs-double-letters.md](gotchas/telex-undo-vs-double-letters.md) — undo keys equal double letters; measure restore rules on word lists
 - [gotchas/published-willset.md](gotchas/published-willset.md) — a Combine sink on @Published still sees the old value
 - [gotchas/frontmost-app-tracking.md](gotchas/frontmost-app-tracking.md) — ignore the app's own bundle ID; consume shortcut autorepeats
+- [gotchas/globe-key-in-the-tap.md](gotchas/globe-key-in-the-tap.md) — fn chords skip keyDown; tap system-defined and mouse events too
 - [gotchas/script-tests-and-red-at.md](gotchas/script-tests-and-red-at.md) — red-at copies tests without the exec bit; run them with sh
 
 ## Runbooks

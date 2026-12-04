@@ -49,13 +49,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
         english.state = state.mode == .english ? .on : .off
         menu.addItem(english)
 
-        let shortcut = NSMenuItem(
-            title: "Option+Z switches the language",
-            action: nil,
-            keyEquivalent: ""
-        )
-        shortcut.isEnabled = false
-        menu.addItem(shortcut)
+        if let hint = ShortcutHint.title(for: state.shortcuts) {
+            let shortcut = NSMenuItem(title: hint, action: nil, keyEquivalent: "")
+            shortcut.isEnabled = false
+            menu.addItem(shortcut)
+        }
 
         if let notice = SecureInputNotice.forSecureInput(IsSecureEventInputEnabled()) {
             menu.addItem(.separator())

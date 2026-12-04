@@ -14,6 +14,7 @@ final class EventTapManager {
     private var source: CFRunLoopSource?
     private var watchdog: TapWatchdog?
     private let processor = KeyProcessor()
+    private var globe = GlobeShortcut()
     private var frontmost = AppIdentity(bundleID: nil, pid: 0)
     private var lastKeyApp: AppIdentity?
     private var observer: NSObjectProtocol?
@@ -22,6 +23,7 @@ final class EventTapManager {
     var onAppChange: ((String?) -> Void)?
     var onModeToggle: (() -> Void)?
     var onEscapeWord: ((String) -> Void)?
+    var shortcuts: () -> ShortcutSettings = { ShortcutSettings(optionZ: true, globe: true) }
 
     func start() -> Bool {
         observeFrontmost()
@@ -46,7 +48,10 @@ final class EventTapManager {
             },
             tearDown: { [weak self] in self?.tearDownTap() },
             rebuild: { [weak self] in _ = self?.installTap() },
-            resetBuffer: { [weak self] in self?.processor.reset() }
+            resetBuffer: { [weak self] in
+                self?.processor.reset()
+                self?.globe.reset()
+            }
         )
         self.watchdog = watchdog
         guard installTap() else {
@@ -59,12 +64,11 @@ final class EventTapManager {
     private func installTap() -> Bool {
         // The tapDisabledBy* events reach the callback regardless of this mask;
         // `handle` re-enables the tap when it sees them.
-        let mask = 1 << CGEventType.keyDown.rawValue
         guard let tap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
-            eventsOfInterest: CGEventMask(mask),
+            eventsOfInterest: EventTapInput.mask,
             callback: EventTapManager.callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
@@ -149,6 +153,12 @@ final class EventTapManager {
                 CGEvent.tapEnable(tap: tap, enable: true)
             }
             processor.reset()
+            globe.reset()
+            return Unmanaged.passUnretained(event)
+        }
+
+        if EventTapInput.interruptsGlobe(type) {
+            globe.keyDown()
             return Unmanaged.passUnretained(event)
         }
 
@@ -157,14 +167,32 @@ final class EventTapManager {
             return Unmanaged.passUnretained(event)
         }
 
+        // Globe events always pass through: fn must reach the system and the app.
+        if type == .flagsChanged {
+            let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
+            if globe.flagsChanged(
+                keycode: keycode,
+                flags: event.flags,
+                enabled: shortcuts().globe,
+                secure: IsSecureEventInputEnabled(),
+                timestamp: DispatchTime.now().uptimeNanoseconds
+            ) {
+                processor.reset()
+                onModeToggle?()
+            }
+            return Unmanaged.passUnretained(event)
+        }
+
         if type == .keyDown {
+            globe.keyDown()
             let keycode = UInt16(truncatingIfNeeded: event.getIntegerValueField(.keyboardEventKeycode))
             let secure = IsSecureEventInputEnabled()
             switch ModeShortcut.action(
                 keycode: keycode,
                 flags: event.flags,
                 secure: secure,
-                autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat)
+                autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat),
+                enabled: shortcuts().optionZ
             ) {
             case .toggle:
                 processor.reset()

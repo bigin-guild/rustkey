@@ -38,11 +38,16 @@ make notarize
 
 Rustkey shows `VI` or `EN` for the frontmost app. Terminals, IDEs and Adobe
 apps start in English; choosing a language in the menu remembers it for that
-app, and Option+Z toggles the current app. The menu also holds Settings and
-Quit, and shows a lock with a hint while Secure Input is on.
+app, and Option+Z or a tap of the Globe (fn) key toggles the current app. A
+Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
+second never toggles. The menu also holds Settings
+and Quit, and shows a lock with a hint while Secure Input is on.
 
-Settings holds the default language (for apps without a remembered mode) and
-the tone style (Old `hòa` / New `hoà`); both are remembered across launches.
+Settings holds the default language (for apps without a remembered mode), the
+tone style (Old `hòa` / New `hoà`) and which shortcuts switch the language
+(Option+Z and Globe, both on by default); all are remembered across launches.
+macOS gives the Globe key its own action too, so set System Settings → Keyboard
+→ "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
 
 ## Privacy
 

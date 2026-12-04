@@ -36,3 +36,20 @@ struct SecureInputNotice: Equatable {
         )
     }
 }
+
+enum ShortcutHint {
+    static func title(for shortcuts: ShortcutSettings) -> String? {
+        switch (shortcuts.optionZ, shortcuts.globe) {
+        case (true, true):
+            return "Option+Z or Globe (fn) switches the language"
+        case (true, false):
+            return "Option+Z switches the language"
+        case (false, true):
+            return "Globe (fn) switches the language"
+        case (false, false):
+            return nil
+        }
+    }
+
+    static let globeNote = "For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing."
+}

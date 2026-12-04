@@ -47,7 +47,12 @@ its own.
   English; a language chosen for an app is remembered and wins from then on.
 - Settings' "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
-  "Option+Z switches the language" hint.
+  hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
+  language"), absent when both are off.
+- Settings' "Switch language with" section holds a system `Toggle` per shortcut
+  ("Option+Z", "Globe (fn) key"), both on by default, and a footer telling the
+  user to set "Press 🌐 key to" to Do Nothing (the quoted macOS label is the
+  only place the glyph appears).
 - Settings' "Learned words" shows "1 word learned" or "N words learned" and a
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
   words"). A `Section` footer states that the words are stored on this Mac and

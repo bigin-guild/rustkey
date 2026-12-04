@@ -28,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.onAppChange = { state.frontmostChanged(bundleID: $0) }
         manager.onModeToggle = { state.toggleMode() }
         manager.onEscapeWord = { state.learn($0) }
+        manager.shortcuts = { state.shortcuts }
         guard manager.start() else {
             fail(with: .tapFailed)
             return

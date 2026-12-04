@@ -197,11 +197,17 @@ struct AppModes {
     }
 }
 
+struct ShortcutSettings: Equatable {
+    var optionZ: Bool
+    var globe: Bool
+}
+
 final class AppState: ObservableObject {
     @Published private(set) var mode: InputMode
     @Published private(set) var defaultMode: InputMode
     @Published private(set) var toneStyle: ToneStyle
     @Published private(set) var learnedCount: Int
+    @Published private(set) var shortcuts: ShortcutSettings
     private(set) var bundleID: String?
     private let defaults: UserDefaults
     private let modes: AppModes
@@ -222,6 +228,10 @@ final class AppState: ObservableObject {
         bundleID = nil
         mode = modes.mode(for: nil)
         toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
+        shortcuts = ShortcutSettings(
+            optionZ: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
+            globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
+        )
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         learned.applyToEngine()
@@ -277,6 +287,12 @@ final class AppState: ObservableObject {
         self.toneStyle = toneStyle
         defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+    }
+
+    func setShortcuts(_ shortcuts: ShortcutSettings) {
+        self.shortcuts = shortcuts
+        defaults.set(shortcuts.optionZ, forKey: "rustkey.shortcut.optionZ")
+        defaults.set(shortcuts.globe, forKey: "rustkey.shortcut.globe")
     }
 
     func learn(_ word: String) {

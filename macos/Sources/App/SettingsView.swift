@@ -20,6 +20,20 @@ struct SettingsView: View {
             } footer: {
                 Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
             }
+            Section {
+                Toggle("Option+Z", isOn: Binding(
+                    get: { state.shortcuts.optionZ },
+                    set: { state.setShortcuts(ShortcutSettings(optionZ: $0, globe: state.shortcuts.globe)) }
+                ))
+                Toggle("Globe (fn) key", isOn: Binding(
+                    get: { state.shortcuts.globe },
+                    set: { state.setShortcuts(ShortcutSettings(optionZ: state.shortcuts.optionZ, globe: $0)) }
+                ))
+            } header: {
+                Text("Switch language with")
+            } footer: {
+                Text(ShortcutHint.globeNote)
+            }
             Section("Tone") {
                 Picker("Style", selection: Binding(
                     get: { state.toneStyle },
