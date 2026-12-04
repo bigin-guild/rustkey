@@ -1,3 +1,4 @@
+<!-- sync v1.4.0 (2026-12-04): amended §III: one user-started update check to api.github.com is the only allowed network request (user-approved 2026-12-04). -->
 <!-- sync v1.3.0 (2026-12-04): amended §IV: the RAM budget is a physical footprint under 15 MB idle and while typing, Settings excluded once shown (10 MB is below a bare menu-bar app on macOS 27; user-approved 2026-12-04). -->
 <!-- sync v1.2.0 (2026-12-04): amended §III bullet 2 to allow the learned-word set in RAM, which the same section already requires to be stored. -->
 <!-- sync v1.1.0 (2026-12-04): amended §IV to scope the 1 ms budget to the key-decision path and exclude bounded, synchronous per-app injection pacing (user-approved 2026-12-04). -->
@@ -22,6 +23,7 @@ Rationale: Telex/VNI correctness is hundreds of small cases (trương, thủy, d
 
 ### III. Privacy by default (NON-NEGOTIABLE)
 - The engine and shell MUST NOT log typed characters, persist typed text, read or write the clipboard, or open a network connection.
+- One exception, started only by the user: Settings → About → "Check for Updates…" MAY send one HTTPS `GET` to `https://api.github.com/repos/bigin-io/rustkey/releases/latest` with fixed headers (`User-Agent: Rustkey`, `Accept: application/vnd.github+json`, `Accept-Language: en`, and what the system's HTTP stack adds: host and path, `Accept-Encoding`, and HTTP/1.1 or HTTP/2 connection details), no cookies and no body. It MUST carry nothing about the user or the Mac, including values the system would fill in from the Mac's settings; the README says GitHub sees the request's IP address; the comparison with the installed version happens locally. No other code, and never the engine or the key path, opens a connection.
 - Only the current word and the words the user has learned MAY be held, in RAM; nothing else.
 - Words learned from the user MUST be stored locally under `~/Library/Application Support/`.
 - When Secure Input is enabled, input MUST pass through untouched and MUST NOT be logged.
@@ -65,4 +67,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.3.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.4.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04

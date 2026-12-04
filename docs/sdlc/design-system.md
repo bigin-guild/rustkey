@@ -81,7 +81,13 @@ its own.
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
   "Vietnamese Telex input for macOS" (both `.secondary`). A second `Section`
   holds `LabeledContent` rows: License "GNU GPL v3.0", and Source code, a
-  SwiftUI `Link` to the repository that opens in the default browser.
+  SwiftUI `Link` to the repository that opens in the default browser. A third
+  `Section` holds the row Updates with a system `Button` "Check for Updates…"
+  (disabled while checking), then the result as `.secondary` text ("Checking…",
+  "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is available.",
+  "Couldn't check for updates. Try again later."). When a newer version exists,
+  a `Link` "Download" opens its release page, and the footer reads "Installed
+  with Homebrew? Run brew upgrade --cask rustkey."
 - A launch failure (the keyboard tap refused while Accessibility is allowed) is
   a system `NSAlert`, warning style, with the title and message from
   `PermissionNotice` and two buttons: **Open System Settings** (the default;
