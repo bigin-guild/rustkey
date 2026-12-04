@@ -39,3 +39,12 @@ pub(crate) fn key_for(keycode: u16) -> Option<Key> {
         _ => return None,
     })
 }
+
+/// Digit and punctuation keys: they type a character that cannot be part of a
+/// word, so they end it the way Space does (prd.md § 5.2, § 6.1).
+pub(crate) fn ends_word(keycode: u16) -> bool {
+    matches!(
+        keycode,
+        18..=23 | 25 | 26 | 28 | 29 | 24 | 27 | 30 | 33 | 39 | 41 | 42 | 43 | 44 | 47 | 50
+    )
+}

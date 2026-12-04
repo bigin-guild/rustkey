@@ -223,6 +223,9 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
     }
 
     let Some(key) = keycode::key_for(keycode) else {
+        if keycode::ends_word(keycode) {
+            return finish_word(state);
+        }
         state.end_word();
         return pass_through();
     };
@@ -267,20 +270,24 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
             state.end_word();
             replace_with(state, &raw, backspaces)
         }
-        Key::Space | Key::Enter => {
-            let backspaces = state.shown.chars().count();
-            let raw = state.engine.raw();
-            let restored = if state.learned.iter().any(|word| word == &raw) {
-                Some(raw)
-            } else {
-                state.engine.end_word()
-            };
-            state.end_word();
-            match restored {
-                Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
-                _ => pass_through(),
-            }
-        }
+        Key::Space | Key::Enter => finish_word(state),
+    }
+}
+
+// Ends the word on a key that still reaches the app: a learned word, then an
+// abbreviation or English restore, replaces the rendering first.
+fn finish_word(state: &mut State) -> VietkeyResult {
+    let backspaces = state.shown.chars().count();
+    let raw = state.engine.raw();
+    let restored = if state.learned.iter().any(|word| word == &raw) {
+        Some(raw)
+    } else {
+        state.engine.end_word()
+    };
+    state.end_word();
+    match restored {
+        Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
+        _ => pass_through(),
     }
 }
 
