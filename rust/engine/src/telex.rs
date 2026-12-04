@@ -52,7 +52,9 @@ impl Letter {
 pub(crate) struct Word {
     letters: Vec<Letter>,
     tone: Option<Tone>,
-    tone_key: Option<usize>,
+    // Every key that set the current tone: a changed tone (`sf`) keeps the
+    // earlier key, which goes with the tone when its vowel is deleted.
+    tone_keys: Vec<usize>,
     // Raw indices of keys that undid a transform (`rr`, `aaa`, `ww`): Telex
     // commands, not letters the user meant to type.
     cancel_keys: Vec<usize>,
@@ -63,7 +65,7 @@ impl Word {
         Self {
             letters: Vec::new(),
             tone: None,
-            tone_key: None,
+            tone_keys: Vec::new(),
             cancel_keys: Vec::new(),
         }
     }
@@ -91,12 +93,12 @@ impl Word {
         let tone = Tone::of_key(key).expect("a tone key maps to a tone");
         if self.tone == Some(tone) {
             self.tone = None;
-            self.tone_key = None;
+            self.tone_keys.clear();
             self.cancel_keys.push(raw_index);
             self.letters.push(Letter::plain(key, upper, raw_index));
         } else {
             self.tone = Some(tone);
-            self.tone_key = Some(raw_index);
+            self.tone_keys.push(raw_index);
         }
     }
 
@@ -258,9 +260,7 @@ impl Word {
         if self.tone.is_some() && (target == Some(last_index) || (target.is_none() && last_is_vowel))
         {
             self.tone = None;
-            if let Some(key) = self.tone_key.take() {
-                removed.push(key);
-            }
+            removed.append(&mut self.tone_keys);
         }
         removed
     }
@@ -274,7 +274,7 @@ impl Word {
                 *key = shift(*key);
             }
         }
-        if let Some(key) = &mut self.tone_key {
+        for key in &mut self.tone_keys {
             *key = shift(*key);
         }
         self.cancel_keys.retain(|key| !sorted.contains(key));
