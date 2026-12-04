@@ -298,7 +298,7 @@ impl Word {
     pub(crate) fn render(&self, style: ToneStyle) -> String {
         let target = self
             .tone
-            .and_then(|tone| tone::tone_index(&self.letters, style).map(|index| (index, tone)));
+            .and_then(|tone| Some((tone::tone_index(&self.letters, style)?, tone)));
         self.letters
             .iter()
             .enumerate()
