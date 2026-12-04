@@ -26,7 +26,8 @@ its own.
 ## Layout
 
 - The Settings window is a SwiftUI `Form` with the grouped style, 20 pt padding
-  and 380 pt wide (`SettingsLayout.windowWidth`).
+  and 380 pt wide (`SettingsLayout.windowWidth`). The controller sizes the window
+  to the form's fitting height (about 243 pt), with a 380×240 fallback.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
 - The menu bar title is text (`VI` / `EN`), not a glyph, so it stays legible at

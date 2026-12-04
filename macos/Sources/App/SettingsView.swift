@@ -36,6 +36,7 @@ struct SettingsView: View {
 enum SettingsLayout {
     static let padding: CGFloat = 20
     static let windowWidth: CGFloat = 380
+    static let fallbackHeight: CGFloat = 240
 }
 
 final class SettingsWindowController: NSWindowController {
@@ -45,6 +46,15 @@ final class SettingsWindowController: NSWindowController {
         window.title = "Rustkey Settings"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
+        // NSWindow(contentViewController:) does not adopt the SwiftUI view's
+        // fitting size; without this the window is a title bar with no content.
+        window.contentView?.layoutSubtreeIfNeeded()
+        let fitting = window.contentView?.fittingSize ?? .zero
+        var size = NSSize(width: SettingsLayout.windowWidth, height: SettingsLayout.fallbackHeight)
+        if fitting.width > 0 && fitting.height > 0 {
+            size = fitting
+        }
+        window.setContentSize(size)
         super.init(window: window)
     }
 
