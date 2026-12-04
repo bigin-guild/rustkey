@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import Carbon
 import CoreGraphics
 import Foundation
@@ -11,10 +12,12 @@ final class EventTapManager {
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
+    private var watchdog: TapWatchdog?
     private let processor = KeyProcessor()
     private var frontmost = AppIdentity(bundleID: nil, pid: 0)
     private var lastKeyApp: AppIdentity?
     private var observer: NSObjectProtocol?
+    private var sessionObservers: [NSObjectProtocol] = []
 
     var onAppChange: ((String?) -> Void)?
     var onModeToggle: (() -> Void)?
@@ -22,9 +25,38 @@ final class EventTapManager {
 
     func start() -> Bool {
         observeFrontmost()
+        observeSessions()
         processor.onEscape = { [weak self] word in
             self?.onEscapeWord?(word)
         }
+        let watchdog = TapWatchdog(
+            isTrusted: { AXIsProcessTrusted() },
+            hasTap: { [weak self] in self?.tap != nil },
+            isEnabled: { [weak self] in
+                guard let tap = self?.tap else {
+                    return false
+                }
+                return CGEvent.tapIsEnabled(tap: tap)
+            },
+            reEnable: { [weak self] in
+                guard let tap = self?.tap else {
+                    return
+                }
+                CGEvent.tapEnable(tap: tap, enable: true)
+            },
+            tearDown: { [weak self] in self?.tearDownTap() },
+            rebuild: { [weak self] in _ = self?.installTap() },
+            resetBuffer: { [weak self] in self?.processor.reset() }
+        )
+        self.watchdog = watchdog
+        guard installTap() else {
+            return false
+        }
+        watchdog.start()
+        return true
+    }
+
+    private func installTap() -> Bool {
         // The tapDisabledBy* events reach the callback regardless of this mask;
         // `handle` re-enables the tap when it sees them.
         let mask = 1 << CGEventType.keyDown.rawValue
@@ -46,8 +78,23 @@ final class EventTapManager {
         return true
     }
 
+    private func tearDownTap() {
+        if let source {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
+        }
+        if let tap {
+            CFMachPortInvalidate(tap)
+        }
+        source = nil
+        tap = nil
+    }
+
     deinit {
+        watchdog?.stop()
         if let observer {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+        }
+        for observer in sessionObservers {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
         }
     }
@@ -66,6 +113,26 @@ final class EventTapManager {
         }
     }
 
+    private func observeSessions() {
+        let center = NSWorkspace.shared.notificationCenter
+        sessionObservers = [
+            center.addObserver(
+                forName: NSWorkspace.sessionDidResignActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.watchdog?.sessionResigned()
+            },
+            center.addObserver(
+                forName: NSWorkspace.sessionDidBecomeActiveNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                self?.watchdog?.sessionBecameActive()
+            },
+        ]
+    }
+
     private func setFrontmost(_ app: NSRunningApplication?) {
         frontmost = AppIdentity(
             bundleID: app?.bundleIdentifier,
@@ -76,7 +143,9 @@ final class EventTapManager {
 
     fileprivate func handle(type: CGEventType, event: CGEvent) -> Unmanaged<CGEvent>? {
         if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-            if let tap {
+            // Re-enabling without the permission is what can hang system input;
+            // the watchdog tears the tap down on its next tick.
+            if AXIsProcessTrusted(), let tap {
                 CGEvent.tapEnable(tap: tap, enable: true)
             }
             processor.reset()

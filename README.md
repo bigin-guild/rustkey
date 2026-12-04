@@ -19,6 +19,8 @@ reads `việt`.
 
 The app is ad-hoc signed, so a rebuild may require granting Accessibility again.
 
+macOS can disable the tap under load or on a user-session switch. Rustkey notices within a second, re-enables or rebuilds the tap, and drops the half-typed word. Revoking Accessibility while it runs stops the tap at once instead of leaving the keyboard hanging, and granting it again brings typing back.
+
 ## Menu bar and Settings
 
 Rustkey shows `VI` or `EN` for the frontmost app. Terminals, IDEs and Adobe
