@@ -27,7 +27,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/menu-bar-app-memory.md](gotchas/menu-bar-app-memory.md) — 11 MB floor; a built or shown SwiftUI window keeps ~20 MB
 
 ## Runbooks
--
+- [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap
 
 ## Features
 -

@@ -1,4 +1,4 @@
-.PHONY: app icon test-shell test-universal dmg notarize
+.PHONY: app icon test-shell test-universal dmg notarize release
 
 app:
 	./scripts/build.sh
@@ -17,3 +17,6 @@ dmg:
 
 notarize:
 	./scripts/notarize.sh
+
+release:
+	./scripts/release.sh

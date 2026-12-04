@@ -62,3 +62,5 @@ sh ./scripts/test-menu-icon.sh
 sh ./scripts/test-signing.sh
 
 sh ./scripts/test-universal.sh
+
+sh ./scripts/test-release.sh
