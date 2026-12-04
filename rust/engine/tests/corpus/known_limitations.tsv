@@ -10,3 +10,8 @@ mama	mâm	English word whose repeated vowel reaches back to a real Vietnamese wo
 honor	hổn	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 motors	mốt	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 dessert	desert	A doubled tone key undone at word end when only the spelling without it is a common English word; 78 of Gõ Nhanh's 100k (canvass, basses), none in the top 10,000; Escape restores and learns it
+did	did	Free-order spelling of đi; the common English word wins at word end (late-d stroke). ddi gives đi
+dad	dad	Free-order spelling of đa; the common English word wins at word end (late-d stroke). dda gives đa
+deed	deed	Free-order spelling of đê; the common English word wins at word end (late-d stroke). ddee gives đê
+deeds	deeds	Free-order spelling of đế; the common English word wins at word end (late-d stroke). ddees gives đế
+defend	defend	Free-order spelling of đền; the common English word wins at word end (late-d stroke). ddeefn gives đền

@@ -126,6 +126,11 @@ a glide: `tienges` gives `tiếng`, `vietej` gives `việt`, `homo` gives `hôm`
 `data`, `piece`) come back as typed; a few that render a real word (`theme` →
 `thêm`) stay Vietnamese, and Escape restores them.
 
+A `d` typed later in the word strokes a leading `d`: `dadjm` gives `đạm`,
+`doand` gives `đoan` and `duongdfw` gives `đường`. It reaches back only over
+vowels and a final consonant, so `demand` and `dated` keep their letters, and
+the common English words `did`, `dad`, `deed(s)` and `defend` end as typed.
+
 Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `đ`)
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.

@@ -111,7 +111,10 @@ impl Word {
                 self.cancel_keys.push(raw_index);
                 self.letters.push(Letter::plain(base, upper, raw_index));
             }
-            _ => match self.circumflex_target(base) {
+            _ => match self
+                .circumflex_target(base)
+                .or_else(|| self.stroke_target(base))
+            {
                 Some(index) => {
                     self.letters[index].modifier = modifier;
                     self.letters[index].keys.push(raw_index);
@@ -148,6 +151,21 @@ impl Word {
         let target = start + offset;
         // An adjacent repeat is the ordinary doubling (or its escape).
         (target + 1 < self.letters.len()).then_some(target)
+    }
+
+    // `đ` is only ever an initial, so a later `d` reaches back to a leading
+    // plain `d` (`doand` → đoan), but only over a vowel run and a valid final:
+    // `demand` and `dated` stay letters while they are typed.
+    fn stroke_target(&self, base: char) -> Option<usize> {
+        let first = self.letters.first()?;
+        if base != 'd' || first.base != 'd' || first.modifier != Modifier::None {
+            return None;
+        }
+        let rest = &self.letters[1..];
+        let vowels = rest.iter().take_while(|l| l.is_vowel()).count();
+        let tail: String = rest[vowels..].iter().map(|l| l.base).collect();
+        let final_ok = matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t");
+        (vowels > 0 && final_ok).then_some(0)
     }
 
     // The word's last vowel group, without the u of `qu` or the i of `gi`.

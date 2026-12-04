@@ -120,8 +120,8 @@ mod tests {
     // English reading deliberately wins. Every other entry that renders a
     // valid syllable must be dropped instead, or a Vietnamese word is corrupted.
     const ALLOWED_VALID_SYLLABLES: &[&str] = &[
-        "data", "dense", "does", "donor", "error", "gene", "genes", "genre", "ghana", "her",
-        "is", "meters", "metres", "next", "papa", "per", "pest", "photo", "photos", "piece",
+        "dad", "data", "deed", "deeds", "defend", "dense", "did", "does", "donor", "error",
+        "gene", "genes", "genre", "ghana", "her", "is", "meters", "metres", "next", "papa", "per", "pest", "photo", "photos", "piece",
         "pieces", "port", "post", "refuse", "sense", "sort", "tense", "term", "test", "text",
         "texts", "those", "us",
     ];
