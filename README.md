@@ -6,12 +6,18 @@ no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other ap
 
 ## Build and run
 
-Requires macOS with the Command Line Tools and Rust.
+Requires macOS with the Command Line Tools and Rust, with both Mac targets
+installed:
 
 ```sh
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
 make app
 open Rustkey.app
 ```
+
+`make app` builds one universal app that runs on Apple Silicon and Intel Macs
+with macOS 13 or newer; it stops with the `rustup` command to run if a target is
+missing.
 
 macOS asks for Accessibility permission; grant it in System Settings → Privacy &
 Security → Accessibility, then relaunch the app. Until it is granted, Rustkey

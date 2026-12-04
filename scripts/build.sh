@@ -2,7 +2,44 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-cargo build --release --manifest-path rust/ffi/Cargo.toml
+# One app for Apple Silicon and Intel: each architecture links its own slice
+# of the Rust library, then lipo joins the two binaries.
+triples="aarch64-apple-darwin x86_64-apple-darwin"
+installed="$(rustup target list --installed)"
+for triple in $triples; do
+  if ! printf '%s\n' "$installed" | grep -qx "$triple"; then
+    echo "error: the Rust target $triple is not installed; run: rustup target add $triple" >&2
+    exit 1
+  fi
+done
+
+minos="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' macos/Info.plist)"
+slices="build/slices"
+rm -rf "$slices"
+mkdir -p "$slices"
+
+for triple in $triples; do
+  cargo build --release --manifest-path rust/ffi/Cargo.toml --target "$triple"
+  arch="${triple%%-*}"
+  [ "$arch" = "aarch64" ] && arch="arm64"
+  swiftc -O -target "$arch-apple-macos$minos" \
+    -import-objc-header macos/Sources/Bridge/vietkey.h \
+    macos/Sources/App/main.swift \
+    macos/Sources/App/MenuBar.swift \
+    macos/Sources/App/MenuContent.swift \
+    macos/Sources/App/SettingsView.swift \
+    macos/Sources/App/StatusMark.swift \
+    macos/Sources/Input/EventTapManager.swift \
+    macos/Sources/Input/InjectionStrategy.swift \
+    macos/Sources/Input/KeyProcessor.swift \
+    macos/Sources/Input/TapWatchdog.swift \
+    macos/Sources/Input/TextInjector.swift \
+    macos/Sources/System/AppState.swift \
+    macos/Sources/System/ModeShortcut.swift \
+    -L "rust/target/$triple/release" -lrustkey_ffi \
+    -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
+    -o "$slices/Rustkey-$arch"
+done
 
 app="Rustkey.app"
 rm -rf "$app"
@@ -10,24 +47,8 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
 cp macos/Assets/rustkey-rk-mark.svg "$app/Contents/Resources/StatusMark.svg"
-
-swiftc -O \
-  -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/App/main.swift \
-  macos/Sources/App/MenuBar.swift \
-  macos/Sources/App/MenuContent.swift \
-  macos/Sources/App/SettingsView.swift \
-  macos/Sources/App/StatusMark.swift \
-  macos/Sources/Input/EventTapManager.swift \
-  macos/Sources/Input/InjectionStrategy.swift \
-  macos/Sources/Input/KeyProcessor.swift \
-  macos/Sources/Input/TapWatchdog.swift \
-  macos/Sources/Input/TextInjector.swift \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  -L rust/target/release -lrustkey_ffi \
-  -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
-  -o "$app/Contents/MacOS/Rustkey"
+lipo -create "$slices/Rustkey-arm64" "$slices/Rustkey-x86_64" -o "$app/Contents/MacOS/Rustkey"
+rm -rf "$slices"
 
 ./scripts/sign.sh "$app"
 echo "Built $app"
