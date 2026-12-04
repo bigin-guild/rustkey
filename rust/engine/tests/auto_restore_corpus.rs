@@ -66,6 +66,11 @@ fn ac_003_vietnamese_words_stay() {
 }
 
 #[test]
+fn ac_001_uy_takes_a_t_or_p_final() {
+    check("UYT");
+}
+
+#[test]
 fn ac_004_unchanged_words_pass() {
     let corpus = cases();
     let rows: Vec<&Case> = corpus.iter().filter(|case| case.ac == "AC-004").collect();

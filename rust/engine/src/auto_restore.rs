@@ -58,8 +58,8 @@ fn is_vowel(c: char) -> bool {
 }
 
 // A multi-vowel rhyme ending in a glide (i, o, u, y) is open in Vietnamese, so
-// it takes no final consonant; `uynh`, `uych` and the Telex `oo` escape are the
-// exceptions.
+// it takes no final consonant; `uynh`, `uych`, `uyt` (buýt), `uyp` (tuýp) and
+// the Telex `oo` escape are the exceptions.
 fn takes_no_final(vowel: &str, final_consonant: &str) -> bool {
     let multi = vowel.chars().count() > 1;
     let glide = matches!(vowel.chars().next_back(), Some('i' | 'o' | 'u' | 'y'));
@@ -67,7 +67,7 @@ fn takes_no_final(vowel: &str, final_consonant: &str) -> bool {
         && glide
         && vowel != "oo"
         && !final_consonant.is_empty()
-        && !(vowel == "uy" && matches!(final_consonant, "nh" | "ch"))
+        && !(vowel == "uy" && matches!(final_consonant, "nh" | "ch" | "t" | "p"))
 }
 
 // A word is valid when it is `initial + vowel cluster + final`, each from the
