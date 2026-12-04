@@ -51,11 +51,6 @@ fn ac_001_stop_final_tones() {
 }
 
 #[test]
-fn ac_002_undo_keys_are_dropped() {
-    check("AC-002");
-}
-
-#[test]
 fn escape_still_returns_every_typed_key() {
     let mut engine = Engine::new(ToneStyle::Old);
     for ch in "cerrt".chars() {

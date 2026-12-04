@@ -71,9 +71,10 @@ checks the built-in list (`text`, `expect`, `window`) first, then whether the
 rendering is a valid Vietnamese syllable: `build` and `script` render strings no
 Vietnamese syllable allows, so they come back as typed. So does a syllable ending
 in `c`, `ch`, `p` or `t` with a huyền, hỏi or ngã tone, which Vietnamese never
-writes: `cert` shows `cẻt` while you type it and becomes `cert` at Space. A key
-you pressed twice to undo a Telex mark is not put back: `carr` and `cerrt` end as
-`car` and `cert`. A Vietnamese word keeps
+writes: `cert` shows `cẻt` while you type it and becomes `cert` at Space. Doubled
+letters come back as typed (`different`, `address`, `mass`), and so does a key
+you pressed twice to undo a Telex tone (`carr` stays `carr`; press Escape for
+`car`); three in a row end as two (`passs` → `pass`). A Vietnamese word keeps
 its rendering, and your own Space or Enter still reaches the app. The list is
 `rust/engine/data/english_words.txt`, compiled into the engine.
 

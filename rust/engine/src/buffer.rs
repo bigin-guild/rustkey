@@ -70,12 +70,20 @@ impl Engine {
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
             } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
+                // A real double letter (`mass`) and an undo (`carr`) are the
+                // same keys, so the typed keys stand; only the middle key of
+                // a run of three goes (`passs` → `pass`).
                 let cancel = self.word.cancel_keys();
                 let typed: String = self
                     .raw
                     .iter()
                     .enumerate()
-                    .filter(|(index, _)| !cancel.contains(index))
+                    .filter(|&(index, &ch)| {
+                        let run_of_three = index > 0
+                            && self.raw[index - 1] == ch
+                            && self.raw.get(index + 1) == Some(&ch);
+                        !(cancel.contains(&index) && run_of_three)
+                    })
                     .map(|(_, &ch)| ch)
                     .collect();
                 (typed != self.rendered).then_some(typed)
