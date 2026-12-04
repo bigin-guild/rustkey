@@ -241,6 +241,10 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 }
 
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
+    process(keycode::input_for(keycode), flags, secure_input)
+}
+
+fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -265,12 +269,13 @@ fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
         return pass_through();
     }
 
-    let Some(key) = keycode::key_for(keycode) else {
-        if keycode::ends_word(keycode) {
-            return finish_word(state);
+    let key = match input {
+        keycode::Input::Key(key) => key,
+        keycode::Input::EndsWord => return finish_word(state),
+        keycode::Input::Other => {
+            state.end_word();
+            return pass_through();
         }
-        state.end_word();
-        return pass_through();
     };
     let key = match key {
         Key::Char(ch) if flags & (SHIFT | CAPS_LOCK) != 0 => Key::Char(ch.to_ascii_uppercase()),
@@ -315,6 +320,15 @@ fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
         }
         Key::Space | Key::Enter => finish_word(state),
     }
+}
+
+/// Like `vietkey_process_key`, with `ch`, the character the active layout
+/// types on the key for the held Shift and Caps Lock (0 when unknown: the US layout).
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure_input: i32) -> VietkeyResult {
+    guarded(pass_through(), || {
+        process(keycode::input_for_char(keycode, ch), flags, secure_input)
+    })
 }
 
 // Ends the word on a key that still reaches the app: a learned word, then an

@@ -178,11 +178,20 @@ Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.
 
-## Limitations
+## Keyboard layouts
 
-The keycode table assumes the US keyboard layout. Other layouts are not supported
-yet: a keycode is still mapped to its US letter, so the engine may transform a
-character the user did not type.
+Rustkey reads the letter your keyboard layout prints on each key, so AZERTY,
+QWERTZ, Dvorak and Colemak type Vietnamese by the letters on their keys: on
+AZERTY, the key labelled `a` pressed twice gives `â`. A letter outside A–Z (`é`,
+`ç`, Cyrillic) passes through untouched and ends the word; a digit or
+punctuation mark ends it the way Space does, judged by what the key types with
+the Shift you hold (AZERTY's Shift+`é` is `2`). Keypad keys behave as they always
+have. Switching layouts takes effect on the next key and drops the word being
+typed. On a layout without Latin letters (Russian, Greek) every key passes
+through, so nothing changes while the menu still shows `VI`. Dead keys (AZERTY's
+`^`, QWERTZ's `´`) end the word: type a composed letter such as `ê` with Telex
+(`ee`) instead. The Option+Z shortcut stays on the key in the US Z position: the
+key labelled W on AZERTY and Y on QWERTZ.
 
 ## Capitals
 

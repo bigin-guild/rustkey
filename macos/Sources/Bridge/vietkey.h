@@ -23,6 +23,7 @@ typedef struct {
 
 void vietkey_init(int tone_style);
 vietkey_result vietkey_process_key(uint16_t keycode, uint64_t flags, int secure_input);
+vietkey_result vietkey_process_char(uint16_t keycode, uint32_t ch, uint64_t flags, int secure_input);
 void vietkey_reset(void);
 void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);

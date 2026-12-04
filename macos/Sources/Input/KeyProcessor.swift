@@ -1,12 +1,25 @@
+import CoreGraphics
 import Foundation
 
 final class KeyProcessor {
     private let injector = TextInjector()
+    private let layout = CurrentKeyLayout()
     var onEscape: ((String) -> Void)?
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
     func process(keycode: UInt16, flags: UInt64, secure: Bool, bundleID: String?, pid: pid_t) -> Bool {
-        let result = vietkey_process_key(keycode, flags, secure ? 1 : 0)
+        if layout.changed() {
+            // A word begun on another layout is not this one's letters.
+            vietkey_reset()
+        }
+        // The app receives the character for the held Shift and Caps Lock, so a
+        // word end is judged by it; the engine takes a letter's case from the flags.
+        let ch = layout.character(
+            for: keycode,
+            shift: flags & CGEventFlags.maskShift.rawValue != 0,
+            capsLock: flags & CGEventFlags.maskAlphaShift.rawValue != 0
+        )
+        let result = vietkey_process_char(keycode, ch, flags, secure ? 1 : 0)
         guard result.action != VIETKEY_PASS_THROUGH else {
             return false
         }
