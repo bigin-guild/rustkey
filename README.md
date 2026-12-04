@@ -159,3 +159,9 @@ Shift and Caps Lock type Vietnamese capitals: `VIEETJ` gives `VIỆT`, and
 takes the case of the letter it marks. English words come back with their
 capitals (`Text`, `BUILD`). Shortcuts with Control, Option or Command still
 pass through untouched.
+
+## License
+
+Rustkey is licensed under the GNU General Public License v3.0; see `LICENSE`.
+Bundled word lists from GõViệt (MIT) and Gõ Nhanh (BSD 3-Clause) keep their own
+licenses, listed in `ATTRIBUTION.md`.
