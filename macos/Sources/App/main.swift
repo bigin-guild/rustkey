@@ -11,7 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var tap: EventTapManager?
     private var state: AppState?
     private var menuBar: MenuBar?
-    private var settings: SettingsWindowController?
+    private var settings: SettingsPresenter?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // The prompt adds Rustkey to the Accessibility list. Without the
@@ -35,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         tap = manager
 
-        let settings = SettingsWindowController(state: state)
+        let settings = SettingsPresenter(state: state)
         self.settings = settings
         menuBar = MenuBar(state: state, openSettings: { settings.present() })
     }

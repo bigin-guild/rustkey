@@ -1,3 +1,4 @@
+<!-- sync v1.3.0 (2026-12-04): amended §IV: the RAM budget is a physical footprint under 15 MB idle and while typing, Settings excluded once shown (10 MB is below a bare menu-bar app on macOS 27; user-approved 2026-12-04). -->
 <!-- sync v1.2.0 (2026-12-04): amended §III bullet 2 to allow the learned-word set in RAM, which the same section already requires to be stored. -->
 <!-- sync v1.1.0 (2026-12-04): amended §IV to scope the 1 ms budget to the key-decision path and exclude bounded, synchronous per-app injection pacing (user-approved 2026-12-04). -->
 # Rustkey Constitution
@@ -28,11 +29,12 @@ Rationale: Telex/VNI correctness is hundreds of small cases (trương, thủy, d
 Rationale: an input method sees every keystroke; users choose an open-source one for exactly this reason, so a single unexpected data flow breaks the product's promise.
 
 ### IV. Performance budgets are testable
-- Every change touching key handling MUST keep the measured key-decision cost (key capture, engine, FFI result) under 1 ms and process RAM under 10 MB.
-- Deliberate injection pacing that an app requires (for example Terminal or Adobe) is excluded from that budget: it MUST stay synchronous with the key so events stay ordered, and MUST be bounded so one key's pacing stays far below the event-tap timeout.
-- A change touching the hot path MUST include a measurement (a benchmark or a timed test) showing the budget still holds.
+- Every change touching key handling MUST keep the measured key-decision cost (key capture, engine, FFI result) under 1 ms.
+- Deliberate injection pacing that an app requires (for example Terminal or Adobe) is excluded from the 1 ms budget: it MUST stay synchronous with the key so events stay ordered, and MUST be bounded so one key's pacing stays far below the event-tap timeout.
+- A change touching the hot path MUST include a measurement (a benchmark or a timed test) showing the 1 ms budget still holds.
+- The app's physical footprint (`footprint <pid>`) MUST stay under 15 MB while idle in the menu bar and while typing. Once the Settings window has been shown, AppKit and SwiftUI keep their caches in the process, so that state is excluded; the Settings window MUST be built only when it is opened.
 
-Rationale: the experience target is that the user never thinks about the input method; latency is where that promise is noticed first. Pacing is a compatibility cost, not decision latency, and must never freeze input.
+Rationale: the experience target is that the user never thinks about the input method; latency is where that promise is noticed first. A bare AppKit menu-bar app already uses 11 MB on macOS 27, so the memory budget is set just above what a menu-bar app can reach. Pacing is a compatibility cost, not decision latency, and must never freeze input.
 
 ### V. Simplicity
 Changes MUST be the smallest that meet the acceptance criteria. New abstractions, options, configuration, public exports and dependencies MUST be justified by a current requirement, not a possible future one; an abstraction with a single implementation needs a written reason. Comments MUST explain *why*, never restate the code or its change history; doc comments are for exported API and are one line unless the contract needs more.
@@ -63,4 +65,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
+**Version**: 1.3.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-04
