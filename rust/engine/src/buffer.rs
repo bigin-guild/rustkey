@@ -67,9 +67,18 @@ impl Engine {
             let raw: String = self.raw.iter().collect();
             if let Some(expansion) = abbreviations::expand(&raw) {
                 Some(expansion.to_string())
-            } else if raw != self.rendered && auto_restore::should_restore(&raw, self.word.letters())
-            {
-                Some(raw)
+            } else if auto_restore::is_english(&raw) {
+                (raw != self.rendered).then_some(raw)
+            } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
+                let cancel = self.word.cancel_keys();
+                let typed: String = self
+                    .raw
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| !cancel.contains(index))
+                    .map(|(_, &ch)| ch)
+                    .collect();
+                (typed != self.rendered).then_some(typed)
             } else {
                 None
             }

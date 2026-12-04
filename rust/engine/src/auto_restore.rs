@@ -3,6 +3,7 @@
 //! not a valid Vietnamese syllable (prd.md § 6.1).
 
 use crate::telex::Letter;
+use crate::tone::Tone;
 
 const ENGLISH_WORDS: &str = include_str!("../data/english_words.txt");
 
@@ -20,8 +21,24 @@ const VOWELS: &[&str] = &[
 
 const FINALS: &[&str] = &["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
 
-pub(crate) fn should_restore(raw: &str, letters: &[Letter]) -> bool {
-    ENGLISH_WORDS.lines().any(|word| word == raw) || !is_valid_syllable(letters)
+pub(crate) fn is_english(raw: &str) -> bool {
+    ENGLISH_WORDS.lines().any(|word| word == raw)
+}
+
+/// A syllable ending in a stop (`c`, `ch`, `p`, `t`) takes only sắc or nặng.
+pub(crate) fn is_valid_word(letters: &[Letter], tone: Option<Tone>) -> bool {
+    if !is_valid_syllable(letters) {
+        return false;
+    }
+    let stop_final = letters
+        .iter()
+        .rposition(Letter::is_vowel)
+        .map(|last_vowel| {
+            let tail: String = letters[last_vowel + 1..].iter().map(Letter::marked).collect();
+            matches!(tail.as_str(), "c" | "ch" | "p" | "t")
+        })
+        .unwrap_or(false);
+    !(stop_final && matches!(tone, Some(Tone::Huyen | Tone::Hoi | Tone::Nga)))
 }
 
 fn is_vowel(c: char) -> bool {

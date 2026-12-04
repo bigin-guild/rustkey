@@ -49,6 +49,9 @@ pub(crate) struct Word {
     letters: Vec<Letter>,
     tone: Option<Tone>,
     tone_key: Option<usize>,
+    // Raw indices of keys that undid a transform (`rr`, `aaa`, `ww`): Telex
+    // commands, not letters the user meant to type.
+    cancel_keys: Vec<usize>,
 }
 
 impl Word {
@@ -57,6 +60,7 @@ impl Word {
             letters: Vec::new(),
             tone: None,
             tone_key: None,
+            cancel_keys: Vec::new(),
         }
     }
 
@@ -81,6 +85,7 @@ impl Word {
         if self.tone == Some(tone) {
             self.tone = None;
             self.tone_key = None;
+            self.cancel_keys.push(raw_index);
             self.letters.push(Letter::plain(key, raw_index));
         } else {
             self.tone = Some(tone);
@@ -96,6 +101,7 @@ impl Word {
             }
             Some(last) if last.base == base && last.modifier == modifier => {
                 last.modifier = Modifier::None;
+                self.cancel_keys.push(raw_index);
                 self.letters.push(Letter::plain(base, raw_index));
             }
             _ => self.letters.push(Letter::plain(base, raw_index)),
@@ -119,6 +125,7 @@ impl Word {
             }
             ('a', Modifier::Breve) | ('o' | 'u', Modifier::Horn) => {
                 last.modifier = Modifier::None;
+                self.cancel_keys.push(raw_index);
                 self.letters.push(Letter::plain('w', raw_index));
             }
             _ => self.letters.push(Letter::plain('w', raw_index)),
@@ -155,10 +162,22 @@ impl Word {
         if let Some(key) = &mut self.tone_key {
             *key = shift(*key);
         }
+        self.cancel_keys.retain(|key| !sorted.contains(key));
+        for key in &mut self.cancel_keys {
+            *key = shift(*key);
+        }
     }
 
     pub(crate) fn letters(&self) -> &[Letter] {
         &self.letters
+    }
+
+    pub(crate) fn tone(&self) -> Option<Tone> {
+        self.tone
+    }
+
+    pub(crate) fn cancel_keys(&self) -> &[usize] {
+        &self.cancel_keys
     }
 
     pub(crate) fn render(&self, style: ToneStyle) -> String {
