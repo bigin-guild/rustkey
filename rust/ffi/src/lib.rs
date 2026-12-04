@@ -42,6 +42,7 @@ pub struct VietkeyResult {
 
 struct State {
     style: ToneStyle,
+    english: bool,
     engine: Engine,
     // What the focused field currently shows for this word.
     shown: String,
@@ -53,6 +54,7 @@ impl State {
     fn new(style: ToneStyle) -> Self {
         Self {
             style,
+            english: false,
             engine: Engine::new(style),
             shown: String::new(),
             text: Vec::new(),
@@ -125,6 +127,34 @@ pub extern "C" fn vietkey_reset() {
     }
 }
 
+/// Passes every key through while `english` is non-zero, dropping the word.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_mode(english: i32) {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.english = english != 0;
+        state.end_word();
+    }
+}
+
+/// Sets the tone style and starts a new word. `tone_style` is 0 for old, 1 for new.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_tone_style(tone_style: i32) {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.style = if tone_style == 1 {
+            ToneStyle::New
+        } else {
+            ToneStyle::Old
+        };
+        state.end_word();
+    }
+}
+
 /// Processes one key and returns what the shell should do.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
@@ -141,6 +171,13 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
     if secure_input != 0 || flags & (SHIFT | CONTROL | OPTION | COMMAND | CAPS_LOCK) != 0 {
+        state.end_word();
+        return pass_through();
+    }
+
+    // English mode is a pass-through like Secure Input, but it is a setting,
+    // not a privacy rule: no key is transformed and no word is kept.
+    if state.english {
         state.end_word();
         return pass_through();
     }

@@ -1,0 +1,147 @@
+import Foundation
+
+@main
+struct MenuTests {
+    static func main() {
+        var failures = 0
+        failures += statusTitleFailures()
+        failures += secureNoticeFailures()
+        failures += persistenceFailures()
+        if failures > 0 {
+            exit(1)
+        }
+        print("menu tests: all cases pass")
+    }
+
+    static func freshDefaults() -> UserDefaults {
+        let name = "dev.rustkey.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    static func statusTitleFailures() -> Int {
+        vietkey_init(0)
+        let state = AppState(defaults: freshDefaults())
+        var failures = 0
+        if state.statusTitle != "VI" {
+            print("FAIL default title: \(state.statusTitle)")
+            failures += 1
+        }
+        if state.statusAccessibilityLabel != "Rustkey: Vietnamese" {
+            print("FAIL default label: \(state.statusAccessibilityLabel)")
+            failures += 1
+        }
+        state.setMode(.english)
+        if state.statusTitle != "EN" {
+            print("FAIL English title: \(state.statusTitle)")
+            failures += 1
+        }
+        if state.statusAccessibilityLabel != "Rustkey: English" {
+            print("FAIL English label: \(state.statusAccessibilityLabel)")
+            failures += 1
+        }
+        if AppState.statusTitle(for: .vietnamese) != "VI"
+            || AppState.statusTitle(for: .english) != "EN" {
+            print("FAIL static status titles")
+            failures += 1
+        }
+        if AppState.statusAccessibilityLabel(for: .vietnamese) != "Rustkey: Vietnamese" {
+            print("FAIL static Vietnamese label")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func secureNoticeFailures() -> Int {
+        var failures = 0
+        if SecureInputNotice.forSecureInput(false) != nil {
+            print("FAIL a notice was offered while Secure Input is off")
+            failures += 1
+        }
+        guard let notice = SecureInputNotice.forSecureInput(true) else {
+            print("FAIL no notice while Secure Input is on")
+            return failures + 1
+        }
+        if notice.title != "Secure Input is on" {
+            print("FAIL notice title: \(notice.title)")
+            failures += 1
+        }
+        if notice.hint.isEmpty {
+            print("FAIL the notice has no hint")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func persistenceFailures() -> Int {
+        vietkey_init(0)
+        let defaults = freshDefaults()
+        let first = AppState(defaults: defaults)
+        first.setMode(.english)
+        first.setToneStyle(.new)
+        // A clean engine: only the persisted values can make `second` English/new.
+        vietkey_init(0)
+        let second = AppState(defaults: defaults)
+        var failures = 0
+        if second.mode != .english {
+            print("FAIL mode did not persist: \(second.mode)")
+            failures += 1
+        }
+        if second.toneStyle != .new {
+            print("FAIL tone style did not persist: \(second.toneStyle)")
+            failures += 1
+        }
+
+        // English mode reached the engine: every key passes through.
+        for keycode in [UInt16(9), 34, 14, 14, 38, 17] {
+            let result = vietkey_process_key(keycode, 0, 0)
+            if result.action != VIETKEY_PASS_THROUGH {
+                print("FAIL English mode transformed a key")
+                failures += 1
+                break
+            }
+        }
+
+        // The new tone style reached the engine: `hoaf` renders with it.
+        second.setMode(.vietnamese)
+        var last: vietkey_result?
+        for keycode in [UInt16(4), 31, 0, 3] {
+            last = vietkey_process_key(keycode, 0, 0)
+        }
+        if let text = last?.text, String(cString: text) == "hoà" {
+            // The rendering carries the new tone placement.
+        } else {
+            print("FAIL the new tone style did not reach the engine")
+            failures += 1
+        }
+
+        // Corrupt values fall back to Vietnamese and the old style.
+        second.setToneStyle(.new)
+        let corrupt = freshDefaults()
+        corrupt.set("bogus", forKey: "rustkey.inputMode")
+        corrupt.set("bogus", forKey: "rustkey.toneStyle")
+        let fallback = AppState(defaults: corrupt)
+        if fallback.mode != .vietnamese {
+            print("FAIL corrupt mode did not fall back: \(fallback.mode)")
+            failures += 1
+        }
+        if fallback.toneStyle != .old {
+            print("FAIL corrupt tone style did not fall back: \(fallback.toneStyle)")
+            failures += 1
+        }
+
+        // The fallback reached the engine: `hoaf` renders in the old style.
+        var lastFallback: vietkey_result?
+        for keycode in [UInt16(4), 31, 0, 3] {
+            lastFallback = vietkey_process_key(keycode, 0, 0)
+        }
+        if let text = lastFallback?.text, String(cString: text) == "hòa" {
+            // The fallback style is the one in effect.
+        } else {
+            print("FAIL the corrupt fallback did not reach the engine")
+            failures += 1
+        }
+        return failures
+    }
+}

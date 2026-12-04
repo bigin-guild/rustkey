@@ -1,0 +1,57 @@
+# Rustkey design system
+
+The app's interface is native macOS. It has one surface: a menu-bar item and a
+Settings window. There is no custom visual identity, no custom font, and no
+custom color: the system draws the app, and it follows light and dark mode on
+its own.
+
+## Platform and type
+
+- AppKit for the menu bar (`NSStatusItem`, `NSMenu`) and SwiftUI for Settings.
+- Type: the system font only (SF Pro), through SwiftUI's semantic styles
+  (`.body`, `.headline`, `Section` headers). No custom fonts, no point sizes.
+
+## Color
+
+- Semantic colors only: `Color.primary`, `Color.secondary`,
+  `NSColor.labelColor`, `NSColor.controlAccentColor`, `NSColor.separatorColor`.
+- No raw hex, RGB or opacity for decoration. Light and dark come from the
+  system; nothing is styled for one appearance only.
+
+## Icons
+
+- SF Symbols only, sized by the system: `lock.fill` for Secure Input.
+- No emoji as icons and no custom image assets in the UI.
+
+## Layout
+
+- The Settings window is a SwiftUI `Form` with the grouped style, 20 pt padding
+  and 380 pt wide (`SettingsLayout.windowWidth`).
+- Spacing follows the Form's standard row spacing; no custom spacing tokens
+  beyond that value.
+- The menu bar title is text (`VI` / `EN`), not a glyph, so it stays legible at
+  the menu bar's size.
+
+## Components and states
+
+- `NSStatusItem` with a text title and an accessibility label naming the
+  language ("Rustkey: Vietnamese" / "Rustkey: English").
+- `NSMenu` items: a check mark on the active language, a disabled Secure Input
+  lock item plus its hint, Settings, Quit. The Secure Input item is present only
+  while `IsSecureEventInputEnabled()` is true.
+- SwiftUI `Picker` with the segmented style for language, and the radio-group
+  style for tone style.
+- Every interactive control has a visible label; the status item carries an
+  accessibility label naming the language.
+
+## Motion and effects
+
+- None beyond the system's menu and window animations. No custom shadows,
+  blurs, gradients or glows.
+
+## When something new is needed
+
+A new surface (per-app mode, a personal dictionary, a shortcut editor) extends
+this file with its tokens and components before it ships, and reuses the
+system controls above. A custom look is a design decision for the owner, not a
+default.

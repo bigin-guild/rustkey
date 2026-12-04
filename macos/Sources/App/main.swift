@@ -9,6 +9,9 @@ app.run()
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var tap: EventTapManager?
+    private var state: AppState?
+    private var menuBar: MenuBar?
+    private var settings: SettingsWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
@@ -19,14 +22,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let manager = EventTapManager()
-        // 0 = old (UniKey) tone style until Settings exist.
+        // The engine exists before the persisted mode and tone style are applied.
         vietkey_init(0)
+        let state = AppState()
+        self.state = state
         guard manager.start() else {
             report("Rustkey could not create the event tap. Check Accessibility permission and relaunch.")
             NSApp.terminate(nil)
             return
         }
         tap = manager
+
+        let settings = SettingsWindowController(state: state)
+        self.settings = settings
+        menuBar = MenuBar(state: state, openSettings: { settings.present() })
     }
 
     private func report(_ message: String) {

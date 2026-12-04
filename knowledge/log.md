@@ -8,3 +8,4 @@ One line per change: `- YYYY-MM-DD <add|update|remove> <path> — <why> (from <f
 - 2026-12-04 add gotchas/testing-the-event-tap.md — automated typing never reaches the HID tap; test with a real key (2026-12-03-l-injection-strategies)
 - 2026-12-04 add gotchas/key-positions-are-chars.md — byte offsets panic when the buffer holds a multi-byte char (2026-12-04-m-visible-backspace)
 - 2026-12-04 add gotchas/english-list-collisions.md — the English list must defer to a real Vietnamese word (2026-12-04-m-auto-restore)
+- 2026-12-04 add gotchas/published-willset.md — @Published emits before the value is set (2026-12-04-l-menu-bar)

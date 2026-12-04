@@ -10,3 +10,5 @@ One line per defect: what it looks like, then the severity.
 - **Byte index used as a char index:** `String::len()`/`remove` on a buffer holding a multi-byte character panics. High.
 - **An English list entry that renders a real Vietnamese word overrides it at word end:** `max` typed for `mã` comes back as `max`; triage every entry against a Vietnamese-word check, not only the syllable table. High.
 - **A Telex escape read as an invalid syllable:** `xooong` renders the loanword `xoong`, but the raw-keys restore fires because `oo` is not in the rhyme table. High.
+- **An observer reads a `@Published` property inside its own sink:** `willSet` still holds the old value, so a menu-bar title or label shows the previous state; build from the emitted element. High.
+- **A test seeds global state through the same setter it tests:** the write and the read share a path, so removing the setter still passes; reset the state between the write and the read. Medium.

@@ -6,7 +6,9 @@
 use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
-use rustkey_ffi::{VietkeyAction, vietkey_init, vietkey_process_key};
+use rustkey_ffi::{
+    VietkeyAction, vietkey_init, vietkey_process_key, vietkey_set_mode, vietkey_set_tone_style,
+};
 
 const OLD_STYLE: i32 = 0;
 const NEW_STYLE: i32 = 1;
@@ -337,4 +339,62 @@ fn abbreviation_expands_at_word_end() {
     assert_eq!(space.backspaces, 2);
     assert_eq!(space.text.as_deref(), Some("Việt Nam"));
     assert_eq!(screen.text, "Việt Nam ");
+}
+
+#[test]
+fn ac_001_english_mode_passes_keys() {
+    let _guard = lock();
+
+    vietkey_init(OLD_STYLE);
+    vietkey_set_mode(1);
+    let mut screen = Screen::new();
+    type_keys(
+        &mut screen,
+        &[(V, 'v'), (I, 'i'), (E, 'e'), (E, 'e'), (J, 'j'), (T, 't')],
+    );
+    assert_eq!(screen.text, "vieejt");
+    let space = screen.press(SPACE, Some(' '));
+    assert!(!space.replace);
+    assert!(space.pass);
+    assert_eq!(screen.text, "vieejt ");
+
+    // Switching in the middle of a word drops it and does not transform on.
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(V, 'v'), (I, 'i')]);
+    vietkey_set_mode(1);
+    let e = screen.press(E, Some('e'));
+    assert!(!e.replace);
+    assert_eq!(screen.text, "vie");
+
+    // Back in Vietnamese, the same keys transform again.
+    vietkey_init(OLD_STYLE);
+    vietkey_set_mode(0);
+    let mut screen = Screen::new();
+    type_keys(
+        &mut screen,
+        &[(V, 'v'), (I, 'i'), (E, 'e'), (E, 'e'), (J, 'j'), (T, 't')],
+    );
+    assert_eq!(screen.text, "việt");
+}
+
+#[test]
+fn ac_004_tone_style_changes_at_runtime() {
+    let _guard = lock();
+
+    vietkey_init(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
+    assert_eq!(screen.text, "hòa");
+
+    vietkey_init(OLD_STYLE);
+    vietkey_set_tone_style(NEW_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
+    assert_eq!(screen.text, "hoà");
+
+    vietkey_set_tone_style(OLD_STYLE);
+    let mut screen = Screen::new();
+    type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
+    assert_eq!(screen.text, "hòa");
 }

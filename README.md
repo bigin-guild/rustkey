@@ -19,11 +19,19 @@ reads `việt`.
 
 The app is ad-hoc signed, so a rebuild may require granting Accessibility again.
 
+## Menu bar and Settings
+
+Rustkey shows `VI` or `EN` in the menu bar. Click it to switch the language,
+open Settings, or quit. Settings holds the language and the tone style (Old
+`hòa` / New `hoà`); both are remembered across launches. While Secure Input is
+on, the menu shows a lock and a hint that keys pass through untouched.
+
 ## Privacy
 
 Rustkey never logs typed characters, never stores typed text, never uses the
 clipboard and never opens a network connection. Only the word currently being
-typed is held in RAM. When Secure Input is enabled, every key passes through
+typed is held in RAM. The language and tone style are the only preferences
+stored (in `UserDefaults`). When Secure Input is enabled, every key passes through
 untouched and the word buffer is dropped.
 
 ## Layout

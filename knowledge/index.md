@@ -19,6 +19,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/testing-the-event-tap.md](gotchas/testing-the-event-tap.md) — synthetic input bypasses the tap; verify with a real key press
 - [gotchas/key-positions-are-chars.md](gotchas/key-positions-are-chars.md) — buffer positions are char indices; byte offsets panic
 - [gotchas/english-list-collisions.md](gotchas/english-list-collisions.md) — why the English list drops entries that render a Vietnamese word
+- [gotchas/published-willset.md](gotchas/published-willset.md) — a Combine sink on @Published still sees the old value
 
 ## Runbooks
 -
