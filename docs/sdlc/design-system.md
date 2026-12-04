@@ -1,7 +1,7 @@
 # Rustkey design system
 
-The app's interface is native macOS. It has one surface: a menu-bar item and a
-Settings window. There is no custom visual identity, no custom font, and no
+The app's interface is native macOS: a menu-bar item and a Settings window, plus
+a system alert when it cannot start. There is no custom visual identity, no custom font, and no
 custom color: the system draws the app, and it follows light and dark mode on
 its own.
 
@@ -52,6 +52,11 @@ its own.
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
   words"). A `Section` footer states that the words are stored on this Mac and
   never sent, and that Clear removes them.
+- A launch failure (Accessibility not allowed, or the keyboard tap refused) is
+  a system `NSAlert`, warning style, with the title and message from
+  `PermissionNotice` and two buttons: **Open System Settings** (the default;
+  opens the Accessibility pane) and **Quit** (Escape). The app quits after either. It
+  is the only surface before the menu-bar item exists.
 - Every interactive control has a visible label; the status item carries an
   accessibility label naming the language.
 

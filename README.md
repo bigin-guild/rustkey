@@ -14,7 +14,8 @@ open Rustkey.app
 ```
 
 macOS asks for Accessibility permission; grant it in System Settings → Privacy &
-Security → Accessibility, then relaunch the app. Type `vieejt` in TextEdit and it
+Security → Accessibility, then relaunch the app. Until it is granted, Rustkey
+shows an alert with a button that opens that pane, and quits. Type `vieejt` in TextEdit and it
 reads `việt`.
 
 Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission; `RUSTKEY_SIGN_IDENTITY` overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.

@@ -7,6 +7,7 @@ struct MenuTests {
         failures += statusTitleFailures()
         failures += secureNoticeFailures()
         failures += persistenceFailures()
+        failures += permissionNoticeFailures()
         if failures > 0 {
             exit(1)
         }
@@ -140,6 +141,41 @@ struct MenuTests {
             // The fallback style is the one in effect.
         } else {
             print("FAIL the corrupt fallback did not reach the engine")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func permissionNoticeFailures() -> Int {
+        var failures = 0
+        let pane = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+
+        let missing = PermissionNotice.accessibilityMissing
+        if missing.title != "Rustkey needs Accessibility access" {
+            print("FAIL missing-permission title: \(missing.title)")
+            failures += 1
+        }
+        if !missing.message.contains("Privacy & Security → Accessibility")
+            || !missing.message.contains("open Rustkey again") {
+            print("FAIL missing-permission message: \(missing.message)")
+            failures += 1
+        }
+        if missing.settingsURL.absoluteString != pane {
+            print("FAIL missing-permission URL: \(missing.settingsURL)")
+            failures += 1
+        }
+
+        let failed = PermissionNotice.tapFailed
+        if failed.title != "Rustkey could not start" {
+            print("FAIL tap-failure title: \(failed.title)")
+            failures += 1
+        }
+        if !failed.message.contains("Accessibility") {
+            print("FAIL tap-failure message: \(failed.message)")
+            failures += 1
+        }
+        if failed.settingsURL.absoluteString != pane {
+            print("FAIL tap-failure URL: \(failed.settingsURL)")
             failures += 1
         }
         return failures

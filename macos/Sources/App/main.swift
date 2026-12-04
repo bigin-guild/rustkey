@@ -16,8 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let options = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
         guard AXIsProcessTrustedWithOptions(options as CFDictionary) else {
-            report("Rustkey needs Accessibility permission: System Settings → Privacy & Security → Accessibility, then relaunch.")
-            NSApp.terminate(nil)
+            fail(with: .accessibilityMissing)
             return
         }
 
@@ -30,8 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.onModeToggle = { state.toggleMode() }
         manager.onEscapeWord = { state.learn($0) }
         guard manager.start() else {
-            report("Rustkey could not create the event tap. Check Accessibility permission and relaunch.")
-            NSApp.terminate(nil)
+            fail(with: .tapFailed)
             return
         }
         tap = manager
@@ -41,7 +39,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menuBar = MenuBar(state: state, openSettings: { settings.present() })
     }
 
-    private func report(_ message: String) {
-        FileHandle.standardError.write(Data((message + "\n").utf8))
+    // Launched from Finder there is no terminal, so the reason must be shown;
+    // the stderr line still reaches a terminal launch.
+    private func fail(with notice: PermissionNotice) {
+        FileHandle.standardError.write(Data((notice.title + ": " + notice.message + "\n").utf8))
+        // An accessory app is never frontmost on its own; the alert must be.
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = notice.title
+        alert.informativeText = notice.message
+        alert.addButton(withTitle: "Open System Settings")
+        // NSAlert binds Escape only to a button titled "Cancel".
+        alert.addButton(withTitle: "Quit").keyEquivalent = "\u{1b}"
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSWorkspace.shared.open(notice.settingsURL)
+        }
+        NSApp.terminate(nil)
     }
 }
