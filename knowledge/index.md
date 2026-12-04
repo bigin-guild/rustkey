@@ -25,6 +25,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/globe-key-in-the-tap.md](gotchas/globe-key-in-the-tap.md) — fn chords skip keyDown; tap system-defined and mouse events too
 - [gotchas/script-tests-and-red-at.md](gotchas/script-tests-and-red-at.md) — red-at copies tests without the exec bit; run them with sh
 - [gotchas/menu-bar-app-memory.md](gotchas/menu-bar-app-memory.md) — 11 MB floor; a built or shown SwiftUI window keeps ~20 MB
+- [gotchas/urlsession-implicit-headers.md](gotchas/urlsession-implicit-headers.md) — URLSession sends Accept-Language; test privacy on the wire
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap

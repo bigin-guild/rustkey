@@ -75,8 +75,18 @@ macOS gives the Globe key its own action too, so set System Settings → Keyboar
 
 ## Privacy
 
-Rustkey never logs typed characters, never uses the clipboard and never opens
-a network connection. Only the word currently being typed and the words you
+Rustkey never logs typed characters, never uses the clipboard and opens no
+network connection on its own. The one exception is Settings → About → "Check
+for Updates…": only when you click it, Rustkey sends one HTTPS `GET` to
+`api.github.com` for the latest release's version, and compares the answer with
+the installed version on the Mac. The request's headers are fixed:
+`User-Agent: Rustkey`, `Accept: application/vnd.github+json` and
+`Accept-Language: en`, plus what the system's HTTP stack adds to every
+request (the host and path, `Accept-Encoding`, and connection details that
+differ between HTTP/1.1 and HTTP/2). There are no cookies and nothing about
+you, your Mac or its settings, though GitHub, like any server, sees the IP
+address the request comes from. If the Mac uses a proxy, the proxy sees the
+connection to `api.github.com` too. Only the word currently being typed and the words you
 have learned are held in memory. It stores the words you Escape-roll back, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
 is sent anywhere, and Settings shows the count and can clear the list. The other

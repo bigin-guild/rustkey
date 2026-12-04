@@ -29,6 +29,7 @@ for triple in $triples; do
     macos/Sources/App/MenuContent.swift \
     macos/Sources/App/SettingsView.swift \
     macos/Sources/App/StatusMark.swift \
+    macos/Sources/App/UpdateCheck.swift \
     macos/Sources/Input/EventTapManager.swift \
     macos/Sources/Input/InjectionStrategy.swift \
     macos/Sources/Input/KeyProcessor.swift \

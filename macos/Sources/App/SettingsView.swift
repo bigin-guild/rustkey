@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 enum SettingsTab: CaseIterable {
@@ -29,13 +30,13 @@ enum SettingsTab: CaseIterable {
     }
 
     @MainActor
-    func pane(state: AppState) -> AnyView {
+    func pane(state: AppState, updates: UpdateChecker) -> AnyView {
         switch self {
         case .general: return AnyView(GeneralPane(state: state))
         case .typing: return AnyView(TypingPane(state: state))
         case .shortcuts: return AnyView(ShortcutsPane(state: state))
         case .learnedWords: return AnyView(LearnedWordsPane(state: state))
-        case .about: return AnyView(AboutPane())
+        case .about: return AnyView(AboutPane(updates: updates))
         }
     }
 }
@@ -156,6 +157,8 @@ enum AboutInfo {
 }
 
 struct AboutPane: View {
+    @ObservedObject var updates: UpdateChecker
+
     var body: some View {
         Form {
             Section {
@@ -177,6 +180,27 @@ struct AboutPane: View {
                 LabeledContent("License", value: AboutInfo.license)
                 LabeledContent("Source code") {
                     Link("github.com/bigin-io/rustkey", destination: AboutInfo.sourceURL)
+                }
+            }
+            Section {
+                LabeledContent("Updates") {
+                    Button("Check for Updates…") {
+                        updates.check()
+                    }
+                    .disabled(!updates.canCheck)
+                }
+                if updates.status != .idle {
+                    Text(updates.status.message)
+                        .foregroundStyle(.secondary)
+                }
+                if let download = updates.status.download {
+                    Link("Download", destination: download)
+                        .accessibilityLabel(updates.status.downloadLabel ?? "Download")
+                }
+            } footer: {
+                if updates.status.download != nil {
+                    Text(UpdateStatus.homebrewHint)
+                        .textSelection(.enabled)
                 }
             }
         }
@@ -225,11 +249,12 @@ private extension Array {
 
 final class SettingsWindowController: NSWindowController {
     private let tabs = SettingsTabController()
+    private var statusObserver: AnyCancellable?
 
-    init(state: AppState) {
+    init(state: AppState, updates: UpdateChecker = .live()) {
         tabs.tabStyle = .toolbar
         for tab in SettingsTab.allCases {
-            let pane = NSHostingController(rootView: tab.pane(state: state))
+            let pane = NSHostingController(rootView: tab.pane(state: state, updates: updates))
             pane.title = tab.title
             let item = NSTabViewItem(viewController: pane)
             item.label = tab.title
@@ -242,6 +267,21 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         super.init(window: window)
         tabs.fitWindow()
+        // A result adds lines to About; the window grows once SwiftUI has laid them out.
+        // VoiceOver stays on the button, so the result is announced.
+        statusObserver = updates.$status.dropFirst().sink { [weak self] status in
+            DispatchQueue.main.async { self?.tabs.fitWindow() }
+            if let announcement = status.announcement {
+                NSAccessibility.post(
+                    element: NSApp as Any,
+                    notification: .announcementRequested,
+                    userInfo: [
+                        .announcement: announcement,
+                        .priority: NSAccessibilityPriorityLevel.high.rawValue,
+                    ]
+                )
+            }
+        }
     }
 
     required init?(coder: NSCoder) {
