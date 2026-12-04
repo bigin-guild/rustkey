@@ -36,9 +36,9 @@ make notarize
 
 ## Menu bar and Settings
 
-Rustkey shows `VI` or `EN` for the frontmost app. Terminals, IDEs and Adobe
-apps start in English; choosing a language in the menu remembers it for that
-app, and Option+Z or a tap of the Globe (fn) key toggles the current app. A
+Rustkey shows its RK mark followed by `VI` or `EN` for the frontmost app.
+Terminals, IDEs and Adobe apps start in English; choosing a language in the
+menu remembers it for that app, and Option+Z or a tap of the Globe (fn) key toggles the current app. A
 Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
 second never toggles. The menu also holds Settings
 and Quit, and shows a lock with a hint while Secure Input is on.

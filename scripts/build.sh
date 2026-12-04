@@ -9,6 +9,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
+cp macos/Assets/rustkey-rk-mark.svg "$app/Contents/Resources/StatusMark.svg"
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
@@ -16,6 +17,7 @@ swiftc -O \
   macos/Sources/App/MenuBar.swift \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/SettingsView.swift \
+  macos/Sources/App/StatusMark.swift \
   macos/Sources/Input/EventTapManager.swift \
   macos/Sources/Input/InjectionStrategy.swift \
   macos/Sources/Input/KeyProcessor.swift \

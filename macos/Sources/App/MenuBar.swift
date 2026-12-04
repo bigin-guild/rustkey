@@ -7,12 +7,14 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private let state: AppState
     private let openSettings: () -> Void
     private var modeObserver: AnyCancellable?
+    private var mark: NSImage?
 
     init(state: AppState, openSettings: @escaping () -> Void) {
         self.state = state
         self.openSettings = openSettings
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
+        mark = Bundle.main.url(forResource: "StatusMark", withExtension: "svg").flatMap(StatusMark.load)
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
@@ -24,7 +26,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
     }
 
     private func apply(_ mode: InputMode) {
-        statusItem.button?.title = AppState.statusTitle(for: mode)
+        if let mark {
+            statusItem.button?.image = StatusMark.image(for: mode, mark: mark)
+        } else {
+            statusItem.button?.title = StatusMark.title(for: mode)
+        }
         statusItem.button?.setAccessibilityLabel(AppState.statusAccessibilityLabel(for: mode))
     }
 

@@ -21,7 +21,7 @@ its own.
 ## Icons
 
 - SF Symbols only, sized by the system: `lock.fill` for Secure Input.
-- No emoji as icons and no custom image assets in the UI.
+- One exception: the status item's RK mark (`StatusMark.svg`). No emoji as icons and no other custom image assets in the UI.
 
 ## Layout
 
@@ -30,12 +30,16 @@ its own.
   to the form's fitting height, with a 380×240 fallback.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
-- The menu bar title is text (`VI` / `EN`), not a glyph, so it stays legible at
-  the menu bar's size.
+- The menu bar item is one template image: the RK mark
+  (`macos/Assets/rustkey-rk-mark.svg`, bundled as `StatusMark.svg`), 12 pt high
+  and centred on the capitals of the text that follows a 4 pt gap, `VI` / `EN`
+  in the system font, semibold, at the menu bar's size. Drawn together because the button centres an
+  image and a title separately. Without the mark the title is `VI` / `EN`.
 
 ## Components and states
 
-- `NSStatusItem` with a text title and an accessibility label naming the
+- `NSStatusItem` with the mark-and-text image (the text `VI` / `EN` alone when
+  the mark is missing), and an accessibility label naming the
   language ("Rustkey: Vietnamese" / "Rustkey: English").
 - `NSMenu` items: a check mark on the active language, a disabled Secure Input
   lock item plus its hint, Settings, Quit. The Secure Input item is present only
