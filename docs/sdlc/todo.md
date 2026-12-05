@@ -4,7 +4,6 @@
 
 Competitor gap list, user-approved 2026-12-05. Build in this order, one change each.
 
-- [ ] Capitalize the first letter after `.`, `!`, `?` or Enter, off by default. Why it waits: queued, 2 of 9 (2026-12-05)
 - [ ] Let the user choose their own language-switch shortcut. Why it waits: queued, 3 of 9 (2026-12-05)
 - [ ] View and edit learned words in Settings (prd.md § 7.4 *từ điển cá nhân*). Why it waits: queued, 4 of 9 (2026-12-05)
 - [ ] Quick Telex (cc→ch, gg→gi, kk→kh, nn→ng, qq→qu, pp→ph, tt→th) and quick start/end consonants (f→ph, j→gi, w→qu; g→ng, h→nh, k→ch), off by default. Why it waits: queued, 5 of 9 (2026-12-05)
@@ -17,6 +16,8 @@ Competitor gap list, user-approved 2026-12-05. Build in this order, one change e
 - [ ] Abbreviations: say "no line breaks" when an expansion pasted with one is refused. Why it waits: review ticket CR3-3, 2026-12-05-m-user-abbreviations (2026-12-05)
 
 ## Done
+
+- [x] Capitalize the first letter after `.`, `!`, `?` or Enter, off by default ([record](changes/2026-12-05-m-sentence-capitals.md)) (2026-12-05)
 
 - [x] User-editable abbreviations: add, edit, and import or export them in Settings ([record](changes/2026-12-05-m-user-abbreviations.md)) (2026-12-05)
 

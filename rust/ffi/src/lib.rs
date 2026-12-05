@@ -12,6 +12,7 @@ use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
+use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first};
 use rustkey_engine::{Abbreviations, BUILTIN_TSV, Engine, InputMethod, Key, ToneStyle};
 
 /// A chord's modifier bit, from `CGEventFlags`.
@@ -50,6 +51,14 @@ struct State {
     learned: Vec<String>,
     // The user's shortcuts; the built-in list until the shell sets its own.
     abbreviations: Abbreviations,
+    // The "Capitalize sentences" setting, where the next sentence starts, and
+    // whether the word being typed starts one.
+    capitalize: bool,
+    sentence: SentenceStart,
+    capital_word: bool,
+    // The keys the last restoring Escape gave back, NUL-terminated: learned
+    // words match the keys typed, not the sentence capital shown.
+    escaped: Vec<u8>,
     // What the focused field currently shows for this word.
     shown: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
@@ -65,6 +74,10 @@ impl State {
             engine: Engine::new(style),
             learned: Vec::new(),
             abbreviations: Abbreviations::builtin(),
+            capitalize: false,
+            sentence: SentenceStart::default(),
+            capital_word: false,
+            escaped: Vec::new(),
             shown: String::new(),
             text: Vec::new(),
         }
@@ -74,6 +87,16 @@ impl State {
         self.engine = Engine::with_method(self.style, self.method);
         self.shown.clear();
         self.text.clear();
+        self.capital_word = false;
+    }
+
+    /// The word's output, with its first letter in capitals when it starts a sentence.
+    fn capped(&self, text: String) -> String {
+        if self.capital_word {
+            capitalize_first(&text)
+        } else {
+            text
+        }
     }
 }
 
@@ -154,8 +177,23 @@ fn reset() {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(state) = guard.as_mut() {
+        // The caret moved or the app changed: what precedes it is unknown.
+        state.sentence = SentenceStart::default();
         state.end_word();
     }
+}
+
+/// Turns the capital letter at a sentence start on (1) or off (0).
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_capitalize_sentences(on: i32) {
+    guarded((), || {
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(state) = guard.as_mut() {
+            state.capitalize = on != 0;
+        }
+    })
 }
 
 /// Types Telex (0) or VNI (1).
@@ -233,11 +271,27 @@ fn add_learned_word(text: &str) {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut()
-        && !state.learned.iter().any(|known| known == text)
-    {
+    let Some(state) = guard.as_mut() else {
+        return;
+    };
+    if !state.learned.iter().any(|known| known == text) {
         state.learned.push(text.to_owned());
     }
+}
+
+/// The keys the last restoring Escape gave back, as typed: the word to learn,
+/// without a sentence capital. Valid until the next key; null before any Escape.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_escaped_keys() -> *const c_char {
+    guarded(std::ptr::null(), || {
+        let guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        match guard.as_ref() {
+            Some(state) if !state.escaped.is_empty() => state.escaped.as_ptr().cast(),
+            _ => std::ptr::null(),
+        }
+    })
 }
 
 /// Forgets every learned word.
@@ -352,10 +406,12 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 }
 
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
-    process(keycode::input_for(keycode, flags & SHIFT != 0), flags, secure_input)
+    let shifted = flags & SHIFT != 0;
+    let mark = keycode::is_sentence_mark(keycode, 0, shifted);
+    process(keycode::input_for(keycode, shifted), mark, flags, secure_input)
 }
 
-fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResult {
+fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -363,12 +419,14 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
         return pass_through();
     };
 
-    // `text` is only valid until this call; never keep the last word's bytes.
+    // `text` and `escaped` are only valid until this call; never keep the last word's bytes.
     state.text.clear();
+    state.escaped.clear();
 
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
     if secure_input != 0 || flags & (CONTROL | OPTION | COMMAND) != 0 {
+        state.sentence.observe(Boundary::Other);
         state.end_word();
         return pass_through();
     }
@@ -376,6 +434,7 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
     // English mode is a pass-through like Secure Input, but it is a setting,
     // not a privacy rule: no key is transformed and no word is kept.
     if state.english {
+        state.sentence.observe(Boundary::Other);
         state.end_word();
         return pass_through();
     }
@@ -383,8 +442,13 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
     let key = match input {
         keycode::Input::Key(key) => key,
         keycode::Input::Digit(digit) if state.method == InputMethod::Vni => Key::Char(digit),
-        keycode::Input::Digit(_) | keycode::Input::EndsWord => return finish_word(state),
+        keycode::Input::Digit(_) | keycode::Input::EndsWord => {
+            let result = finish_word(state);
+            state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
+            return result;
+        }
         keycode::Input::Other => {
+            state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
             state.end_word();
             return pass_through();
         }
@@ -396,8 +460,13 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
 
     match key {
         Key::Char(ch) => {
+            if state.shown.is_empty() {
+                state.capital_word = state.capitalize && state.sentence.pending() && ch.is_alphabetic();
+                state.sentence.observe(Boundary::Letter);
+            }
             let before = state.shown.clone();
             let word = state.engine.press(key);
+            let word = state.capped(word);
             let passed = word == format!("{before}{ch}");
             state.shown = word;
             if passed {
@@ -408,9 +477,18 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
         }
         Key::Backspace => {
             let before = state.shown.clone();
+            if before.is_empty() {
+                // Deleting text before the caret: what precedes it is unknown.
+                state.sentence.observe(Boundary::Other);
+            }
             let mut expected = before.clone();
             expected.pop();
             let word = state.engine.press(Key::Backspace);
+            if word.is_empty() && state.capital_word {
+                state.sentence.resume();
+                state.capital_word = false;
+            }
+            let word = state.capped(word);
             let passed = word == expected;
             state.shown = word;
             if passed {
@@ -421,16 +499,24 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
         Key::Escape => {
             // Escape is an undo, not a key to own: with nothing transformed there
             // is nothing to restore, so it passes through to the app.
-            if state.engine.raw() == state.shown.as_str() {
+            if state.capped(state.engine.raw()) == state.shown {
                 state.end_word();
                 return pass_through();
             }
-            let raw = state.engine.press(Key::Escape);
+            let typed = state.engine.press(Key::Escape);
+            let raw = state.capped(typed.clone());
+            state.escaped.clear();
+            state.escaped.extend_from_slice(typed.as_bytes());
+            state.escaped.push(0);
             let backspaces = state.shown.chars().count();
             state.end_word();
             replace_with(state, &raw, backspaces)
         }
-        Key::Space | Key::Enter => finish_word(state),
+        Key::Space | Key::Enter => {
+            let result = finish_word(state);
+            state.sentence.observe(if key == Key::Enter { Boundary::Enter } else { Boundary::Space });
+            result
+        }
     }
 }
 
@@ -439,7 +525,9 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure_input: i32) -> VietkeyResult {
     guarded(pass_through(), || {
-        process(keycode::input_for_char(keycode, ch, flags & SHIFT != 0), flags, secure_input)
+        let shifted = flags & SHIFT != 0;
+        let mark = keycode::is_sentence_mark(keycode, ch, shifted);
+        process(keycode::input_for_char(keycode, ch, shifted), mark, flags, secure_input)
     })
 }
 
@@ -453,6 +541,7 @@ fn finish_word(state: &mut State) -> VietkeyResult {
     } else {
         state.engine.end_word_with(&state.abbreviations)
     };
+    let restored = restored.map(|text| state.capped(text));
     state.end_word();
     match restored {
         Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
@@ -490,7 +579,7 @@ mod tests {
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let state = guard.as_ref().expect("initialized");
         assert!(
-            state.text.is_empty(),
+            state.text.is_empty() && state.escaped.is_empty(),
             "the restored word outlived its word"
         );
     }

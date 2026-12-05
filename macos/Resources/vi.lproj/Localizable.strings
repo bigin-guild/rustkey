@@ -13,6 +13,9 @@
 "Acknowledgments" = "Ghi công";
 "Add" = "Thêm";
 "Cancel" = "Hủy";
+"Capitals" = "Chữ hoa";
+"Capitalize sentences" = "Viết hoa đầu câu";
+"Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field." = "Viết hoa chữ cái đầu sau dấu . ! hoặc ? và một khoảng trắng, hoặc sau Return. Không áp dụng ở đầu ô nhập.";
 "Check for Updates…" = "Kiểm tra cập nhật…";
 "Checking…" = "Đang kiểm tra…";
 "Clear" = "Xóa";
