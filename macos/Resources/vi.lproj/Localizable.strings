@@ -19,6 +19,7 @@
 "Edit remembered apps" = "Sửa các ứng dụng đã nhớ";
 "English" = "Tiếng Anh";
 "English (EN)" = "Tiếng Anh (EN)";
+"Follow macOS" = "Theo macOS";
 "For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing." = "Để phím Globe chỉ chuyển ngôn ngữ, hãy đặt Cài đặt hệ thống → Bàn phím → \"Nhấn phím 🌐 để\" thành Không làm gì.";
 "Forget" = "Quên";
 "Forget %@" = "Quên %@";
@@ -28,10 +29,14 @@
 "Globe (fn) switches the language" = "Nhấn phím Globe (fn) để chuyển ngôn ngữ";
 "Input method" = "Kiểu gõ";
 "Installed with Homebrew? Run brew upgrade --cask rustkey." = "Cài bằng Homebrew? Hãy chạy brew upgrade --cask rustkey.";
+"Interface language" = "Ngôn ngữ giao diện";
 "Keys pass through. Turn it off in the app that enabled it." = "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong ứng dụng đã bật nó.";
+"Language" = "Ngôn ngữ";
 "Language for %@" = "Ngôn ngữ cho %@";
 "Learned Words" = "Từ đã học";
 "License" = "Giấy phép";
+"Restart Now" = "Khởi động lại ngay";
+"Restart Rustkey to change its language." = "Khởi động lại Rustkey để đổi ngôn ngữ.";
 "macOS did not let Rustkey read the keyboard. Check that Rustkey is turned on in System Settings → Privacy & Security → Accessibility, then open Rustkey again." = "macOS không cho Rustkey đọc bàn phím. Hãy kiểm tra Rustkey đã được bật trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng, rồi mở lại Rustkey.";
 "macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items." = "macOS chưa thêm Rustkey vào Mục đăng nhập. Hãy thử lại, hoặc thêm trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";
 "macOS didn't remove Rustkey from Login Items. Try again, or remove it in System Settings → General → Login Items." = "macOS chưa gỡ Rustkey khỏi Mục đăng nhập. Hãy thử lại, hoặc gỡ trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";

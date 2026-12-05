@@ -87,8 +87,8 @@ so only one copy ever reads the keyboard.
 Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
-goes back to its default), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
-default; off leaves `VI` / `EN`); Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
+goes back to its default), whether Rustkey opens at login, whether the menu bar shows the Rustkey mark (on by
+default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
 default); Learned Words the count and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
@@ -98,7 +98,10 @@ macOS gives the Globe key its own action too, so set System Settings → Keyboar
 
 The menu, Settings and alerts are in Vietnamese when Vietnamese comes first in
 System Settings → General → Language & Region, and in English otherwise. To
-change Rustkey's language alone, add it under Applications in that pane.
+change Rustkey's language alone, choose Tiếng Việt or English in Settings →
+General → Interface language (Follow macOS goes back to the Mac's language), then
+Restart Now. It is the same setting as Rustkey's entry under Applications in that
+pane, so either place shows the other's choice.
 
 ## Privacy
 

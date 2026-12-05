@@ -95,9 +95,76 @@ struct GeneralPane: View {
                     set: { state.setShowMark($0) }
                 ))
             }
+            // A footer only with the restart row: an empty footer still takes space in a grouped Form.
+            if state.interfaceRestartNeeded() {
+                Section {
+                    languagePicker
+                    Button(RestartCopy.button) {
+                        Relaunch.restartNow()
+                    }
+                } header: {
+                    Text("Language")
+                } footer: {
+                    Text(RestartCopy.footer)
+                }
+            } else {
+                Section("Language") {
+                    languagePicker
+                }
+            }
         }
         .settingsPane()
         .onAppear { state.refreshLoginItem() }
+    }
+
+    private var languagePicker: some View {
+        Picker("Interface language", selection: Binding(
+            get: { state.interfaceLanguage },
+            set: { state.setInterfaceLanguage($0) }
+        )) {
+            ForEach(InterfaceLanguage.allCases, id: \.self) { language in
+                Text(verbatim: language.title).tag(language)
+            }
+        }
+        .pickerStyle(.menu)
+    }
+}
+
+enum RestartCopy {
+    static let footer = NSLocalizedString("Restart Rustkey to change its language.", comment: "")
+    static let button = NSLocalizedString("Restart Now", comment: "Relaunch to change the interface language")
+}
+
+enum Relaunch {
+    /// A shell that waits for `pid` to exit, then opens the bundle; the path is an argument, never script text.
+    static func command(pid: Int32, bundlePath: String, opener: String = "/usr/bin/open") -> (executable: String, arguments: [String]) {
+        // The single-instance guard makes a copy started while this one runs quit at once.
+        let script = "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.1; done; exec \"$0\" \"$2\""
+        return ("/bin/sh", ["-c", script, opener, String(pid), bundlePath])
+    }
+
+    static func restart(pid: Int32, bundlePath: String, run: (String, [String]) throws -> Void, quit: () -> Void) {
+        let launch = command(pid: pid, bundlePath: bundlePath)
+        do {
+            try run(launch.executable, launch.arguments)
+        } catch {
+            return
+        }
+        quit()
+    }
+
+    static func restartNow() {
+        restart(
+            pid: ProcessInfo.processInfo.processIdentifier,
+            bundlePath: Bundle.main.bundlePath,
+            run: { executable, arguments in
+                let process = Process()
+                process.executableURL = URL(fileURLWithPath: executable)
+                process.arguments = arguments
+                try process.run()
+            },
+            quit: { NSApp.terminate(nil) }
+        )
     }
 }
 
@@ -539,6 +606,8 @@ final class SettingsWindowController: NSWindowController {
         loginItemObservers = [
             state.$launchAtLogin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            // The restart row and footer come and go with the interface language.
+            state.$interfaceLanguage.dropFirst().sink { [weak self] _ in self?.refit() },
         ]
         // Approving or removing Rustkey happens in System Settings, so the
         // status is re-read whenever the user comes back to this window.

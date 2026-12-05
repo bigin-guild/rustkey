@@ -42,7 +42,10 @@ its own.
   `LabeledContent` row "Remembered apps" whose value is the count, "None",
   "1 app" or "N apps", in `.secondary`, beside a system `Button` "Edit…",
   disabled at none, accessibility label "Edit remembered apps"), Startup, Menu
-  bar. Edit… opens an AppKit sheet on the Settings window, 380 × 320 pt: the
+  bar, Language: the menu-style picker "Interface language" (Follow macOS, Tiếng
+  Việt, English; the language names through `Text(verbatim:)`), which, while the
+  choice differs from the language running now, adds a `Button` "Restart Now"
+  and the footer "Restart Rustkey to change its language." Edit… opens an AppKit sheet on the Settings window, 380 × 320 pt: the
   title "Remembered apps" (`.headline`), a `List` with one row per app (its
   name, or its bundle ID when it isn't installed, truncated in the middle; a
   segmented `VI` / `EN` picker, accessibility label "Language for <app>"; a
@@ -132,13 +135,15 @@ its own.
 
 - Every word the user reads exists in English and Vietnamese. macOS picks the
   language (System Settings → General → Language & Region, for the Mac or for
-  Rustkey alone); Rustkey has no language setting of its own.
+  Rustkey alone). Settings → General → Interface language writes the same
+  per-app setting, so the two always agree; the change shows after a restart.
 - English is the key: SwiftUI literals (`Text("…")`, `Toggle("…")`) are looked
   up as they are, and copy built in code goes through `NSLocalizedString`, with
   `%lld` for counts. The Vietnamese is in
   `macos/Resources/vi.lproj/Localizable.strings`.
 - Names stay as they are, through `Text(verbatim:)`: Rustkey, Telex, VNI, VI
-  and EN, key names (Option+Z, Globe (fn)) and addresses.
+  and EN, key names (Option+Z, Globe (fn)) and addresses, and the language
+  names Tiếng Việt and English, so each reader finds their own.
 - Vietnamese copy is short and plain and uses macOS's own Vietnamese names for
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).

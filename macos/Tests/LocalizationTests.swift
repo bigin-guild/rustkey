@@ -60,6 +60,11 @@ struct LocalizationTests {
         )
         expect(AppState.statusAccessibilityLabel(for: .vietnamese), "Rustkey: Tiếng Việt")
         expect(AppState.statusAccessibilityLabel(for: .english), "Rustkey: Tiếng Anh")
+        expect(InterfaceLanguage.system.title, "Theo macOS")
+        expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
+        expect(InterfaceLanguage.english.title, "English")
+        expect(RestartCopy.footer, "Khởi động lại Rustkey để đổi ngôn ngữ.")
+        expect(RestartCopy.button, "Khởi động lại ngay")
     }
 
     static func englishCopy() {
@@ -70,6 +75,8 @@ struct LocalizationTests {
         expect(RememberedAppsCopy.summary(count: 3), "3 apps")
         expect(LearnedWordsCopy.count(1), "1 word learned")
         expect(LearnedWordsCopy.count(12), "12 words learned")
+        expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
+        expect(InterfaceLanguage.english.title, "English")
         expect(
             LoginItemCopy.footer(status: .enabled, failure: nil, installed: true),
             "Starts Rustkey when you log in, so Vietnamese typing is ready."
