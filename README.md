@@ -19,6 +19,20 @@ Items so typing is ready after every restart; Settings → General → Open at l
 turns that off, and Rustkey never adds itself back. Releases with the DMG are on
 [GitHub](https://github.com/bigin-io/rustkey/releases).
 
+## Uninstall
+
+With Homebrew, `brew uninstall --zap --cask rustkey` quits Rustkey, removes the
+app and deletes its data. Without Homebrew, quit Rustkey from its menu, then
+delete:
+
+- `/Applications/Rustkey.app`
+- `~/Library/Application Support/Rustkey` (learned words)
+- `~/Library/Preferences/dev.rustkey.app.plist` (settings)
+
+Either way, remove Rustkey from System Settings → Privacy & Security →
+Accessibility (select it, then −), and from System Settings → General → Login
+Items if it is still listed there.
+
 ## Build and run
 
 Requires macOS with the Command Line Tools and Rust, with both Mac targets
