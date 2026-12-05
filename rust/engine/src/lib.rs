@@ -23,6 +23,14 @@ pub enum Key {
     Enter,
 }
 
+/// How keys add marks: Telex letters (`aa`, `s`) or VNI digits (`a6`, `a1`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum InputMethod {
+    #[default]
+    Telex,
+    Vni,
+}
+
 /// Where the tone mark sits in a diphthong such as `oa`, `oe` or `uy`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToneStyle {

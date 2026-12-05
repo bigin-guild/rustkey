@@ -9,6 +9,8 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Rustkey opens at login once it runs from Applications; Settings → General → Open at login turns that off (#11).
 - Typing follows the keyboard layout: AZERTY, QWERTZ, Dvorak and Colemak type Vietnamese by the letters on their keys (#13).
 - Settings → About opens the license and the open-source notices, which now ship inside the app (#14).
+- Settings → General lists the apps with a remembered language, to change or forget them (#18).
+- VNI input: digits after the letters add the marks (`a1` → á, `d9` → đ); choose it in Settings → Typing ([record](docs/sdlc/changes/2026-12-05-l-vni-input.md)).
 
 ### Fixed
 

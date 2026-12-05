@@ -1,24 +1,31 @@
 use crate::abbreviations;
 use crate::auto_restore;
 use crate::telex;
-use crate::{Key, ToneStyle};
+use crate::{InputMethod, Key, ToneStyle};
 
 /// Holds the word being typed and renders it after each key.
 pub struct Engine {
     word: telex::Word,
     raw: Vec<char>,
     style: ToneStyle,
+    method: InputMethod,
     rendered: String,
 }
 
 impl Engine {
     /// Starts a word-less engine using `style` for tone placement.
     pub fn new(style: ToneStyle) -> Self {
+        Self::with_method(style, InputMethod::Telex)
+    }
+
+    /// Starts a word-less engine typing with `method`.
+    pub fn with_method(style: ToneStyle, method: InputMethod) -> Self {
         auto_restore::load_dictionary();
         Self {
             word: telex::Word::new(),
             raw: Vec::new(),
             style,
+            method,
             rendered: String::new(),
         }
     }
@@ -28,7 +35,10 @@ impl Engine {
         match key {
             Key::Char(ch) => {
                 self.raw.push(ch);
-                self.word.press(ch, self.raw.len() - 1);
+                match self.method {
+                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1),
+                    InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
+                }
                 self.rendered = self.word.render(self.style);
             }
             Key::Backspace => {
@@ -70,6 +80,24 @@ impl Engine {
                 Some(expansion.to_string())
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
+            } else if self.method == InputMethod::Vni
+                && !auto_restore::is_valid_word(self.word.letters(), self.word.tone())
+            {
+                // VNI marks are digits, never letters of an English word: a
+                // word that isn't Vietnamese is the keys typed. Only a doubled
+                // digit (`a11`) is plainly an undo; a later one (`d9a9`) may
+                // be meant.
+                let cancel = self.word.cancel_keys();
+                let typed: String = self
+                    .raw
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, &ch)| {
+                        !(cancel.contains(&index) && index > 0 && self.raw[index - 1] == ch)
+                    })
+                    .map(|(_, &ch)| ch)
+                    .collect();
+                (typed != self.rendered).then_some(typed)
             } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
                 // A real double letter (`mass`) and an undo (`worrk`) are the
                 // same keys: the spelling without the undo keys wins when only

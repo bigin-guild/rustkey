@@ -12,7 +12,8 @@ watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
 single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
 layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
 notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices"' EXIT
+methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -76,6 +77,8 @@ swiftc -O \
 
 sh ./scripts/test-login-item.sh
 sh ./scripts/test-app-list.sh
+swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
+"$methods"
 
 swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
 "$notices"

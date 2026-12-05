@@ -1,6 +1,8 @@
 use crate::tone::{self, Tone};
 use crate::ToneStyle;
 
+mod vni;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Modifier {
     None,

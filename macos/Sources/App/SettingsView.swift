@@ -291,6 +291,17 @@ struct TypingPane: View {
 
     var body: some View {
         Form {
+            Section("Input method") {
+                Picker("Method", selection: Binding(
+                    get: { state.inputMethod },
+                    set: { state.setInputMethod($0) }
+                )) {
+                    Text("Telex (aa → â, s → á)").tag(InputMethod.telex)
+                    Text("VNI (a6 → â, a1 → á)").tag(InputMethod.vni)
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+            }
             Section("Tone") {
                 Picker("Style", selection: Binding(
                     get: { state.toneStyle },
@@ -358,7 +369,7 @@ struct LearnedWordsPane: View {
 }
 
 enum AboutInfo {
-    static let summary = "Vietnamese Telex input for macOS"
+    static let summary = "Vietnamese Telex and VNI input for macOS"
     static let license = "GNU GPL v3.0"
     static let acknowledgments = "Open-source notices"
     static let sourceURL = URL(string: "https://github.com/bigin-io/rustkey")!

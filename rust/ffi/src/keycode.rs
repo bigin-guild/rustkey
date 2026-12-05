@@ -5,14 +5,20 @@ use rustkey_engine::Key;
 /// What a captured key means for the word.
 pub(crate) enum Input {
     Key(Key),
-    /// A digit or punctuation mark: it ends the word the way Space does.
+    /// A top-row digit: a VNI mark key, or a word end in Telex.
+    Digit(char),
+    /// Punctuation, or a shifted digit: it ends the word the way Space does.
     EndsWord,
     /// Anything else: the word ends and the key passes untouched.
     Other,
 }
 
-/// The input for a keycode on the US layout.
-pub(crate) fn input_for(keycode: u16) -> Input {
+/// The input for a keycode on the US layout, where Shift turns a digit into
+/// a symbol (`!`).
+pub(crate) fn input_for(keycode: u16, shifted: bool) -> Input {
+    if let Some(digit) = digit_for(keycode) {
+        return if shifted { Input::EndsWord } else { Input::Digit(digit) };
+    }
     match key_for(keycode) {
         Some(key) => Input::Key(key),
         None if ends_word(keycode) => Input::EndsWord,
@@ -24,13 +30,14 @@ pub(crate) fn input_for(keycode: u16) -> Input {
 /// AZERTY or Dvorak letters reach the engine as typed. Space, Return,
 /// Backspace, Escape and the keypad are the same keys on every layout; 0 (no
 /// layout data) reads the keycode as US.
-pub(crate) fn input_for_char(keycode: u16, ch: u32) -> Input {
+pub(crate) fn input_for_char(keycode: u16, ch: u32, shifted: bool) -> Input {
     if ch == 0 || matches!(keycode, 36 | 49 | 51 | 53 | 65..=92) {
-        return input_for(keycode);
+        return input_for(keycode, shifted);
     }
     match char::from_u32(ch) {
         Some(c) if c.is_ascii_alphabetic() => Input::Key(Key::Char(c.to_ascii_lowercase())),
-        Some(c) if c.is_ascii_digit() || c.is_ascii_punctuation() => Input::EndsWord,
+        Some(c) if c.is_ascii_digit() => Input::Digit(c),
+        Some(c) if c.is_ascii_punctuation() => Input::EndsWord,
         _ => Input::Other,
     }
 }
@@ -73,11 +80,25 @@ fn key_for(keycode: u16) -> Option<Key> {
     })
 }
 
-/// Digit and punctuation keys: they type a character that cannot be part of a
-/// word, so they end it the way Space does (prd.md § 5.2, § 6.1).
+// The US top row's digits; the keypad is not here.
+fn digit_for(keycode: u16) -> Option<char> {
+    Some(match keycode {
+        18 => '1',
+        19 => '2',
+        20 => '3',
+        21 => '4',
+        23 => '5',
+        22 => '6',
+        26 => '7',
+        28 => '8',
+        25 => '9',
+        29 => '0',
+        _ => return None,
+    })
+}
+
+/// Punctuation keys: they type a character that cannot be part of a word, so
+/// they end it the way Space does (prd.md § 5.2, § 6.1).
 fn ends_word(keycode: u16) -> bool {
-    matches!(
-        keycode,
-        18..=23 | 25 | 26 | 28 | 29 | 24 | 27 | 30 | 33 | 39 | 41 | 42 | 43 | 44 | 47 | 50
-    )
+    matches!(keycode, 24 | 27 | 30 | 33 | 39 | 41 | 42 | 43 | 44 | 47 | 50)
 }

@@ -78,7 +78,9 @@ its own.
   "Open Accessibility Settings…" (opens the Accessibility pane) and a separator.
   No icon. The items go away once the permission is on.
 - SwiftUI `Picker` with the segmented style for the default language, and the
-  radio-group style for tone style.
+  radio-group style for the input method and the tone style. Settings' Typing
+  tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
+  "VNI (a6 → â, a1 → á)", Telex by default), then "Tone".
 - The status item's title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is
@@ -99,7 +101,7 @@ its own.
   never sent, and that Clear removes them.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
-  "Vietnamese Telex input for macOS" (both `.secondary`). A second `Section`
+  "Vietnamese Telex and VNI input for macOS" (both `.secondary`). A second `Section`
   holds `LabeledContent` rows: License "GNU GPL v3.0" and Acknowledgments
   "Open-source notices", each a `.link`-style `Button` (hint "Opens in
   TextEdit") that opens the bundled, read-only `LICENSE` or `ATTRIBUTION.md` in

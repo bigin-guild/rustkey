@@ -50,7 +50,7 @@ cask "rustkey" do
 
   url "https://github.com/bigin-io/rustkey/releases/download/v#{version}/Rustkey.dmg"
   name "Rustkey"
-  desc "Vietnamese Telex input method"
+  desc "Vietnamese Telex and VNI input method"
   homepage "https://github.com/bigin-io/rustkey"
 
   livecheck do
