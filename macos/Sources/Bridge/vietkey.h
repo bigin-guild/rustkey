@@ -30,6 +30,10 @@ void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
 void vietkey_add_learned_word(const char *word);
 void vietkey_clear_learned_words(void);
+int32_t vietkey_set_abbreviations(const char *tsv);
+// The returned text lives until the next call: copy it, and call from the main thread only.
+const char *vietkey_normalize_abbreviations(const uint8_t *bytes, size_t len, int32_t *line);
+const char *vietkey_builtin_abbreviations(void);
 
 #ifdef __cplusplus
 }

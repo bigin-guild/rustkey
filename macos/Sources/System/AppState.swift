@@ -263,6 +263,152 @@ enum InputMethod: String {
     case vni
 }
 
+struct Abbreviation: Equatable {
+    let shortcut: String
+    let expansion: String
+}
+
+enum AbbreviationProblem: Equatable {
+    /// The file couldn't be written; the previous list stays.
+    case notSaved
+    /// The file on disk fails to parse at this line (0: not UTF-8 text); the built-ins are in use.
+    case unreadableFile(line: Int)
+    case invalidImport(line: Int)
+    case invalidEntry
+}
+
+/// The user's shortcut list, kept as `abbreviations.tsv` beside the learned words. Only the
+/// engine parses: every text goes through it first, and Swift splits only what it returns.
+final class AbbreviationStore {
+    private(set) var entries: [Abbreviation] = []
+    /// A problem with the file itself (unreadable at launch, or the last save failed), until a save succeeds.
+    private(set) var lastingProblem: AbbreviationProblem?
+    private let file: URL?
+    // The file failed to parse at launch: it is kept as `.bak` before the first save.
+    private var keepUnreadableFile = false
+
+    init(directory: URL?) {
+        file = directory?.appendingPathComponent("abbreviations.tsv")
+        let builtin = Self.parse(Data(Self.builtinText.utf8))
+        if case let .success(text) = builtin {
+            entries = Self.entries(fromParsed: text)
+        }
+        guard let file, FileManager.default.fileExists(atPath: file.path) else {
+            apply(entries)
+            return
+        }
+        switch Self.parse((try? Data(contentsOf: file)) ?? Data([0xFF])) {
+        case let .success(text):
+            entries = Self.entries(fromParsed: text)
+        case let .failure(refusal):
+            lastingProblem = .unreadableFile(line: refusal.line)
+            keepUnreadableFile = true
+        }
+        apply(entries)
+    }
+
+    static var builtinText: String {
+        String(cString: vietkey_builtin_abbreviations())
+    }
+
+    struct Refusal: Error {
+        /// The 1-based bad line, or 0 when the bytes aren't UTF-8 text.
+        let line: Int
+    }
+
+    /// The engine's parse of `data`: LF-only `shortcut<TAB>expansion` lines, every one valid.
+    static func parse(_ data: Data) -> Result<String, Refusal> {
+        var line: Int32 = 0
+        // Empty data has no base address, and a null pointer reads as "no text".
+        var empty: UInt8 = 0
+        let parsed = data.isEmpty
+            ? vietkey_normalize_abbreviations(&empty, 0, &line)
+            : data.withUnsafeBytes { buffer in
+                vietkey_normalize_abbreviations(
+                    buffer.bindMemory(to: UInt8.self).baseAddress, buffer.count, &line
+                )
+            }
+        guard let parsed else {
+            return .failure(Refusal(line: max(Int(line), 0)))
+        }
+        return .success(String(cString: parsed))
+    }
+
+    static func entries(fromParsed text: String) -> [Abbreviation] {
+        text.split(separator: "\n").compactMap { line in
+            guard let tab = line.firstIndex(of: "\t") else {
+                return nil
+            }
+            return Abbreviation(shortcut: String(line[..<tab]), expansion: String(line[tab...].dropFirst()))
+        }
+    }
+
+    static func text(_ list: [Abbreviation]) -> String {
+        list.map { "\($0.shortcut)\t\($0.expansion)\n" }.joined()
+    }
+
+    /// Saves `list`, then applies it to the engine; a refused or unsaved list changes nothing.
+    func replace(with list: [Abbreviation]) -> AbbreviationProblem? {
+        // A list that reads back differently (a `#` shortcut, a pasted line break) is refused,
+        // never saved with an entry silently dropped or split.
+        guard case let .success(text) = Self.parse(Data(Self.text(list).utf8)),
+              Self.entries(fromParsed: text) == list else {
+            return .invalidEntry
+        }
+        guard save(text) else {
+            lastingProblem = .notSaved
+            return .notSaved
+        }
+        entries = list
+        apply(entries)
+        return nil
+    }
+
+    // `text` comes from the engine's own parse, so it holds no NUL to cut the C string short.
+    // Every list here came from the engine's own parse, so only an engine not yet
+    // initialised could refuse it, and the app initialises it before building AppState.
+    private func apply(_ list: [Abbreviation]) {
+        vietkey_set_abbreviations(Self.text(list))
+    }
+
+    /// `abbreviations.tsv.bak`, or `.bak-2`, `.bak-3`…: an older backup is the user's text too.
+    private func freeBackupName(in directory: URL) -> URL {
+        var candidate = directory.appendingPathComponent("abbreviations.tsv.bak")
+        var number = 2
+        while FileManager.default.fileExists(atPath: candidate.path) {
+            candidate = directory.appendingPathComponent("abbreviations.tsv.bak-\(number)")
+            number += 1
+        }
+        return candidate
+    }
+
+    private func save(_ text: String) -> Bool {
+        guard let file else {
+            return true
+        }
+        let directory = file.deletingLastPathComponent()
+        do {
+            try FileManager.default.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true,
+                attributes: [.posixPermissions: 0o700]
+            )
+            // Fails closed: a bad file that can't be copied is never overwritten. One the user
+            // has since removed needs no copy.
+            if keepUnreadableFile, FileManager.default.fileExists(atPath: file.path) {
+                try FileManager.default.copyItem(at: file, to: freeBackupName(in: directory))
+            }
+            try Data(text.utf8).write(to: file, options: .atomic)
+            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+            keepUnreadableFile = false
+            lastingProblem = nil
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
 struct RememberedApp: Equatable {
     let bundleID: String
     let mode: InputMode
@@ -333,6 +479,10 @@ final class AppState: ObservableObject {
     /// The request macOS refused last, until it succeeds or the status moves.
     @Published private(set) var loginItemFailure: LoginItemRequest?
     @Published private(set) var interfaceLanguage: InterfaceLanguage
+    @Published private(set) var abbreviations: [Abbreviation] = []
+    /// The last thing that went wrong with the list, until an edit succeeds.
+    @Published private(set) var abbreviationProblem: AbbreviationProblem?
+    private var abbreviationStore: AbbreviationStore!
     let loginItemInstalled: Bool
     private let languageDomain: String?
     private let runningLanguage: String
@@ -350,7 +500,8 @@ final class AppState: ObservableObject {
         loginItem: LoginItem = .none,
         appURL: URL = Bundle.main.bundleURL,
         languageDomain: String? = Bundle.main.bundleIdentifier,
-        runningLanguage: String = Bundle.main.preferredLocalizations.first ?? "en"
+        runningLanguage: String = Bundle.main.preferredLocalizations.first ?? "en",
+        abbreviationsDirectory: URL? = nil
     ) {
         self.defaults = defaults
         self.languageDomain = languageDomain
@@ -394,6 +545,9 @@ final class AppState: ObservableObject {
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
         learned.applyToEngine()
+        abbreviationStore = AbbreviationStore(directory: abbreviationsDirectory)
+        abbreviations = abbreviationStore.entries
+        abbreviationProblem = abbreviationStore.lastingProblem
     }
 
     static func statusTitle(for mode: InputMode) -> String {
@@ -542,6 +696,84 @@ final class AppState: ObservableObject {
 
     static func systemLanguages() -> [String] {
         UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String] ?? []
+    }
+
+    /// Adds a shortcut, or replaces the expansion of one already listed. False when refused or not saved.
+    @discardableResult
+    func addAbbreviation(shortcut: String, expansion: String) -> Bool {
+        let entry = Abbreviation(shortcut: shortcut, expansion: expansion)
+        var list = abbreviations
+        if let index = list.firstIndex(where: { $0.shortcut == shortcut }) {
+            list[index] = entry
+        } else {
+            list.append(entry)
+        }
+        return replaceAbbreviations(list)
+    }
+
+    func removeAbbreviation(_ shortcut: String) {
+        replaceAbbreviations(abbreviations.filter { $0.shortcut != shortcut })
+    }
+
+    func restoreDefaultAbbreviations() {
+        if case let .success(text) = AbbreviationStore.parse(Data(AbbreviationStore.builtinText.utf8)) {
+            replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
+        }
+    }
+
+    /// Merges `text`: its shortcuts replace the same ones in the list, the rest are added.
+    @discardableResult
+    func importAbbreviations(_ text: String) -> Bool {
+        importAbbreviations(data: Data(text.utf8))
+    }
+
+    private func importAbbreviations(data: Data) -> Bool {
+        let parsed: String
+        switch AbbreviationStore.parse(data) {
+        case let .success(text):
+            parsed = text
+        case let .failure(refusal):
+            abbreviationProblem = .invalidImport(line: refusal.line)
+            return false
+        }
+        var list = abbreviations
+        for entry in AbbreviationStore.entries(fromParsed: parsed) {
+            if let index = list.firstIndex(where: { $0.shortcut == entry.shortcut }) {
+                list[index] = entry
+            } else {
+                list.append(entry)
+            }
+        }
+        return replaceAbbreviations(list)
+    }
+
+    /// Imports a file; one that can't be read as UTF-8 text is refused as line 0.
+    @discardableResult
+    func importAbbreviations(contentsOf url: URL) -> Bool {
+        guard let data = try? Data(contentsOf: url) else {
+            abbreviationProblem = .invalidImport(line: 0)
+            return false
+        }
+        return importAbbreviations(data: data)
+    }
+
+    /// The sheet's notices (a refused entry or import) go when it closes, and the file's own problem, if any, shows again.
+    func clearAbbreviationNotice() {
+        abbreviationProblem = abbreviationStore.lastingProblem
+    }
+
+    func exportAbbreviations() -> String {
+        AbbreviationStore.text(abbreviations)
+    }
+
+    @discardableResult
+    private func replaceAbbreviations(_ list: [Abbreviation]) -> Bool {
+        let problem = abbreviationStore.replace(with: list)
+        abbreviationProblem = problem ?? abbreviationStore.lastingProblem
+        if problem == nil {
+            abbreviations = abbreviationStore.entries
+        }
+        return problem == nil
     }
 
     func learn(_ word: String) {

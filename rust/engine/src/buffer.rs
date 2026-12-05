@@ -1,4 +1,4 @@
-use crate::abbreviations;
+use crate::abbreviations::Abbreviations;
 use crate::auto_restore;
 use crate::telex;
 use crate::{InputMethod, Key, ToneStyle};
@@ -72,11 +72,16 @@ impl Engine {
     /// Ends the word: the text to type instead of the rendering (a shortcut
     /// expansion or the raw English keys), or `None` when the rendering stands.
     pub fn end_word(&mut self) -> Option<String> {
+        self.end_word_with(Abbreviations::builtin_ref())
+    }
+
+    /// Like `end_word`, expanding `abbreviations` instead of the built-in list.
+    pub fn end_word_with(&mut self, abbreviations: &Abbreviations) -> Option<String> {
         let replacement = if self.raw.is_empty() {
             None
         } else {
             let raw: String = self.raw.iter().collect();
-            if let Some(expansion) = abbreviations::expand(&raw) {
+            if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)

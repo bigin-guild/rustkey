@@ -27,6 +27,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/menu-bar-app-memory.md](gotchas/menu-bar-app-memory.md) — 11 MB floor; a built or shown SwiftUI window keeps ~20 MB
 - [gotchas/smappservice-status.md](gotchas/smappservice-status.md) — requiresApproval also means switched off; only enabled shows on
 - [gotchas/urlsession-implicit-headers.md](gotchas/urlsession-implicit-headers.md) — URLSession sends Accept-Language; test privacy on the wire
+- [gotchas/swift-text-across-the-ffi.md](gotchas/swift-text-across-the-ffi.md) — CRLF is one Swift Character; C strings stop at NUL
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap

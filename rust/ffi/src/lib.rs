@@ -8,11 +8,11 @@
 
 mod keycode;
 
-use std::ffi::{CStr, c_char};
+use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 
-use rustkey_engine::{Engine, InputMethod, Key, ToneStyle};
+use rustkey_engine::{Abbreviations, BUILTIN_TSV, Engine, InputMethod, Key, ToneStyle};
 
 /// A chord's modifier bit, from `CGEventFlags`.
 const SHIFT: u64 = 1 << 17;
@@ -48,6 +48,8 @@ struct State {
     engine: Engine,
     // Words the user Escape-rolled back; restored at word end (prd.md § 6.1).
     learned: Vec<String>,
+    // The user's shortcuts; the built-in list until the shell sets its own.
+    abbreviations: Abbreviations,
     // What the focused field currently shows for this word.
     shown: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
@@ -62,6 +64,7 @@ impl State {
             english: false,
             engine: Engine::new(style),
             learned: Vec::new(),
+            abbreviations: Abbreviations::builtin(),
             shown: String::new(),
             text: Vec::new(),
         }
@@ -252,6 +255,96 @@ fn clear_learned_words() {
     }
 }
 
+/// Replaces the shortcut list with `tsv` (`shortcut<TAB>expansion` lines).
+/// Returns 0 when applied, the 1-based number of the first bad line when
+/// refused (the list is unchanged), or -1 for null or non-UTF-8 text.
+///
+/// # Safety
+/// `tsv` must be a valid NUL-terminated string or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vietkey_set_abbreviations(tsv: *const c_char) -> i32 {
+    if tsv.is_null() {
+        return -1;
+    }
+    let Ok(text) = unsafe { CStr::from_ptr(tsv) }.to_str() else {
+        return -1;
+    };
+    guarded(-1, || set_abbreviations(text))
+}
+
+fn set_abbreviations(text: &str) -> i32 {
+    let list = match Abbreviations::parse(text) {
+        Ok(list) => list,
+        Err(error) => return i32::try_from(error.line).unwrap_or(i32::MAX),
+    };
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    match guard.as_mut() {
+        Some(state) => {
+            state.abbreviations = list;
+            0
+        }
+        None => -1,
+    }
+}
+
+/// Parses `len` bytes of abbreviation text without applying it. Returns the list
+/// as LF-only `shortcut<TAB>expansion` lines (comments and blank lines dropped),
+/// valid until the next call, and sets `*line` to 0. Returns null when refused,
+/// with `*line` the 1-based bad line, or 0 for null or non-UTF-8 bytes.
+/// Call it from one thread (the shell's main thread): the next call frees the
+/// returned text.
+///
+/// # Safety
+/// `bytes` must point to `len` readable bytes or be null; `line` must be writable or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vietkey_normalize_abbreviations(bytes: *const u8, len: usize, line: *mut i32) -> *const c_char {
+    let report = |value: i32| {
+        if !line.is_null() {
+            unsafe { *line = value };
+        }
+    };
+    if bytes.is_null() {
+        report(0);
+        return std::ptr::null();
+    }
+    let slice = unsafe { std::slice::from_raw_parts(bytes, len) };
+    let Ok(text) = std::str::from_utf8(slice) else {
+        report(0);
+        return std::ptr::null();
+    };
+    match guarded(Err(0), || normalize_abbreviations(text)) {
+        Ok(pointer) => {
+            report(0);
+            pointer
+        }
+        Err(bad) => {
+            report(bad);
+            std::ptr::null()
+        }
+    }
+}
+
+fn normalize_abbreviations(text: &str) -> Result<*const c_char, i32> {
+    static NORMALIZED: Mutex<Option<CString>> = Mutex::new(None);
+    let list = Abbreviations::parse(text).map_err(|error| i32::try_from(error.line).unwrap_or(i32::MAX))?;
+    // The parsed list holds no control characters, so no NUL.
+    let normalized = CString::new(list.to_tsv()).map_err(|_| 0)?;
+    let mut slot = NORMALIZED
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    Ok(slot.insert(normalized).as_ptr())
+}
+
+/// The built-in shortcut list as `vietkey_set_abbreviations` reads it; static, never freed.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_builtin_abbreviations() -> *const c_char {
+    static TEXT: OnceLock<CString> = OnceLock::new();
+    TEXT.get_or_init(|| CString::new(BUILTIN_TSV).unwrap_or_default())
+        .as_ptr()
+}
+
 /// Processes one key and returns what the shell should do.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
@@ -358,7 +451,7 @@ fn finish_word(state: &mut State) -> VietkeyResult {
     let restored = if state.learned.iter().any(|word| word == &raw) {
         Some(raw)
     } else {
-        state.engine.end_word()
+        state.engine.end_word_with(&state.abbreviations)
     };
     state.end_word();
     match restored {

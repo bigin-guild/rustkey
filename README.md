@@ -26,7 +26,7 @@ app and deletes its data. Without Homebrew, quit Rustkey from its menu, then
 delete:
 
 - `/Applications/Rustkey.app`
-- `~/Library/Application Support/Rustkey` (learned words)
+- `~/Library/Application Support/Rustkey` (learned words and your abbreviations)
 - `~/Library/Preferences/dev.rustkey.app.plist` (settings)
 
 Either way, remove Rustkey from System Settings → Privacy & Security →
@@ -159,10 +159,25 @@ stays English from then on.
 
 ## Abbreviations
 
-A shortcut from the built-in list expands when the word ends: `vn` becomes
-`Việt Nam`, `ny` becomes `người yêu`, `mn` becomes `mọi người`. The list is
-`rust/engine/data/abbreviations.tsv`. Words that are not shortcuts are left
-alone, and an exact shortcut wins over auto-restore.
+A shortcut expands when the word ends: `vn` becomes `Việt Nam`, `ny` becomes
+`người yêu`, `mn` becomes `mọi người`. Words that are not shortcuts are left
+alone, an exact shortcut wins over auto-restore, and matching is by the exact
+keys typed (`VN` is not `vn`).
+
+Settings → Typing → Abbreviations → Edit… changes the list. It starts as the
+built-in shortcuts (`rust/engine/data/abbreviations.tsv`). Add a shortcut (1–32
+letters or digits) and what it becomes (up to 500 characters, no tabs or control
+characters). Adding one that exists changes it, selecting a row fills the
+fields, and Return adds what the fields hold. Remove takes one out.
+The ⋯ menu imports a file (its shortcuts replace the same ones, the rest are
+added), exports the list, or restores the defaults. Files are UTF-8
+(a byte-order mark and Windows line endings are fine), `shortcut<TAB>expansion`
+per line, with `#` comments. A shortcut can't start with `#`. Your list is kept in
+`~/Library/Application Support/Rustkey/abbreviations.tsv`, written only once
+you change something. If that file can't be read, Rustkey uses the built-in
+list, leaves the file as it is, and Settings names the bad line; your next change
+first keeps that file as `abbreviations.tsv.bak` (`.bak-2` and so on when an older
+backup is there).
 
 ## Injection strategies
 
