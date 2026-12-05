@@ -345,7 +345,9 @@ final class AppState: ObservableObject {
     }
 
     static func statusAccessibilityLabel(for mode: InputMode) -> String {
-        mode == .english ? "Rustkey: English" : "Rustkey: Vietnamese"
+        mode == .english
+            ? NSLocalizedString("Rustkey: English", comment: "Menu-bar item, spoken")
+            : NSLocalizedString("Rustkey: Vietnamese", comment: "Menu-bar item, spoken")
     }
 
     var statusTitle: String {

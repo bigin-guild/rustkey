@@ -126,6 +126,25 @@ its own.
 - Every interactive control has a visible label; the status item carries an
   accessibility label naming the language.
 
+## Language
+
+- Every word the user reads exists in English and Vietnamese. macOS picks the
+  language (System Settings → General → Language & Region, for the Mac or for
+  Rustkey alone); Rustkey has no language setting of its own.
+- English is the key: SwiftUI literals (`Text("…")`, `Toggle("…")`) are looked
+  up as they are, and copy built in code goes through `NSLocalizedString`, with
+  `%lld` for counts. The Vietnamese is in
+  `macos/Resources/vi.lproj/Localizable.strings`.
+- Names stay as they are, through `Text(verbatim:)`: Rustkey, Telex, VNI, VI
+  and EN, key names (Option+Z, Globe (fn)) and addresses.
+- Vietnamese copy is short and plain and uses macOS's own Vietnamese names for
+  its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
+  năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
+- Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
+  words), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
+  for the General tab (short, so the five toolbar tabs fit at 380 pt).
+
 ## Motion and effects
 
 - None beyond the system's menu and window animations. No custom shadows,

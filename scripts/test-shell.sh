@@ -83,6 +83,7 @@ swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/Syste
 swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
 "$notices"
 sh ./scripts/test-notices.sh
+sh ./scripts/test-localization.sh
 
 swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
 "$layout"

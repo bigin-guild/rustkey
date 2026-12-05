@@ -52,6 +52,7 @@ cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
 cp macos/Assets/rustkey-rk-mark.svg "$app/Contents/Resources/StatusMark.svg"
 cp LICENSE ATTRIBUTION.md "$app/Contents/Resources/"
+cp -R macos/Resources/en.lproj macos/Resources/vi.lproj "$app/Contents/Resources/"
 # About opens them in TextEdit; read-only keeps a stray edit out of the sealed bundle.
 chmod 444 "$app/Contents/Resources/LICENSE" "$app/Contents/Resources/ATTRIBUTION.md"
 lipo -create "$slices/Rustkey-arm64" "$slices/Rustkey-x86_64" -o "$app/Contents/MacOS/Rustkey"

@@ -10,17 +10,17 @@ struct PermissionNotice: Equatable {
     )!
 
     static let accessibilityMissing = PermissionNotice(
-        title: "Rustkey needs Accessibility access",
-        message: "Turn on Rustkey in System Settings → Privacy & Security → Accessibility. Typing starts once it is on.",
+        title: NSLocalizedString("Rustkey needs Accessibility access", comment: ""),
+        message: NSLocalizedString("Turn on Rustkey in System Settings → Privacy & Security → Accessibility. Typing starts once it is on.", comment: ""),
         settingsURL: accessibilityPane
     )
 
-    static let openSettingsTitle = "Open Accessibility Settings…"
+    static let openSettingsTitle = NSLocalizedString("Open Accessibility Settings…", comment: "Menu item")
 
     // NSMenu items never wrap, so the alert-length message is split for the menu.
     static let menuHints = [
-        "Turn on Rustkey in Privacy & Security → Accessibility.",
-        "Typing starts once it is on.",
+        NSLocalizedString("Turn on Rustkey in Privacy & Security → Accessibility.", comment: "Menu line"),
+        NSLocalizedString("Typing starts once it is on.", comment: "Menu line"),
     ]
 
     static func forTrust(_ trusted: Bool) -> PermissionNotice? {
@@ -28,8 +28,8 @@ struct PermissionNotice: Equatable {
     }
 
     static let tapFailed = PermissionNotice(
-        title: "Rustkey could not start",
-        message: "macOS did not let Rustkey read the keyboard. Check that Rustkey is turned on in System Settings → Privacy & Security → Accessibility, then open Rustkey again.",
+        title: NSLocalizedString("Rustkey could not start", comment: ""),
+        message: NSLocalizedString("macOS did not let Rustkey read the keyboard. Check that Rustkey is turned on in System Settings → Privacy & Security → Accessibility, then open Rustkey again.", comment: ""),
         settingsURL: accessibilityPane
     )
 }
@@ -43,8 +43,8 @@ struct SecureInputNotice: Equatable {
             return nil
         }
         return SecureInputNotice(
-            title: "Secure Input is on",
-            hint: "Keys pass through. Turn it off in the app that enabled it."
+            title: NSLocalizedString("Secure Input is on", comment: ""),
+            hint: NSLocalizedString("Keys pass through. Turn it off in the app that enabled it.", comment: "")
         )
     }
 }
@@ -53,15 +53,15 @@ enum ShortcutHint {
     static func title(for shortcuts: ShortcutSettings) -> String? {
         switch (shortcuts.optionZ, shortcuts.globe) {
         case (true, true):
-            return "Option+Z or Globe (fn) switches the language"
+            return NSLocalizedString("Option+Z or Globe (fn) switches the language", comment: "Menu line")
         case (true, false):
-            return "Option+Z switches the language"
+            return NSLocalizedString("Option+Z switches the language", comment: "Menu line")
         case (false, true):
-            return "Globe (fn) switches the language"
+            return NSLocalizedString("Globe (fn) switches the language", comment: "Menu line")
         case (false, false):
             return nil
         }
     }
 
-    static let globeNote = "For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing."
+    static let globeNote = NSLocalizedString("For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing.", comment: "")
 }
