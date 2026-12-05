@@ -85,7 +85,10 @@ its own.
   tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
   "VNI (a6 → â, a1 → á)", Telex by default), then "Tone". Both pickers hide
   their label (the section header names them), so each choice is its own row
-  with the radio on the right. Last comes a section with the `LabeledContent` row
+  with the radio on the right. Next, "Capitals" ("Chữ hoa"), with the `Toggle`
+  "Capitalize sentences" (off by default) and the footer "Capitalizes the first
+  letter after . ! or ? and a space, or after Return. Not at the start of a
+  field." Last comes a section with the `LabeledContent` row
   "Abbreviations": the count ("1 shortcut" / "N shortcuts") in `.secondary` beside
   `Button` "Edit…" (accessibility label "Edit abbreviations"). Its footer is the
   hint "A shortcut expands when the word ends: vn → Việt Nam.", or a lasting

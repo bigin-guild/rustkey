@@ -382,6 +382,16 @@ struct TypingPane: View {
                 .labelsHidden()
             }
             Section {
+                Toggle("Capitalize sentences", isOn: Binding(
+                    get: { state.capitalizeSentences },
+                    set: { state.setCapitalizeSentences($0) }
+                ))
+            } header: {
+                Text("Capitals")
+            } footer: {
+                Text("Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field.")
+            }
+            Section {
                 LabeledContent("Abbreviations") {
                     HStack {
                         Text(AbbreviationsCopy.summary(count: state.abbreviations.count))

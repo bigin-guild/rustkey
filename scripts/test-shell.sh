@@ -15,7 +15,8 @@ notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
 methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
 language="$(mktemp "${TMPDIR:-/tmp}/rustkey-interface-language-tests.XXXXXX")"
 abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language" "$abbreviations"' EXIT
+capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language" "$abbreviations" "$capitalize"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -97,6 +98,14 @@ swiftc -O \
   -L rust/target/release -lrustkey_ffi \
   -o "$abbreviations"
 "$abbreviations" all
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/System/AppState.swift \
+  macos/Tests/CapitalizeTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -o "$capitalize"
+"$capitalize"
 
 sh ./scripts/test-login-item.sh
 sh ./scripts/test-app-list.sh

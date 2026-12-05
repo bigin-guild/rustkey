@@ -473,6 +473,7 @@ final class AppState: ObservableObject {
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
     @Published private(set) var showMark: Bool
+    @Published private(set) var capitalizeSentences: Bool
     /// Apps with a language chosen for them, by bundle ID.
     @Published private(set) var rememberedApps: [RememberedApp] = []
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
@@ -523,6 +524,7 @@ final class AppState: ObservableObject {
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
+        capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
         rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
@@ -544,6 +546,7 @@ final class AppState: ObservableObject {
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
+        vietkey_set_capitalize_sentences(capitalizeSentences ? 1 : 0)
         learned.applyToEngine()
         abbreviationStore = AbbreviationStore(directory: abbreviationsDirectory)
         abbreviations = abbreviationStore.entries
@@ -639,6 +642,12 @@ final class AppState: ObservableObject {
         self.toneStyle = toneStyle
         defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+    }
+
+    func setCapitalizeSentences(_ on: Bool) {
+        capitalizeSentences = on
+        defaults.set(on, forKey: "rustkey.capitalizeSentences")
+        vietkey_set_capitalize_sentences(on ? 1 : 0)
     }
 
     func setShortcuts(_ shortcuts: ShortcutSettings) {

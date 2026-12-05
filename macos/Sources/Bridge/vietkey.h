@@ -28,6 +28,9 @@ vietkey_result vietkey_process_char(uint16_t keycode, uint32_t ch, uint64_t flag
 void vietkey_reset(void);
 void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
+void vietkey_set_capitalize_sentences(int on);
+/* The keys the last restoring Escape gave back, as typed (the word to learn); valid until the next key, NULL before any Escape. */
+const char *vietkey_escaped_keys(void);
 void vietkey_add_learned_word(const char *word);
 void vietkey_clear_learned_words(void);
 int32_t vietkey_set_abbreviations(const char *tsv);

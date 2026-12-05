@@ -24,8 +24,9 @@ final class KeyProcessor {
             return false
         }
         let text = result.text.map { String(cString: $0) } ?? ""
-        if Learning.shouldLearn(keycode: keycode, action: result.action), !text.isEmpty {
-            onEscape?(text)
+        if Learning.shouldLearn(keycode: keycode, action: result.action),
+           let keys = vietkey_escaped_keys().map({ String(cString: $0) }), !keys.isEmpty {
+            onEscape?(keys)
         }
         let strategy = InjectionStrategy.forBundleID(bundleID)
         if !injector.replace(

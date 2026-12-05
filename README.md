@@ -179,6 +179,18 @@ list, leaves the file as it is, and Settings names the bad line; your next chang
 first keeps that file as `abbreviations.tsv.bak` (`.bak-2` and so on when an older
 backup is there).
 
+## Capital letters at a sentence start
+
+Settings → Typing → Capitalize sentences (off by default) puts the first letter
+of a word in capitals after `.`, `!` or `?` and a space, or after Return:
+`ddi. banj` gives `đi. Bạn`. `3.5`, `e.g.x`, a digit or comma first, a deleted
+character, an arrow key or a click elsewhere don't count, since Rustkey can't see
+the text before the caret. For the same reason a period that doesn't end a
+sentence (`...`, `TP. hcm`) and a Return that accepts a suggestion or runs a
+terminal command still capitalize the next word. The capital follows the word: an abbreviation
+(`vn` → `Việt Nam`), an English word Rustkey restores, and Escape all keep it.
+English mode leaves your typing as it is.
+
 ## Injection strategies
 
 The frontmost app's bundle ID decides how the replacement is injected:
