@@ -61,7 +61,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         }
 
         let vietnamese = NSMenuItem(
-            title: "Vietnamese (VI)",
+            title: NSLocalizedString("Vietnamese (VI)", comment: "Menu item"),
             action: #selector(useVietnamese),
             keyEquivalent: ""
         )
@@ -70,7 +70,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         menu.addItem(vietnamese)
 
         let english = NSMenuItem(
-            title: "English (EN)",
+            title: NSLocalizedString("English (EN)", comment: "Menu item"),
             action: #selector(useEnglish),
             keyEquivalent: ""
         )
@@ -97,7 +97,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
         menu.addItem(.separator())
         let settings = NSMenuItem(
-            title: "Settings…",
+            title: NSLocalizedString("Settings…", comment: "Menu item"),
             action: #selector(openSettingsAction),
             keyEquivalent: ""
         )
@@ -105,7 +105,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         menu.addItem(settings)
 
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit Rustkey", action: #selector(quit), keyEquivalent: "")
+        let quit = NSMenuItem(title: NSLocalizedString("Quit Rustkey", comment: "Menu item"), action: #selector(quit), keyEquivalent: "")
         quit.target = self
         menu.addItem(quit)
     }

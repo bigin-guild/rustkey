@@ -7,15 +7,15 @@ enum UpdateStatus: Equatable {
     case available(String)
     case failed
 
-    static let homebrewHint = "Installed with Homebrew? Run brew upgrade --cask rustkey."
+    static let homebrewHint = NSLocalizedString("Installed with Homebrew? Run brew upgrade --cask rustkey.", comment: "")
 
     var message: String {
         switch self {
         case .idle: return ""
-        case .checking: return "Checking…"
-        case .upToDate(let version): return "Rustkey \(version) is the latest version."
-        case .available(let version): return "Rustkey \(version) is available."
-        case .failed: return "Couldn't check for updates. Try again later."
+        case .checking: return NSLocalizedString("Checking…", comment: "")
+        case .upToDate(let version): return String(format: NSLocalizedString("Rustkey %@ is the latest version.", comment: ""), version)
+        case .available(let version): return String(format: NSLocalizedString("Rustkey %@ is available.", comment: ""), version)
+        case .failed: return NSLocalizedString("Couldn't check for updates. Try again later.", comment: "")
         }
     }
 
@@ -27,7 +27,7 @@ enum UpdateStatus: Equatable {
         guard case .available(let version) = self else {
             return nil
         }
-        return "Download Rustkey \(version)"
+        return String(format: NSLocalizedString("Download Rustkey %@", comment: ""), version)
     }
 
     // Built from the parsed version, so nothing from the reply becomes a URL as-is.

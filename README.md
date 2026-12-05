@@ -96,6 +96,10 @@ license and the notices open in TextEdit (or your default text app). All setting
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
 
+The menu, Settings and alerts are in Vietnamese when Vietnamese comes first in
+System Settings → General → Language & Region, and in English otherwise. To
+change Rustkey's language alone, add it under Applications in that pane.
+
 ## Privacy
 
 Rustkey never logs typed characters, never uses the clipboard and opens no

@@ -11,11 +11,11 @@ enum SettingsTab: CaseIterable {
 
     var title: String {
         switch self {
-        case .general: return "General"
-        case .typing: return "Typing"
-        case .shortcuts: return "Shortcuts"
-        case .learnedWords: return "Learned Words"
-        case .about: return "About"
+        case .general: return NSLocalizedString("General", comment: "Settings tab")
+        case .typing: return NSLocalizedString("Typing", comment: "Settings tab")
+        case .shortcuts: return NSLocalizedString("Shortcuts", comment: "Settings tab")
+        case .learnedWords: return NSLocalizedString("Learned Words", comment: "Settings tab")
+        case .about: return NSLocalizedString("About", comment: "Settings tab")
         }
     }
 
@@ -109,9 +109,9 @@ enum RememberedAppsCopy {
 
     static func summary(count: Int) -> String {
         switch count {
-        case 0: return "None"
-        case 1: return "1 app"
-        default: return "\(count) apps"
+        case 0: return NSLocalizedString("None", comment: "No remembered apps")
+        case 1: return NSLocalizedString("1 app", comment: "")
+        default: return String(format: NSLocalizedString("%lld apps", comment: ""), count)
         }
     }
 
@@ -223,8 +223,8 @@ struct RememberedAppsSheet: View {
                                 get: { row.app.mode },
                                 set: { state.setMode($0, forApp: row.app.bundleID) }
                             )) {
-                                Text("VI").tag(InputMode.vietnamese)
-                                Text("EN").tag(InputMode.english)
+                                Text(verbatim: "VI").tag(InputMode.vietnamese)
+                                Text(verbatim: "EN").tag(InputMode.english)
                             }
                             .pickerStyle(.segmented)
                             .labelsHidden()
@@ -270,19 +270,19 @@ enum LoginItemCopy {
     static func footer(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> String {
         switch failure {
         case .add:
-            return "macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items."
+            return NSLocalizedString("macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items.", comment: "")
         case .remove:
-            return "macOS didn't remove Rustkey from Login Items. Try again, or remove it in System Settings → General → Login Items."
+            return NSLocalizedString("macOS didn't remove Rustkey from Login Items. Try again, or remove it in System Settings → General → Login Items.", comment: "")
         case nil:
             break
         }
         if !canToggle(status: status, installed: installed) {
-            return "Move Rustkey to the Applications folder to open it at login."
+            return NSLocalizedString("Move Rustkey to the Applications folder to open it at login.", comment: "")
         }
         if status == .needsApproval {
-            return "Rustkey is switched off or awaiting approval in System Settings → General → Login Items."
+            return NSLocalizedString("Rustkey is switched off or awaiting approval in System Settings → General → Login Items.", comment: "")
         }
-        return "Starts Rustkey when you log in, so Vietnamese typing is ready."
+        return NSLocalizedString("Starts Rustkey when you log in, so Vietnamese typing is ready.", comment: "")
     }
 }
 
@@ -296,8 +296,8 @@ struct TypingPane: View {
                     get: { state.inputMethod },
                     set: { state.setInputMethod($0) }
                 )) {
-                    Text("Telex (aa → â, s → á)").tag(InputMethod.telex)
-                    Text("VNI (a6 → â, a1 → á)").tag(InputMethod.vni)
+                    Text(verbatim: "Telex (aa → â, s → á)").tag(InputMethod.telex)
+                    Text(verbatim: "VNI (a6 → â, a1 → á)").tag(InputMethod.vni)
                 }
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
@@ -323,10 +323,12 @@ struct ShortcutsPane: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Option+Z", isOn: Binding(
+                Toggle(isOn: Binding(
                     get: { state.shortcuts.optionZ },
                     set: { state.setShortcuts(ShortcutSettings(optionZ: $0, globe: state.shortcuts.globe)) }
-                ))
+                )) {
+                    Text(verbatim: "Option+Z")
+                }
                 Toggle("Globe (fn) key", isOn: Binding(
                     get: { state.shortcuts.globe },
                     set: { state.setShortcuts(ShortcutSettings(optionZ: state.shortcuts.optionZ, globe: $0)) }
@@ -348,11 +350,7 @@ struct LearnedWordsPane: View {
         Form {
             Section {
                 HStack {
-                    Text(
-                        state.learnedCount == 1
-                            ? "1 word learned"
-                            : "\(state.learnedCount) words learned"
-                    )
+                    Text(LearnedWordsCopy.count(state.learnedCount))
                     Spacer()
                     Button("Clear") {
                         state.clearLearnedWords()
@@ -368,20 +366,29 @@ struct LearnedWordsPane: View {
     }
 }
 
+enum LearnedWordsCopy {
+    static func count(_ count: Int) -> String {
+        count == 1
+            ? NSLocalizedString("1 word learned", comment: "")
+            : String(format: NSLocalizedString("%lld words learned", comment: ""), count)
+    }
+}
+
 enum AboutInfo {
-    static let summary = "Vietnamese Telex and VNI input for macOS"
+    static let summary = NSLocalizedString("Vietnamese Telex and VNI input for macOS", comment: "")
     static let license = "GNU GPL v3.0"
-    static let acknowledgments = "Open-source notices"
+    static let acknowledgments = NSLocalizedString("Open-source notices", comment: "")
+    static let sourceTitle = "github.com/bigin-io/rustkey"
     static let sourceURL = URL(string: "https://github.com/bigin-io/rustkey")!
 
     static func versionLine(_ info: [String: Any]?) -> String {
         guard let version = info?["CFBundleShortVersionString"] as? String else {
-            return "Version unknown"
+            return NSLocalizedString("Version unknown", comment: "")
         }
         guard let build = info?["CFBundleVersion"] as? String else {
-            return "Version \(version)"
+            return String(format: NSLocalizedString("Version %@", comment: ""), version)
         }
-        return "Version \(version) (\(build))"
+        return String(format: NSLocalizedString("Version %@ (%@)", comment: ""), version, build)
     }
 }
 
@@ -396,7 +403,7 @@ struct AboutPane: View {
                         .resizable()
                         .frame(width: 64, height: 64)
                         .accessibilityHidden(true)
-                    Text("Rustkey")
+                    Text(verbatim: "Rustkey")
                         .font(.headline)
                     Text(AboutInfo.versionLine(Bundle.main.infoDictionary))
                         .foregroundStyle(.secondary)
@@ -413,7 +420,7 @@ struct AboutPane: View {
                     NoticeLink(title: AboutInfo.acknowledgments, notice: .acknowledgements)
                 }
                 LabeledContent("Source code") {
-                    Link("github.com/bigin-io/rustkey", destination: AboutInfo.sourceURL)
+                    Link(AboutInfo.sourceTitle, destination: AboutInfo.sourceURL)
                 }
             }
             Section {
@@ -429,7 +436,7 @@ struct AboutPane: View {
                 }
                 if let download = updates.status.download {
                     Link("Download", destination: download)
-                        .accessibilityLabel(updates.status.downloadLabel ?? "Download")
+                        .accessibilityLabel(updates.status.downloadLabel ?? NSLocalizedString("Download", comment: ""))
                 }
             } footer: {
                 if updates.status.download != nil {

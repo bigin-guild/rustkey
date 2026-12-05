@@ -78,9 +78,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         alert.alertStyle = .warning
         alert.messageText = notice.title
         alert.informativeText = notice.message
-        alert.addButton(withTitle: "Open System Settings")
+        alert.addButton(withTitle: NSLocalizedString("Open System Settings", comment: "Alert button"))
         // NSAlert binds Escape only to a button titled "Cancel".
-        alert.addButton(withTitle: "Quit").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: NSLocalizedString("Quit", comment: "Alert button")).keyEquivalent = "\u{1b}"
         if alert.runModal() == .alertFirstButtonReturn {
             NSWorkspace.shared.open(notice.settingsURL)
         }
