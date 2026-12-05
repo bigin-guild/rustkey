@@ -75,6 +75,7 @@ swiftc -O \
 "$learned"
 
 sh ./scripts/test-login-item.sh
+sh ./scripts/test-app-list.sh
 
 swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
 "$notices"

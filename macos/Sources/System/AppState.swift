@@ -181,6 +181,20 @@ struct AppModes {
         defaults.set(mode.rawValue, forKey: "rustkey.inputMode")
     }
 
+    var remembered: [String: InputMode] {
+        storedModes
+    }
+
+    func forget(_ bundleID: String) {
+        var modes = storedModes
+        modes[bundleID] = nil
+        defaults.set(modes.mapValues { $0.rawValue }, forKey: "rustkey.appModes")
+    }
+
+    func forgetAll() {
+        defaults.removeObject(forKey: "rustkey.appModes")
+    }
+
     static func isEnglishDefault(_ bundleID: String) -> Bool {
         englishBundleIDs.contains(bundleID)
             || englishBundlePrefixes.contains { bundleID.hasPrefix($0) }
@@ -244,6 +258,11 @@ struct LoginItem {
     }
 }
 
+struct RememberedApp: Equatable {
+    let bundleID: String
+    let mode: InputMode
+}
+
 struct ShortcutSettings: Equatable {
     var optionZ: Bool
     var globe: Bool
@@ -256,6 +275,8 @@ final class AppState: ObservableObject {
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
     @Published private(set) var showMark: Bool
+    /// Apps with a language chosen for them, by bundle ID.
+    @Published private(set) var rememberedApps: [RememberedApp] = []
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
     /// The request macOS refused last, until it succeeds or the status moves.
     @Published private(set) var loginItemFailure: LoginItemRequest?
@@ -288,6 +309,7 @@ final class AppState: ObservableObject {
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
+        rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
         // On by default, tried once: after that the system's status is the
@@ -340,11 +362,42 @@ final class AppState: ObservableObject {
         if bundleID == nil {
             defaultMode = mode
         }
+        rememberedApps = Self.rememberedApps(modes)
         apply(mode)
     }
 
     func toggleMode() {
         setMode(mode == .english ? .vietnamese : .english)
+    }
+
+    func setMode(_ mode: InputMode, forApp bundleID: String) {
+        modes.setMode(mode, for: bundleID)
+        appModesChanged()
+    }
+
+    /// The app goes back to its default: English for terminals, IDEs and Adobe apps, else the default language.
+    func forgetApp(_ bundleID: String) {
+        modes.forget(bundleID)
+        appModesChanged()
+    }
+
+    func forgetAllApps() {
+        modes.forgetAll()
+        appModesChanged()
+    }
+
+    private func appModesChanged() {
+        rememberedApps = Self.rememberedApps(modes)
+        let effective = modes.mode(for: bundleID)
+        if effective != mode {
+            apply(effective)
+        }
+    }
+
+    private static func rememberedApps(_ modes: AppModes) -> [RememberedApp] {
+        modes.remembered
+            .map { RememberedApp(bundleID: $0.key, mode: $0.value) }
+            .sorted { $0.bundleID < $1.bundleID }
     }
 
     func setDefaultMode(_ mode: InputMode) {
