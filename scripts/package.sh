@@ -2,7 +2,24 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-dmg="${1:-Rustkey.dmg}"
+# --notarize staples the app's own ticket before it is packed: a UDZO image is
+# read-only, so the app inside can't be stapled once the DMG exists.
+usage() {
+  echo "usage: $0 [--notarize] [path.dmg]" >&2
+  exit 2
+}
+notarize=0
+dmg=""
+for arg in "$@"; do
+  case "$arg" in
+    --notarize) notarize=1 ;;
+    -*) usage ;;
+    *)
+      [ -z "$dmg" ] || usage
+      dmg="$arg" ;;
+  esac
+done
+dmg="${dmg:-Rustkey.dmg}"
 
 ./scripts/build.sh
 
@@ -14,6 +31,10 @@ fi
 if ! printf '%s\n' "$signature" | grep -Fq "Runtime Version="; then
   echo "error: Rustkey.app is not signed with the hardened runtime; a notarized build needs a Developer ID signature that carries it" >&2
   exit 1
+fi
+
+if [ "$notarize" = "1" ]; then
+  ./scripts/notarize.sh Rustkey.app
 fi
 
 tmp_dmg="build/Rustkey.dmg"
