@@ -11,7 +11,8 @@ learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
 watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
 single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
 layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout"' EXIT
+notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -33,6 +34,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
   macos/Sources/App/MenuContent.swift \
+  macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/SettingsWindowTests.swift \
@@ -45,6 +47,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
   macos/Sources/App/MenuContent.swift \
+  macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/UpdateCheckTests.swift \
@@ -72,6 +75,10 @@ swiftc -O \
 "$learned"
 
 sh ./scripts/test-login-item.sh
+
+swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
+"$notices"
+sh ./scripts/test-notices.sh
 
 swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
 "$layout"

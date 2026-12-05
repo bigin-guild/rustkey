@@ -195,6 +195,7 @@ struct LearnedWordsPane: View {
 enum AboutInfo {
     static let summary = "Vietnamese Telex input for macOS"
     static let license = "GNU GPL v3.0"
+    static let acknowledgments = "Open-source notices"
     static let sourceURL = URL(string: "https://github.com/bigin-io/rustkey")!
 
     static func versionLine(_ info: [String: Any]?) -> String {
@@ -229,7 +230,12 @@ struct AboutPane: View {
                 .frame(maxWidth: .infinity)
             }
             Section {
-                LabeledContent("License", value: AboutInfo.license)
+                LabeledContent("License") {
+                    NoticeLink(title: AboutInfo.license, notice: .license)
+                }
+                LabeledContent("Acknowledgments") {
+                    NoticeLink(title: AboutInfo.acknowledgments, notice: .acknowledgements)
+                }
                 LabeledContent("Source code") {
                     Link("github.com/bigin-io/rustkey", destination: AboutInfo.sourceURL)
                 }
@@ -257,6 +263,30 @@ struct AboutPane: View {
             }
         }
         .settingsPane()
+    }
+}
+
+/// Opens a bundled notice in the user's text viewer; plain text when the file is missing.
+private struct NoticeLink: View {
+    let title: String
+    let notice: AboutNotices
+
+    var body: some View {
+        if let url = notice.url(in: .main) {
+            Button(title) {
+                // `LICENSE` has no extension and `.md` may have no default app.
+                let workspace = NSWorkspace.shared
+                if let textEdit = workspace.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") {
+                    workspace.open([url], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+                } else {
+                    workspace.open(url)
+                }
+            }
+            .buttonStyle(.link)
+            .accessibilityHint("Opens in TextEdit")
+        } else {
+            Text(title)
+        }
     }
 }
 

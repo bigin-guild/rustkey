@@ -87,8 +87,12 @@ its own.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
   "Vietnamese Telex input for macOS" (both `.secondary`). A second `Section`
-  holds `LabeledContent` rows: License "GNU GPL v3.0", and Source code, a
-  SwiftUI `Link` to the repository that opens in the default browser. A third
+  holds `LabeledContent` rows: License "GNU GPL v3.0" and Acknowledgments
+  "Open-source notices", each a `.link`-style `Button` (hint "Opens in
+  TextEdit") that opens the bundled, read-only `LICENSE` or `ATTRIBUTION.md` in
+  TextEdit, or the default app without it (plain text when the file is not in
+  the bundle), and Source code, a SwiftUI `Link` to the repository that opens
+  in the default browser. A third
   `Section` holds the row Updates with a system `Button` "Check for Updates…"
   (disabled while checking), then the result as `.secondary` text ("Checking…",
   "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is available.",

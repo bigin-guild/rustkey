@@ -1,6 +1,12 @@
 # Attribution
 
-Rustkey's engine tests include rows copied from these projects. Their licences require the notices below to travel with the copies.
+This file says where the data in Rustkey's engine and tests comes from. It ships inside the app (`Rustkey.app/Contents/Resources/ATTRIBUTION.md`, opened from Settings → About → Acknowledgments), because the licenses of the projects below require their notices to travel with the copies.
+
+## Rustkey's own data
+
+`rust/engine/data/english_words.txt` (the English words Rustkey restores as typed) and `rust/engine/data/abbreviations.tsv` (the built-in shortcuts) were written for Rustkey and are covered by its own license, the GNU GPL v3.0 in `LICENSE`.
+
+The sections after this one cover data copied from other projects.
 
 ## GõViệt
 

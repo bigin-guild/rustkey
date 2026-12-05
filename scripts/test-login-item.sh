@@ -19,6 +19,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
   macos/Sources/App/MenuContent.swift \
+  macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/LoginItemReviewTests.swift \

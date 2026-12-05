@@ -74,8 +74,9 @@ Settings has five tabs. General holds the default language (for apps without
 a remembered mode), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
 default; off leaves `VI` / `EN`); Typing the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
-default); Learned Words the count and Clear; About the version, the license
-and a link to the source code. All settings are remembered across launches.
+default); Learned Words the count and Clear; About the version, the license,
+the open-source notices, a link to the source code and the update check. The
+license and the notices open in TextEdit (or your default text app). All settings are remembered across launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
 
