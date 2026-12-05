@@ -1,0 +1,30 @@
+# Changelog
+
+Each release's notes. Every change links its record in `docs/sdlc/changes/`.
+
+## Unreleased
+
+### Added
+
+- Rustkey opens at login once it runs from Applications; Settings → General → Open at login turns that off (#11).
+- Typing follows the keyboard layout: AZERTY, QWERTZ, Dvorak and Colemak type Vietnamese by the letters on their keys (#13).
+- Settings → About opens the license and the open-source notices, which now ship inside the app (#14).
+
+### Fixed
+
+- Changing a tone and then deleting its vowel no longer leaves a stray key (#9).
+- A bug inside the engine passes the key through instead of quitting Rustkey (#10).
+- A second copy of Rustkey quits and shows the running copy's Settings (#12).
+- The app inside the DMG carries its own notarization ticket, so Gatekeeper can verify it offline (#15).
+- The `k0` shortcut, which could never expand, is gone.
+
+## 0.2.0 — 2026-12-04
+
+### Added
+
+- Install with Homebrew: `brew install --cask bigin-io/tap/rustkey` (#5).
+- Settings → About checks GitHub for a newer release, only when you click (#6).
+
+## 0.1.0 — 2026-12-04
+
+The first release: Telex input with English auto-restore, learned words, shortcut expansions, per-app modes, the Option+Z and Globe switches, and a menu-bar Settings window.
