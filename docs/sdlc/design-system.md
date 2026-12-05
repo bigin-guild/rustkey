@@ -80,7 +80,9 @@ its own.
 - SwiftUI `Picker` with the segmented style for the default language, and the
   radio-group style for the input method and the tone style. Settings' Typing
   tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
-  "VNI (a6 → â, a1 → á)", Telex by default), then "Tone".
+  "VNI (a6 → â, a1 → á)", Telex by default), then "Tone". Both pickers hide
+  their label (the section header names them), so each choice is its own row
+  with the radio on the right.
 - The status item's title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is

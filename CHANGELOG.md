@@ -20,6 +20,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - A second copy of Rustkey quits and shows the running copy's Settings (#12).
 - The app inside the DMG carries its own notarization ticket, so Gatekeeper can verify it offline (#15).
 - The `k0` shortcut, which could never expand, is gone.
+- Settings → Typing lays out the Tone choices like the input method's, one row each ([record](docs/sdlc/changes/2026-12-05-s-tone-radio-rows.md)).
 
 ## 0.2.0 — 2026-12-04
 
