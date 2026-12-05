@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import SwiftUI
+import UniformTypeIdentifiers
 
 enum SettingsTab: CaseIterable {
     case general
@@ -380,8 +381,263 @@ struct TypingPane: View {
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
             }
+            Section {
+                LabeledContent("Abbreviations") {
+                    HStack {
+                        Text(AbbreviationsCopy.summary(count: state.abbreviations.count))
+                            .foregroundStyle(.secondary)
+                        Button("Edit…") {
+                            AbbreviationsSheet.present(state: state)
+                        }
+                        .accessibilityLabel("Edit abbreviations")
+                    }
+                }
+            } footer: {
+                Text(AbbreviationsCopy.footer(state.abbreviationProblem))
+            }
         }
         .settingsPane()
+    }
+}
+
+enum AbbreviationsCopy {
+    static func summary(count: Int) -> String {
+        switch count {
+        case 0: return NSLocalizedString("None", comment: "No abbreviations")
+        case 1: return NSLocalizedString("1 shortcut", comment: "")
+        default: return String(format: NSLocalizedString("%lld shortcuts", comment: ""), count)
+        }
+    }
+
+    /// The pane shows only the file's lasting problems; the sheet shows the rest.
+    static func footer(_ problem: AbbreviationProblem?) -> String {
+        switch problem {
+        case .some(let lasting) where lasting == .notSaved || isUnreadable(lasting):
+            return message(lasting)
+        default:
+            return NSLocalizedString("A shortcut expands when the word ends: vn → Việt Nam.", comment: "")
+        }
+    }
+
+    private static func isUnreadable(_ problem: AbbreviationProblem) -> Bool {
+        if case .unreadableFile = problem {
+            return true
+        }
+        return false
+    }
+
+    static func message(_ problem: AbbreviationProblem) -> String {
+        switch problem {
+        case .notSaved:
+            return NSLocalizedString("Rustkey couldn't save your abbreviations. The previous list is still in use.", comment: "")
+        case .unreadableFile(line: 0):
+            return NSLocalizedString("Rustkey can't read abbreviations.tsv, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.", comment: "")
+        case let .unreadableFile(line):
+            return String(format: NSLocalizedString("Line %lld of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.", comment: ""), line)
+        case .invalidImport(line: 0):
+            return NSLocalizedString("That file isn't text Rustkey can read. Nothing was imported.", comment: "")
+        case let .invalidImport(line):
+            return String(format: NSLocalizedString("Line %lld of that file can't be read. Nothing was imported.", comment: ""), line)
+        case .invalidEntry:
+            return NSLocalizedString("A shortcut is 1–32 letters or digits, and an expansion 1–500 characters.", comment: "")
+        }
+    }
+}
+
+/// The add fields' text: the Command Line Tools build has no SwiftUI macros, so no `@State`.
+final class AbbreviationDraft: ObservableObject {
+    // A selection that no longer matches the field would show the wrong row as the one Add changes.
+    @Published var shortcut = "" {
+        didSet {
+            if selected != nil, selected != shortcut {
+                selected = nil
+            }
+        }
+    }
+    @Published var expansion = ""
+    @Published var selected: String?
+
+    var canAdd: Bool {
+        !shortcut.isEmpty && !expansion.isEmpty
+    }
+
+    var isEmpty: Bool {
+        shortcut.isEmpty && expansion.isEmpty
+    }
+}
+
+enum AbbreviationsLayout {
+    /// The list's shortcut column and the Shortcut field share it, so they line up.
+    static let shortcutWidth: CGFloat = 80
+}
+
+struct AbbreviationsSheet: View {
+    @ObservedObject var state: AppState
+    @ObservedObject var draft: AbbreviationDraft
+    let done: () -> Void
+
+    @MainActor
+    static func present(state: AppState) {
+        guard let window = RememberedAppsSheet.settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
+            return
+        }
+        var sheet: NSWindow?
+        sheet = makeWindow(state: state) { [weak window] in
+            if let window, let sheet {
+                window.endSheet(sheet)
+            }
+        }
+        if let sheet {
+            window.beginSheet(sheet)
+        }
+    }
+
+    @MainActor
+    static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
+        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        let close = {
+            state.clearAbbreviationNotice()
+            done()
+        }
+        sheet.onCancel = close
+        sheet.contentViewController = NSHostingController(
+            rootView: AbbreviationsSheet(state: state, draft: AbbreviationDraft(), done: close)
+        )
+        return sheet
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Abbreviations")
+                .font(.headline)
+                .padding()
+            if state.abbreviations.isEmpty {
+                Text("No abbreviations.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                // Picking a row fills the fields, so Add changes its expansion.
+                List(selection: Binding(
+                    get: { draft.selected },
+                    set: { shortcut in
+                        draft.selected = shortcut
+                        if let entry = state.abbreviations.first(where: { $0.shortcut == shortcut }) {
+                            draft.shortcut = entry.shortcut
+                            draft.expansion = entry.expansion
+                        }
+                    }
+                )) {
+                    ForEach(state.abbreviations, id: \.shortcut) { entry in
+                        HStack {
+                            Text(verbatim: entry.shortcut)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .help(entry.shortcut)
+                                .frame(width: AbbreviationsLayout.shortcutWidth, alignment: .leading)
+                            Text(verbatim: entry.expansion)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.tail)
+                                .help(entry.expansion)
+                            Spacer()
+                            Button("Remove") {
+                                state.removeAbbreviation(entry.shortcut)
+                            }
+                            .accessibilityLabel("Remove \(entry.shortcut)")
+                        }
+                        .tag(entry.shortcut)
+                    }
+                }
+            }
+            Divider()
+            VStack(alignment: .leading) {
+                HStack {
+                    TextField("Shortcut", text: $draft.shortcut)
+                        .frame(width: AbbreviationsLayout.shortcutWidth)
+                        .onSubmit(add)
+                    TextField("Expansion", text: $draft.expansion)
+                        .onSubmit(add)
+                    // Return adds a complete entry, does nothing for a half-typed one, and is Done when both fields are empty.
+                    Button("Add", action: add)
+                        .disabled(!draft.canAdd)
+                        .keyboardShortcut(draft.canAdd ? .defaultAction : nil)
+                }
+                if let problem = state.abbreviationProblem {
+                    Text(AbbreviationsCopy.message(problem))
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding()
+            Divider()
+            HStack {
+                Menu {
+                    Button("Import…") { importFile() }
+                    Button("Export…") { exportFile() }
+                    Divider()
+                    Button("Restore Defaults") { confirmRestore() }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel("More")
+                Spacer()
+                Button("Done") { done() }
+                    .keyboardShortcut(draft.isEmpty ? .defaultAction : nil)
+            }
+            .padding()
+        }
+        .frame(width: SettingsLayout.windowWidth, height: 440)
+    }
+
+    private func add() {
+        guard draft.canAdd else {
+            return
+        }
+        if state.addAbbreviation(shortcut: draft.shortcut, expansion: draft.expansion) {
+            draft.shortcut = ""
+            draft.expansion = ""
+            draft.selected = nil
+        }
+    }
+
+    private func importFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.tabSeparatedText, .plainText]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        state.importAbbreviations(contentsOf: url)
+    }
+
+    private func exportFile() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.tabSeparatedText]
+        panel.nameFieldStringValue = "abbreviations.tsv"
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        do {
+            try Data(state.exportAbbreviations().utf8).write(to: url, options: .atomic)
+        } catch {
+            NSAlert(error: error).runModal()
+        }
+    }
+
+    private func confirmRestore() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("Restore the built-in abbreviations?", comment: "")
+        alert.informativeText = NSLocalizedString("Your own shortcuts and changes are removed.", comment: "")
+        alert.addButton(withTitle: NSLocalizedString("Restore Defaults", comment: "Confirm button"))
+            .hasDestructiveAction = true
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+        if alert.runModal() == .alertFirstButtonReturn {
+            state.restoreDefaultAbbreviations()
+        }
     }
 }
 
@@ -606,6 +862,8 @@ final class SettingsWindowController: NSWindowController {
         loginItemObservers = [
             state.$launchAtLogin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            // The Abbreviations footer swaps its line for a longer message.
+            state.$abbreviationProblem.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // The restart row and footer come and go with the interface language.
             state.$interfaceLanguage.dropFirst().sink { [weak self] _ in self?.refit() },
         ]

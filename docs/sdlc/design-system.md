@@ -85,7 +85,23 @@ its own.
   tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
   "VNI (a6 → â, a1 → á)", Telex by default), then "Tone". Both pickers hide
   their label (the section header names them), so each choice is its own row
-  with the radio on the right.
+  with the radio on the right. Last comes a section with the `LabeledContent` row
+  "Abbreviations": the count ("1 shortcut" / "N shortcuts") in `.secondary` beside
+  `Button` "Edit…" (accessibility label "Edit abbreviations"). Its footer is the
+  hint "A shortcut expands when the word ends: vn → Việt Nam.", or a lasting
+  problem with the file (not saved, or unreadable); a refused entry or import
+  shows in the sheet and goes when it closes. Edit… opens a 380 × 440 pt
+  AppKit sheet, built the way Remembered apps is: the title "Abbreviations", a
+  `List` of rows (the shortcut, then the expansion in `.secondary` truncated at
+  the tail, then `Button` "Remove"; selecting a row fills the fields), the
+  `TextField`s "Shortcut" and "Expansion" with `Button` "Add", the shortcut
+  column and field sharing one 80 pt width, the problem in `.callout`
+  `.secondary`, then a borderless `Menu` (`ellipsis.circle`, accessibility label
+  "More": Import…, Export…, Restore Defaults, which asks first in a warning alert
+  whose Restore Defaults is the destructive action) and "Done". Return adds while
+  both fields hold text, does nothing while only one does, and is Done when both
+  are empty. Changing the Shortcut field away from the selected row clears the
+  selection.
 - The status item's title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is
@@ -148,7 +164,7 @@ its own.
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
-  words), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  words), Gõ tắt (abbreviations), Từ tắt (a shortcut), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
   "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
   for the General tab (short, so the five toolbar tabs fit at 380 pt).
 

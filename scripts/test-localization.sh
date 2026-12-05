@@ -48,7 +48,7 @@ coverage() {
     trap 'rm -rf "$tmp"' EXIT
     literal='"(([^"\\]|\\.)*)"'
     {
-        grep -hoE "(Text|Button|Toggle|Picker|Section|LabeledContent|Link)\\($literal" macos/Sources/*/*.swift |
+        grep -hoE "(Text|Button|Toggle|Picker|Section|LabeledContent|Link|TextField)\\($literal" macos/Sources/*/*.swift |
             sed -E 's/^[A-Za-z]+\("//; s/"$//; s/\\\([^)]*\)/%@/g'
         grep -hoE "\\.(accessibilityLabel|accessibilityHint|help)\\($literal" macos/Sources/*/*.swift |
             sed -E 's/^\.[A-Za-z]+\("//; s/"$//; s/\\\([^)]*\)/%@/g'

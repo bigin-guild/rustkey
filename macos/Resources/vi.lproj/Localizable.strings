@@ -1,11 +1,18 @@
 /* Vietnamese. Keys are the English text; System Settings names follow macOS's own Vietnamese. */
 
 "%lld apps" = "%lld ứng dụng";
+"%lld shortcuts" = "%lld từ tắt";
 "%lld words learned" = "Đã học %lld từ";
 "1 app" = "1 ứng dụng";
+"1 shortcut" = "1 từ tắt";
 "1 word learned" = "Đã học 1 từ";
+"A shortcut expands when the word ends: vn → Việt Nam." = "Từ tắt được thay khi kết thúc từ: vn → Việt Nam.";
+"A shortcut is 1–32 letters or digits, and an expansion 1–500 characters." = "Từ tắt gồm 1–32 chữ cái hoặc chữ số, phần thay bằng gồm 1–500 ký tự.";
+"Abbreviations" = "Gõ tắt";
 "About" = "Giới thiệu";
 "Acknowledgments" = "Ghi công";
+"Add" = "Thêm";
+"Cancel" = "Hủy";
 "Check for Updates…" = "Kiểm tra cập nhật…";
 "Checking…" = "Đang kiểm tra…";
 "Clear" = "Xóa";
@@ -15,10 +22,13 @@
 "Done" = "Xong";
 "Download" = "Tải về";
 "Download Rustkey %@" = "Tải Rustkey %@";
+"Edit abbreviations" = "Sửa danh sách từ tắt";
 "Edit…" = "Sửa…";
 "Edit remembered apps" = "Sửa các ứng dụng đã nhớ";
 "English" = "Tiếng Anh";
 "English (EN)" = "Tiếng Anh (EN)";
+"Expansion" = "Thay bằng";
+"Export…" = "Xuất…";
 "Follow macOS" = "Theo macOS";
 "For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing." = "Để phím Globe chỉ chuyển ngôn ngữ, hãy đặt Cài đặt hệ thống → Bàn phím → \"Nhấn phím 🌐 để\" thành Không làm gì.";
 "Forget" = "Quên";
@@ -27,6 +37,7 @@
 "General" = "Chung";
 "Globe (fn) key" = "Phím Globe (fn)";
 "Globe (fn) switches the language" = "Nhấn phím Globe (fn) để chuyển ngôn ngữ";
+"Import…" = "Nhập…";
 "Input method" = "Kiểu gõ";
 "Installed with Homebrew? Run brew upgrade --cask rustkey." = "Cài bằng Homebrew? Hãy chạy brew upgrade --cask rustkey.";
 "Interface language" = "Ngôn ngữ giao diện";
@@ -35,8 +46,21 @@
 "Language for %@" = "Ngôn ngữ cho %@";
 "Learned Words" = "Từ đã học";
 "License" = "Giấy phép";
+"Line %lld of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak." = "Không đọc được dòng %lld của abbreviations.tsv, nên đang dùng danh sách có sẵn. Lần thay đổi tới sẽ giữ tệp đó thành abbreviations.tsv.bak.";
+"Line %lld of that file can't be read. Nothing was imported." = "Không đọc được dòng %lld của tệp đó. Chưa nhập mục nào.";
+"More" = "Tùy chọn khác";
+"No abbreviations." = "Chưa có từ tắt nào.";
+"Remove" = "Xóa";
+"Remove %@" = "Xóa %@";
 "Restart Now" = "Khởi động lại ngay";
 "Restart Rustkey to change its language." = "Khởi động lại Rustkey để đổi ngôn ngữ.";
+"Restore Defaults" = "Khôi phục mặc định";
+"Restore the built-in abbreviations?" = "Khôi phục danh sách từ tắt có sẵn?";
+"Rustkey can't read abbreviations.tsv, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak." = "Rustkey không đọc được abbreviations.tsv, nên đang dùng danh sách có sẵn. Lần thay đổi tới sẽ giữ tệp đó thành abbreviations.tsv.bak.";
+"Rustkey couldn't save your abbreviations. The previous list is still in use." = "Rustkey không lưu được danh sách từ tắt. Danh sách trước vẫn đang được dùng.";
+"Shortcut" = "Từ tắt";
+"That file isn't text Rustkey can read. Nothing was imported." = "Rustkey không đọc được tệp đó. Chưa nhập mục nào.";
+"Your own shortcuts and changes are removed." = "Các từ tắt và thay đổi của bạn sẽ bị xóa.";
 "macOS did not let Rustkey read the keyboard. Check that Rustkey is turned on in System Settings → Privacy & Security → Accessibility, then open Rustkey again." = "macOS không cho Rustkey đọc bàn phím. Hãy kiểm tra Rustkey đã được bật trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng, rồi mở lại Rustkey.";
 "macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items." = "macOS chưa thêm Rustkey vào Mục đăng nhập. Hãy thử lại, hoặc thêm trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";
 "macOS didn't remove Rustkey from Login Items. Try again, or remove it in System Settings → General → Login Items." = "macOS chưa gỡ Rustkey khỏi Mục đăng nhập. Hãy thử lại, hoặc gỡ trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";

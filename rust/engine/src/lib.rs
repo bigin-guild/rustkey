@@ -7,6 +7,7 @@ mod buffer;
 mod telex;
 mod tone;
 
+pub use abbreviations::{AbbreviationError, Abbreviations, BUILTIN_TSV};
 pub use buffer::Engine;
 
 /// The engine's version, taken from `Cargo.toml`.
