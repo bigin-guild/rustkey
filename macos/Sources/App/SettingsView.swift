@@ -311,6 +311,7 @@ struct TypingPane: View {
                     Text("New (hoà)").tag(ToneStyle.new)
                 }
                 .pickerStyle(.radioGroup)
+                .labelsHidden()
             }
         }
         .settingsPane()
