@@ -55,6 +55,17 @@ struct GeneralPane: View {
                     Text("English").tag(InputMode.english)
                 }
                 .pickerStyle(.segmented)
+                LabeledContent("Remembered apps") {
+                    HStack {
+                        Text(RememberedAppsCopy.summary(count: state.rememberedApps.count))
+                            .foregroundStyle(.secondary)
+                        Button("Edit…") {
+                            RememberedAppsSheet.present(state: state)
+                        }
+                        .disabled(!RememberedAppsCopy.canEdit(count: state.rememberedApps.count))
+                        .accessibilityLabel("Edit remembered apps")
+                    }
+                }
             } footer: {
                 Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
             }
@@ -87,6 +98,160 @@ struct GeneralPane: View {
         }
         .settingsPane()
         .onAppear { state.refreshLoginItem() }
+    }
+}
+
+enum RememberedAppsCopy {
+    struct Row {
+        let app: RememberedApp
+        let title: String
+    }
+
+    static func summary(count: Int) -> String {
+        switch count {
+        case 0: return "None"
+        case 1: return "1 app"
+        default: return "\(count) apps"
+        }
+    }
+
+    static func canEdit(count: Int) -> Bool {
+        count > 0
+    }
+
+    /// Sorted by name; an app that isn't installed shows its bundle ID.
+    static func rows(_ apps: [RememberedApp], name: (String) -> String?) -> [Row] {
+        apps
+            .map { Row(app: $0, title: name($0.bundleID) ?? $0.bundleID) }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    fileprivate static func installedName(_ bundleID: String) -> String? {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
+            return nil
+        }
+        let name = FileManager.default.displayName(atPath: url.path)
+        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
+    }
+}
+
+/// App names, each looked up once: the lookup reads the disk, and the sheet redraws on every change.
+final class AppNames {
+    private let lookup: (String) -> String?
+    private var cache: [String: String?] = [:]
+
+    init(lookup: @escaping (String) -> String? = RememberedAppsCopy.installedName) {
+        self.lookup = lookup
+    }
+
+    func name(_ bundleID: String) -> String? {
+        if let cached = cache[bundleID] {
+            return cached
+        }
+        let found = lookup(bundleID)
+        cache[bundleID] = found
+        return found
+    }
+}
+
+/// Escape closes the sheet as Done does.
+private final class SheetWindow: NSWindow {
+    var onCancel: (() -> Void)?
+
+    override func cancelOperation(_ sender: Any?) {
+        onCancel?()
+    }
+}
+
+struct RememberedAppsSheet: View {
+    @ObservedObject var state: AppState
+    let names: AppNames
+    let done: () -> Void
+
+    // An AppKit sheet: the Command Line Tools build has no SwiftUI macros, so no `@State` flag.
+    @MainActor
+    static func present(state: AppState) {
+        guard let window = settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
+            return
+        }
+        var sheet: NSWindow?
+        sheet = makeWindow(state: state) { [weak window] in
+            if let window, let sheet {
+                window.endSheet(sheet)
+            }
+        }
+        if let sheet {
+            window.beginSheet(sheet)
+        }
+    }
+
+    @MainActor
+    static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
+        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        sheet.onCancel = done
+        sheet.contentViewController = NSHostingController(rootView: RememberedAppsSheet(state: state, names: AppNames(), done: done))
+        return sheet
+    }
+
+    /// The Settings window (the one holding the tabs), key or not.
+    static func settingsWindow(key: NSWindow?, windows: [NSWindow]) -> NSWindow? {
+        if let key, key.contentViewController is NSTabViewController {
+            return key
+        }
+        return windows.first { $0.contentViewController is NSTabViewController }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Remembered apps")
+                .font(.headline)
+                .padding()
+            if state.rememberedApps.isEmpty {
+                Text("No app has a remembered language.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    ForEach(RememberedAppsCopy.rows(state.rememberedApps, name: names.name), id: \.app.bundleID) { row in
+                        HStack {
+                            Text(row.title)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .help(row.app.bundleID)
+                            Spacer()
+                            Picker("Language for \(row.title)", selection: Binding(
+                                get: { row.app.mode },
+                                set: { state.setMode($0, forApp: row.app.bundleID) }
+                            )) {
+                                Text("VI").tag(InputMode.vietnamese)
+                                Text("EN").tag(InputMode.english)
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                            Button("Forget") {
+                                state.forgetApp(row.app.bundleID)
+                            }
+                            .accessibilityLabel("Forget \(row.title)")
+                        }
+                    }
+                }
+            }
+            Divider()
+            HStack {
+                Button("Forget All") {
+                    state.forgetAllApps()
+                }
+                .disabled(state.rememberedApps.isEmpty)
+                Spacer()
+                Button("Done") {
+                    done()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+            .padding()
+        }
+        .frame(width: SettingsLayout.windowWidth, height: 320)
     }
 }
 

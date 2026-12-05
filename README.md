@@ -85,7 +85,9 @@ installed app) quits at once, and the copy already running shows its Settings,
 so only one copy ever reads the keyboard.
 
 Settings has five tabs. General holds the default language (for apps without
-a remembered mode), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
+a remembered mode), the remembered apps (Edit… lists each app with a language
+chosen for it, where you can switch it between VI and EN or forget it, so it
+goes back to its default), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
 default; off leaves `VI` / `EN`); Typing the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
 default); Learned Words the count and Clear; About the version, the license,

@@ -38,7 +38,19 @@ its own.
   pane's fitting height and keeps its top edge in place.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
-- General's sections, in order: Default language, Startup, Menu bar. Startup is
+- General's sections, in order: Default language (the segmented picker, then a
+  `LabeledContent` row "Remembered apps" whose value is the count, "None",
+  "1 app" or "N apps", in `.secondary`, beside a system `Button` "Edit…",
+  disabled at none, accessibility label "Edit remembered apps"), Startup, Menu
+  bar. Edit… opens an AppKit sheet on the Settings window, 380 × 320 pt: the
+  title "Remembered apps" (`.headline`), a `List` with one row per app (its
+  name, or its bundle ID when it isn't installed, truncated in the middle; a
+  segmented `VI` / `EN` picker, accessibility label "Language for <app>"; a
+  `Button` "Forget", accessibility label "Forget <app>"), sorted by name, or
+  "No app has a remembered language." in `.secondary` when empty; then a
+  divider and "Forget All" (disabled when empty) and "Done" (the default
+  button, Return). Escape closes the sheet too; a change in it applies at once.
+  The row's tooltip is the app's bundle ID. Startup is
   one `Toggle` ("Open at login"), on only while macOS reports the login item
   enabled; a plain `Button` ("Open Login Items Settings…") only while macOS
   reports it switched off or awaiting approval; and a footer for the state
@@ -69,7 +81,8 @@ its own.
   radio-group style for tone style.
 - The status item's title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
-  English; a language chosen for an app is remembered and wins from then on.
+  English; a language chosen for an app is remembered and wins until it is
+  forgotten in General → Remembered apps.
 - Settings' General tab: "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
