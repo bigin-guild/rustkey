@@ -258,6 +258,11 @@ struct LoginItem {
     }
 }
 
+enum InputMethod: String {
+    case telex
+    case vni
+}
+
 struct RememberedApp: Equatable {
     let bundleID: String
     let mode: InputMode
@@ -272,6 +277,7 @@ final class AppState: ObservableObject {
     @Published private(set) var mode: InputMode
     @Published private(set) var defaultMode: InputMode
     @Published private(set) var toneStyle: ToneStyle
+    @Published private(set) var inputMethod: InputMethod = .telex
     @Published private(set) var learnedCount: Int
     @Published private(set) var shortcuts: ShortcutSettings
     @Published private(set) var showMark: Bool
@@ -304,6 +310,7 @@ final class AppState: ObservableObject {
         bundleID = nil
         mode = modes.mode(for: nil)
         toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
+        inputMethod = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
         shortcuts = ShortcutSettings(
             optionZ: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true
@@ -329,6 +336,7 @@ final class AppState: ObservableObject {
         launchAtLogin = loginItem.status()
         vietkey_set_mode(mode == .english ? 1 : 0)
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+        vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
         learned.applyToEngine()
     }
 
@@ -407,6 +415,12 @@ final class AppState: ObservableObject {
         if effective != self.mode {
             apply(effective)
         }
+    }
+
+    func setInputMethod(_ method: InputMethod) {
+        inputMethod = method
+        defaults.set(method.rawValue, forKey: "rustkey.inputMethod")
+        vietkey_set_input_method(method == .vni ? 1 : 0)
     }
 
     func setToneStyle(_ toneStyle: ToneStyle) {

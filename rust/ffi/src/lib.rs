@@ -12,7 +12,7 @@ use std::ffi::{CStr, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Mutex;
 
-use rustkey_engine::{Engine, Key, ToneStyle};
+use rustkey_engine::{Engine, InputMethod, Key, ToneStyle};
 
 /// A chord's modifier bit, from `CGEventFlags`.
 const SHIFT: u64 = 1 << 17;
@@ -43,6 +43,7 @@ pub struct VietkeyResult {
 
 struct State {
     style: ToneStyle,
+    method: InputMethod,
     english: bool,
     engine: Engine,
     // Words the user Escape-rolled back; restored at word end (prd.md § 6.1).
@@ -57,6 +58,7 @@ impl State {
     fn new(style: ToneStyle) -> Self {
         Self {
             style,
+            method: InputMethod::Telex,
             english: false,
             engine: Engine::new(style),
             learned: Vec::new(),
@@ -66,7 +68,7 @@ impl State {
     }
 
     fn end_word(&mut self) {
-        self.engine = Engine::new(self.style);
+        self.engine = Engine::with_method(self.style, self.method);
         self.shown.clear();
         self.text.clear();
     }
@@ -149,6 +151,22 @@ fn reset() {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(state) = guard.as_mut() {
+        state.end_word();
+    }
+}
+
+/// Types Telex (0) or VNI (1).
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_input_method(method: i32) {
+    guarded((), || set_input_method(method))
+}
+
+fn set_input_method(method: i32) {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.method = if method == 1 { InputMethod::Vni } else { InputMethod::Telex };
         state.end_word();
     }
 }
@@ -241,7 +259,7 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 }
 
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
-    process(keycode::input_for(keycode), flags, secure_input)
+    process(keycode::input_for(keycode, flags & SHIFT != 0), flags, secure_input)
 }
 
 fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResult {
@@ -271,7 +289,8 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
 
     let key = match input {
         keycode::Input::Key(key) => key,
-        keycode::Input::EndsWord => return finish_word(state),
+        keycode::Input::Digit(digit) if state.method == InputMethod::Vni => Key::Char(digit),
+        keycode::Input::Digit(_) | keycode::Input::EndsWord => return finish_word(state),
         keycode::Input::Other => {
             state.end_word();
             return pass_through();
@@ -327,7 +346,7 @@ fn process(input: keycode::Input, flags: u64, secure_input: i32) -> VietkeyResul
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure_input: i32) -> VietkeyResult {
     guarded(pass_through(), || {
-        process(keycode::input_for_char(keycode, ch), flags, secure_input)
+        process(keycode::input_for_char(keycode, ch, flags & SHIFT != 0), flags, secure_input)
     })
 }
 

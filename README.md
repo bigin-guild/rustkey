@@ -1,6 +1,6 @@
 # Rustkey
 
-Vietnamese input for macOS: a pure-Rust Telex engine and a Swift shell that taps
+Vietnamese input for macOS: a pure-Rust Telex and VNI engine and a Swift shell that taps
 keys and injects the transformed word, so there is no underlined composition and
 no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other apps.
 
@@ -88,7 +88,7 @@ Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, and whether the menu bar shows the Rustkey mark (on by
-default; off leaves `VI` / `EN`); Typing the tone style (Old `hòa` / New
+default; off leaves `VI` / `EN`); Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (Option+Z and Globe, both on by
 default); Learned Words the count and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
@@ -113,13 +113,13 @@ connection to `api.github.com` too. Only the word currently being typed and the 
 have learned are held in memory. It stores the words you Escape-roll back, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
 is sent anywhere, and Settings shows the count and can clear the list. The other
-preferences are the language per app (by bundle ID), the default language and
-the tone style. When Secure Input is enabled, every key passes through
+preferences are the language per app (by bundle ID), the default language,
+the input method (Telex or VNI) and the tone style. When Secure Input is enabled, every key passes through
 untouched, the word buffer is dropped and nothing is learned.
 
 ## Layout
 
-- `rust/engine` — the pure engine: Telex transforms, tone placement, word buffer.
+- `rust/engine` — the pure engine: Telex and VNI transforms, tone placement, word buffer.
   No OS code, no dependencies beyond `std`.
 - `rust/ffi` — the C ABI bridge; all key mapping and pass/replace decisions.
 - `macos` — the Swift shell: event tap and text injection.
@@ -127,7 +127,7 @@ untouched, the word buffer is dropped and nothing is learned.
 ## English words
 
 An English word is restored to the keys you typed when the word ends: at Space,
-Enter, a digit or a punctuation mark (`cert,` and `text.` come out as typed).
+Enter, a punctuation mark or, in Telex, a digit (`cert,` and `text.` come out as typed).
 Arrows and other keys that move the caret end the word without changing it. The engine
 checks the built-in list (`text`, `expect`, `window`) first, then whether the
 rendering is a valid Vietnamese syllable: `build` and `script` render strings no
@@ -195,19 +195,33 @@ Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.
 
+## VNI
+
+Settings → Typing → Input method switches to VNI, where digits after the letters
+add the marks: 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng, 6 the circumflex (â ê ô),
+7 the horn (ơ ư), 8 the breve (ă), 9 đ, and 0 takes the tone off. A mark may come
+anywhere after its vowel (`vie65t` and `viet65` both give `việt`), the same digit
+twice undoes the mark and types the digit (`a11` → `a1`), and a digit with
+nothing to mark stays a digit (`h2o`, `2024`). In VNI the letters s, f, r, x, j
+and w are plain letters. When a word ends and isn't Vietnamese, it goes back to
+the keys you typed (`abc1`). The top-row digits are VNI keys (on AZERTY, the
+digit the key types with Shift); Shift+digit symbols and the keypad end the word
+as in Telex. `rustkey type --vni "vie65t"` tries it from the command line.
+
 ## Keyboard layouts
 
 Rustkey reads the letter your keyboard layout prints on each key, so AZERTY,
 QWERTZ, Dvorak and Colemak type Vietnamese by the letters on their keys: on
 AZERTY, the key labelled `a` pressed twice gives `â`. A letter outside A–Z (`é`,
-`ç`, Cyrillic) passes through untouched and ends the word; a digit or
-punctuation mark ends it the way Space does, judged by what the key types with
-the Shift you hold (AZERTY's Shift+`é` is `2`). Keypad keys behave as they always
+`ç`, Cyrillic) passes through untouched and ends the word. A punctuation mark
+ends it the way Space does, and so does a digit in Telex; in VNI a digit is a
+mark key. Rustkey judges a key by what it types with the Shift you hold
+(AZERTY's Shift+`é` is `2`). Keypad keys behave as they always
 have. Switching layouts takes effect on the next key and drops the word being
 typed. On a layout without Latin letters (Russian, Greek) every key passes
 through, so nothing changes while the menu still shows `VI`. Dead keys (AZERTY's
-`^`, QWERTZ's `´`) end the word: type a composed letter such as `ê` with Telex
-(`ee`) instead. The Option+Z shortcut stays on the key in the US Z position: the
+`^`, QWERTZ's `´`) end the word: type a composed letter such as `ê` with the
+input method instead (Telex `ee`, VNI `e6`). The Option+Z shortcut stays on the key in the US Z position: the
 key labelled W on AZERTY and Y on QWERTZ.
 
 ## Capitals
