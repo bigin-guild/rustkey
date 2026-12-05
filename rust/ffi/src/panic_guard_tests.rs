@@ -1,11 +1,5 @@
 use super::*;
-use std::sync::{Mutex, MutexGuard};
-
-static TEST_LOCK: Mutex<()> = Mutex::new(());
-
-fn lock() -> MutexGuard<'static, ()> {
-    TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
-}
+use crate::tests::lock;
 
 #[test]
 fn a_panic_passes_the_key_through_and_drops_the_word() {

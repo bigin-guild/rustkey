@@ -358,7 +358,8 @@ mod tests {
 
     static TEST_LOCK: Mutex<()> = Mutex::new(());
 
-    fn lock() -> MutexGuard<'static, ()> {
+    // Every unit test that touches `STATE` takes this one lock.
+    pub(crate) fn lock() -> MutexGuard<'static, ()> {
         TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
