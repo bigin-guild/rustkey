@@ -39,7 +39,7 @@ Since #20 Rustkey shows Vietnamese when macOS prefers Vietnamese, for the whole 
 
 - [x] README and docs updated where behaviour or the privacy claims changed — README § Menu bar and Settings, design-system.md (General sections, Language), CHANGELOG Unreleased
 - [x] The change's record links the PRD section it implements — ## Why: prd.md § 7.4 (Settings window)
-- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — General pane rendered in vi and en, with and without a pending restart, and checked by eye; the relaunch command run against a live process (AC-005). Restart Now not clicked in an installed build.
+- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — General pane rendered in vi and en, with and without a pending restart, and checked by eye; the relaunch command run against a live process (AC-005). Restart Now clicked by the owner in a `make app` build: Rustkey quit and reopened.
 
 ## Must never break
 
@@ -71,7 +71,7 @@ Since #20 Rustkey shows Vietnamese when macOS prefers Vietnamese, for the whole 
 
 **Drift:** `macos/Tests/LocalizationTests.swift` now checks the language names and restart copy under vi and en (AC-001). `InterfaceLanguageTests.swift` changed its expected footer for U-2: deviation recorded, red again at Base.
 
-**Manual checks:** the General pane rendered off-screen in vi and en, with and without a pending restart. It fits without scrolling, and the language names are verbatim in both. The full Swift suite `scripts/test-shell.sh` passes (it now includes the interface-language tests). Restart Now's command was run against a real process in AC-005's test: it waits for the PID to exit, then opens a path with a quote and a space. The button wasn't clicked in an installed build.
+**Manual checks:** the General pane rendered off-screen in vi and en, with and without a pending restart. It fits without scrolling, and the language names are verbatim in both. The full Swift suite `scripts/test-shell.sh` passes (it now includes the interface-language tests). Restart Now's command was run against a real process in AC-005's test: it waits for the PID to exit, then opens a path with a quote and a space. The owner then clicked Restart Now in a `make app` build: Rustkey quit and reopened.
 
 **Tickets:** none.
 
