@@ -47,7 +47,7 @@ if [ -n "$tags" ]; then
   exit 1
 fi
 
-./scripts/package.sh Rustkey.dmg
+./scripts/package.sh --notarize Rustkey.dmg
 ./scripts/notarize.sh Rustkey.dmg
 
 # A draft until the cask is written, so a failed step leaves nothing public.

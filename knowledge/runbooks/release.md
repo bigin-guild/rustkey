@@ -9,7 +9,7 @@ description: make release, then push the cask to bigin-io/homebrew-tap
 Needs this Mac's Developer ID certificate, the `rustkey-notary` profile and a `gh` login with push access to `bigin-io/rustkey` and `bigin-io/homebrew-tap`.
 
 1. Raise `CFBundleShortVersionString` (and `CFBundleVersion`) in `macos/Info.plist`, merge it, and check out `main` with a clean tree.
-2. Run `make release`. Before building, it stops if the version isn't `<major>.<minor>.<patch>`, the tree is dirty, HEAD isn't on `bigin-io/rustkey`, `gh` isn't logged in to github.com, or the version's release or tag already exists. It then builds, signs, notarizes and staples `Rustkey.dmg`, publishes the GitHub Release `v<version>` at the current commit, and writes the cask to `build/rustkey.rb`.
+2. Run `make release`. Before building, it stops if the version isn't `<major>.<minor>.<patch>`, the tree is dirty, HEAD isn't on `bigin-io/rustkey`, `gh` isn't logged in to github.com, or the version's release or tag already exists. It then builds and signs the app, notarizes and staples `Rustkey.app` itself, packs and signs `Rustkey.dmg`, then notarizes and staples the image (two notarization waits), publishes the GitHub Release `v<version>` at the current commit, and writes the cask to `build/rustkey.rb`.
 3. Update the tap:
 
    ```sh

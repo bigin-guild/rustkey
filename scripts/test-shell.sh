@@ -95,6 +95,7 @@ sh ./scripts/test-globe.sh
 sh ./scripts/test-menu-icon.sh
 
 sh ./scripts/test-signing.sh
+sh ./scripts/test-staple.sh
 sh ./scripts/test-ffi-unit-repeat.sh
 
 sh ./scripts/test-universal.sh
