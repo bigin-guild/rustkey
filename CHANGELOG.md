@@ -12,6 +12,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → General lists the apps with a remembered language, to change or forget them (#18).
 - VNI input: digits after the letters add the marks (`a1` → á, `d9` → đ); choose it in Settings → Typing (#19).
 - The menu, Settings and alerts are in Vietnamese on a Mac set to Vietnamese ([record](docs/sdlc/changes/2026-12-05-m-vietnamese-ui.md)).
+- Settings → General → Interface language shows Rustkey in Tiếng Việt or English whatever the Mac's language ([record](docs/sdlc/changes/2026-12-05-m-interface-language.md)).
 
 ### Fixed
 

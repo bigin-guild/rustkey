@@ -268,6 +268,52 @@ struct RememberedApp: Equatable {
     let mode: InputMode
 }
 
+/// The interface language: `AppleLanguages` in Rustkey's own preferences domain, as System Settings' per-app list writes it.
+enum InterfaceLanguage: CaseIterable {
+    case system
+    case vietnamese
+    case english
+
+    // Only the app's own domain: `UserDefaults.object(forKey:)` falls through to the Mac-wide list.
+    init(appleLanguages: Any?) {
+        let first = (appleLanguages as? [String])?.first ?? ""
+        if first == "vi" || first.hasPrefix("vi-") || first.hasPrefix("vi_") {
+            self = .vietnamese
+        } else if first == "en" || first.hasPrefix("en-") || first.hasPrefix("en_") {
+            self = .english
+        } else {
+            self = .system
+        }
+    }
+
+    var appleLanguages: [String]? {
+        switch self {
+        case .system: return nil
+        case .vietnamese: return ["vi"]
+        case .english: return ["en"]
+        }
+    }
+
+    // The language names stay in their own language in both interfaces.
+    var title: String {
+        switch self {
+        case .system: return NSLocalizedString("Follow macOS", comment: "Interface language choice")
+        case .vietnamese: return "Tiếng Việt"
+        case .english: return "English"
+        }
+    }
+
+    /// The localization this choice launches in, given the Mac-wide preferred languages.
+    func launchLanguage(systemLanguages: [String]) -> String {
+        switch self {
+        case .vietnamese: return "vi"
+        case .english: return "en"
+        case .system:
+            return Bundle.preferredLocalizations(from: ["en", "vi"], forPreferences: systemLanguages).first ?? "en"
+        }
+    }
+}
+
 struct ShortcutSettings: Equatable {
     var optionZ: Bool
     var globe: Bool
@@ -286,7 +332,10 @@ final class AppState: ObservableObject {
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
     /// The request macOS refused last, until it succeeds or the status moves.
     @Published private(set) var loginItemFailure: LoginItemRequest?
+    @Published private(set) var interfaceLanguage: InterfaceLanguage
     let loginItemInstalled: Bool
+    private let languageDomain: String?
+    private let runningLanguage: String
     private(set) var bundleID: String?
     private let defaults: UserDefaults
     private let modes: AppModes
@@ -299,9 +348,16 @@ final class AppState: ObservableObject {
         ownBundleID: String? = Bundle.main.bundleIdentifier,
         learnedDirectory: URL? = nil,
         loginItem: LoginItem = .none,
-        appURL: URL = Bundle.main.bundleURL
+        appURL: URL = Bundle.main.bundleURL,
+        languageDomain: String? = Bundle.main.bundleIdentifier,
+        runningLanguage: String = Bundle.main.preferredLocalizations.first ?? "en"
     ) {
         self.defaults = defaults
+        self.languageDomain = languageDomain
+        self.runningLanguage = runningLanguage
+        interfaceLanguage = InterfaceLanguage(
+            appleLanguages: languageDomain.flatMap { UserDefaults.standard.persistentDomain(forName: $0)?["AppleLanguages"] }
+        )
         self.ownBundleID = ownBundleID
         modes = AppModes(defaults: defaults)
         learned = LearnedWords(directory: learnedDirectory)
@@ -467,6 +523,25 @@ final class AppState: ObservableObject {
 
     var loginItemFailed: Bool {
         loginItemFailure != nil
+    }
+
+    func setInterfaceLanguage(_ language: InterfaceLanguage) {
+        guard let languageDomain else {
+            return
+        }
+        var domain = UserDefaults.standard.persistentDomain(forName: languageDomain) ?? [:]
+        domain["AppleLanguages"] = language.appleLanguages
+        UserDefaults.standard.setPersistentDomain(domain, forName: languageDomain)
+        interfaceLanguage = language
+    }
+
+    /// True when the chosen language differs from the one this launch shows.
+    func interfaceRestartNeeded(systemLanguages: [String] = AppState.systemLanguages()) -> Bool {
+        interfaceLanguage.launchLanguage(systemLanguages: systemLanguages) != runningLanguage
+    }
+
+    static func systemLanguages() -> [String] {
+        UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String] ?? []
     }
 
     func learn(_ word: String) {

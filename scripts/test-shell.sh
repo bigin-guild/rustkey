@@ -13,7 +13,8 @@ single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
 layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
 notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
 methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods"' EXIT
+language="$(mktemp "${TMPDIR:-/tmp}/rustkey-interface-language-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -56,6 +57,19 @@ swiftc -O \
   -framework AppKit -framework SwiftUI \
   -o "$updates"
 "$updates"
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/System/AppState.swift \
+  macos/Sources/App/MenuContent.swift \
+  macos/Sources/App/AboutNotices.swift \
+  macos/Sources/App/SettingsView.swift \
+  macos/Sources/App/UpdateCheck.swift \
+  macos/Tests/InterfaceLanguageTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -framework AppKit -framework SwiftUI \
+  -o "$language"
+"$language" all
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
