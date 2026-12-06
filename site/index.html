@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rustkey – Bộ gõ tiếng Việt cho Mac (Telex, VNI), miễn phí</title>
 <meta name="description" content="Bộ gõ tiếng Việt Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Teams, Terminal và mọi ứng dụng, không gạch chân, không nhảy chữ hay mất dấu. Miễn phí, mã nguồn mở.">
-<link rel="canonical" href="https://bigin-guild.github.io/rustkey/">
+<link rel="canonical" href="https://rustkey.bigin.vn/">
+<link rel="alternate" hreflang="vi" href="https://rustkey.bigin.vn/">
+<link rel="alternate" hreflang="en" href="https://rustkey.bigin.vn/en/">
+<link rel="alternate" hreflang="x-default" href="https://rustkey.bigin.vn/">
 <meta name="theme-color" content="#fafbfd">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -17,10 +20,10 @@
 <meta property="og:title" content="Rustkey – Bộ gõ tiếng Việt cho Mac, không gạch chân">
 <meta property="og:description" content="Telex và VNI cho macOS, miễn phí và mã nguồn mở. Gõ mượt trong Chrome, Word, Teams và mọi ứng dụng, không nhảy chữ hay mất dấu.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://bigin-guild.github.io/rustkey/">
+<meta property="og:url" content="https://rustkey.bigin.vn/">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:image" content="https://bigin-guild.github.io/rustkey/assets/og.png">
+<meta property="og:image" content="https://rustkey.bigin.vn/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Rustkey: gõ v i e e j t ra chữ việt, không gạch chân.">
@@ -31,8 +34,8 @@
   "@type": "SoftwareApplication",
   "name": "Rustkey",
   "description": "Bộ gõ tiếng Việt Telex và VNI cho macOS, không gạch chân, miễn phí và mã nguồn mở.",
-  "url": "https://bigin-guild.github.io/rustkey/",
-  "image": "https://bigin-guild.github.io/rustkey/assets/og.png",
+  "url": "https://rustkey.bigin.vn/",
+  "image": "https://rustkey.bigin.vn/assets/og.png",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "macOS 13 or later",
   "softwareVersion": "0.3.0",
@@ -51,7 +54,8 @@
     var q = new URLSearchParams(location.search).get('lang');
     var saved = null;
     try { saved = localStorage.getItem('rustkey-lang'); } catch (e) {}
-    var lang = q === 'en' || q === 'vi' ? q : saved === 'en' ? 'en' : 'vi';
+    var page = document.documentElement.dataset.lang;
+    var lang = q === 'en' || q === 'vi' ? q : saved === 'en' || saved === 'vi' ? saved : page;
     document.documentElement.lang = lang;
     document.documentElement.dataset.lang = lang;
   })();

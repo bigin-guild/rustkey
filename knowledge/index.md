@@ -31,6 +31,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap
+- [runbooks/site-deploy.md](runbooks/site-deploy.md) — website on Cloudflare Pages at rustkey.bigin.vn: build, DNS in Microsoft 365, keep AI crawlers allowed
 - [runbooks/bench-on-intel.md](runbooks/bench-on-intel.md) — running the app benchmarks (EVKey included) on an Intel Mac
 
 ## Features

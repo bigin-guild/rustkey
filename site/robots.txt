@@ -1,0 +1,17 @@
+# Search engines and AI assistants are welcome: the point of this site is to be
+# found and quoted when someone asks which Vietnamese input method to use.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://rustkey.bigin.vn/sitemap.xml

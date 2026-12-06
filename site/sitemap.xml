@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://bigin-guild.github.io/rustkey/</loc>
+    <loc>https://rustkey.bigin.vn/</loc>
     <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://rustkey.bigin.vn/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rustkey.bigin.vn/en/"/>
+  </url>
+  <url>
+    <loc>https://rustkey.bigin.vn/en/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://rustkey.bigin.vn/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://rustkey.bigin.vn/en/"/>
   </url>
 </urlset>
