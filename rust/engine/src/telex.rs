@@ -12,6 +12,132 @@ pub(crate) enum Modifier {
     Stroke,
 }
 
+const INLINE_KEYS: usize = 4;
+
+// Room a cleared word keeps: longer than any Vietnamese or common English word.
+const KEPT_LETTERS: usize = 64;
+
+/// A short list of indices (a letter's raw keys, or the letters a mark
+/// targets), held inline up to `INLINE_KEYS` so it costs no allocation; a
+/// longer list (an undone mark's keys) moves to the heap.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Keys {
+    inline: [usize; INLINE_KEYS],
+    len: usize,
+    // Holds every key once `len` passes `INLINE_KEYS`.
+    spill: Vec<usize>,
+}
+
+impl Keys {
+    fn one(key: usize) -> Self {
+        let mut keys = Self::default();
+        keys.push(key);
+        keys
+    }
+
+    pub(crate) fn as_slice(&self) -> &[usize] {
+        if self.len <= INLINE_KEYS {
+            &self.inline[..self.len]
+        } else {
+            &self.spill
+        }
+    }
+
+    fn as_mut_slice(&mut self) -> &mut [usize] {
+        if self.len <= INLINE_KEYS {
+            &mut self.inline[..self.len]
+        } else {
+            &mut self.spill
+        }
+    }
+
+    fn push(&mut self, key: usize) {
+        if self.len < INLINE_KEYS {
+            self.inline[self.len] = key;
+        } else {
+            if self.len == INLINE_KEYS {
+                self.spill.extend_from_slice(&self.inline);
+            }
+            self.spill.push(key);
+        }
+        self.len += 1;
+    }
+
+    fn extend(&mut self, keys: impl IntoIterator<Item = usize>) {
+        for key in keys {
+            self.push(key);
+        }
+    }
+
+    fn truncate(&mut self, len: usize) {
+        if len >= self.len {
+            return;
+        }
+        if self.len > INLINE_KEYS {
+            self.spill.truncate(len);
+            if len <= INLINE_KEYS {
+                self.inline[..len].copy_from_slice(&self.spill);
+                self.spill.clear();
+            }
+        }
+        self.len = len;
+    }
+
+    fn first(&self) -> Option<usize> {
+        self.as_slice().first().copied()
+    }
+
+    fn len(&self) -> usize {
+        self.len
+    }
+
+    fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    fn into_vec(self) -> Vec<usize> {
+        if self.len <= INLINE_KEYS {
+            self.inline[..self.len].to_vec()
+        } else {
+            self.spill
+        }
+    }
+}
+
+/// Up to `SHORT_BYTES` of text on the stack, to match a letter run against
+/// the spelling tables without allocating. A longer run reads as `"\0"`,
+/// which no table holds, as no run that long matches one.
+struct Short {
+    bytes: [u8; SHORT_BYTES],
+    len: usize,
+}
+
+const SHORT_BYTES: usize = 16;
+
+impl Short {
+    fn of(chars: impl IntoIterator<Item = char>) -> Self {
+        let mut short = Self {
+            bytes: [0; SHORT_BYTES],
+            len: 0,
+        };
+        for ch in chars {
+            if short.len + ch.len_utf8() > SHORT_BYTES {
+                short.len = usize::MAX;
+                break;
+            }
+            short.len += ch.encode_utf8(&mut short.bytes[short.len..]).len();
+        }
+        short
+    }
+
+    fn as_str(&self) -> &str {
+        if self.len == usize::MAX {
+            return "\0";
+        }
+        std::str::from_utf8(&self.bytes[..self.len]).expect("whole chars were written")
+    }
+}
+
 #[derive(Clone, Debug)]
 pub(crate) struct Letter {
     pub base: char,
@@ -19,7 +145,7 @@ pub(crate) struct Letter {
     // `base` is always lowercase so the Telex and syllable tables stay
     // case-free; the typed case is put back when the word is rendered.
     upper: bool,
-    keys: Vec<usize>,
+    keys: Keys,
 }
 
 impl Letter {
@@ -28,7 +154,7 @@ impl Letter {
             base,
             modifier: Modifier::None,
             upper,
-            keys: vec![key],
+            keys: Keys::one(key),
         }
     }
 
@@ -82,6 +208,17 @@ impl Word {
             cancel_keys: Vec::new(),
             quick_keys: Vec::new(),
         }
+    }
+
+    /// Empties the word, keeping its buffers for the next one; a very long
+    /// word's are given back, so it doesn't hold its memory until the app quits.
+    pub(crate) fn clear(&mut self) {
+        self.letters.clear();
+        self.letters.shrink_to(KEPT_LETTERS);
+        self.tone = None;
+        self.tone_keys.clear();
+        self.cancel_keys.clear();
+        self.quick_keys.clear();
     }
 
     pub(crate) fn press(&mut self, key: char, raw_index: usize, quick: Quick) {
@@ -147,7 +284,7 @@ impl Word {
             base: second,
             modifier: Modifier::None,
             upper: second_upper,
-            keys: Vec::new(),
+            keys: Keys::default(),
         });
         true
     }
@@ -169,7 +306,7 @@ impl Word {
         let undo = count >= 2
             && last.base == second
             && last.keys.len() == 1
-            && self.quick_keys.contains(&last.keys[0])
+            && last.keys.first().is_some_and(|first| self.quick_keys.contains(&first))
             && self.letters[count - 2].base == key;
         if undo {
             let last = self.letters.last_mut().expect("checked above");
@@ -185,7 +322,7 @@ impl Word {
         if last.base != key
             || last.modifier != Modifier::None
             || last.keys.len() != 1
-            || self.quick_keys.contains(&last.keys[0])
+            || last.keys.first().is_some_and(|first| self.quick_keys.contains(&first))
         {
             return false;
         }
@@ -243,14 +380,11 @@ impl Word {
             return None;
         }
         let (start, last_vowel) = self.vowel_group()?;
-        let tail: String = self.letters[last_vowel + 1..].iter().map(|l| l.base).collect();
+        let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
         if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
             return None;
         }
-        let group: String = self.letters[start..=last_vowel]
-            .iter()
-            .map(Letter::marked)
-            .collect();
+        let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
         let offset = match (base, group.as_str()) {
             ('a', "a" | "ay" | "au") | ('e', "e" | "eu") | ('o', "o" | "oi") => 0,
             ('a', "ua" | "uay")
@@ -274,7 +408,7 @@ impl Word {
         }
         let rest = &self.letters[1..];
         let vowels = rest.iter().take_while(|l| l.is_vowel()).count();
-        let tail: String = rest[vowels..].iter().map(|l| l.base).collect();
+        let tail = Short::of(rest[vowels..].iter().map(|l| l.base));
         let final_ok = matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t");
         (vowels > 0 && final_ok).then_some(0)
     }
@@ -307,37 +441,38 @@ impl Word {
             self.letters.push(Letter::plain('w', upper, raw_index));
             return;
         }
-        let Some(targets) = self.w_targets() else {
+        let Some((targets, modifier)) = self.w_targets() else {
             self.letters.push(Letter::plain('w', upper, raw_index));
             return;
         };
-        for &(index, modifier) in &targets {
+        for &index in targets.as_slice() {
             self.letters[index].modifier = modifier;
         }
-        self.letters[targets[0].0].keys.push(raw_index);
+        self.letters[targets.as_slice()[0]].keys.push(raw_index);
     }
 
     // The letters `w` marks: it reaches back over a trailing glide or final
     // consonant to the word's vowel group (`oiw` → ơi, `truongw` → trương).
     // A group with no Telex reading for `w` gets none, and the `w` is a letter.
-    fn w_targets(&self) -> Option<Vec<(usize, Modifier)>> {
+    fn w_targets(&self) -> Option<(Keys, Modifier)> {
         let (start, last_vowel) = self.vowel_group()?;
-        let group: String = self.letters[start..=last_vowel]
-            .iter()
-            .map(Letter::marked)
-            .collect();
+        let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
         let open = last_vowel + 1 == self.letters.len();
         let horn = Modifier::Horn;
         Some(match group.as_str() {
-            "a" => vec![(start, Modifier::Breve)],
-            "o" | "u" | "oi" | "ui" | "uu" => vec![(start, horn)],
-            "ua" if open => vec![(start, horn)],
-            "oa" => vec![(start + 1, Modifier::Breve)],
+            "a" => (Keys::one(start), Modifier::Breve),
+            "o" | "u" | "oi" | "ui" | "uu" => (Keys::one(start), horn),
+            "ua" if open => (Keys::one(start), horn),
+            "oa" => (Keys::one(start + 1), Modifier::Breve),
             // An open `uơ` is a word of its own (huơ, thuở); anything after
             // it makes the pair ươ.
-            "uo" if open => vec![(start + 1, horn)],
-            "uo" | "uoi" | "uou" => vec![(start, horn), (start + 1, horn)],
-            "ưo" | "ưoi" | "ưou" => vec![(start + 1, horn)],
+            "uo" if open => (Keys::one(start + 1), horn),
+            "uo" | "uoi" | "uou" => {
+                let mut both = Keys::one(start);
+                both.push(start + 1);
+                (both, horn)
+            }
+            "ưo" | "ưoi" | "ưou" => (Keys::one(start + 1), horn),
             _ => return None,
         })
     }
@@ -365,12 +500,12 @@ impl Word {
         };
         let target = tone::tone_index(&self.letters, style);
         let last_is_vowel = self.letters[last_index].is_vowel();
-        let mut removed = self.letters.pop().expect("checked above").keys;
+        let mut removed = self.letters.pop().expect("checked above").keys.into_vec();
         // A quick consonant's second letter holds no key: the pair goes together.
         if removed.is_empty()
             && let Some(first) = self.letters.pop()
         {
-            removed = first.keys;
+            removed = first.keys.into_vec();
         }
         if self.tone.is_some() && (target == Some(last_index) || (target.is_none() && last_is_vowel))
         {
@@ -385,7 +520,7 @@ impl Word {
         sorted.sort_unstable();
         let shift = |index: usize| index - sorted.iter().filter(|&&r| r < index).count();
         for letter in &mut self.letters {
-            for key in &mut letter.keys {
+            for key in letter.keys.as_mut_slice() {
                 *key = shift(*key);
             }
         }
@@ -417,10 +552,11 @@ impl Word {
             return;
         }
         self.tone = None;
-        let keys = std::mem::take(&mut self.tone_keys);
-        self.cancel_keys.extend(&keys);
+        self.cancel_keys.extend(&self.tone_keys);
         if let Some(last) = self.letters.last_mut() {
-            last.keys.extend(keys);
+            last.keys.extend(self.tone_keys.drain(..));
+        } else {
+            self.tone_keys.clear();
         }
     }
 
@@ -433,26 +569,58 @@ impl Word {
         &self.cancel_keys
     }
 
+    #[cfg(test)]
     pub(crate) fn render(&self, style: ToneStyle) -> String {
+        let mut shown = String::new();
+        self.render_into(style, &mut shown);
+        shown
+    }
+
+    /// Writes the word into `out`, replacing what it held and keeping its buffer.
+    pub(crate) fn render_into(&self, style: ToneStyle, out: &mut String) {
+        out.clear();
         let target = self
             .tone
             .and_then(|tone| Some((tone::tone_index(&self.letters, style)?, tone)));
-        self.letters
-            .iter()
-            .enumerate()
-            .map(|(index, letter)| {
-                let shown = match target {
-                    Some((target_index, tone)) if target_index == index => {
-                        tone::accented(letter, tone)
-                    }
-                    _ => letter.marked(),
-                };
-                if letter.upper {
-                    shown.to_uppercase().next().unwrap_or(shown)
-                } else {
-                    shown
-                }
-            })
-            .collect()
+        for (index, letter) in self.letters.iter().enumerate() {
+            let shown = match target {
+                Some((target_index, tone)) if target_index == index => tone::accented(letter, tone),
+                _ => letter.marked(),
+            };
+            out.push(if letter.upper {
+                shown.to_uppercase().next().unwrap_or(shown)
+            } else {
+                shown
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clearing_a_very_long_word_gives_its_memory_back() {
+        let mut word = Word::new();
+        for index in 0..10_000 {
+            word.press('b', index, Quick::default());
+        }
+        word.clear();
+        assert!(word.letters.capacity() <= KEPT_LETTERS, "kept {} letters", word.letters.capacity());
+        word.press('b', 0, Quick::default());
+        word.clear();
+        assert!(word.letters.capacity() > 0, "an ordinary word's buffer was dropped");
+    }
+
+    #[test]
+    fn keys_spill_past_the_inline_room_and_come_back() {
+        let mut keys = Keys::one(0);
+        keys.extend(1..10);
+        assert_eq!(keys.as_slice(), &(0..10).collect::<Vec<_>>()[..]);
+        keys.truncate(2);
+        assert_eq!(keys.as_slice(), &[0, 1]);
+        keys.push(7);
+        assert_eq!(keys.into_vec(), vec![0, 1, 7]);
     }
 }

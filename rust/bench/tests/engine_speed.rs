@@ -12,7 +12,7 @@ static FFI: Mutex<()> = Mutex::new(());
 
 use rustkey_ffi::{vietkey_init, vietkey_process_char};
 
-const BOUND_NS: f64 = 300.0;
+const BOUND_NS: f64 = 85.0;
 const SHIFT: u64 = 1 << 17;
 
 fn keycode(ch: char) -> (u16, u64) {
@@ -57,7 +57,7 @@ fn p50_ns_per_key(corpus: &str) -> f64 {
 
 #[test]
 #[cfg_attr(debug_assertions, ignore = "a timing bound: run with --release")]
-fn telex_corpus_costs_at_most_300_ns_per_key() {
+fn telex_corpus_costs_at_most_85_ns_per_key() {
     let p50 = p50_ns_per_key("telex.tsv");
     println!("telex: {p50:.1} ns/key at p50");
     assert!(p50 <= BOUND_NS, "telex corpus: {p50:.1} ns/key at p50, bound {BOUND_NS}");
@@ -65,7 +65,7 @@ fn telex_corpus_costs_at_most_300_ns_per_key() {
 
 #[test]
 #[cfg_attr(debug_assertions, ignore = "a timing bound: run with --release")]
-fn prose_corpus_costs_at_most_300_ns_per_key() {
+fn prose_corpus_costs_at_most_85_ns_per_key() {
     let p50 = p50_ns_per_key("prose.tsv");
     println!("prose: {p50:.1} ns/key at p50");
     assert!(p50 <= BOUND_NS, "prose corpus: {p50:.1} ns/key at p50, bound {BOUND_NS}");

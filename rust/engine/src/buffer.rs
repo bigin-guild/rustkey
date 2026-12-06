@@ -61,12 +61,12 @@ impl Engine {
                         self.raw.remove(index);
                     }
                     self.word.remap(&sorted);
-                    self.rendered = self.word.render(self.style);
+                    self.word.render_into(self.style, &mut self.rendered);
                 }
             }
             Key::Escape => {
-                let restored = std::mem::take(&mut self.raw).into_iter().collect();
-                self.word = telex::Word::new();
+                let restored = self.raw.drain(..).collect();
+                self.word.clear();
                 self.rendered.clear();
                 return restored;
             }
@@ -84,14 +84,14 @@ impl Engine {
             InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick),
             InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
         }
-        self.rendered = self.word.render(self.style);
+        self.word.render_into(self.style, &mut self.rendered);
         &self.rendered
     }
 
     /// Drops the word, keeping its buffers and the Quick settings, and types
     /// on with `style` and `method`.
     pub fn reset(&mut self, style: ToneStyle, method: InputMethod) {
-        self.word = telex::Word::new();
+        self.word.clear();
         self.raw.clear();
         self.rendered.clear();
         self.style = style;
@@ -205,7 +205,7 @@ impl Engine {
                 None
             }
         };
-        self.word = telex::Word::new();
+        self.word.clear();
         self.raw.clear();
         self.rendered.clear();
         replacement
