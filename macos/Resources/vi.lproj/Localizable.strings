@@ -159,4 +159,6 @@
 "Vietnamese" = "Tiếng Việt";
 "Vietnamese (VI)" = "Tiếng Việt (VI)";
 "Vietnamese Telex and VNI input for macOS" = "Bộ gõ tiếng Việt Telex và VNI cho macOS";
-"Words you Escape-roll back are stored on this Mac and never sent. Clear removes them." = "Các từ bạn hoàn tác bằng Escape được lưu trên máy Mac này và không bao giờ được gửi đi. Nút Xóa sẽ xóa các từ này.";
+"Press Escape right after a word to get back the keys you typed; roll the same word back twice and Rustkey learns it. Learned words are stored on this Mac and never sent. Clear removes them." = "Nhấn Esc ngay sau một từ để trả về các phím đã gõ; trả về cùng một từ hai lần thì Rustkey học từ đó. Từ đã học được lưu trên máy Mac này và không bao giờ được gửi đi. Nút Xóa sẽ xóa các từ này.";
+"Escape gives back the typed keys" = "Esc trả từ về phím đã gõ";
+"Escape ends the word and reaches the app as usual; no keys are given back and no word is learned. Learned words are stored on this Mac and never sent. Clear removes them." = "Esc kết thúc từ và đến ứng dụng như bình thường; không phím nào được trả về và không từ nào được học. Từ đã học được lưu trên máy Mac này và không bao giờ được gửi đi. Nút Xóa sẽ xóa các từ này.";

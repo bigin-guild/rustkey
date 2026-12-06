@@ -937,8 +937,12 @@ struct LearnedWordsPane: View {
                     .disabled(state.learnedCount == 0)
                     .accessibilityLabel("Clear learned words")
                 }
+                Toggle(LearnedWordsCopy.escapeToggle, isOn: Binding(
+                    get: { state.escapeRestores },
+                    set: { state.setEscapeRestores($0) }
+                ))
             } footer: {
-                Text("Words you Escape-roll back are stored on this Mac and never sent. Clear removes them.")
+                Text(LearnedWordsCopy.footer(escapeRestores: state.escapeRestores))
             }
         }
         .settingsPane()
@@ -1054,6 +1058,13 @@ enum LearnedWordsCopy {
     static let notOneWord = NSLocalizedString("A learned word is one word, with no spaces.", comment: "")
     static let notSaved = NSLocalizedString("Rustkey couldn't save the learned words. The list is unchanged.", comment: "")
     static let marked = NSLocalizedString("Type the word's keys, without marks: rows, not rớ.", comment: "")
+    static let escapeToggle = NSLocalizedString("Escape gives back the typed keys", comment: "Learned Words switch")
+
+    static func footer(escapeRestores: Bool) -> String {
+        escapeRestores
+            ? NSLocalizedString("Press Escape right after a word to get back the keys you typed; roll the same word back twice and Rustkey learns it. Learned words are stored on this Mac and never sent. Clear removes them.", comment: "")
+            : NSLocalizedString("Escape ends the word and reaches the app as usual; no keys are given back and no word is learned. Learned words are stored on this Mac and never sent. Clear removes them.", comment: "")
+    }
 
     /// Why Add refused `word`; the save failed when the word itself is acceptable.
     static func refusal(for word: String) -> String {

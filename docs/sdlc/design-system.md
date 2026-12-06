@@ -165,8 +165,11 @@ its own.
   one word, with no spaces.", "Type the word's keys, without marks: rows, not
   rớ.", "Rustkey couldn't save the learned words. The list is unchanged."), as
   the Abbreviations sheet shows its problem; typing clears it.
-  Escape closes the sheet. A `Section` footer states that the words are stored on this Mac and
-  never sent, and that Clear removes them.
+  Escape closes the sheet. Below the count row, a `Toggle` "Escape gives back the typed keys"
+  (on by default). The `Section` footer follows the switch: on, it says that Escape right after
+  a word gives back the typed keys and that rolling the same word back twice learns it; off,
+  that Escape ends the word and reaches the app. Both say that the words are stored on this
+  Mac and never sent, and that Clear removes them.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
   "Vietnamese Telex and VNI input for macOS" (both `.secondary`). A second `Section`

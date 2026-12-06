@@ -28,6 +28,7 @@ struct SettingsBackup: Codable, Equatable {
     var capitalizeSentences: Bool?
     var quickTelex: Bool?
     var quickConsonants: Bool?
+    var escapeRestores: Bool?
     var switchShortcut: Shortcut?
     var globeKey: Bool?
     var showBadge: Bool?
@@ -86,6 +87,7 @@ struct SettingsBackup: Codable, Equatable {
         var capitalizeSentences: Bool?
         var quickTelex: Bool?
         var quickConsonants: Bool?
+        var escapeRestores: Bool?
         var shortcut: (enabled: Bool, shortcut: SwitchShortcut)?
         var globe: Bool?
         var showBadge: Bool?
@@ -143,6 +145,7 @@ struct SettingsBackup: Codable, Equatable {
         result.capitalizeSentences = capitalizeSentences
         result.quickTelex = quickTelex
         result.quickConsonants = quickConsonants
+        result.escapeRestores = escapeRestores
         result.globe = globeKey
         result.showBadge = showBadge
         return result
@@ -226,6 +229,7 @@ extension AppState {
             capitalizeSentences: capitalizeSentences,
             quickTelex: quickTelex,
             quickConsonants: quickConsonants,
+            escapeRestores: escapeRestores,
             switchShortcut: .init(
                 enabled: shortcuts.custom,
                 keycode: shortcuts.shortcut.storedKeycode,
@@ -293,6 +297,9 @@ extension AppState {
         }
         if let on = checked.quickConsonants {
             setQuickConsonants(on)
+        }
+        if let on = checked.escapeRestores {
+            setEscapeRestores(on)
         }
         if checked.shortcut != nil || checked.globe != nil {
             setShortcuts(ShortcutSettings(

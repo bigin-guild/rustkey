@@ -47,7 +47,8 @@ struct State {
     method: InputMethod,
     english: bool,
     engine: Engine,
-    // Words the user Escape-rolled back; restored at word end (prd.md § 6.1).
+    // Learned words (rolled back twice with Escape, or added in Settings);
+    // restored at word end (prd.md § 6.1).
     learned: Vec<String>,
     // The user's shortcuts; the built-in list until the shell sets its own.
     abbreviations: Abbreviations,
@@ -198,6 +199,23 @@ fn reset() {
     }
 }
 
+/// Ends the current word without injecting anything, keeping where the sentence
+/// stands: an Escape that only ends the word keeps a pending capital, as a
+/// restoring Escape does.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_end_word() {
+    guarded((), end_word)
+}
+
+fn end_word() {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(state) = guard.as_mut() {
+        state.end_word();
+    }
+}
+
 /// Turns the capital letter at a sentence start on (1) or off (0).
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_capitalize_sentences(on: i32) {
@@ -291,7 +309,8 @@ fn set_tone_style(tone_style: i32) {
     }
 }
 
-/// Adds a word the user Escape-rolled back; it is restored at word end.
+/// Adds a learned word (rolled back twice with Escape, or added in Settings);
+/// it is restored at word end.
 ///
 /// # Safety
 /// `word` must be a valid NUL-terminated UTF-8 string or null.
@@ -614,6 +633,21 @@ mod tests {
     // Every unit test that touches `STATE` takes this one lock.
     pub(crate) fn lock() -> MutexGuard<'static, ()> {
         TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    #[test]
+    fn ending_a_word_keeps_a_pending_sentence_capital() {
+        let _guard = lock();
+        vietkey_init(0);
+        vietkey_set_capitalize_sentences(1);
+        for keycode in [0u16, 47, 49] {
+            vietkey_process_key(keycode, 0, 0); // "a. "
+        }
+        vietkey_end_word();
+        let next = vietkey_process_key(11, 0, 0);
+        let text = unsafe { std::ffi::CStr::from_ptr(next.text) }.to_string_lossy().into_owned();
+        vietkey_set_capitalize_sentences(0);
+        assert_eq!(text, "B");
     }
 
     #[test]

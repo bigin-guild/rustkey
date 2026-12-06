@@ -8,6 +8,8 @@ struct KeyProcessorTests {
         var ok = keysPassThroughAnInputMethodAndEndTheWord()
         ok = aPanelWithTheKeysGetsTheText() && ok
         ok = withoutAnotherFocusedAppTheFrontmostGetsIt() && ok
+        ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
+        ok = escapeOffKeepsTheSentenceCapital() && ok
         if !ok {
             exit(1)
         }
@@ -88,5 +90,71 @@ struct KeyProcessorTests {
             }
         }
         return ok
+    }
+
+    // With Escape restores off, Escape reaches the app and ends the word, and
+    // nothing is rolled back or learned.
+    static func escapeOffPassesTheKeyAndEndsTheWord() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        vietkey_init(0)
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        processor.escapeRestores = { false }
+        var learned: String?
+        processor.onEscape = { learned = $0 }
+        var ok = true
+        _ = press(9, "v")
+        _ = press(34, "i")
+        _ = press(14, "e")
+        _ = press(14, "e")
+
+        if processor.process(keycode: 53, flags: 0, secure: false, bundleID: nil, pid: 0) {
+            print("FAIL Escape was swallowed with Escape restores off")
+            ok = false
+        }
+        if let learned {
+            print("FAIL Escape handed \(learned) to learn with Escape restores off")
+            ok = false
+        }
+        let next = press(14, "e")
+        let text = next.text.map { String(cString: $0) } ?? ""
+        if text.contains("ê") || text.contains("vi") {
+            print("FAIL the word before Escape carried over: \(text)")
+            ok = false
+        }
+        return ok
+    }
+
+    // Escape with the switch on ends the word and keeps a pending sentence
+    // capital; with it off it must do the same.
+    static func escapeOffKeepsTheSentenceCapital() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        vietkey_init(0)
+        vietkey_set_capitalize_sentences(1)
+        defer { vietkey_set_capitalize_sentences(0) }
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        processor.escapeRestores = { false }
+        _ = press(0, "a")
+        _ = press(47, ".")
+        _ = press(49, " ")
+        _ = processor.process(keycode: 53, flags: 0, secure: false, bundleID: nil, pid: 0)
+        let next = press(11, "b")
+        let text = next.text.map { String(cString: $0) } ?? ""
+        guard text == "B" else {
+            print("FAIL Escape with the switch off cancelled the sentence capital: \(text)")
+            return false
+        }
+        return true
     }
 }
