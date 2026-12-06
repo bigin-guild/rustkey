@@ -29,6 +29,6 @@ bench:
 bench-apps:
 	sh ./bench/run-apps.sh $(APP) $(RUN)
 
-# docs/benchmarks.md from a results folder: make bench-report RESULTS=bench/results/<run>
+# docs/benchmarks.md from one or more results folders: make bench-report RESULTS="bench/results/<run> ..."
 bench-report:
 	python3 ./bench/report.py $(RESULTS)

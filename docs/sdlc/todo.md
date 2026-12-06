@@ -8,6 +8,9 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
 - [ ] With Capitalize sentences on, the FFI builds a new String on each letter of a sentence's first word (`capitalize_first`); capitalize into a reused buffer. Why it waits: it predates engine speed part two, which covers the default settings (code review, 2026-12-06-m-faster-engine-2) (2026-12-06)
 - [ ] The engine's rendered word and raw keys keep the size of the longest word ever typed (tens of KB after a long paste); shrink them where the word is cleared, as `Word::clear` does for its letters. Why it waits: a ticket from code review CR2-1 of 2026-12-06-m-faster-engine-2 (2026-12-06)
+- [ ] Idle wakeups: Rustkey wakes ~120 times a minute idle on the Intel run (EVKey ~73, built-in Telex ~7) and spends 12.5 ms CPU a minute; find the timers (likely the one-second tap watchdog and the input-source poll) and wake only on events. Why it waits: found in the Intel benchmark (docs/benchmarks.md), not yet profiled (2026-12-06)
+- [ ] Keystroke latency tail: p99 25 ms and p90 16 ms against built-in Telex's 12 and 9 on the Intel run, though Rustkey's p50 (4.9 ms) is lowest; see which injection step (select-and-retype, pacing) makes the tail. Why it waits: found in the Intel benchmark, measured on Rustkey 0.2.0 (2026-12-06)
+- [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 
 ## Done
 

@@ -1,0 +1,27 @@
+# Rustkey
+
+> Rustkey is a free, open-source (GPL-3.0) Vietnamese input method for macOS 13 and later: Telex and VNI in a pure-Rust engine with a Swift menu-bar app. It replaces the finished word directly instead of holding it in an underlined pre-edit, so typing stays clean in apps that mishandle the built-in method, such as Microsoft Teams and Chrome. One universal build runs natively on Apple Silicon and Intel; it is notarized by Apple and installs with `brew install --cask bigin-guild/tap/rustkey`.
+
+Bộ gõ tiếng Việt Telex và VNI cho macOS, miễn phí, mã nguồn mở, không gạch chân, chạy native trên Apple Silicon và Intel.
+
+## What it does
+
+- No underlined composition: the Rust engine builds each word and injects it, with a per-app strategy (select-and-retype in Chrome, Cốc Cốc and Edge; keys paced 5 ms apart in Terminal and Cursor, 20 ms in Adobe apps; direct replacement elsewhere).
+- Mixed English and Vietnamese: on Space, Enter or punctuation, a word that isn't Vietnamese comes back as typed (`text` stays "text", not "tẽt"), checked against 97,592 English words and the table of real Vietnamese syllables. Escape teaches it a word for good.
+- Telex (default) and VNI; old (hòa) or new (hoà) tone placement; abbreviations, importable as TSV; per-app language memory (terminals, IDEs and Adobe apps start in English); switch with Option+Z, the Globe key or a custom shortcut; AZERTY, QWERTZ, Dvorak and Colemak layouts; Vietnamese or English interface.
+- Privacy: keeps only the current word in memory, logs no keys, never uses the clipboard, opens no network connection except one HTTPS request when the user checks for updates. Steps aside in password fields (Secure Input) and while a Chinese, Japanese or Korean input method is active.
+- Recovers on its own: if macOS turns the key tap off, Rustkey turns it back on within a second.
+
+## Compared with other macOS input methods
+
+- macOS built-in Vietnamese: uses an underlined pre-edit. In Microsoft Teams, typing `tieesng` then Backspace twice gives "tiếntiến" instead of "tiế"; Rustkey gives "tiế" (tested with real key events, 2026-12-06).
+- EVKey: Intel-only (runs through Rosetta on Apple Silicon) and fails Gatekeeper; Homebrew disabled its cask.
+- OpenKey: open source; its C++ engine is a little faster than Rustkey's (about 75 ns against about 100 ns per key on an Apple M4). Both are far below the 1 ms a key may take.
+
+## Links
+
+- [Website](https://bigin-guild.github.io/rustkey/): features, comparison and FAQ, in Vietnamese and English
+- [Source code and README](https://github.com/bigin-guild/rustkey): build, install, uninstall, settings
+- [Benchmarks](https://github.com/bigin-guild/rustkey/blob/main/docs/benchmarks.md): method, machine and raw data
+- [Latest release](https://github.com/bigin-guild/rustkey/releases/latest): notarized DMG
+- [Changelog](https://github.com/bigin-guild/rustkey/blob/main/CHANGELOG.md)
