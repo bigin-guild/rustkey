@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["engine", "ffi"]
+members = ["engine", "ffi", "bench"]
 
 [profile.release]
 # The FFI guard catches an engine panic so a key passes through instead of

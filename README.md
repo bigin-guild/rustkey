@@ -58,6 +58,18 @@ Rustkey signs itself with the first `Developer ID Application` certificate, or f
 
 macOS can disable the tap under load or on a user-session switch. Rustkey notices within a second, re-enables or rebuilds the tap, and drops the half-typed word. Revoking Accessibility while it runs stops the tap at once instead of leaving the keyboard hanging, and granting it again brings typing back.
 
+## Benchmarks
+
+Rustkey is measured against macOS's built-in Vietnamese Telex, EVKey and OpenKey: memory, CPU and wakeups at idle and while typing, keystroke latency, accuracy, and the engine's time per key next to OpenKey's engine. The results, with the machine they came from and the raw data, are in [`docs/benchmarks.md`](docs/benchmarks.md); the method is in [`bench/README.md`](bench/README.md).
+
+```sh
+make bench                      # engine micro-benchmark, no permissions needed
+make bench-apps APP=rustkey     # one guided app run (Accessibility, hands off for ~6 min)
+make bench-report RESULTS=bench/results/<run>
+```
+
+`make bench` fetches OpenKey's engine source (GPL-3.0) at a pinned commit into `build/openkey/` to time it beside Rustkey's; offline, it skips OpenKey and says so. None of this goes into `Rustkey.app`, which still opens no network connection.
+
 ## Signing and distribution
 
 Distributing Rustkey outside the App Store needs a paid Apple Developer account, a **Developer ID Application** certificate in the keychain and a notary profile:
