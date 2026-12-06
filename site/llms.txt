@@ -8,7 +8,7 @@ Bộ gõ tiếng Việt Telex và VNI cho macOS, miễn phí, mã nguồn mở, 
 
 - No underlined composition: the Rust engine builds each word and injects it, with a per-app strategy (select-and-retype in Chrome, Cốc Cốc and Edge; keys paced 5 ms apart in Terminal and Cursor, 20 ms in Adobe apps; direct replacement elsewhere).
 - Mixed English and Vietnamese: on Space, Enter or punctuation, a word that isn't Vietnamese comes back as typed (`text` stays "text", not "tẽt"), checked against 97,592 English words and the table of real Vietnamese syllables. Escape teaches it a word for good.
-- Telex (default) and VNI; old (hòa) or new (hoà) tone placement; abbreviations, importable as TSV; per-app language memory (terminals, IDEs and Adobe apps start in English); switch with Option+Z, the Globe key or a custom shortcut; AZERTY, QWERTZ, Dvorak and Colemak layouts; Vietnamese or English interface.
+- Telex (default) and VNI; old (hòa) or new (hoà) tone placement; abbreviations, importable as TSV; per-app language memory (terminals, IDEs and Adobe apps start in English); switch with a Control+Shift tap, the Globe key or a custom shortcut; AZERTY, QWERTZ, Dvorak and Colemak layouts; Vietnamese or English interface.
 - Privacy: keeps only the current word in memory, logs no keys, never uses the clipboard, opens no network connection except one HTTPS request when the user checks for updates. Steps aside in password fields (Secure Input) and while a Chinese, Japanese or Korean input method is active.
 - Recovers on its own: if macOS turns the key tap off, Rustkey turns it back on within a second.
 
