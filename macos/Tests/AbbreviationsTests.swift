@@ -192,6 +192,14 @@ struct AbbreviationsTests {
         expect(!fallback.importAbbreviations("b c\tbad\n"), "a bad import succeeded")
         fallback.clearAbbreviationNotice()
         expect(fallback.abbreviationProblem == .unreadableFile(line: 2), "a refused entry then closing the sheet hid the file problem: \(String(describing: fallback.abbreviationProblem))")
+        // A failed save while the file is unreadable keeps both problems.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: corrupt.path)
+        expect(!fallback.addAbbreviation(shortcut: "nn", expansion: "nắng"), "an add into a read-only folder succeeded")
+        expect(fallback.abbreviationProblem == .notSavedUnreadable(line: 2), "unsaved and unreadable: \(String(describing: fallback.abbreviationProblem))")
+        expect(!fallback.addAbbreviation(shortcut: "nn", expansion: "nắng"), "a second add into a read-only folder succeeded")
+        fallback.clearAbbreviationNotice()
+        expect(fallback.abbreviationProblem == .notSavedUnreadable(line: 2), "closing the sheet hid both problems: \(String(describing: fallback.abbreviationProblem))")
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: corrupt.path)
         // An older backup is the user's text too: it is kept.
         let olderBackup = corrupt.appendingPathComponent("abbreviations.tsv.bak")
         try? Data("older\tbackup\n".utf8).write(to: olderBackup)

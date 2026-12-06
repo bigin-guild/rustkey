@@ -93,6 +93,8 @@
 "Rustkey couldn't save the abbreviations or learned words. Try again." = "Rustkey không lưu được gõ tắt hoặc từ đã học. Hãy thử lại.";
 "Rustkey couldn't save the backup" = "Rustkey không lưu được bản sao lưu";
 "Rustkey couldn't save the learned words. The list is unchanged." = "Rustkey không lưu được danh sách từ đã học. Danh sách vẫn như cũ.";
+"Rustkey couldn't save your abbreviations, and can't read abbreviations.tsv, so the built-in list is still in use." = "Rustkey không lưu được danh sách từ tắt, và không đọc được abbreviations.tsv, nên vẫn đang dùng danh sách có sẵn.";
+"Rustkey couldn't save your abbreviations, and line %lld of abbreviations.tsv can't be read, so the built-in list is still in use." = "Rustkey không lưu được danh sách từ tắt, và không đọc được dòng %lld của abbreviations.tsv, nên vẫn đang dùng danh sách có sẵn.";
 "Rustkey couldn't save your abbreviations. The previous list is still in use." = "Rustkey không lưu được danh sách từ tắt. Danh sách trước vẫn đang được dùng.";
 "Settings file" = "Tệp cài đặt";
 "Shortcut" = "Từ tắt";

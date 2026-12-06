@@ -458,18 +458,18 @@ enum AbbreviationsCopy {
     /// The pane shows only the file's lasting problems; the sheet shows the rest.
     static func footer(_ problem: AbbreviationProblem?) -> String {
         switch problem {
-        case .some(let lasting) where lasting == .notSaved || isUnreadable(lasting):
+        case .some(let lasting) where isLasting(lasting):
             return message(lasting)
         default:
             return NSLocalizedString("A shortcut expands when the word ends: vn → Việt Nam.", comment: "")
         }
     }
 
-    private static func isUnreadable(_ problem: AbbreviationProblem) -> Bool {
-        if case .unreadableFile = problem {
-            return true
+    private static func isLasting(_ problem: AbbreviationProblem) -> Bool {
+        switch problem {
+        case .notSaved, .unreadableFile, .notSavedUnreadable: return true
+        case .invalidImport, .invalidEntry: return false
         }
-        return false
     }
 
     static func message(_ problem: AbbreviationProblem) -> String {
@@ -480,6 +480,10 @@ enum AbbreviationsCopy {
             return NSLocalizedString("Rustkey can't read abbreviations.tsv, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.", comment: "")
         case let .unreadableFile(line):
             return String(format: NSLocalizedString("Line %lld of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.", comment: ""), line)
+        case .notSavedUnreadable(line: 0):
+            return NSLocalizedString("Rustkey couldn't save your abbreviations, and can't read abbreviations.tsv, so the built-in list is still in use.", comment: "")
+        case let .notSavedUnreadable(line):
+            return String(format: NSLocalizedString("Rustkey couldn't save your abbreviations, and line %lld of abbreviations.tsv can't be read, so the built-in list is still in use.", comment: ""), line)
         case .invalidImport(line: 0):
             return NSLocalizedString("That file isn't text Rustkey can read. Nothing was imported.", comment: "")
         case let .invalidImport(line):

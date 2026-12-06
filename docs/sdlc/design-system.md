@@ -103,7 +103,7 @@ its own.
   "Abbreviations": the count ("1 shortcut" / "N shortcuts") in `.secondary` beside
   `Button` "Edit…" (accessibility label "Edit abbreviations"). Its footer is the
   hint "A shortcut expands when the word ends: vn → Việt Nam.", or a lasting
-  problem with the file (not saved, or unreadable); a refused entry or import
+  problem with the file (not saved, unreadable, or both); a refused entry or import
   shows in the sheet and goes when it closes. Edit… opens a 380 × 440 pt
   AppKit sheet, built the way Remembered apps is: the title "Abbreviations", a
   `List` of rows (the shortcut, then the expansion in `.secondary` truncated at
