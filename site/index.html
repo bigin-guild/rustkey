@@ -56,6 +56,71 @@
     document.documentElement.dataset.lang = lang;
   })();
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "inLanguage": "vi",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Bộ gõ tiếng Việt nào tốt cho Mac?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Bộ gõ có sẵn của macOS giữ chữ trong vùng gạch chân, nên hay lỗi trong Teams và Chrome. EVKey chỉ có bản Intel và không qua được Gatekeeper. OpenKey là mã nguồn mở, engine rất nhanh. Rustkey không dùng gạch chân, chạy native trên Apple Silicon và Intel, đã được Apple notarize, tự trả lại từ tiếng Anh khi gõ lẫn, và là mã nguồn mở."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Rustkey có chạy trên Mac M1, M2, M3, M4 không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Có. Rustkey là một bản universal chạy native trên mọi Mac Apple Silicon và Intel, từ macOS 13 trở lên, không cần Rosetta."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Gõ trong Microsoft Teams có bị lỗi không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Không. Đã gõ thử trong Teams bằng phím thật, từ 80 đến 5 ms mỗi phím: chữ ra đúng, không mất hay lặp. Với bộ gõ macOS, gõ tieesng rồi bấm Backspace hai lần ra “tiếntiến”; với Rustkey ra đúng “tiế”."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Rustkey có miễn phí không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Có, miễn phí và là mã nguồn mở theo giấy phép GPL-3.0. Mã nguồn ở GitHub."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Rustkey có ghi lại phím tôi gõ không?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Không. Rustkey chỉ giữ từ đang gõ trong bộ nhớ, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Rustkey hỗ trợ kiểu gõ nào?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Telex (mặc định) và VNI, với kiểu bỏ dấu cũ (hòa) hoặc mới (hoà). Có thêm gõ tắt, nhớ ngôn ngữ theo từng ứng dụng, và gõ đúng trên bố cục AZERTY, QWERTZ, Dvorak, Colemak."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Cài Rustkey thế nào?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Chạy brew install --cask bigin-guild/tap/rustkey hoặc tải bộ cài, mở Rustkey rồi cấp quyền Trợ năng trong Cài đặt hệ thống. Gõ được ngay, không cần mở lại."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main"><span lang="vi">Bỏ qua tới nội dung</span><span lang="en">Skip to content</span></a>
@@ -75,6 +140,7 @@
       <a href="#features"><span lang="vi">Tính năng</span><span lang="en">Features</span></a>
       <a href="#privacy"><span lang="vi">Riêng tư</span><span lang="en">Privacy</span></a>
       <a href="#why"><span lang="vi">Vì sao chọn</span><span lang="en">Why Rustkey</span></a>
+      <a href="#faq"><span lang="vi">Hỏi đáp</span><span lang="en">FAQ</span></a>
       <a href="#install"><span lang="vi">Cài đặt</span><span lang="en">Install</span></a>
     </nav>
     <div class="nav__end">
@@ -436,6 +502,47 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section class="sect" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="sect__head" data-reveal>
+        <h2 id="faq-h">
+          <span lang="vi">Câu hỏi thường gặp</span>
+          <span lang="en">Questions people ask</span>
+        </h2>
+      </div>
+      <dl class="faq">
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Bộ gõ tiếng Việt nào tốt cho Mac?</span><span lang="en">Which Vietnamese input method is good on a Mac?</span></dt>
+          <dd><span lang="vi">Bộ gõ có sẵn của macOS giữ chữ trong vùng gạch chân, nên hay lỗi trong Teams và Chrome. EVKey chỉ có bản Intel và không qua được Gatekeeper. OpenKey là mã nguồn mở, engine rất nhanh. Rustkey không dùng gạch chân, chạy native trên Apple Silicon và Intel, đã được Apple notarize, tự trả lại từ tiếng Anh khi gõ lẫn, và là mã nguồn mở.</span><span lang="en">macOS’s built-in method holds text in an underlined pre-edit, which Teams and Chrome often mishandle. EVKey is Intel-only and fails Gatekeeper. OpenKey is open source with a very fast engine. Rustkey uses no underline, runs natively on Apple Silicon and Intel, is notarized by Apple, restores English words when you mix languages, and is open source.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Rustkey có chạy trên Mac M1, M2, M3, M4 không?</span><span lang="en">Does Rustkey run on M1, M2, M3 and M4 Macs?</span></dt>
+          <dd><span lang="vi">Có. Rustkey là một bản universal chạy native trên mọi Mac Apple Silicon và Intel, từ macOS 13 trở lên, không cần Rosetta.</span><span lang="en">Yes. Rustkey is one universal build that runs natively on every Apple Silicon and Intel Mac with macOS 13 or later, with no Rosetta.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Gõ trong Microsoft Teams có bị lỗi không?</span><span lang="en">Does it work in Microsoft Teams?</span></dt>
+          <dd><span lang="vi">Không. Đã gõ thử trong Teams bằng phím thật, từ 80 đến 5&nbsp;ms mỗi phím: chữ ra đúng, không mất hay lặp. Với bộ gõ macOS, gõ <kbd>tieesng</kbd> rồi bấm Backspace hai lần ra “tiếntiến”; với Rustkey ra đúng “tiế”.</span><span lang="en">Yes. Tested in Teams with real key events at 80 down to 5&nbsp;ms per key: every word came out right, nothing dropped or doubled. With the macOS method, <kbd>tieesng</kbd> and two Backspaces gives “tiếntiến”; with Rustkey it gives “tiế”.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Rustkey có miễn phí không?</span><span lang="en">Is Rustkey free?</span></dt>
+          <dd><span lang="vi">Có, miễn phí và là mã nguồn mở theo giấy phép GPL-3.0. Mã nguồn ở <a href="https://github.com/bigin-guild/rustkey">GitHub</a>.</span><span lang="en">Yes. It is free and open source under GPL-3.0, with the source on <a href="https://github.com/bigin-guild/rustkey">GitHub</a>.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Rustkey có ghi lại phím tôi gõ không?</span><span lang="en">Does Rustkey record what I type?</span></dt>
+          <dd><span lang="vi">Không. Rustkey chỉ giữ từ đang gõ trong bộ nhớ, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn.</span><span lang="en">No. Rustkey keeps only the word you are typing in memory, logs no keys, never uses the clipboard, and goes online only when you check for updates. In password fields macOS turns on Secure Input and Rustkey lets every key through untouched.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Rustkey hỗ trợ kiểu gõ nào?</span><span lang="en">Which typing methods does it support?</span></dt>
+          <dd><span lang="vi">Telex (mặc định) và VNI, với kiểu bỏ dấu cũ (<em>hòa</em>) hoặc mới (<em>hoà</em>). Có thêm gõ tắt, nhớ ngôn ngữ theo từng ứng dụng, và gõ đúng trên bố cục AZERTY, QWERTZ, Dvorak, Colemak.</span><span lang="en">Telex (the default) and VNI, with old (<em>hòa</em>) or new (<em>hoà</em>) tone placement. It also has abbreviations, per-app language memory, and correct typing on AZERTY, QWERTZ, Dvorak and Colemak.</span></dd>
+        </div>
+        <div class="faq__item" data-reveal>
+          <dt><span lang="vi">Cài Rustkey thế nào?</span><span lang="en">How do I install it?</span></dt>
+          <dd><span lang="vi">Chạy <code>brew install --cask bigin-guild/tap/rustkey</code> hoặc <a href="https://github.com/bigin-guild/rustkey/releases/latest/download/Rustkey.dmg">tải bộ cài</a>, mở Rustkey rồi cấp quyền Trợ năng trong Cài đặt hệ thống. Gõ được ngay, không cần mở lại.</span><span lang="en">Run <code>brew install --cask bigin-guild/tap/rustkey</code> or <a href="https://github.com/bigin-guild/rustkey/releases/latest/download/Rustkey.dmg">download the installer</a>, open Rustkey and grant Accessibility in System Settings. Typing works right away, with no relaunch.</span></dd>
+        </div>
+      </dl>
     </div>
   </section>
 
