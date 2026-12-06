@@ -330,7 +330,10 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .restore kbd { font-size: 15px; }
 
 /* Speed */
-.bench { padding-top: 10px; }
+.bench { margin-top: 56px; }
+.bench__scroll { overflow-x: auto; }
+.bench__scroll table { min-width: 620px; }
+.bench thead th { vertical-align: bottom; }
 .bench h3 { font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
 .bench table { margin-top: 14px; }
 .bench thead th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-3); padding: 0 0 10px; border-bottom: 1px solid var(--line-2); }
@@ -345,6 +348,7 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 .bench tbody tr:nth-child(2) { --d: 45ms; }
 .bench tbody tr:nth-child(3) { --d: 90ms; }
 .bench tbody tr:nth-child(4) { --d: 135ms; }
+.bench .num + .num { padding-left: 24px; }
 
 /* Why switch */
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -509,6 +513,18 @@ html.has-motion [data-reveal="clip"].is-in {
   .keys { height: 54px; gap: 6px; }
   .apps td:first-child { width: 46%; }
   .why thead { display: none; }
+  .bench__scroll table { min-width: 0; }
+  .bench thead { display: none; }
+  .bench table, .bench tbody, .bench tr, .bench tbody th, .bench td { display: block; width: auto; }
+  .bench tr { padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .bench tbody tr:first-child { border-top: 1px solid var(--line-2); }
+  .bench tbody th, .bench td { padding: 0; border: 0; text-align: left; }
+  .bench tbody th { margin-bottom: 6px; }
+  .bench td.num { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0; font-size: 16px; }
+  .bench .num + .num { padding-left: 0; }
+  .bench td[data-vi]::before { font-size: 14px; font-weight: 400; color: var(--ink-3); }
+  html[data-lang="vi"] .bench td[data-vi]::before { content: attr(data-vi); }
+  html[data-lang="en"] .bench td[data-en]::before { content: attr(data-en); }
   .why, .why tbody, .why tr, .why tbody th, .why td { display: block; width: auto; }
   .why tr { padding: 22px 0 24px; border-bottom: 1px solid var(--line); }
   .why tbody tr:first-child { border-top: 1px solid var(--line-2); }

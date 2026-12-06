@@ -51,7 +51,7 @@ Built-in Telex runs inside the system's Vietnamese input method; when no `Vietna
 
 ## Report
 
-`make bench-report RESULTS=bench/results/<run>` turns `machine.json`, `apps.csv` and `engine.csv` into `docs/benchmarks.md`. Every app has a row in every table, including where Rustkey isn't best, and a value nobody measured reads "not measured", never 0 or blank.
+`make bench-report RESULTS=bench/results/<run>` turns `machine.json`, `apps.csv` and `engine.csv` into `docs/benchmarks.md`. Every app has a row in every table, including where Rustkey isn't best, and a value nobody measured reads "not measured", never 0 or blank. Give several folders (`RESULTS="bench/results/<a> bench/results/<b>"`) for one section per machine; the published report is built from `2026-12-06-MacBookPro16-4` (apps and engine, Intel) and `2026-12-06-Mac16-10` (engine, Apple M4).
 
 ## Tests
 

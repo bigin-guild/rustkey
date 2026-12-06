@@ -7,6 +7,9 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Letters dropped in Spotlight, Safari, Arc and Raycast address bars. Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
 - [ ] Engine speed, part two: give `Letter::keys` inline storage and render into a reused buffer in `telex.rs`, the allocations left after 2026-12-06-m-faster-engine (~100 ns per key against OpenKey's ~75). Why it waits: `telex.rs` is mid-change on 2026-12-06-m-quick-telex (2026-12-06)
 - [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
+- [ ] Idle wakeups: Rustkey wakes ~120 times a minute idle on the Intel run (EVKey ~73, built-in Telex ~7) and spends 12.5 ms CPU a minute; find the timers (likely the one-second tap watchdog and the input-source poll) and wake only on events. Why it waits: found in the Intel benchmark (docs/benchmarks.md), not yet profiled (2026-12-06)
+- [ ] Keystroke latency tail: p99 25 ms and p90 16 ms against built-in Telex's 12 and 9 on the Intel run, though Rustkey's p50 (4.9 ms) is lowest; see which injection step (select-and-retype, pacing) makes the tail. Why it waits: found in the Intel benchmark, measured on Rustkey 0.2.0 (2026-12-06)
+- [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 
 ## Done
 
