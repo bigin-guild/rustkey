@@ -122,7 +122,7 @@ its own.
   forgotten in General → Remembered apps.
 - Settings' General tab: "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
-  hint naming the shortcuts that are on ("Option+Z or Globe (fn) switches the
+  hint naming the shortcuts that are on ("Control+Shift or Globe (fn) switches the
   language"), absent when both are off.
 - Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the language
   badge" ("Hiện biểu tượng ngôn ngữ"), on by default.

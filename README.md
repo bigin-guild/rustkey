@@ -91,10 +91,11 @@ make notarize
 Rustkey shows its RK mark beside a badge for the frontmost app's language,
 `EN` or `VI`. It takes the menu bar's colour.
 Terminals, IDEs and Adobe apps start in English; choosing a language in the
-menu remembers it for that app, and the switch shortcut (Option+Z unless you
-choose another) or a tap of the Globe (fn) key toggles the current app. A
-Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
-second never toggles. The menu also holds Settings
+menu remembers it for that app, and the switch shortcut or a tap of the Globe
+(fn) key toggles the current app. The shortcut is a tap of Control+Shift on a
+new install and Option+Z on an install that ran an earlier version, unless you
+choose another. A Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer
+than half a second never toggles. The menu also holds Settings
 and Quit, and shows a lock with a hint while Secure Input is on, and the
 input method's name with a hint while a Chinese, Japanese or Korean one is active. Opening Rustkey
 again while it runs shows its Settings. A second copy (say a build beside the
@@ -106,8 +107,8 @@ a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
-`hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
-at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
+`hoà`); Shortcuts which keys switch the language (a shortcut you choose, on a new
+install a Control+Shift tap at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
 the open-source notices, a link to the source code, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after

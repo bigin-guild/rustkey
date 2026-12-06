@@ -572,6 +572,8 @@ final class AppState: ObservableObject {
         abbreviationsDirectory: URL? = nil
     ) {
         self.defaults = defaults
+        // Every version writes `rustkey.` settings once it has run, so none means a new install.
+        let newInstall = !defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("rustkey.") }
         self.languageDomain = languageDomain
         self.runningLanguage = runningLanguage
         interfaceLanguage = InterfaceLanguage(
@@ -586,14 +588,20 @@ final class AppState: ObservableObject {
         mode = modes.mode(for: nil)
         toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
         inputMethod = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
+        let shortcut = (defaults.object(forKey: "rustkey.shortcut.keycode") as? Int).flatMap { keycode in
+            (defaults.object(forKey: "rustkey.shortcut.modifiers") as? Int).flatMap {
+                SwitchShortcut(storedKeycode: keycode, storedModifiers: $0)
+            }
+        } ?? (newInstall ? .controlShift : .optionZ)
+        if defaults.object(forKey: "rustkey.shortcut.keycode") == nil {
+            // Saved, so a later change of default never moves anyone's shortcut.
+            defaults.set(shortcut.storedKeycode, forKey: "rustkey.shortcut.keycode")
+            defaults.set(shortcut.storedModifiers, forKey: "rustkey.shortcut.modifiers")
+        }
         shortcuts = ShortcutSettings(
             custom: defaults.object(forKey: "rustkey.shortcut.optionZ") as? Bool ?? true,
             globe: defaults.object(forKey: "rustkey.shortcut.globe") as? Bool ?? true,
-            shortcut: (defaults.object(forKey: "rustkey.shortcut.keycode") as? Int).flatMap { keycode in
-                (defaults.object(forKey: "rustkey.shortcut.modifiers") as? Int).flatMap {
-                    SwitchShortcut(storedKeycode: keycode, storedModifiers: $0)
-                }
-            } ?? .optionZ
+            shortcut: shortcut
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
         capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
