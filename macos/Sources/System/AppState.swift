@@ -44,7 +44,7 @@ final class LearnedWords {
     @discardableResult
     func add(_ word: String) -> Bool {
         let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard LearnedWords.isOneWord(trimmed) else {
+        guard LearnedWords.isOneWord(trimmed), !LearnedWords.hasMarks(trimmed) else {
             return false
         }
         if words.contains(trimmed) {
@@ -65,6 +65,14 @@ final class LearnedWords {
         let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
         return !trimmed.isEmpty
             && !trimmed.unicodeScalars.contains { CharacterSet.whitespacesAndNewlines.contains($0) || $0.value < 0x20 }
+    }
+
+    /// Telex and VNI make these marks from plain keys, so a word carrying one is never the keys typed.
+    static func hasMarks(_ word: String) -> Bool {
+        let marks: Set<UInt32> = [0x300, 0x301, 0x302, 0x303, 0x306, 0x309, 0x31B, 0x323]
+        return word.decomposedStringWithCanonicalMapping.unicodeScalars.contains {
+            marks.contains($0.value) || $0 == "đ" || $0 == "Đ"
+        }
     }
 
     /// False when the shorter list could not be persisted, so nothing changes.

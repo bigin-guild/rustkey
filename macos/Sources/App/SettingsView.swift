@@ -1038,7 +1038,7 @@ struct LearnedWordsSheet: View {
             draft.word = ""
         } else {
             NSSound.beep()
-            draft.problem = LearnedWords.isOneWord(draft.word) ? LearnedWordsCopy.notSaved : LearnedWordsCopy.notOneWord
+            draft.problem = LearnedWordsCopy.refusal(for: draft.word)
         }
     }
 }
@@ -1047,6 +1047,15 @@ enum LearnedWordsCopy {
     static let caption = NSLocalizedString("Type a word by its keys, like rows. A learned word stays as typed when it ends.", comment: "")
     static let notOneWord = NSLocalizedString("A learned word is one word, with no spaces.", comment: "")
     static let notSaved = NSLocalizedString("Rustkey couldn't save the learned words. The list is unchanged.", comment: "")
+    static let marked = NSLocalizedString("Type the word's keys, without marks: rows, not rớ.", comment: "")
+
+    /// Why Add refused `word`; the save failed when the word itself is acceptable.
+    static func refusal(for word: String) -> String {
+        if !LearnedWords.isOneWord(word) {
+            return notOneWord
+        }
+        return LearnedWords.hasMarks(word) ? marked : notSaved
+    }
 
     static func count(_ count: Int) -> String {
         count == 1

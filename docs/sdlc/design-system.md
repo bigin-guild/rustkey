@@ -160,10 +160,11 @@ its own.
   `Button` "Add" and the caption "Type a word by its keys, like rows. A learned
   word stays as typed when it ends." in `.callout` `.secondary`; then "Done".
   Return adds a typed word and is Done when the field is empty. A refused word
-  (a space inside) or a change that can't be saved beeps and takes the
-  caption's place with its reason ("A learned word is one word, with no
-  spaces.", "Rustkey couldn't save the learned words. The list is
-  unchanged."), as the Abbreviations sheet shows its problem; typing clears it.
+  (a space inside, or a letter with a Vietnamese mark) or a change that can't be
+  saved beeps and takes the caption's place with its reason ("A learned word is
+  one word, with no spaces.", "Type the word's keys, without marks: rows, not
+  rớ.", "Rustkey couldn't save the learned words. The list is unchanged."), as
+  the Abbreviations sheet shows its problem; typing clears it.
   Escape closes the sheet. A `Section` footer states that the words are stored on this Mac and
   never sent, and that Clear removes them.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
