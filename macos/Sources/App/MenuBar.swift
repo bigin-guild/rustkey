@@ -6,13 +6,15 @@ import Combine
 final class MenuBar: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let state: AppState
+    private let updates: UpdateChecker
     private let openSettings: () -> Void
     private var modeObserver: AnyCancellable?
     private var badges: [StatusMark.Badge: NSImage] = [:]
     private let inputMethod = CurrentInputMethod()
 
-    init(state: AppState, openSettings: @escaping () -> Void) {
+    init(state: AppState, updates: UpdateChecker, openSettings: @escaping () -> Void) {
         self.state = state
+        self.updates = updates
         self.openSettings = openSettings
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
@@ -108,6 +110,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
+        if let notice = UpdateNotice.menuItem(for: updates.status) {
+            let download = NSMenuItem(title: notice.title, action: #selector(openDownload(_:)), keyEquivalent: "")
+            download.target = self
+            download.representedObject = notice.url
+            menu.addItem(download)
+        }
         let settings = NSMenuItem(
             title: NSLocalizedString("Settings…", comment: "Menu item"),
             action: #selector(openSettingsAction),
@@ -132,6 +140,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func openAccessibilitySettings() {
         NSWorkspace.shared.open(PermissionNotice.accessibilityMissing.settingsURL)
+    }
+
+    @objc private func openDownload(_ sender: NSMenuItem) {
+        if let url = sender.representedObject as? URL {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     @objc private func openSettingsAction() {

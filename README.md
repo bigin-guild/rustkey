@@ -108,7 +108,11 @@ goes back to its default), whether Rustkey opens at login, whether the menu bar 
 default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
 at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
-the open-source notices, a link to the source code and the update check. The
+the open-source notices, a link to the source code, the update check and "Check for
+updates daily" (off by default; a newer version then shows as "Download Rustkey
+<version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
+a check you start fails; "a
+day" is 24 hours by the Mac's clock). The
 license and the notices open in TextEdit (or your default text app). All settings are remembered across launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
@@ -133,7 +137,8 @@ pane, so either place shows the other's choice.
 Settings → General → Backup → "Back Up…" saves every setting, your
 abbreviations, learned words and remembered apps to one JSON file
 (`Rustkey Settings.json`, readable by you only), and "Restore…" puts them all
-back on this Mac or another after asking first. Open at login isn't included.
+back on this Mac or another after asking first. Open at login and "Check for
+updates daily" aren't included.
 The backup holds your learned words, so a copy saved in a synced folder (iCloud
 Drive, Dropbox) syncs with it.
 A file that isn't a Rustkey backup, or has a value Rustkey would refuse, is
@@ -143,8 +148,9 @@ setting as it is.
 ## Privacy
 
 Rustkey never logs typed characters, never uses the clipboard and opens no
-network connection on its own. The one exception is Settings → About → "Check
-for Updates…": only when you click it, Rustkey sends one HTTPS `GET` to
+network connection on its own. The one exception is the update check: when you
+click Settings → About → "Check for Updates…", or at most once a day if you turn
+on "Check for updates daily" there (it is off unless you do), Rustkey sends one HTTPS `GET` to
 `api.github.com` for the latest release's version, and compares the answer with
 the installed version on the Mac. The request's headers are fixed:
 `User-Agent: Rustkey`, `Accept: application/vnd.github+json` and

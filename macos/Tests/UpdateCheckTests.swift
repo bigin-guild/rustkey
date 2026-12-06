@@ -132,7 +132,7 @@ struct UpdateCheckTests {
 
         // On the wire: the live session sends only fixed headers, nothing from the Mac's settings.
         if let server = LoopbackServer(body: #"{"tag_name": "v0.1.0"}"#) {
-            let live = UpdateChecker.live(installed: "0.1.0", endpoint: server.url)
+            let live = UpdateChecker.live(installed: "0.1.0", endpoint: server.url, defaults: nil)
             live.check()
             let deadline = Date().addingTimeInterval(5)
             while live.status == .checking && Date() < deadline {

@@ -8,6 +8,7 @@ enum UpdateStatus: Equatable {
     case failed
 
     static let homebrewHint = NSLocalizedString("Installed with Homebrew? Run brew upgrade --cask rustkey.", comment: "")
+    static let dailyToggle = NSLocalizedString("Check for updates daily", comment: "Settings toggle")
 
     var message: String {
         switch self {
@@ -39,29 +40,101 @@ enum UpdateStatus: Equatable {
     }
 }
 
-/// Asks GitHub for the latest release, only when `check()` is called: constitution §III allows this one request.
+/// The menu's offer of a newer version, the same link About shows.
+struct UpdateNotice: Equatable {
+    let title: String
+    let url: URL
+
+    static func menuItem(for status: UpdateStatus) -> UpdateNotice? {
+        guard let title = status.downloadLabel, let url = status.download else {
+            return nil
+        }
+        return UpdateNotice(title: title, url: url)
+    }
+}
+
+/// Asks GitHub for the latest release when `check()` is called, or once a day while the user
+/// has turned the daily check on: constitution §III allows this one request.
 final class UpdateChecker: ObservableObject {
     typealias Fetch = (URLRequest, @escaping (Data?, URLResponse?, Error?) -> Void) -> Void
 
     static let latestRelease = URL(string: "https://api.github.com/repos/bigin-io/rustkey/releases/latest")!
+    static let dailyInterval: TimeInterval = 24 * 60 * 60
 
     @Published private(set) var status: UpdateStatus = .idle
+    @Published private(set) var checksDaily: Bool
     private let installed: String?
     private let endpoint: URL
+    // nil keeps the setting and the last check in memory only.
+    private let defaults: UserDefaults?
+    private let now: () -> Date
     private let fetch: Fetch
 
-    init(installed: String?, endpoint: URL = UpdateChecker.latestRelease, fetch: @escaping Fetch) {
+    init(
+        installed: String?,
+        endpoint: URL = UpdateChecker.latestRelease,
+        defaults: UserDefaults? = nil,
+        now: @escaping () -> Date = Date.init,
+        fetch: @escaping Fetch
+    ) {
         self.installed = installed
         self.endpoint = endpoint
+        self.defaults = defaults
+        self.now = now
         self.fetch = fetch
+        checksDaily = defaults?.bool(forKey: "rustkey.dailyUpdateCheck") ?? false
+        lastCheck = defaults?.object(forKey: "rustkey.lastUpdateCheck") as? Date
+        // A newer version found earlier stays on offer until a check says otherwise.
+        if let known = defaults?.string(forKey: "rustkey.latestKnownVersion"),
+           let latest = Self.version(known),
+           let installed, let current = Self.version(installed),
+           current.lexicographicallyPrecedes(latest) {
+            status = .available(known)
+        }
     }
 
-    /// A session made per click and closed after it: ephemeral, so no cookies and no cache.
+    private var lastCheck: Date? {
+        didSet {
+            defaults?.set(lastCheck, forKey: "rustkey.lastUpdateCheck")
+        }
+    }
+
+    /// Whether the user started the current check, so only its result is read aloud.
+    private(set) var announcesResult = false
+
+    /// Off by default; turning it on checks at once if no check happened in the last day.
+    func setChecksDaily(_ on: Bool) {
+        checksDaily = on
+        defaults?.set(on, forKey: "rustkey.dailyUpdateCheck")
+        checkIfDue()
+    }
+
+    /// Checks only while the daily check is on and a day has passed since the last check,
+    /// whatever its result, so a failure isn't retried until the next day.
+    func checkIfDue() {
+        guard checksDaily else {
+            return
+        }
+        if let lastCheck {
+            // A clock set back would otherwise wait out the gap.
+            if lastCheck > now() {
+                self.lastCheck = now()
+                return
+            }
+            if now().timeIntervalSince(lastCheck) < Self.dailyInterval {
+                return
+            }
+        }
+        run(announced: false)
+    }
+
+    /// A session made per check and closed after it: ephemeral, so no cookies and no cache.
     static func live(
         installed: String? = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-        endpoint: URL = UpdateChecker.latestRelease
+        endpoint: URL = UpdateChecker.latestRelease,
+        defaults: UserDefaults? = .standard
     ) -> UpdateChecker {
-        UpdateChecker(installed: installed, endpoint: endpoint) { request, done in
+        UpdateChecker(installed: installed, endpoint: endpoint, defaults: defaults) { request, done in
             let session = URLSession(configuration: .ephemeral)
             session.dataTask(with: request, completionHandler: done).resume()
             session.finishTasksAndInvalidate()
@@ -73,14 +146,21 @@ final class UpdateChecker: ObservableObject {
     }
 
     func check() {
+        run(announced: true)
+    }
+
+    private func run(announced: Bool) {
         guard canCheck else {
             return
         }
+        announcesResult = announced
         guard let installed, let current = Self.version(installed) else {
             status = .failed
             return
         }
+        let before = status
         status = .checking
+        lastCheck = now()
         var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.httpMethod = "GET"
         request.httpShouldHandleCookies = false
@@ -92,11 +172,27 @@ final class UpdateChecker: ObservableObject {
         fetch(request) { [weak self] data, response, error in
             let result = Self.result(installed: installed, current: current, data: data, response: response, error: error)
             if Thread.isMainThread {
-                self?.status = result
+                self?.finish(result, before: before, announced: announced)
             } else {
-                DispatchQueue.main.async { self?.status = result }
+                DispatchQueue.main.async { self?.finish(result, before: before, announced: announced) }
             }
         }
+    }
+
+    private func finish(_ result: UpdateStatus, before: UpdateStatus, announced: Bool) {
+        switch result {
+        case .available(let version):
+            defaults?.set(version, forKey: "rustkey.latestKnownVersion")
+        case .upToDate:
+            defaults?.removeObject(forKey: "rustkey.latestKnownVersion")
+        default:
+            // A failed automatic check keeps the offer it can't confirm or deny.
+            if !announced, case .available = before {
+                status = before
+                return
+            }
+        }
+        status = result
     }
 
     private static func result(

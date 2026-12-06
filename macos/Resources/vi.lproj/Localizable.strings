@@ -22,6 +22,7 @@
 "Back up settings" = "Sao lưu cài đặt";
 "Backup" = "Sao lưu";
 "Cancel recording the shortcut" = "Hủy ghi phím tắt";
+"Check for updates daily" = "Tự động kiểm tra cập nhật mỗi ngày";
 "Choose another folder and try again." = "Hãy chọn thư mục khác rồi thử lại.";
 "Control+Option is VoiceOver's key" = "Control+Option là phím của VoiceOver";
 "Cancel" = "Hủy";
@@ -38,7 +39,7 @@
 "Default language" = "Ngôn ngữ mặc định";
 "Done" = "Xong";
 "Download" = "Tải về";
-"Download Rustkey %@" = "Tải Rustkey %@";
+"Download Rustkey %@" = "Tải về Rustkey %@";
 "Edit learned words" = "Sửa danh sách từ đã học";
 "Escape cancels too." = "Phím Escape cũng hủy.";
 "Edit abbreviations" = "Sửa danh sách từ tắt";

@@ -2,10 +2,9 @@
 
 ## Open
 
-Competitor gap list, user-approved 2026-12-05. Build in this order, one change each.
+Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
 - [ ] Settings' learned-word Add accepts a word with Vietnamese marks (`rồi`), which never matches typed keys; refuse it or explain (code review L2 of the learned-words change). Why it waits: which characters a keyboard layout can type needs its own check (2026-12-06)
-- [ ] Opt-in daily update check, off by default (amend constitution § III). Why it waits: queued, 9 of 9 (2026-12-05)
 - [ ] Letters dropped in Spotlight, Safari, Arc and Raycast address bars. Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
 - [ ] Abbreviations: when a save fails while abbreviations.tsv is unreadable, show both problems, not only "not saved". Why it waits: review ticket CR3-2, 2026-12-05-m-user-abbreviations (2026-12-05)
 - [ ] Abbreviations: say "no line breaks" when an expansion pasted with one is refused. Why it waits: review ticket CR3-3, 2026-12-05-m-user-abbreviations (2026-12-05)
@@ -14,6 +13,7 @@ Competitor gap list, user-approved 2026-12-05. Build in this order, one change e
 
 ## Done
 
+- [x] Opt-in daily update check, off by default; constitution § III v1.5.0 ([record](changes/2026-12-06-m-daily-update-check.md)) (2026-12-06)
 - [x] Back up and restore settings to and from a file ([record](changes/2026-12-06-m-settings-backup.md)) (2026-12-06)
 - [x] Pass keys through, and show it in the menu, while a Chinese, Japanese or Korean input method is active ([record](changes/2026-12-06-m-cjk-pass-through.md)) (2026-12-06)
 - [x] Simple Telex, where `w` is a plain letter: already how Rustkey's Telex types (`w` stays w, `uw` → ư); README § Simple Telex (2026-12-06)
