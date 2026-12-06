@@ -90,7 +90,7 @@ Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
-default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
+default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI, and Quick Telex) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
 at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
@@ -246,6 +246,17 @@ the common English words `did`, `dad`, `deed(s)` and `defend` end as typed.
 Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `đ`)
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.
+
+## Quick Telex
+
+Settings → Typing → Quick Telex (off by default) types a doubled consonant as its
+pair: `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu, `tt` → th,
+anywhere in the word (`ccos` → chó, `lannf` → làng, `saccj` → sạch). The same key
+a third time undoes the pair (`ccc` → cc). An English word the pair turns into a
+non-word comes back as typed when it ends (`apple`, `letter`); one that ends in
+`nn` and makes a real syllable stays Vietnamese (`mann` → mang), so press Escape
+for it. VNI is unchanged.
+`rustkey type --quick "ccos lannf"` tries it from the command line.
 
 ## VNI
 

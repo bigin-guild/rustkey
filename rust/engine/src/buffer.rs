@@ -9,6 +9,7 @@ pub struct Engine {
     raw: Vec<char>,
     style: ToneStyle,
     method: InputMethod,
+    quick_telex: bool,
     rendered: String,
 }
 
@@ -26,8 +27,14 @@ impl Engine {
             raw: Vec::new(),
             style,
             method,
+            quick_telex: false,
             rendered: String::new(),
         }
+    }
+
+    /// Turns Quick Telex on or off: a doubled consonant types its pair (`cc` → ch).
+    pub fn set_quick_telex(&mut self, on: bool) {
+        self.quick_telex = on;
     }
 
     /// Applies one key and returns the word as it should now be displayed.
@@ -36,7 +43,7 @@ impl Engine {
             Key::Char(ch) => {
                 self.raw.push(ch);
                 match self.method {
-                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1),
+                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick_telex),
                     InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
                 }
                 self.rendered = self.word.render(self.style);

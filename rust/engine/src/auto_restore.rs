@@ -186,7 +186,7 @@ mod tests {
     fn letters_of(keys: &str) -> telex::Word {
         let mut word = telex::Word::new();
         for (index, ch) in keys.chars().enumerate() {
-            word.press(ch, index);
+            word.press(ch, index, false);
         }
         word
     }
@@ -242,7 +242,7 @@ mod tests {
         for raw in ENGLISH_WORDS.lines() {
             let mut word = telex::Word::new();
             for (index, ch) in raw.chars().enumerate() {
-                word.press(ch, index);
+                word.press(ch, index, false);
             }
             if word.render(ToneStyle::Old) != raw && is_valid_syllable(word.letters()) {
                 assert!(

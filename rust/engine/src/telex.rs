@@ -60,6 +60,9 @@ pub(crate) struct Word {
     // Raw indices of keys that undid a transform (`rr`, `aaa`, `ww`): Telex
     // commands, not letters the user meant to type.
     cancel_keys: Vec<usize>,
+    // Raw indices of the second keys of Quick Telex pairs (`cc` → ch), so a
+    // third key can undo the pair.
+    quick_keys: Vec<usize>,
 }
 
 impl Word {
@@ -69,12 +72,18 @@ impl Word {
             tone: None,
             tone_keys: Vec::new(),
             cancel_keys: Vec::new(),
+            quick_keys: Vec::new(),
         }
     }
 
-    pub(crate) fn press(&mut self, key: char, raw_index: usize) {
+    // `quick` turns on Quick Telex: a doubled consonant types its pair.
+    pub(crate) fn press(&mut self, key: char, raw_index: usize, quick: bool) {
         let lower = key.to_lowercase().next().unwrap_or(key);
         let upper = lower != key;
+        if quick && self.press_quick(lower, upper, raw_index) {
+            self.complete_uo();
+            return;
+        }
         match lower {
             's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(lower, upper, raw_index),
             'w' => self.press_w(upper, raw_index),
@@ -85,6 +94,51 @@ impl Word {
             _ => self.letters.push(Letter::plain(lower, upper, raw_index)),
         }
         self.complete_uo();
+    }
+
+    // `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu,
+    // `tt` → th; the same key again undoes the pair (`ccc` → cc).
+    fn press_quick(&mut self, key: char, upper: bool, raw_index: usize) -> bool {
+        let second = match key {
+            'c' | 'k' | 'p' | 't' => 'h',
+            'g' => 'i',
+            'n' => 'g',
+            'q' => 'u',
+            _ => return false,
+        };
+        let count = self.letters.len();
+        let Some(last) = self.letters.last() else {
+            return false;
+        };
+        let undo = count >= 2
+            && last.base == second
+            && last.keys.len() == 1
+            && self.quick_keys.contains(&last.keys[0])
+            && self.letters[count - 2].base == key;
+        if undo {
+            let last = self.letters.last_mut().expect("checked above");
+            last.base = key;
+            last.upper = upper;
+            last.keys.push(raw_index);
+            self.cancel_keys.push(raw_index);
+            // `ggf` → gì, then `g`: the tone had only the pair's i to sit on.
+            if !self.letters.iter().any(Letter::is_vowel) && self.tone.is_some() {
+                self.tone = None;
+                self.cancel_keys.append(&mut self.tone_keys);
+            }
+            return true;
+        }
+        // A letter a pair made starts no pair of its own (`nng` stays ngg).
+        if last.base != key
+            || last.modifier != Modifier::None
+            || last.keys.len() != 1
+            || self.quick_keys.contains(&last.keys[0])
+        {
+            return false;
+        }
+        self.letters.push(Letter::plain(second, upper, raw_index));
+        self.quick_keys.push(raw_index);
+        true
     }
 
     fn press_tone(&mut self, key: char, upper: bool, raw_index: usize) {
@@ -281,6 +335,10 @@ impl Word {
         }
         self.cancel_keys.retain(|key| !sorted.contains(key));
         for key in &mut self.cancel_keys {
+            *key = shift(*key);
+        }
+        self.quick_keys.retain(|key| !sorted.contains(key));
+        for key in &mut self.quick_keys {
             *key = shift(*key);
         }
     }

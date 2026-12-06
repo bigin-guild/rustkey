@@ -363,7 +363,7 @@ struct TypingPane: View {
 
     var body: some View {
         Form {
-            Section("Input method") {
+            Section {
                 Picker("Method", selection: Binding(
                     get: { state.inputMethod },
                     set: { state.setInputMethod($0) }
@@ -373,6 +373,15 @@ struct TypingPane: View {
                 }
                 .pickerStyle(.radioGroup)
                 .labelsHidden()
+                Toggle("Quick Telex", isOn: Binding(
+                    get: { state.quickTelex },
+                    set: { state.setQuickTelex($0) }
+                ))
+                .disabled(!state.quickTelexAvailable)
+            } header: {
+                Text("Input method")
+            } footer: {
+                Text("Quick Telex, with Telex only: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th")
             }
             Section("Tone") {
                 Picker("Style", selection: Binding(
