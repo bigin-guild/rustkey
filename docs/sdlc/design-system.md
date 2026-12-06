@@ -43,7 +43,7 @@ its own.
   `LabeledContent` row "Remembered apps" whose value is the count, "None",
   "1 app" or "N apps", in `.secondary`, beside a system `Button` "Edit…",
   disabled at none, accessibility label "Edit remembered apps"), Startup, Menu
-  bar, Language: the menu-style picker "Interface language" (Follow macOS, Tiếng
+  bar, Backup (below), Language: the menu-style picker "Interface language" (Follow macOS, Tiếng
   Việt, English; the language names through `Text(verbatim:)`), which, while the
   choice differs from the language running now, adds a `Button` "Restart Now"
   and the footer "Restart Rustkey to change its language." Edit… opens an AppKit sheet on the Settings window, 380 × 320 pt: the
@@ -124,6 +124,14 @@ its own.
   language"), absent when both are off.
 - Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the language
   badge" ("Hiện biểu tượng ngôn ngữ"), on by default.
+- Settings' General tab: the "Backup" ("Sao lưu") section holds a `LabeledContent` row
+  "Settings file" ("Tệp cài đặt") with two system `Button`s, "Back Up…" ("Sao lưu…") and
+  "Restore…" ("Khôi phục…"), accessibility labels "Back up settings" and "Restore
+  settings", and the footer "Holds your settings, abbreviations, learned words and
+  remembered apps." Restore asks first in a warning `NSAlert` ("Restore settings from this
+  backup?", the Restore button destructive, Escape on Cancel), and a refused file gets a
+  warning `NSAlert` with a short title ("This file isn't a Rustkey backup") and a detail
+  line that says nothing was changed.
 - Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut,
   both on by default: the chosen shortcut, labelled with its name ("Option+Z",
   "Control+Shift": modifiers in the order Control, Option, Shift, Command, then

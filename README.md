@@ -105,7 +105,7 @@ Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
-default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
+default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
 at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
@@ -130,6 +130,16 @@ General → Interface language (Follow macOS goes back to the Mac's language), t
 Restart Now. It is the same setting as Rustkey's entry under Applications in that
 pane, so either place shows the other's choice.
 
+Settings → General → Backup → "Back Up…" saves every setting, your
+abbreviations, learned words and remembered apps to one JSON file
+(`Rustkey Settings.json`, readable by you only), and "Restore…" puts them all
+back on this Mac or another after asking first. Open at login isn't included.
+The backup holds your learned words, so a copy saved in a synced folder (iCloud
+Drive, Dropbox) syncs with it.
+A file that isn't a Rustkey backup, or has a value Rustkey would refuse, is
+refused whole and nothing changes. A key missing from the file leaves that
+setting as it is.
+
 ## Privacy
 
 Rustkey never logs typed characters, never uses the clipboard and opens no
@@ -148,7 +158,8 @@ have learned are held in memory. It stores the words you Escape-roll back, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
 is sent anywhere, and Settings lists the words, removes one, adds one or clears the list. The other
 preferences are the language per app (by bundle ID), the default language,
-the input method (Telex or VNI) and the tone style. When Secure Input is enabled, every key passes through
+the input method (Telex or VNI) and the tone style. A backup goes only to the file
+you choose in Settings → General → Backup. When Secure Input is enabled, every key passes through
 untouched, the word buffer is dropped and nothing is learned.
 
 ## Layout

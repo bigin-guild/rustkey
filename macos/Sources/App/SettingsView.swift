@@ -96,6 +96,24 @@ struct GeneralPane: View {
                     set: { state.setShowMark($0) }
                 ))
             }
+            Section {
+                LabeledContent(SettingsBackupCopy.row) {
+                    HStack {
+                        Button(SettingsBackupCopy.backUp) {
+                            SettingsBackupPanel.save(state: state)
+                        }
+                        .accessibilityLabel("Back up settings")
+                        Button(SettingsBackupCopy.restore) {
+                            SettingsBackupPanel.restore(state: state)
+                        }
+                        .accessibilityLabel("Restore settings")
+                    }
+                }
+            } header: {
+                Text(SettingsBackupCopy.section)
+            } footer: {
+                Text(SettingsBackupCopy.footer)
+            }
             // A footer only with the restart row: an empty footer still takes space in a grouped Form.
             if state.interfaceRestartNeeded() {
                 Section {
@@ -832,6 +850,65 @@ final class ShortcutRecording: ObservableObject {
         case .cancelled:
             stop()
         }
+    }
+}
+
+enum SettingsBackupPanel {
+    static func save(state: AppState) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.json]
+        panel.nameFieldStringValue = SettingsBackupCopy.fileName
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        do {
+            try state.saveBackup(to: url)
+        } catch {
+            show(.saveFailed)
+        }
+    }
+
+    static func restore(state: AppState) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else {
+            return
+        }
+        let data: Data
+        switch SettingsBackup.data(at: url) {
+        case let .success(bytes):
+            data = bytes
+        case let .failure(problem):
+            show(problem)
+            return
+        }
+        // Checked before asking, so a wrong file never shows the replace warning.
+        if case let .failure(problem) = SettingsBackup.read(data) {
+            show(problem)
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = SettingsBackupCopy.confirmTitle
+        alert.informativeText = SettingsBackupCopy.confirmMessage
+        alert.addButton(withTitle: SettingsBackupCopy.confirmButton).hasDestructiveAction = true
+        // NSAlert binds Escape only to a button titled "Cancel", not to "Hủy".
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "")).keyEquivalent = "\u{1b}"
+        guard alert.runModal() == .alertFirstButtonReturn else {
+            return
+        }
+        if let problem = state.restore(data) {
+            show(problem)
+        }
+    }
+
+    private static func show(_ problem: SettingsBackupProblem) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = problem.title
+        alert.informativeText = problem.message
+        alert.runModal()
     }
 }
 

@@ -20,6 +20,7 @@ build_tests() {
         macos/Sources/App/MenuContent.swift \
         macos/Sources/App/AboutNotices.swift \
         macos/Sources/App/SettingsView.swift \
+        macos/Sources/System/SettingsBackup.swift \
         macos/Sources/App/UpdateCheck.swift \
         macos/Tests/LocalizationTests.swift \
         -L rust/target/release -lrustkey_ffi \
