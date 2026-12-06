@@ -244,18 +244,21 @@ English mode leaves your typing as it is.
 
 ## Injection strategies
 
-The frontmost app's bundle ID decides how the replacement is injected:
+The bundle ID of the app that has the keyboard decides how the replacement is injected:
 
 | App | Strategy |
 |---|---|
-| Chrome, Cốc Cốc, Edge | select the current word, then retype it |
+| Chrome, Cốc Cốc, Edge, Spotlight | select the current word, then retype it |
 | Terminal, Cursor | keys 5 ms apart (backspaces and characters) |
 | Adobe apps | keys 20 ms apart |
 | everything else (TextEdit, Word, …) | fast |
 
 A replacement that would pace past 100 ms falls back to the fast path, so one key
-cannot freeze the tap. Every event is posted to the app that was frontmost when the
-key arrived, and marked so the tap never reprocesses it. `make test-shell` checks
+cannot freeze the tap. Every event is posted to the app that has the keyboard when
+the key arrives, and marked so the tap never reprocesses it. That is usually the
+frontmost app; Spotlight's panel takes the keyboard without becoming frontmost, so
+Rustkey asks Accessibility which app has it. Spotlight types in the language of the
+app behind it. `make test-shell` checks
 the bundle-ID mapping and the decision-path budget.
 
 ## Editing

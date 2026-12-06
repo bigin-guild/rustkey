@@ -1,10 +1,14 @@
+import AppKit
 import Carbon
 import Foundation
 
 @main
 struct KeyProcessorTests {
     static func main() {
-        if !keysPassThroughAnInputMethodAndEndTheWord() {
+        var ok = keysPassThroughAnInputMethodAndEndTheWord()
+        ok = aPanelWithTheKeysGetsTheText() && ok
+        ok = withoutAnotherFocusedAppTheFrontmostGetsIt() && ok
+        if !ok {
             exit(1)
         }
         print("key processor tests: all cases pass")
@@ -53,6 +57,35 @@ struct KeyProcessorTests {
         if !typed.contains("ê") {
             print("FAIL Vietnamese did not resume after ABC: \(typed)")
             ok = false
+        }
+        return ok
+    }
+
+    // Spotlight's panel has the keys while the app behind it stays frontmost;
+    // the Dock stands in for it, as a running process with a bundle ID.
+    static func aPanelWithTheKeysGetsTheText() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        let focus = KeyFocus(focusedPid: { dock.processIdentifier })
+        let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 999_999)
+        guard target.pid == dock.processIdentifier, target.bundleID == "com.apple.dock" else {
+            print("FAIL the text went to \(target) instead of the app with the keys")
+            return false
+        }
+        return true
+    }
+
+    static func withoutAnotherFocusedAppTheFrontmostGetsIt() -> Bool {
+        var ok = true
+        for focused: pid_t? in [nil, 0, -1, 4242] {
+            let target = KeyFocus(focusedPid: { focused })
+                .target(frontmostBundleID: "com.google.Chrome", frontmostPid: 4242)
+            if target.pid != 4242 || target.bundleID != "com.google.Chrome" {
+                print("FAIL focused \(String(describing: focused)) moved the text to \(target)")
+                ok = false
+            }
         }
         return ok
     }
