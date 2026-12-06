@@ -20,7 +20,7 @@ Bộ gõ tiếng Việt Telex và VNI cho macOS, miễn phí, mã nguồn mở, 
 
 ## Links
 
-- [Website](https://bigin-guild.github.io/rustkey/): features, comparison and FAQ, in Vietnamese and English
+- [Website](https://rustkey.bigin.vn/): features, comparison and FAQ, in Vietnamese and English
 - [Source code and README](https://github.com/bigin-guild/rustkey): build, install, uninstall, settings
 - [Benchmarks](https://github.com/bigin-guild/rustkey/blob/main/docs/benchmarks.md): method, machine and raw data
 - [Latest release](https://github.com/bigin-guild/rustkey/releases/latest): notarized DMG

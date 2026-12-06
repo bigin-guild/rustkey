@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface: Rustkey landing page (site/index.html)
 
-Mode: Persuade. Audience: Vietnamese typists on macOS 13+ who are fed up with the underline and dropped letters of the built-in input method or another IME. Action: install, either with the brew cask command (copy) or the notarized DMG from GitHub Releases. Proof: the typing itself (keystrokes → finished word) plus the README's own examples (English auto-restore, abbreviations, VNI). Bilingual: Vietnamese by default, English toggle (persisted, `?lang=en`). Hosted on GitHub Pages from `site/` by an Actions workflow.
+Mode: Persuade. Audience: Vietnamese typists on macOS 13+ who are fed up with the underline and dropped letters of the built-in input method or another IME. Action: install, either with the brew cask command (copy) or the notarized DMG from GitHub Releases. Proof: the typing itself (keystrokes → finished word) plus the README's own examples (English auto-restore, abbreviations, VNI). Bilingual: Vietnamese at `/`, English at `/en/` (generated at build time); the toggle switches in place, keeps the URL in step and is remembered. Hosted on Cloudflare Pages at rustkey.bigin.vn.
 
 Chosen after two re-rolled hands: the user asked for "cleaner, more product-like" (the category standard, played straight). The craft bar is Linear / Raycast: precise, confident tool pages. No world costume.
 

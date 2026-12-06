@@ -3,17 +3,28 @@
   var root = document.documentElement;
 
   // ---------- Language ----------
+  // Same text as each page's <head>; scripts/build_site.py checks they match.
   var TITLES = {
-    vi: 'Rustkey – Gõ tiếng Việt trên Mac, thảnh thơi không rối bời.',
-    en: 'Rustkey – Type Vietnamese on your Mac, calm and effortless.'
+    vi: 'Rustkey – Bộ gõ tiếng Việt cho Mac (Telex, VNI), miễn phí',
+    en: 'Rustkey – Vietnamese input for Mac (Telex, VNI), free'
   };
   var DESCRIPTIONS = {
-    vi: 'Bộ gõ tiếng Việt Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Terminal và mọi ứng dụng, không gạch chân, không nhảy chữ hay mất dấu. Miễn phí, mã nguồn mở.',
-    en: 'A free, open-source Telex and VNI input method for macOS. Types cleanly in Chrome, Word, Terminal, and other apps with no underlined pre-edit text or scrambled letters.'
+    vi: 'Bộ gõ tiếng Việt Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Teams, Terminal và mọi ứng dụng, không gạch chân, không nhảy chữ hay mất dấu. Miễn phí, mã nguồn mở.',
+    en: 'A free, open-source Telex and VNI input method for macOS. Types cleanly in Chrome, Word, Teams, Terminal and every other app, with no underline, jumping letters or dropped marks.'
   };
+  // Vietnamese lives at the site root, English at en/. The page served is the
+  // one whose <html lang> it was built with; switching keeps the URL in step.
+  var servedEn = /\/en\/(index\.html)?$/.test(location.pathname);
+  function urlFor(lang) {
+    var path = location.pathname.replace(/(en\/)?(index\.html)?$/, '');
+    return path + (lang === 'en' ? 'en/' : '') + location.hash;
+  }
   function setLang(lang, save) {
     root.lang = lang;
     root.dataset.lang = lang;
+    if ((lang === 'en') !== servedEn || location.search) {
+      try { history.replaceState(null, '', urlFor(lang)); servedEn = lang === 'en'; } catch (e) {}
+    }
     document.title = TITLES[lang];
     var d = document.querySelector('meta[name="description"]');
     if (d) d.setAttribute('content', DESCRIPTIONS[lang]);

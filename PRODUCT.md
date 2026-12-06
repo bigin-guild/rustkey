@@ -8,7 +8,7 @@ web (this record covers the marketing site; the product itself is a native macOS
 
 ## Stack
 
-Static HTML/CSS in `site/`, no build step, published to GitHub Pages by a GitHub Actions workflow on every push to `main`.
+Static HTML/CSS in `site/`, hand-written with no build tooling. Cloudflare Pages runs `scripts/build_site.py` (copies `site/` and derives the English page at `/en/`) and serves it at https://rustkey.bigin.vn/ on every push to `main` (knowledge/runbooks/site-deploy.md).
 
 ## Users
 

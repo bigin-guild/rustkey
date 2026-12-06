@@ -1,10 +1,14 @@
 name: Pages
 
+# The website is built and hosted by Cloudflare Pages at rustkey.bigin.vn
+# (knowledge/runbooks/site-deploy.md). GitHub Pages only keeps the old address,
+# bigin-guild.github.io/rustkey/, forwarding there: every path gets the same page.
+
 on:
   push:
     branches: [main]
     paths:
-      - 'site/**'
+      - 'pages-redirect/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,10 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      - run: cp pages-redirect/index.html pages-redirect/404.html
       # v5 (upload-artifact v7 inside) uploads an artifact the Pages service
       # fails to deploy: three runs in a row ended "Deployment failed".
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: pages-redirect
       - id: deployment
         uses: actions/deploy-pages@v5
