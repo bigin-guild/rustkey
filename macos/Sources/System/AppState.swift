@@ -84,6 +84,23 @@ final class LearnedWords {
         return true
     }
 
+    /// Replaces the list with `list`, saved once; false when a word is refused or the list
+    /// could not be persisted, so nothing changes.
+    @discardableResult
+    func replace(with list: [String]) -> Bool {
+        guard list.allSatisfy(LearnedWords.isOneWord) else {
+            return false
+        }
+        let updated = Set(list.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        guard save(updated) else {
+            return false
+        }
+        words = updated
+        vietkey_clear_learned_words()
+        applyToEngine()
+        return true
+    }
+
     /// False when Clear could not make the empty list durable.
     @discardableResult
     func clear() -> Bool {
@@ -650,6 +667,15 @@ final class AppState: ObservableObject {
         appModesChanged()
     }
 
+    /// The remembered apps become `apps` exactly.
+    func replaceRememberedApps(_ apps: [String: InputMode]) {
+        modes.forgetAll()
+        for (bundleID, mode) in apps {
+            modes.setMode(mode, for: bundleID)
+        }
+        appModesChanged()
+    }
+
     private func appModesChanged() {
         rememberedApps = Self.rememberedApps(modes)
         let effective = modes.mode(for: bundleID)
@@ -839,8 +865,9 @@ final class AppState: ObservableObject {
         AbbreviationStore.text(abbreviations)
     }
 
+    /// False when the list is refused or not saved, so it stays as it was.
     @discardableResult
-    private func replaceAbbreviations(_ list: [Abbreviation]) -> Bool {
+    func replaceAbbreviations(_ list: [Abbreviation]) -> Bool {
         let problem = abbreviationStore.replace(with: list)
         abbreviationProblem = problem ?? abbreviationStore.lastingProblem
         if problem == nil {
@@ -867,6 +894,14 @@ final class AppState: ObservableObject {
         let removed = learned.remove(word)
         learnedWords = learned.sortedWords
         return removed
+    }
+
+    /// False when a word is refused or the list could not be saved, so it stays as it was.
+    @discardableResult
+    func replaceLearnedWords(_ list: [String]) -> Bool {
+        let replaced = learned.replace(with: list)
+        learnedWords = learned.sortedWords
+        return replaced
     }
 
     func clearLearnedWords() {

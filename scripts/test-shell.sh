@@ -8,6 +8,7 @@ settings="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-tests.XXXXXX")"
 updates="$(mktemp "${TMPDIR:-/tmp}/rustkey-update-tests.XXXXXX")"
 modes="$(mktemp "${TMPDIR:-/tmp}/rustkey-app-mode-tests.XXXXXX")"
 learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
+backup="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-backup-tests.XXXXXX")"
 watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
 single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
 layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
@@ -19,7 +20,7 @@ abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -45,6 +46,7 @@ swiftc -O \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
+  macos/Sources/System/SettingsBackup.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/SettingsWindowTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -59,6 +61,7 @@ swiftc -O \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
+  macos/Sources/System/SettingsBackup.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/UpdateCheckTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -73,6 +76,7 @@ swiftc -O \
   macos/Sources/App/MenuContent.swift \
   macos/Sources/App/AboutNotices.swift \
   macos/Sources/App/SettingsView.swift \
+  macos/Sources/System/SettingsBackup.swift \
   macos/Sources/App/UpdateCheck.swift \
   macos/Tests/InterfaceLanguageTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -98,6 +102,16 @@ swiftc -O \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
 "$learned"
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
+  macos/Sources/System/SettingsBackup.swift \
+  macos/Tests/SettingsBackupTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -o "$backup"
+"$backup"
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
