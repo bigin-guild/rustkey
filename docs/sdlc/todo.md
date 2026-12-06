@@ -14,6 +14,7 @@ Competitor gap list, user-approved 2026-12-05. Build in this order, one change e
 - [ ] Abbreviations: when a save fails while abbreviations.tsv is unreadable, show both problems, not only "not saved". Why it waits: review ticket CR3-2, 2026-12-05-m-user-abbreviations (2026-12-05)
 - [ ] Abbreviations: say "no line breaks" when an expansion pasted with one is refused. Why it waits: review ticket CR3-3, 2026-12-05-m-user-abbreviations (2026-12-05)
 - [ ] Switch `every_list_entry_is_triaged` (auto_restore.rs) to the real-syllable check and drop `ALLOWED_VALID_SYLLABLES` entries it makes redundant. Why it waits: review ticket L2, 2026-12-06-m-real-syllables (2026-12-06)
+- [ ] Engine speed, part two: give `Letter::keys` inline storage and render into a reused buffer in `telex.rs`, the allocations left after 2026-12-06-m-faster-engine (~100 ns per key against OpenKey's ~75). Why it waits: `telex.rs` is mid-change on 2026-12-06-m-quick-telex (2026-12-06)
 
 ## Done
 
