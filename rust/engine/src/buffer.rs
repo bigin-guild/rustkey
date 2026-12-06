@@ -3,6 +3,11 @@ use crate::auto_restore;
 use crate::telex;
 use crate::{InputMethod, Key, ToneStyle};
 
+/// The raw keys and rendering bytes kept between words: an ordinary word fits,
+/// so a letter key allocates nothing, and a very long one gives the rest back.
+const KEPT_KEYS: usize = 64;
+const KEPT_BYTES: usize = 256;
+
 /// Holds the word being typed and renders it after each key.
 pub struct Engine {
     word: telex::Word,
@@ -52,22 +57,24 @@ impl Engine {
             Key::Backspace => {
                 let removed = self.word.backspace(self.style);
                 if removed.is_empty() {
-                    self.raw.clear();
-                    self.rendered.clear();
+                    self.forget_word();
                 } else {
                     let mut sorted = removed;
                     sorted.sort_unstable();
                     for &index in sorted.iter().rev() {
                         self.raw.remove(index);
                     }
-                    self.word.remap(&sorted);
-                    self.word.render_into(self.style, &mut self.rendered);
+                    if self.raw.is_empty() {
+                        self.forget_word();
+                    } else {
+                        self.word.remap(&sorted);
+                        self.word.render_into(self.style, &mut self.rendered);
+                    }
                 }
             }
             Key::Escape => {
                 let restored = self.raw.drain(..).collect();
-                self.word.clear();
-                self.rendered.clear();
+                self.forget_word();
                 return restored;
             }
             Key::Space | Key::Enter => {
@@ -91,9 +98,7 @@ impl Engine {
     /// Drops the word, keeping its buffers and the Quick settings, and types
     /// on with `style` and `method`.
     pub fn reset(&mut self, style: ToneStyle, method: InputMethod) {
-        self.word.clear();
-        self.raw.clear();
-        self.rendered.clear();
+        self.forget_word();
         self.style = style;
         self.method = method;
     }
@@ -205,10 +210,17 @@ impl Engine {
                 None
             }
         };
+        self.forget_word();
+        replacement
+    }
+
+    /// Empties the word, keeping its buffers for the next one up to the kept sizes.
+    fn forget_word(&mut self) {
         self.word.clear();
         self.raw.clear();
+        self.raw.shrink_to(KEPT_KEYS);
         self.rendered.clear();
-        replacement
+        self.rendered.shrink_to(KEPT_BYTES);
     }
 
     /// The word as it should currently be displayed.
@@ -225,6 +237,50 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // A held key or a pasted URL is one very long word; ending it any way gives
+    // its memory back, and an ordinary word keeps its buffers.
+    #[test]
+    fn a_very_long_word_gives_its_memory_back_when_it_ends() {
+        for end in [Key::Space, Key::Escape, Key::Backspace] {
+            let mut engine = Engine::new(ToneStyle::Old);
+            for _ in 0..10_000 {
+                engine.press(Key::Char('b'));
+            }
+            match end {
+                Key::Backspace => {
+                    for _ in 0..10_000 {
+                        engine.press(Key::Backspace);
+                    }
+                }
+                key => {
+                    engine.press(key);
+                }
+            }
+            assert!(
+                engine.raw.capacity() <= KEPT_KEYS && engine.rendered.capacity() <= KEPT_BYTES,
+                "{end:?} kept {} keys and {} bytes",
+                engine.raw.capacity(),
+                engine.rendered.capacity()
+            );
+        }
+        let mut engine = Engine::new(ToneStyle::Old);
+        for ch in "vieejt".chars() {
+            engine.press(Key::Char(ch));
+        }
+        engine.press(Key::Space);
+        assert!(engine.raw.capacity() > 0 && engine.rendered.capacity() > 0, "an ordinary word's buffers were dropped");
+    }
+
+    #[test]
+    fn reset_gives_a_very_long_words_memory_back() {
+        let mut engine = Engine::new(ToneStyle::Old);
+        for _ in 0..10_000 {
+            engine.press(Key::Char('b'));
+        }
+        engine.reset(ToneStyle::Old, InputMethod::Telex);
+        assert!(engine.raw.capacity() <= KEPT_KEYS && engine.rendered.capacity() <= KEPT_BYTES);
+    }
 
     #[test]
     fn retains_only_the_current_word() {
