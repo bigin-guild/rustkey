@@ -1,3 +1,5 @@
+import AppKit
+import ApplicationServices
 import CoreGraphics
 import Foundation
 
@@ -5,10 +7,12 @@ final class KeyProcessor {
     private let injector = TextInjector()
     private let layout = CurrentKeyLayout()
     private let inputMethod: CurrentInputMethod
+    private let keyFocus: KeyFocus
     var onEscape: ((String) -> Void)?
 
-    init(inputMethod: CurrentInputMethod = CurrentInputMethod()) {
+    init(inputMethod: CurrentInputMethod = CurrentInputMethod(), keyFocus: KeyFocus = KeyFocus()) {
         self.inputMethod = inputMethod
+        self.keyFocus = keyFocus
     }
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
@@ -38,12 +42,12 @@ final class KeyProcessor {
            let keys = vietkey_escaped_keys().map({ String(cString: $0) }), !keys.isEmpty {
             onEscape?(keys)
         }
-        let strategy = InjectionStrategy.forBundleID(bundleID)
+        let target = keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
         if !injector.replace(
             backspaces: Int(result.backspaces),
             text: text,
-            strategy: strategy,
-            pid: pid
+            strategy: InjectionStrategy.forBundleID(target.bundleID),
+            pid: target.pid
         ) {
             // The field did not receive the word; end it so the next key is not
             // computed against a display that never happened, and let the key
@@ -58,5 +62,45 @@ final class KeyProcessor {
 
     func reset() {
         vietkey_reset()
+    }
+}
+
+/// The app that receives typed keys. Spotlight's panel takes them without
+/// becoming the frontmost app, so text posted to the frontmost app lands behind it.
+struct KeyFocus {
+    var focusedPid: () -> pid_t? = KeyFocus.accessibilityFocusedPid
+
+    func target(frontmostBundleID: String?, frontmostPid: pid_t) -> (bundleID: String?, pid: pid_t) {
+        guard let pid = focusedPid(), pid > 0, pid != frontmostPid else {
+            return (frontmostBundleID, frontmostPid)
+        }
+        return (NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, pid)
+    }
+
+    // Asked only when a word is replaced; the timeout bounds an app that hangs.
+    private static let systemWide: AXUIElement = {
+        let element = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(element, 0.05)
+        return element
+    }()
+
+    // An app busy with the last key (Spotlight searching) can fail the lookup
+    // for a moment; the app that last answered still has the keys.
+    private static var lastFocusedPid: pid_t?
+
+    static func accessibilityFocusedPid() -> pid_t? {
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedApplicationAttribute as CFString, &value)
+        if error == .cannotComplete {
+            return lastFocusedPid
+        }
+        var pid: pid_t = 0
+        guard error == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
+              AXUIElementGetPid(value as! AXUIElement, &pid) == .success else {
+            lastFocusedPid = nil
+            return nil
+        }
+        lastFocusedPid = pid
+        return pid
     }
 }

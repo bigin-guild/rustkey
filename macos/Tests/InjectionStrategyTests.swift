@@ -19,6 +19,8 @@ struct InjectionStrategyTests {
             ("com.google.chrome", .selectThenRetype),
             ("com.coccoc.CocCoc", .selectThenRetype),
             ("com.microsoft.edgemac", .selectThenRetype),
+            ("com.apple.campo", .selectThenRetype),
+            ("com.apple.Spotlight", .selectThenRetype),
             ("com.apple.Terminal", .perCharacter),
             ("com.todesktop.230313mzl4w4u92", .perCharacter),
             ("com.adobe.Photoshop", .slowPerCharacter),

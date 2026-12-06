@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Vietnamese in Spotlight: a changed word now reaches Spotlight instead of the app behind it, without a stray letter from Spotlight's suggestion ([record](docs/sdlc/changes/2026-12-06-s-spotlight-key-focus.md)).
+
 ## 0.4.0 — 2026-12-06
 
 ### Added

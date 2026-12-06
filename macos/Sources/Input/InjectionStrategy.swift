@@ -25,7 +25,7 @@ enum InjectionStrategy: Equatable {
             return .slowPerCharacter
         }
         switch id {
-        case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac":
+        case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac", "com.apple.campo", "com.apple.spotlight":
             return .selectThenRetype
         case "com.apple.terminal", "com.todesktop.230313mzl4w4u92":
             return .perCharacter
