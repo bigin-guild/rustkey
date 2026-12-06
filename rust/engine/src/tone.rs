@@ -25,65 +25,61 @@ impl Tone {
 
 /// Index of the letter that carries the tone, or None when the word has no vowel.
 pub(crate) fn tone_index(letters: &[Letter], style: ToneStyle) -> Option<usize> {
-    let mut vowels: Vec<usize> = letters
-        .iter()
-        .enumerate()
-        .filter(|(_, letter)| letter.is_vowel())
-        .map(|(index, _)| index)
-        .collect();
-    if vowels.is_empty() {
-        return None;
-    }
-
     // In `qu` and `gi` the u and i belong to the initial consonant. `gi` keeps
     // its i when no other vowel follows (gì); a lone `qu` has no vowel to mark.
-    if letters.len() >= 2
+    let qu = letters.len() >= 2
         && letters[0].base == 'q'
         && letters[1].base == 'u'
-        && letters[1].modifier == Modifier::None
-    {
-        vowels.retain(|&index| index != 1);
-    }
-    if letters.len() >= 2 && letters[0].base == 'g' && letters[1].base == 'i' && vowels.len() > 1 {
-        vowels.retain(|&index| index != 1);
-    }
-    if vowels.is_empty() {
+        && letters[1].modifier == Modifier::None;
+    let gi = letters.len() >= 2
+        && letters[0].base == 'g'
+        && letters[1].base == 'i'
+        && letters.iter().filter(|letter| letter.is_vowel()).count() > 1;
+    // Walked again for each rule below rather than collected, so placing the
+    // tone allocates nothing.
+    let vowels = || {
+        (0..letters.len()).filter(move |&index| letters[index].is_vowel() && !((qu || gi) && index == 1))
+    };
+    let count = vowels().count();
+    if count == 0 {
         return None;
     }
 
     for marked in ['ê', 'ơ'] {
-        if let Some(&index) = vowels.iter().find(|&&i| letters[i].marked() == marked) {
+        if let Some(index) = vowels().find(|&i| letters[i].marked() == marked) {
             return Some(index);
         }
     }
     for marked in ['â', 'ă', 'ô'] {
-        if let Some(&index) = vowels.iter().find(|&&i| letters[i].marked() == marked) {
+        if let Some(index) = vowels().find(|&i| letters[i].marked() == marked) {
             return Some(index);
         }
     }
-    if let Some(&index) = vowels.iter().find(|&&i| letters[i].marked() == 'ư') {
+    if let Some(index) = vowels().find(|&i| letters[i].marked() == 'ư') {
         return Some(index);
     }
 
-    if vowels.len() == 3 {
-        return Some(vowels[1]);
+    if count == 3 {
+        return vowels().nth(1);
     }
     // A closed syllable takes the tone on its last vowel in both styles
     // (hoàng, huỳnh); old and new style differ only in open oa/oe/uy.
     let ends_in_consonant = letters.last().is_some_and(|letter| !letter.is_vowel());
     if ends_in_consonant {
-        return vowels.last().copied();
+        return vowels().next_back();
     }
-    if vowels.len() == 2 {
-        let pair = (letters[vowels[0]].marked(), letters[vowels[1]].marked());
-        if matches!(pair, ('o', 'a') | ('o', 'e') | ('u', 'y')) && vowels[1] == vowels[0] + 1 {
+    let first = vowels().next()?;
+    if count == 2 {
+        let second = vowels().nth(1)?;
+        let pair = (letters[first].marked(), letters[second].marked());
+        if matches!(pair, ('o', 'a') | ('o', 'e') | ('u', 'y')) && second == first + 1 {
             return Some(match style {
-                ToneStyle::Old => vowels[0],
-                ToneStyle::New => vowels[1],
+                ToneStyle::Old => first,
+                ToneStyle::New => second,
             });
         }
     }
-    Some(vowels[0])
+    Some(first)
 }
 
 /// The vowel with its modifier and `tone` written on it.

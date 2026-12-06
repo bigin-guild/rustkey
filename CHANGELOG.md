@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Changed
 
+- With the default settings the engine allocates nothing on a letter key, and a key costs about 60 ns instead of about 100 on an M4 ([record](docs/sdlc/changes/2026-12-06-m-faster-engine-2.md)).
 - The project moved to the bigin-guild organization: the source is at github.com/bigin-guild/rustkey, and Homebrew installs with `brew install --cask bigin-guild/tap/rustkey`. Check for Updates asks the new repository. Old github.com/bigin-io links redirect.
 
 ## 0.3.0 — 2026-12-06
