@@ -4,6 +4,8 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-06
+
 ### Added
 
 - Rustkey opens at login once it runs from Applications; Settings → General → Open at login turns that off (#11).
@@ -22,8 +24,13 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → Typing → Quick Telex types a doubled consonant as its pair (`cc` → ch, `nn` → ng, `tt` → th); off by default ([record](docs/sdlc/changes/2026-12-06-m-quick-telex.md)).
 - Settings → Learned Words → Edit… lists the words Rustkey keeps as typed, to remove one or add your own ([record](docs/sdlc/changes/2026-12-06-m-learned-words-edit.md)).
 
+### Changed
+
+- The engine takes about 100 ns per key, down from about 450 (#31); benchmarks against built-in Telex, EVKey and OpenKey are in `docs/benchmarks.md` (#30).
+
 ### Fixed
 
+- A click into another field ends the word being typed, so its letters no longer appear in front of the next field's text ([record](docs/sdlc/changes/2026-12-06-s-click-ends-word.md)).
 - Changing a tone and then deleting its vowel no longer leaves a stray key (#9).
 - A bug inside the engine passes the key through instead of quitting Rustkey (#10).
 - A second copy of Rustkey quits and shows the running copy's Settings (#12).
