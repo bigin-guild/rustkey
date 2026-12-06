@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!-- Source of site/assets/og.png, the 1200×630 share image. After a change,
+     render it at 1200×630 (for example `impeccable shot docs/site/og-card.html
+     --viewport 1200x630 --out <dir>`) and copy the PNG to site/assets/og.png.
+     The JSON-LD softwareVersion in site/index.html changes with each release. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../site/fonts.css">
+<style>
+  :root {
+    --paper: oklch(98.4% 0.004 250); --surface: oklch(99.7% 0.002 250);
+    --ink: oklch(23% 0.014 260); --ink-2: oklch(45% 0.014 260); --ink-3: oklch(52% 0.012 260);
+    --line: oklch(91.5% 0.006 255); --line-2: oklch(86.5% 0.008 255);
+    --accent: oklch(57% 0.185 32); --accent-ink: oklch(99.5% 0.006 33);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; padding: 64px 72px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; }
+  .brand img { width: 52px; height: auto; }
+  h1 { margin-top: 44px; font-size: 72px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; max-width: 21ch; text-wrap: balance; }
+  .row { margin-top: auto; display: flex; align-items: center; gap: 28px; }
+  .keys { display: flex; gap: 10px; }
+  .key { display: inline-grid; place-items: center; min-width: 60px; height: 60px; padding: 0 14px; font: 500 24px/1 'JetBrains Mono', monospace; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 1px 0 var(--line-2), 0 3px 8px -3px oklch(23% 0.014 260 / 0.08); }
+  .key--on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .arrow { font-size: 36px; color: var(--ink-3); }
+  .word { font-size: 72px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: center; }
+  .caret { display: inline-block; width: 4px; height: 64px; margin-left: 6px; background: var(--accent); border-radius: 2px; }
+  .meta { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line-2); display: flex; justify-content: space-between; font-size: 22px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="../../site/assets/rk-mark.svg" alt="">Rustkey</div>
+  <h1>Bộ gõ tiếng Việt cho Mac, không gạch chân.</h1>
+  <div class="row">
+    <div class="keys"><span class="key">v</span><span class="key">i</span><span class="key">e</span><span class="key">e</span><span class="key">j</span><span class="key key--on">t</span></div>
+    <span class="arrow">→</span>
+    <span class="word">việt<span class="caret"></span></span>
+  </div>
+  <div class="meta"><span>Telex · VNI · macOS 13+ · Apple Silicon &amp; Intel</span><span>Miễn phí, mã nguồn mở</span></div>
+</body>
+</html>
