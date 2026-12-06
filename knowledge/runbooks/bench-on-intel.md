@@ -64,5 +64,5 @@ make bench-report RESULTS=bench/results/<date>-<model>
 This rewrites `docs/benchmarks.md` from that folder. Commit the results folder on a branch and open a PR. Then:
 
 - `docs/benchmarks.md` covers both machines: the M4 engine numbers and the Intel app numbers.
-- The landing page (`site/index.html`) gets its benchmark section.
+- The landing page's speed section (`site/index.html`, `#speed`) gets the Intel numbers: replace EVKey's "On the Intel run" tag with its result (or "no standalone engine to time", since EVKey's engine can't be called alone), and turn the "being measured" line about memory, CPU and latency into the measured values, in both languages.
 - Delete this handoff, or keep it as the Intel runbook.
