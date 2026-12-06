@@ -4,6 +4,8 @@ Vietnamese input for macOS: a pure-Rust Telex and VNI engine and a Swift shell t
 keys and injects the transformed word, so there is no underlined composition and
 no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other apps.
 
+Website: [bigin-io.github.io/rustkey](https://bigin-io.github.io/rustkey/) · Benchmarks: [docs/benchmarks.md](docs/benchmarks.md)
+
 ## Install
 
 With Homebrew, on macOS 13 or newer:
