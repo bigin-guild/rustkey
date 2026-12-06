@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rustkey: bộ gõ tiếng Việt cho macOS, không gạch chân</title>
-<meta name="description" content="Rustkey là bộ gõ Telex và VNI cho macOS. Mỗi từ hiện ra đã hoàn chỉnh trong Chrome, Word, Terminal và mọi ứng dụng: không gạch chân, không sót phím. Miễn phí, mã nguồn mở.">
-<meta name="theme-color" content="#f5f6f8">
+<title>Rustkey – Gõ tiếng Việt trên Mac, thảnh thơi không rối bời.</title>
+<meta name="description" content="Bộ gõ tiếng Việt Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Terminal và mọi ứng dụng, không gạch chân, không nhảy chữ hay mất dấu. Miễn phí, mã nguồn mở.">
+<meta name="theme-color" content="#fafbfd">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="preload" href="fonts/BeVietnamPro-800-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/BeVietnamPro-800-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BeVietnamPro-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/BeVietnamPro-600-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
-<meta property="og:title" content="Rustkey: Vietnamese typing for macOS, with no underline">
-<meta property="og:description" content="A Telex and VNI input method for macOS. Every word lands finished, in every app. Free and open source.">
+<meta property="og:title" content="Rustkey – Type Vietnamese on your Mac, calm and effortless.">
+<meta property="og:description" content="A free, open-source Telex and VNI input method for macOS. Types cleanly in Chrome, Word, Terminal, and other apps with no underline.">
 <meta property="og:type" content="website">
 <script>
   (function () {
@@ -31,10 +31,13 @@
 
 <header class="nav">
   <div class="wrap nav__inner">
-    <a class="brand" href="#top" aria-label="Rustkey">
-      <img src="assets/rk-mark.svg" alt="" width="34" height="20">
-      <span>Rustkey</span>
-    </a>
+    <div class="nav__brand">
+      <a class="brand" href="#top" aria-label="Rustkey">
+        <img src="assets/rk-mark.svg" alt="" width="34" height="20">
+        <span>Rustkey</span>
+      </a>
+      <a class="tag nav__ver" href="https://github.com/bigin-io/rustkey/releases">v0.3.0</a>
+    </div>
     <nav class="nav__links" aria-label="Sections">
       <a href="#how"><span lang="vi">Cách hoạt động</span><span lang="en">How it works</span></a>
       <a href="#features"><span lang="vi">Tính năng</span><span lang="en">Features</span></a>
@@ -57,30 +60,31 @@
   <section class="hero" id="top">
     <div class="wrap">
       <h1 class="hero__title">
-        <span lang="vi">Gõ tiếng Việt trên Mac, không&nbsp;còn gạch&nbsp;chân.</span>
-        <span lang="en">Type Vietnamese on your Mac, with no&nbsp;underline.</span>
+        <span lang="vi">Gõ tiếng Việt trên Mac, thảnh&nbsp;thơi không rối&nbsp;bời.</span>
+        <span lang="en">Type Vietnamese on your Mac, calm and&nbsp;effortless.</span>
       </h1>
       <p class="hero__lede">
-        <span lang="vi">Rustkey là bộ gõ Telex và VNI cho macOS. Mỗi từ hiện ra đã hoàn chỉnh trong Chrome, Word, Terminal hay bất kỳ ứng dụng nào: không nhảy chữ, không sót phím.</span>
-        <span lang="en">Rustkey is a Telex and VNI input method for macOS. Every word lands finished in Chrome, Word, Terminal or any other app, with no jumping letters and no stray keys.</span>
+        <span lang="vi">Bộ gõ Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Zalo và mọi ứng dụng khác, không nhảy chữ hay mất dấu.</span>
+        <span lang="en">Telex and VNI for macOS. Clean typing in Chrome, Word, Zalo, and every other app, without cursor jumps or dropped marks.</span>
       </p>
 
       <div class="get" id="get">
+        <a class="btn" href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 3.75-3.75M10 12.5 6.25 8.75M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span lang="vi">Tải cho Mac</span><span lang="en">Download for Mac</span>
+        </a>
         <div class="cmd">
           <span class="cmd__prompt" aria-hidden="true">$</span>
           <code class="cmd__text">brew install --cask bigin-io/tap/rustkey</code>
-          <button type="button" class="cmd__copy" data-copy="brew install --cask bigin-io/tap/rustkey">
-            <span class="cmd__label" lang="vi">Chép</span><span class="cmd__label" lang="en">Copy</span>
+          <button type="button" class="cmd__copy" data-copy="brew install --cask bigin-io/tap/rustkey" aria-label="Sao chép lệnh" title="Sao chép lệnh">
+            <svg class="cmd__ico cmd__ico--copy" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg class="cmd__ico cmd__ico--done" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4.5 10.5 8.2 14.2 15.5 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
         </div>
-        <a class="btn" href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 3.75-3.75M10 12.5 6.25 8.75M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span lang="vi">Tải DMG</span><span lang="en">Download DMG</span>
-        </a>
       </div>
       <p class="hero__meta">
-        <span lang="vi">macOS 13 trở lên · Apple Silicon và Intel · Đã notarize · Miễn phí, mã nguồn mở GPL-3.0 · v0.3.0</span>
-        <span lang="en">macOS 13 or newer · Apple Silicon and Intel · Notarized · Free and open source, GPL-3.0 · v0.3.0</span>
+        <span lang="vi">macOS 13 trở lên · Apple Silicon &amp; Intel · Miễn phí</span>
+        <span lang="en">macOS 13 or newer · Apple Silicon &amp; Intel · Free</span>
       </p>
     </div>
 
@@ -90,63 +94,62 @@
           <div class="win__bar" aria-hidden="true">
             <i></i><i></i><i></i>
             <span class="win__title"><span lang="vi">Ghi chú mới</span><span lang="en">New note</span></span>
+            <span class="win__badge">VI</span>
           </div>
-          <div class="field" id="field" tabindex="0" role="textbox" aria-multiline="false"
-               aria-describedby="stage-cap">
+          <div class="field" id="field">
+            <input class="field__input" id="field-input" type="text" autocomplete="off"
+                   autocorrect="off" autocapitalize="off" spellcheck="false"
+                   aria-describedby="stage-cap">
             <span class="field__done" id="field-done">Tôi gõ tiếng Việt, không gạch chân.</span><span class="field__word" id="field-word"></span><span class="caret" aria-hidden="true"></span>
           </div>
         </div>
         <div class="keys" id="keys" aria-hidden="true"><span class="key">V</span><span class="key">i</span><span class="key">e</span><span class="key">e</span><span class="key">j</span><span class="key">t</span></div>
         <figcaption class="stage__cap" id="stage-cap">
-          <span class="stage__note" id="stage-note" aria-live="off"><span lang="vi">Telex: mỗi từ hiện ra đã có dấu, không gạch chân.</span><span lang="en">Telex: every word lands with its marks, no underline.</span></span>
+          <span class="stage__note" id="stage-note" aria-live="off"><span lang="vi">Telex: dấu hiện ngay, không gạch chân.</span><span lang="en">Telex: instant marks, no underline.</span></span>
           <span class="stage__hint">
-            <span lang="vi">Bấm vào khung để tự gõ Telex. Thử <kbd>vieejt</kbd>, <kbd>dduowcj</kbd>, <kbd>text</kbd> rồi Space.</span>
-            <span lang="en">Click the field to type Telex yourself. Try <kbd>vieejt</kbd>, <kbd>dduowcj</kbd>, <kbd>text</kbd> then Space.</span>
+            <span lang="vi">Bấm vào khung để gõ thử: <kbd>vieejt</kbd>, <kbd>dduowcj</kbd>, <kbd>text</kbd> + Space.</span>
+            <span lang="en">Click to try: <kbd>vieejt</kbd>, <kbd>dduowcj</kbd>, <kbd>text</kbd> + Space.</span>
           </span>
         </figcaption>
       </figure>
-      <p class="stage__fine">
-        <span lang="vi">Bản minh họa chạy trong trình duyệt và chỉ là một phần nhỏ của engine Rust thật trong ứng dụng.</span>
-        <span lang="en">This demo runs in your browser and is a small slice of the Rust engine inside the app.</span>
-      </p>
     </div>
   </section>
 
   <section class="sect" id="how" aria-labelledby="how-h">
     <div class="wrap">
       <div class="split split--how">
-      <div class="sect__head">
+      <div class="sect__head" data-reveal>
         <h2 id="how-h">
-          <span lang="vi">Từ được thay trọn, không qua khung soạn.</span>
-          <span lang="en">The word is replaced whole, never composed.</span>
+          <span lang="vi">Thay chữ trực tiếp, không dùng gạch chân</span>
+          <span lang="en">Direct replacement, no underline</span>
         </h2>
         <p>
-          <span lang="vi">Bộ gõ tiếng Việt có sẵn của macOS giữ từ đang gõ trong một vùng soạn có gạch chân. Chrome, Cốc Cốc, Word và nhiều ứng dụng khác xử lý vùng này không đều, nên chữ nhảy, mất dấu hoặc dính nét khi gõ nhanh. Rustkey không dùng vùng soạn: nó đọc phím, dựng từ trong engine Rust, rồi đưa thẳng từ đã hoàn chỉnh vào ứng dụng.</span>
-          <span lang="en">macOS's built-in Vietnamese input keeps the word you are typing in an underlined composition region. Chrome, Cốc Cốc, Word and many other apps handle that region unevenly, so letters jump, marks go missing or keys stick when you type fast. Rustkey has no composition region: it reads the keys, builds the word in its Rust engine and puts the finished word straight into the app.</span>
+          <span lang="vi">Bộ gõ mặc định giữ chữ trong vùng gạch chân, khiến nhiều ứng dụng xử lý lỗi khi gõ nhanh. Rustkey bỏ hẳn bước này: engine Rust ghép dấu ngay và thay trực tiếp từ hoàn chỉnh, tinh chỉnh riêng cho từng ứng dụng.</span>
+          <span lang="en">macOS’s built-in IME holds text in an underlined pre-edit state that many apps mishandle. Rustkey skips it: the Rust engine builds each word and injects it directly, tuned per app.</span>
         </p>
       </div>
-      <div class="apps">
-        <h3><span lang="vi">Mỗi ứng dụng một cách đưa chữ</span><span lang="en">One injection strategy per app</span></h3>
+      <div class="apps" data-reveal>
+        <h3><span lang="vi">Cách xử lý theo từng ứng dụng</span><span lang="en">Injection strategy per app</span></h3>
         <table>
           <thead>
-            <tr><th scope="col"><span lang="vi">Ứng dụng</span><span lang="en">App</span></th><th scope="col"><span lang="vi">Cách Rustkey thay từ</span><span lang="en">How Rustkey replaces the word</span></th></tr>
+            <tr><th scope="col"><span lang="vi">Ứng dụng</span><span lang="en">App</span></th><th scope="col"><span lang="vi">Cách xử lý</span><span lang="en">Strategy</span></th></tr>
           </thead>
           <tbody>
-            <tr><td>Chrome, Cốc Cốc, Edge</td><td><span lang="vi">chọn từ đang gõ, rồi gõ lại</span><span lang="en">selects the current word, then retypes it</span></td></tr>
-            <tr><td>Terminal, Cursor</td><td><span lang="vi">phím cách nhau 5 ms</span><span lang="en">keys 5 ms apart</span></td></tr>
-            <tr><td>Adobe</td><td><span lang="vi">phím cách nhau 20 ms</span><span lang="en">keys 20 ms apart</span></td></tr>
-            <tr><td><span lang="vi">Còn lại (TextEdit, Word…)</span><span lang="en">Everything else (TextEdit, Word…)</span></td><td><span lang="vi">nhanh, một lần</span><span lang="en">fast, in one go</span></td></tr>
+            <tr data-reveal="row"><td>Chrome, Cốc Cốc, Edge</td><td><span lang="vi">Chọn từ đang gõ rồi gõ đè</span><span lang="en">Select current word, then retype</span></td></tr>
+            <tr data-reveal="row"><td>Terminal, Cursor</td><td><span lang="vi">Gửi phím cách nhau 5 ms</span><span lang="en">Pace keys 5 ms apart</span></td></tr>
+            <tr data-reveal="row"><td><span lang="vi">Ứng dụng Adobe</span><span lang="en">Adobe apps</span></td><td><span lang="vi">Gửi phím cách nhau 20 ms</span><span lang="en">Pace keys 20 ms apart</span></td></tr>
+            <tr data-reveal="row"><td><span lang="vi">Ứng dụng khác (TextEdit, Word…)</span><span lang="en">Other apps (TextEdit, Word…)</span></td><td><span lang="vi">Thay trực tiếp, không độ trễ</span><span lang="en">Direct replacement, no delay</span></td></tr>
           </tbody>
         </table>
       </div>
       </div>
 
       <div class="compare">
-        <div class="compare__row">
-          <span class="compare__who"><span lang="vi">Vùng soạn gạch chân</span><span lang="en">Underlined composition</span></span>
+        <div class="compare__row" data-reveal>
+          <span class="compare__who"><span lang="vi">Bộ gõ mặc định</span><span lang="en">macOS built-in</span></span>
           <span class="compare__line">Tôi gõ tiếng <span class="ime">Việt</span><span class="caret caret--still" aria-hidden="true"></span></span>
         </div>
-        <div class="compare__row compare__row--rk">
+        <div class="compare__row compare__row--rk" data-reveal="clip">
           <span class="compare__who">Rustkey</span>
           <span class="compare__line">Tôi gõ tiếng Việt<span class="caret caret--still" aria-hidden="true"></span></span>
         </div>
@@ -157,22 +160,22 @@
 
   <section class="sect sect--ink" id="english" aria-labelledby="en-h">
     <div class="wrap split">
-      <div class="sect__head">
+      <div class="sect__head" data-reveal>
         <h2 id="en-h">
-          <span lang="vi">Gõ lẫn tiếng Anh, không cần đổi chế độ.</span>
-          <span lang="en">Mix in English without switching modes.</span>
+          <span lang="vi">Gõ lẫn tiếng Anh không cần tắt bộ gõ</span>
+          <span lang="en">Mix in English without switching</span>
         </h2>
         <p>
-          <span lang="vi">Khi một từ kết thúc (Space, Enter, dấu câu), Rustkey kiểm tra danh sách 97.592 từ tiếng Anh và danh sách âm tiết tiếng Việt có thật. Từ tiếng Anh trở lại đúng như bạn gõ; từ tiếng Việt giữ dấu.</span>
-          <span lang="en">When a word ends (Space, Enter, punctuation), Rustkey checks a list of 97,592 English words and the list of real Vietnamese syllables. An English word comes back as typed; a Vietnamese word keeps its marks.</span>
+          <span lang="vi">Khi bấm Space, Enter hay dấu câu, Rustkey kiểm tra 97.592 từ tiếng Anh và bảng âm tiết tiếng Việt để tự giữ đúng ngôn ngữ.</span>
+          <span lang="en">On Space, Enter, or punctuation, Rustkey checks 97,592 English words and Vietnamese syllables to restore English automatically.</span>
         </p>
         <p class="muted">
-          <span lang="vi">Từ nào vẫn ra tiếng Việt mà bạn muốn tiếng Anh (<kbd>row</kbd> → rơ), bấm Escape một lần. Rustkey nhớ từ đó từ lần sau.</span>
-          <span lang="en">If a word still comes out Vietnamese and you meant English (<kbd>row</kbd> → rơ), press Escape once. Rustkey remembers that word from then on.</span>
+          <span lang="vi">Từ trùng vần tiếng Việt (<kbd>row</kbd> → rơ)? Nhấn <kbd>Esc</kbd> một lần, Rustkey tự nhớ cho lần sau.</span>
+          <span lang="en">Collides with Vietnamese (<kbd>row</kbd> → rơ)? Tap <kbd>Esc</kbd> once and Rustkey remembers it.</span>
         </p>
       </div>
       <table class="restore">
-        <thead>
+        <thead data-reveal>
           <tr>
             <th scope="col"><span lang="vi">Phím gõ</span><span lang="en">Keys</span></th>
             <th scope="col"><span lang="vi">Khi đang gõ</span><span lang="en">While typing</span></th>
@@ -180,12 +183,12 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td><kbd>text</kbd></td><td>tẽt</td><td class="win-cell">text</td></tr>
-          <tr><td><kbd>cert,</kbd></td><td>cẻt</td><td class="win-cell">cert,</td></tr>
-          <tr><td><kbd>more</kbd></td><td>mỏe</td><td class="win-cell">more</td></tr>
-          <tr><td><kbd>passs</kbd></td><td>pass</td><td class="win-cell">pass</td></tr>
-          <tr><td><kbd>vieejt</kbd></td><td>việt</td><td class="win-cell">việt</td></tr>
-          <tr><td><kbd>dduowcj</kbd></td><td>được</td><td class="win-cell">được</td></tr>
+          <tr data-reveal="row"><td><kbd>text</kbd></td><td>tẽt</td><td class="win-cell">text</td></tr>
+          <tr data-reveal="row"><td><kbd>cert,</kbd></td><td>cẻt</td><td class="win-cell">cert,</td></tr>
+          <tr data-reveal="row"><td><kbd>more</kbd></td><td>mỏe</td><td class="win-cell">more</td></tr>
+          <tr data-reveal="row"><td><kbd>passs</kbd></td><td>pass</td><td class="win-cell">pass</td></tr>
+          <tr data-reveal="row"><td><kbd>vieejt</kbd></td><td>việt</td><td class="win-cell">việt</td></tr>
+          <tr data-reveal="row"><td><kbd>dduowcj</kbd></td><td>được</td><td class="win-cell">được</td></tr>
         </tbody>
       </table>
     </div>
@@ -193,66 +196,66 @@
 
   <section class="sect" id="features" aria-labelledby="feat-h">
     <div class="wrap">
-      <div class="sect__head">
+      <div class="sect__head" data-reveal>
         <h2 id="feat-h">
-          <span lang="vi">Gõ theo cách của bạn.</span>
-          <span lang="en">Type the way you already do.</span>
+          <span lang="vi">Đủ tính năng dùng hằng ngày</span>
+          <span lang="en">Ready for daily typing</span>
         </h2>
       </div>
       <dl class="feats">
-        <div class="feat feat--lead">
+        <div class="feat feat--lead" data-reveal>
           <dt>Telex <span class="amp">&amp;</span> VNI</dt>
           <dd>
-            <span lang="vi">Telex mặc định; VNI dùng số sau chữ để thêm dấu. Kiểu bỏ dấu cũ hoặc mới.</span>
-            <span lang="en">Telex by default; VNI adds marks with digits after the letters. Old or new tone placement.</span>
+            <span lang="vi">Hỗ trợ Telex (mặc định) và VNI, tùy chọn kiểu bỏ dấu cũ hoặc mới.</span>
+            <span lang="en">Telex (default) and VNI, with old or new tone placement.</span>
             <span class="ex"><kbd>a1</kbd> á <kbd>d9</kbd> đ <kbd>hoaf</kbd> hòa / hoà</span>
           </dd>
         </div>
-        <div class="feat">
-          <dt><span lang="vi">Nhớ ngôn ngữ theo ứng dụng</span><span lang="en">A language per app</span></dt>
+        <div class="feat" data-reveal>
+          <dt><span lang="vi">Nhớ ngôn ngữ theo từng app</span><span lang="en">Per-app language</span></dt>
           <dd>
-            <span lang="vi">Terminal, IDE và ứng dụng Adobe bắt đầu bằng tiếng Anh. Chọn VI hay EN một lần, Rustkey nhớ cho ứng dụng đó.</span>
-            <span lang="en">Terminals, IDEs and Adobe apps start in English. Choose VI or EN once and Rustkey remembers it for that app.</span>
+            <span lang="vi">Terminal, IDE và app Adobe mặc định tiếng Anh; đổi một lần là nhớ.</span>
+            <span lang="en">Terminals, IDEs, and Adobe apps start in English; change once and it sticks.</span>
             <span class="ex"><span class="tag">Terminal <b>EN</b></span><span class="tag">Xcode <b>EN</b></span><span class="tag">Zalo <b>VI</b></span><span class="tag">Notes <b>VI</b></span></span>
           </dd>
         </div>
-        <div class="feat">
-          <dt><span lang="vi">Phím chuyển của riêng bạn</span><span lang="en">Your own switch key</span></dt>
+        <div class="feat" data-reveal>
+          <dt><span lang="vi">Phím chuyển tùy chỉnh</span><span lang="en">Custom switch key</span></dt>
           <dd>
-            <span lang="vi">Option+Z hoặc chạm phím Globe. Hay tự đặt một tổ hợp như Control+Shift+Z, hoặc chạm Control+Shift như thói quen Unikey.</span>
-            <span lang="en">Option+Z or a tap of Globe. Or record your own chord such as Control+Shift+Z, or a Control+Shift tap like the Unikey habit.</span>
+            <span lang="vi">Dùng Option+Z, nhấn phím Globe, đặt tổ hợp riêng hoặc nhấn Control+Shift như Unikey.</span>
+            <span lang="en">Option+Z, Globe tap, any custom chord, or Control+Shift tap like Unikey.</span>
             <span class="ex"><kbd>⌥</kbd><kbd>Z</kbd></span>
           </dd>
         </div>
-        <div class="feat">
+        <div class="feat" data-reveal>
           <dt><span lang="vi">Gõ tắt</span><span lang="en">Abbreviations</span></dt>
           <dd>
-            <span lang="vi">Gõ tắt mở ra khi hết từ. Sửa danh sách, nhập hoặc xuất dưới dạng TSV.</span>
-            <span lang="en">A shortcut expands when the word ends. Edit the list, import or export it as TSV.</span>
+            <span lang="vi">Tự bung từ tắt khi kết thúc từ. Sửa trực tiếp, nhập/xuất file TSV.</span>
+            <span lang="en">Expands when a word ends. Edit in Settings or import/export TSV.</span>
             <span class="ex"><kbd>vn</kbd> Việt Nam <kbd>mn</kbd> mọi người</span>
           </dd>
         </div>
-        <div class="feat">
-          <dt><span lang="vi">Viết hoa đầu câu</span><span lang="en">Capitals at a sentence start</span></dt>
+        <div class="feat" data-reveal>
+          <dt><span lang="vi">Viết hoa đầu câu</span><span lang="en">Sentence capitals</span></dt>
           <dd>
-            <span lang="vi">Tùy chọn: chữ đầu tiên sau <kbd>.</kbd> <kbd>!</kbd> <kbd>?</kbd> và dấu cách, hoặc sau Return, được viết hoa.</span>
-            <span lang="en">Optional: the first letter after <kbd>.</kbd> <kbd>!</kbd> <kbd>?</kbd> and a space, or after Return, becomes a capital.</span>
+            <span lang="vi">Tùy chọn tự viết hoa sau <kbd>.</kbd> <kbd>!</kbd> <kbd>?</kbd> + khoảng trắng, hoặc sau Return.</span>
+            <span lang="en">Optional auto-capital after <kbd>.</kbd> <kbd>!</kbd> <kbd>?</kbd> + space, or Return.</span>
             <span class="ex"><kbd>ddi. banj</kbd> đi. Bạn</span>
           </dd>
         </div>
-        <div class="feat">
-          <dt><span lang="vi">Theo bàn phím của bạn</span><span lang="en">Follows your layout</span></dt>
+        <div class="feat" data-reveal>
+          <dt><span lang="vi">Nhiều bố cục bàn phím</span><span lang="en">Keyboard layouts</span></dt>
           <dd>
-            <span lang="vi">AZERTY, QWERTZ, Dvorak và Colemak gõ tiếng Việt theo chữ in trên phím.</span>
-            <span lang="en">AZERTY, QWERTZ, Dvorak and Colemak type Vietnamese by the letters on their keys.</span>
+            <span lang="vi">AZERTY, QWERTZ, Dvorak, Colemak gõ đúng theo ký tự của bố cục đó.</span>
+            <span lang="en">AZERTY, QWERTZ, Dvorak, and Colemak work by their actual key letters.</span>
             <span class="ex"><span class="tag">AZERTY</span> <kbd>aa</kbd> â <kbd>ow</kbd> ơ</span>
           </dd>
         </div>
-        <div class="feat">
-          <dt><span lang="vi">Giao diện hai thứ tiếng</span><span lang="en">Two interface languages</span></dt>
+        <div class="feat" data-reveal>
+          <dt><span lang="vi">Giao diện Việt – Anh</span><span lang="en">Vietnamese &amp; English UI</span></dt>
           <dd>
-            <span lang="vi">Menu và Cài đặt bằng tiếng Việt khi máy Mac đặt tiếng Việt, hoặc chọn riêng cho Rustkey.</span>
-            <span lang="en">The menu and Settings are in Vietnamese on a Mac set to Vietnamese, or you choose for Rustkey alone.</span>
+            <span lang="vi">Tự theo ngôn ngữ macOS hoặc chọn riêng cho Rustkey.</span>
+            <span lang="en">Follows macOS language, or choose independently for Rustkey.</span>
             <span class="ex"><span class="tag">Cài đặt…</span><span class="tag">Settings…</span><span class="tag">Kiểm tra cập nhật…</span></span>
           </dd>
         </div>
@@ -262,89 +265,90 @@
 
   <section class="sect sect--privacy" id="privacy" aria-labelledby="priv-h">
     <div class="wrap">
-      <div class="sect__head">
+      <div class="sect__head" data-reveal>
         <h2 id="priv-h">
-          <span lang="vi">Không ghi phím. Không dùng clipboard. Không tự kết nối mạng.</span>
-          <span lang="en">No key logging. No clipboard. No network on its own.</span>
+          <span lang="vi">Không lưu phím, không dùng clipboard, không gọi mạng ngầm</span>
+          <span lang="en">No keylogging, no clipboard, no background traffic</span>
         </h2>
         <p>
-          <span lang="vi">Một bộ gõ đọc mọi phím bạn bấm, nên đây là những gì Rustkey làm và không làm, nói chính xác.</span>
-          <span lang="en">An input method reads every key you press, so here is exactly what Rustkey does and doesn't do.</span>
+          <span lang="vi">Dữ liệu phím bấm chỉ ở trên máy bạn.</span>
+          <span lang="en">Everything stays local on your Mac.</span>
         </p>
       </div>
       <ul class="facts">
-        <li>
-          <strong><span lang="vi">Chỉ giữ từ đang gõ trong bộ nhớ.</span><span lang="en">Only the word being typed is held in memory.</span></strong>
-          <span lang="vi">Không bao giờ ghi lại ký tự đã gõ và không bao giờ dùng clipboard.</span>
-          <span lang="en">Typed characters are never logged and the clipboard is never used.</span>
+        <li data-reveal>
+          <strong><span lang="vi">Chỉ giữ từ đang gõ trong RAM</span><span lang="en">Only the active word stays in memory</span></strong>
+          <span lang="vi">Gõ xong là xóa, không ghi log phím và không dùng clipboard để chèn chữ.</span>
+          <span lang="en">Cleared as soon as a word ends. No keystroke logs, no clipboard usage.</span>
         </li>
-        <li>
-          <strong><span lang="vi">Một yêu cầu mạng, chỉ khi bạn bấm.</span><span lang="en">One network request, only when you click.</span></strong>
-          <span lang="vi">Cài đặt → Giới thiệu → “Kiểm tra cập nhật…” gửi một HTTPS <code>GET</code> tới <code>api.github.com</code> để lấy số phiên bản mới nhất, với header cố định và không có cookie.</span>
-          <span lang="en">Settings → About → “Check for Updates…” sends one HTTPS <code>GET</code> to <code>api.github.com</code> for the latest version number, with fixed headers and no cookies.</span>
+        <li data-reveal>
+          <strong><span lang="vi">Chỉ gọi mạng khi bạn kiểm tra cập nhật</span><span lang="en">Network only when you check updates</span></strong>
+          <span lang="vi">Bấm “Kiểm tra cập nhật…” gửi đúng một HTTPS <code>GET</code> tới <code>api.github.com</code>, header cố định, không cookie.</span>
+          <span lang="en">“Check for Updates…” sends one HTTPS <code>GET</code> to <code>api.github.com</code> with fixed headers and no cookies.</span>
         </li>
-        <li>
-          <strong><span lang="vi">Từ đã học nằm trên máy bạn.</span><span lang="en">Learned words stay on your Mac.</span></strong>
-          <span lang="vi">Những từ bạn bấm Escape được lưu, mỗi dòng một từ, trong <code>~/Library/Application Support/Rustkey</code>. Xem, xóa hoặc thêm trong Cài đặt.</span>
-          <span lang="en">Words you Escape are kept one per line in <code>~/Library/Application Support/Rustkey</code>. See, remove or add them in Settings.</span>
+        <li data-reveal>
+          <strong><span lang="vi">Từ đã học nằm tại máy</span><span lang="en">Learned words stay local</span></strong>
+          <span lang="vi">Lưu dạng văn bản thuần tại <code>~/Library/Application Support/Rustkey</code>. Xem, thêm hoặc xóa trong Cài đặt.</span>
+          <span lang="en">Saved as plain text in <code>~/Library/Application Support/Rustkey</code>. Edit or clear anytime in Settings.</span>
         </li>
-        <li>
-          <strong><span lang="vi">Secure Input được tôn trọng.</span><span lang="en">Secure Input is respected.</span></strong>
-          <span lang="vi">Khi ô mật khẩu bật Secure Input, mọi phím đi qua nguyên vẹn, từ đang gõ bị bỏ và không gì được học.</span>
-          <span lang="en">While a password field turns on Secure Input, every key passes through untouched, the word is dropped and nothing is learned.</span>
+        <li data-reveal>
+          <strong><span lang="vi">Tự dừng ở ô mật khẩu</span><span lang="en">Pauses in password fields</span></strong>
+          <span lang="vi">Khi macOS bật Secure Input, mọi phím đi qua nguyên vẹn và không lưu hay học gì.</span>
+          <span lang="en">When macOS enables Secure Input, keys pass through untouched and nothing is learned.</span>
         </li>
       </ul>
-      <p class="muted src">
-        <span lang="vi">Mã nguồn mở, GPL-3.0: tự kiểm tra trên <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
-        <span lang="en">Open source under GPL-3.0: check it yourself on <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
+      <p class="muted src" data-reveal>
+        <span lang="vi">Mã nguồn mở GPL-3.0 trên <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
+        <span lang="en">Open source (GPL-3.0) on <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
       </p>
     </div>
   </section>
 
   <section class="sect" id="install" aria-labelledby="inst-h">
     <div class="wrap">
-      <div class="sect__head">
+      <div class="sect__head" data-reveal>
         <h2 id="inst-h">
-          <span lang="vi">Cài trong một phút.</span>
-          <span lang="en">Installed in a minute.</span>
+          <span lang="vi">Cài đặt trong 3 bước</span>
+          <span lang="en">Set up in three steps</span>
         </h2>
       </div>
       <ol class="steps">
-        <li>
-          <h3><span lang="vi">Cài đặt</span><span lang="en">Install</span></h3>
-          <p><span lang="vi">Chạy lệnh <code>brew</code> ở trên, hoặc <a href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">tải DMG đã notarize</a> rồi kéo Rustkey vào Applications.</span><span lang="en">Run the <code>brew</code> command above, or <a href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">download the notarized DMG</a> and drag Rustkey to Applications.</span></p>
+        <li data-reveal>
+          <h3><span lang="vi">Tải ứng dụng</span><span lang="en">Get the app</span></h3>
+          <p><span lang="vi"><a href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">Tải bộ cài cho Mac</a> rồi kéo Rustkey vào Applications, hoặc chạy lệnh <code>brew</code> ở trên.</span><span lang="en"><a href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">Download the Mac installer</a> and drag Rustkey to Applications, or run the <code>brew</code> command above.</span></p>
         </li>
-        <li>
+        <li data-reveal>
           <h3><span lang="vi">Cấp quyền Trợ năng</span><span lang="en">Grant Accessibility</span></h3>
-          <p><span lang="vi">Mở Rustkey. Menu của nó chỉ thẳng tới Cài đặt hệ thống → Quyền riêng tư &amp; Bảo mật → Trợ năng. Bật lên là gõ được trong một giây, không cần mở lại. Chạy từ Applications, Rustkey tự mở cùng máy; tắt trong Cài đặt nếu không muốn.</span><span lang="en">Open Rustkey. Its menu takes you to System Settings → Privacy &amp; Security → Accessibility. Turn it on and typing starts within a second, no relaunch. Run from Applications, it opens at login; turn that off in Settings if you prefer.</span></p>
+          <p><span lang="vi">Mở Rustkey, chọn mục trên thanh menu để vào Cài đặt hệ thống → Trợ năng rồi bật lên. Gõ được ngay, không cần mở lại.</span><span lang="en">Open Rustkey and use its menu bar link to enable it in System Settings → Accessibility. Works right away, no relaunch.</span></p>
         </li>
-        <li>
-          <h3><span lang="vi">Gõ</span><span lang="en">Type</span></h3>
-          <p><span lang="vi">Mở TextEdit, gõ <kbd>vieejt</kbd>: nó thành “việt”. Option+Z chuyển giữa tiếng Việt và tiếng Anh.</span><span lang="en">Open TextEdit and type <kbd>vieejt</kbd>: it reads “việt”. Option+Z switches between Vietnamese and English.</span></p>
+        <li data-reveal>
+          <h3><span lang="vi">Bắt đầu gõ</span><span lang="en">Start typing</span></h3>
+          <p><span lang="vi">Mở TextEdit, gõ <kbd>vieejt</kbd> ra “việt”. Nhấn Option+Z hoặc phím Globe để đổi VI/EN.</span><span lang="en">Type <kbd>vieejt</kbd> in TextEdit to get “việt”. Toggle VI/EN with Option+Z or Globe.</span></p>
         </li>
       </ol>
 
       <div class="close">
-        <p class="close__title">
-          <span lang="vi">Gõ tiếng Việt như nó vốn phải thế.</span>
-          <span lang="en">Vietnamese typing, the way it should be.</span>
+        <p class="close__title" data-reveal>
+          <span lang="vi">Thử Rustkey trên máy Mac của bạn</span>
+          <span lang="en">Try Rustkey on your Mac</span>
         </p>
-        <div class="get get--close">
+        <div class="get get--close" data-reveal>
+          <a class="btn" href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 3.75-3.75M10 12.5 6.25 8.75M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span lang="vi">Tải cho Mac</span><span lang="en">Download for Mac</span>
+          </a>
           <div class="cmd">
             <span class="cmd__prompt" aria-hidden="true">$</span>
             <code class="cmd__text">brew install --cask bigin-io/tap/rustkey</code>
-            <button type="button" class="cmd__copy" data-copy="brew install --cask bigin-io/tap/rustkey">
-              <span class="cmd__label" lang="vi">Chép</span><span class="cmd__label" lang="en">Copy</span>
+            <button type="button" class="cmd__copy" data-copy="brew install --cask bigin-io/tap/rustkey" aria-label="Sao chép lệnh" title="Sao chép lệnh">
+              <svg class="cmd__ico cmd__ico--copy" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="cmd__ico cmd__ico--done" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4.5 10.5 8.2 14.2 15.5 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
           </div>
-          <a class="btn" href="https://github.com/bigin-io/rustkey/releases/latest/download/Rustkey.dmg">
-            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v9.5m0 0 3.75-3.75M10 12.5 6.25 8.75M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span lang="vi">Tải DMG</span><span lang="en">Download DMG</span>
-          </a>
         </div>
-        <p class="muted">
-          <span lang="vi">Gỡ cài đặt: <code>brew uninstall --zap --cask rustkey</code>, hoặc xem <a href="https://github.com/bigin-io/rustkey#uninstall">hướng dẫn</a>.</span>
-          <span lang="en">To uninstall: <code>brew uninstall --zap --cask rustkey</code>, or see the <a href="https://github.com/bigin-io/rustkey#uninstall">steps</a>.</span>
+        <p class="muted" data-reveal>
+          <span lang="vi">Gỡ cài đặt: <code>brew uninstall --zap --cask rustkey</code> hoặc <a href="https://github.com/bigin-io/rustkey#uninstall">gỡ thủ công</a>.</span>
+          <span lang="en">Uninstall: <code>brew uninstall --zap --cask rustkey</code> or <a href="https://github.com/bigin-io/rustkey#uninstall">manual steps</a>.</span>
         </p>
       </div>
     </div>
@@ -357,8 +361,8 @@
     <span class="muted"><span lang="vi">Mã nguồn mở theo GPL-3.0</span><span lang="en">Open source under GPL-3.0</span></span>
     <nav class="foot__links" aria-label="Footer">
       <a href="https://github.com/bigin-io/rustkey">GitHub</a>
-      <a href="https://github.com/bigin-io/rustkey/releases"><span lang="vi">Các bản phát hành</span><span lang="en">Releases</span></a>
-      <a href="https://github.com/bigin-io/rustkey/blob/main/CHANGELOG.md"><span lang="vi">Nhật ký thay đổi</span><span lang="en">Changelog</span></a>
+      <a href="https://github.com/bigin-io/rustkey/releases"><span lang="vi">Bản phát hành</span><span lang="en">Releases</span></a>
+      <a href="https://github.com/bigin-io/rustkey/blob/main/CHANGELOG.md"><span lang="vi">Lịch sử thay đổi</span><span lang="en">Changelog</span></a>
       <a href="https://github.com/bigin-io/rustkey/blob/main/SECURITY.md"><span lang="vi">Bảo mật</span><span lang="en">Security</span></a>
     </nav>
   </div>
