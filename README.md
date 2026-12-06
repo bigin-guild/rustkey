@@ -4,6 +4,8 @@ Vietnamese input for macOS: a pure-Rust Telex and VNI engine and a Swift shell t
 keys and injects the transformed word, so there is no underlined composition and
 no raw keys left behind. Typing works in TextEdit, Chrome, Terminal and other apps.
 
+Website: [bigin-io.github.io/rustkey](https://bigin-io.github.io/rustkey/) · Benchmarks: [docs/benchmarks.md](docs/benchmarks.md)
+
 ## Install
 
 With Homebrew, on macOS 13 or newer:
@@ -57,6 +59,18 @@ reads `việt`.
 Rustkey signs itself with the first `Developer ID Application` certificate, or failing that the first `Apple Development` certificate, installed on the Mac, so a rebuild keeps the Accessibility permission. It skips revoked certificates and signs by the certificate's SHA-1, so two certificates with the same name don't clash; `RUSTKEY_SIGN_IDENTITY` (a name or a SHA-1) overrides the choice. With no certificate it signs ad-hoc and macOS may ask for the permission again after a rebuild.
 
 macOS can disable the tap under load or on a user-session switch. Rustkey notices within a second, re-enables or rebuilds the tap, and drops the half-typed word. Revoking Accessibility while it runs stops the tap at once instead of leaving the keyboard hanging, and granting it again brings typing back.
+
+## Benchmarks
+
+Rustkey is measured against macOS's built-in Vietnamese Telex, EVKey and OpenKey: memory, CPU and wakeups at idle and while typing, keystroke latency, accuracy, and the engine's time per key next to OpenKey's engine. The results, with the machine they came from and the raw data, are in [`docs/benchmarks.md`](docs/benchmarks.md); the method is in [`bench/README.md`](bench/README.md).
+
+```sh
+make bench                      # engine micro-benchmark, no permissions needed
+make bench-apps APP=rustkey     # one guided app run (Accessibility, hands off for ~6 min)
+make bench-report RESULTS=bench/results/<run>
+```
+
+`make bench` fetches OpenKey's engine source (GPL-3.0) at a pinned commit into `build/openkey/` to time it beside Rustkey's; offline, it skips OpenKey and says so. None of this goes into `Rustkey.app`, which still opens no network connection.
 
 ## Signing and distribution
 

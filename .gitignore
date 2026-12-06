@@ -2,6 +2,7 @@
 /Rustkey.app/
 /Rustkey.dmg
 /build/
+__pycache__/
 .sdlc/.work/
 .sdlc/state/*.json
 .sdlc/state/*.events.jsonl

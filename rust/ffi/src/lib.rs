@@ -89,7 +89,7 @@ impl State {
     }
 
     fn end_word(&mut self) {
-        self.engine = Engine::with_method(self.style, self.method);
+        self.engine.reset(self.style, self.method);
         self.engine.set_quick_telex(self.quick_telex);
         self.engine.set_quick_consonants(self.quick_consonants);
         self.shown.clear();
@@ -145,8 +145,16 @@ fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResu
 }
 
 fn replace_word(state: &mut State, backspaces: usize) -> VietkeyResult {
-    let text = state.shown.clone();
-    replace_with(state, &text, backspaces)
+    let State { text, shown, .. } = state;
+    text.clear();
+    text.extend_from_slice(shown.as_bytes());
+    text.push(0);
+    VietkeyResult {
+        action: VietkeyAction::Replace,
+        text: text.as_ptr().cast(),
+        text_len: shown.len(),
+        backspaces,
+    }
 }
 
 fn replace_and_pass(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
@@ -499,37 +507,44 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
                 state.capital_word = state.capitalize && state.sentence.pending() && ch.is_alphabetic();
                 state.sentence.observe(Boundary::Letter);
             }
-            let before = state.shown.clone();
-            let word = state.engine.press(key);
-            let word = state.capped(word);
-            let passed = word == format!("{before}{ch}");
-            state.shown = word;
+            let word = state.engine.press_char(ch);
+            let capped;
+            let word = if state.capital_word {
+                capped = capitalize_first(word);
+                capped.as_str()
+            } else {
+                word
+            };
+            // The key passed when the word is what was shown plus `ch`.
+            let passed = word.strip_suffix(ch) == Some(state.shown.as_str());
+            let backspaces = if passed { 0 } else { state.shown.chars().count() };
+            state.shown.clear();
+            state.shown.push_str(word);
             if passed {
                 return pass_through();
             }
-            let backspaces = before.chars().count();
             replace_word(state, backspaces)
         }
         Key::Backspace => {
-            let before = state.shown.clone();
-            if before.is_empty() {
+            if state.shown.is_empty() {
                 // Deleting text before the caret: what precedes it is unknown.
                 state.sentence.observe(Boundary::Other);
             }
-            let mut expected = before.clone();
-            expected.pop();
             let word = state.engine.press(Key::Backspace);
             if word.is_empty() && state.capital_word {
                 state.sentence.resume();
                 state.capital_word = false;
             }
             let word = state.capped(word);
-            let passed = word == expected;
+            // The key passed when the word is what was shown less its last char.
+            let kept = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
+            let passed = word == state.shown[..kept];
+            let backspaces = state.shown.chars().count();
             state.shown = word;
             if passed {
                 return pass_through();
             }
-            replace_word(state, before.chars().count())
+            replace_word(state, backspaces)
         }
         Key::Escape => {
             // Escape is an undo, not a key to own: with nothing transformed there
@@ -570,11 +585,13 @@ pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure
 // abbreviation or English restore, replaces the rendering first.
 fn finish_word(state: &mut State) -> VietkeyResult {
     let backspaces = state.shown.chars().count();
-    let raw = state.engine.raw();
-    let restored = if state.learned.iter().any(|word| word == &raw) {
-        Some(raw)
-    } else {
-        state.engine.end_word_with(&state.abbreviations)
+    // The raw keys are only copied out when there are learned words to match.
+    let learned = (!state.learned.is_empty())
+        .then(|| state.engine.raw())
+        .filter(|raw| state.learned.iter().any(|word| word == raw));
+    let restored = match learned {
+        Some(raw) => Some(raw),
+        None => state.engine.end_word_with(&state.abbreviations),
     };
     let restored = restored.map(|text| state.capped(text));
     state.end_word();
@@ -617,6 +634,24 @@ mod tests {
             state.text.is_empty() && state.escaped.is_empty(),
             "the restored word outlived its word"
         );
+    }
+
+    // Backspace over a multi-byte last letter passes through when it only deletes it.
+    #[test]
+    fn backspace_over_a_marked_letter_passes_through() {
+        let _guard = lock();
+        vietkey_init(0);
+        for keycode in [9u16, 34, 14, 14] {
+            vietkey_process_key(keycode, 0, 0); // `viee` shows `viê`
+        }
+        let result = vietkey_process_key(51, 0, 0);
+        assert!(matches!(result.action, VietkeyAction::PassThrough), "viê less ê is vi");
+
+        vietkey_init(0);
+        vietkey_process_key(2, 0, 0);
+        vietkey_process_key(2, 0, 0); // `dd` shows `đ`
+        let result = vietkey_process_key(51, 0, 0);
+        assert!(matches!(result.action, VietkeyAction::PassThrough), "đ less đ is empty");
     }
 
     #[test]

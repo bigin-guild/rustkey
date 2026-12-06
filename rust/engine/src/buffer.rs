@@ -47,12 +47,7 @@ impl Engine {
     pub fn press(&mut self, key: Key) -> String {
         match key {
             Key::Char(ch) => {
-                self.raw.push(ch);
-                match self.method {
-                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick),
-                    InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
-                }
-                self.rendered = self.word.render(self.style);
+                self.press_char(ch);
             }
             Key::Backspace => {
                 let removed = self.word.backspace(self.style);
@@ -82,6 +77,27 @@ impl Engine {
         self.rendered.clone()
     }
 
+    /// Like `press(Key::Char(ch))`, lending the rendered word instead of copying it.
+    pub fn press_char(&mut self, ch: char) -> &str {
+        self.raw.push(ch);
+        match self.method {
+            InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick),
+            InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
+        }
+        self.rendered = self.word.render(self.style);
+        &self.rendered
+    }
+
+    /// Drops the word, keeping its buffers and the Quick settings, and types
+    /// on with `style` and `method`.
+    pub fn reset(&mut self, style: ToneStyle, method: InputMethod) {
+        self.word = telex::Word::new();
+        self.raw.clear();
+        self.rendered.clear();
+        self.style = style;
+        self.method = method;
+    }
+
     /// Ends the word: the text to type instead of the rendering (a shortcut
     /// expansion or the raw English keys), or `None` when the rendering stands.
     pub fn end_word(&mut self) -> Option<String> {
@@ -94,6 +110,11 @@ impl Engine {
             None
         } else {
             let raw: String = self.raw.iter().collect();
+            // Checked at most once per word, though three branches ask.
+            let valid_cell = std::cell::OnceCell::new();
+            let is_valid = || {
+                *valid_cell.get_or_init(|| auto_restore::is_valid_word(self.word.letters(), self.word.tone()))
+            };
             if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
             } else if auto_restore::is_english(&raw) {
@@ -107,7 +128,7 @@ impl Engine {
                 // keys are the shortcut's own words (`ah` → anh, `fa` → pha).
                 (raw != self.rendered).then_some(raw)
             } else if self.method == InputMethod::Telex
-                && auto_restore::is_valid_word(self.word.letters(), self.word.tone())
+                && is_valid()
                 && !auto_restore::is_real_syllable(self.word.letters(), self.word.tone())
                 && auto_restore::is_dictionary_english(&raw)
             {
@@ -116,9 +137,7 @@ impl Engine {
                 // that aren't English keep the rendering, so a syllable the
                 // list lacks (`uwmf` → `ừm`) still types.
                 (raw != self.rendered).then_some(raw)
-            } else if self.method == InputMethod::Vni
-                && !auto_restore::is_valid_word(self.word.letters(), self.word.tone())
-            {
+            } else if self.method == InputMethod::Vni && !is_valid() {
                 // VNI marks are digits, never letters of an English word: a
                 // word that isn't Vietnamese is the keys typed. Only a doubled
                 // digit (`a11`) is plainly an undo; a later one (`d9a9`) may
@@ -134,7 +153,7 @@ impl Engine {
                     .map(|(_, &ch)| ch)
                     .collect();
                 (typed != self.rendered).then_some(typed)
-            } else if !auto_restore::is_valid_word(self.word.letters(), self.word.tone()) {
+            } else if !is_valid() {
                 // A real double letter (`mass`) and an undo (`worrk`) are the
                 // same keys: the spelling without the undo keys wins when only
                 // it is a common English word, then the typed keys when they

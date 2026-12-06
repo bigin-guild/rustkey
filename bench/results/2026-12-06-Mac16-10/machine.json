@@ -1,0 +1,9 @@
+{
+  "model": "Mac16,10",
+  "chip": "Apple M4",
+  "macos": "27.2.1",
+  "power": "AC Power",
+  "date": "2026-12-06",
+  "commit": "branch 2026-12-06-m-faster-engine (engine run)",
+  "apps": {}
+}
