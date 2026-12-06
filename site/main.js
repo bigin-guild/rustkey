@@ -4,12 +4,12 @@
 
   // ---------- Language ----------
   var TITLES = {
-    vi: 'Rustkey: bộ gõ tiếng Việt cho macOS, không gạch chân',
-    en: 'Rustkey: Vietnamese typing for macOS, with no underline'
+    vi: 'Rustkey – Gõ tiếng Việt trên Mac, thảnh thơi không rối bời.',
+    en: 'Rustkey – Type Vietnamese on your Mac, calm and effortless.'
   };
   var DESCRIPTIONS = {
-    vi: 'Rustkey là bộ gõ Telex và VNI cho macOS. Mỗi từ hiện ra đã hoàn chỉnh trong Chrome, Word, Terminal và mọi ứng dụng: không gạch chân, không sót phím. Miễn phí, mã nguồn mở.',
-    en: 'Rustkey is a Telex and VNI input method for macOS. Every word lands finished in Chrome, Word, Terminal and every other app: no underline, no stray keys. Free and open source.'
+    vi: 'Bộ gõ tiếng Việt Telex và VNI cho macOS. Gõ mượt trong Chrome, Word, Terminal và mọi ứng dụng, không gạch chân, không nhảy chữ hay mất dấu. Miễn phí, mã nguồn mở.',
+    en: 'A free, open-source Telex and VNI input method for macOS. Types cleanly in Chrome, Word, Terminal, and other apps with no underlined pre-edit text or scrambled letters.'
   };
   function setLang(lang, save) {
     root.lang = lang;
@@ -20,9 +20,28 @@
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.setLang === lang));
     });
-    if (save) { try { localStorage.setItem('rustkey-lang', lang); } catch (e) {} }
-    var field = document.getElementById('field');
+    if (save) {
+      try { localStorage.setItem('rustkey-lang', lang); } catch (e) {}
+      var main = document.getElementById('main');
+      if (main) {
+        main.classList.remove('is-switching');
+        void main.offsetWidth;
+        main.classList.add('is-switching');
+        main.addEventListener('animationend', function clean() {
+          main.classList.remove('is-switching');
+          main.removeEventListener('animationend', clean);
+        });
+      }
+    }
+    var field = document.getElementById('field-input') || document.getElementById('field');
     if (field) field.setAttribute('aria-label', lang === 'vi' ? 'Khung gõ thử Telex' : 'Telex demo field');
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      if (!btn.classList.contains('is-done')) {
+        var idle = lang === 'vi' ? 'Sao chép lệnh' : 'Copy command';
+        btn.setAttribute('aria-label', idle);
+        btn.setAttribute('title', idle);
+      }
+    });
     if (demo) demo.relabel();
   }
   document.querySelectorAll('[data-set-lang]').forEach(function (b) {
@@ -35,15 +54,17 @@
     btn.addEventListener('click', function () {
       var text = btn.dataset.copy;
       var done = function () {
+        var isEn = root.dataset.lang === 'en';
+        var doneLabel = isEn ? 'Copied' : 'Đã chép';
         btn.classList.add('is-done');
-        btn.querySelectorAll('.cmd__label').forEach(function (l) {
-          l.dataset.orig = l.dataset.orig || l.textContent;
-          l.textContent = l.lang === 'vi' ? 'Đã chép' : 'Copied';
-        });
+        btn.setAttribute('aria-label', doneLabel);
+        btn.setAttribute('title', doneLabel);
         clearTimeout(timer);
         timer = setTimeout(function () {
+          var idleLabel = root.dataset.lang === 'en' ? 'Copy command' : 'Sao chép lệnh';
           btn.classList.remove('is-done');
-          btn.querySelectorAll('.cmd__label').forEach(function (l) { l.textContent = l.dataset.orig; });
+          btn.setAttribute('aria-label', idleLabel);
+          btn.setAttribute('title', idleLabel);
         }, 1800);
       };
       if (navigator.clipboard && window.isSecureContext) {
@@ -82,6 +103,7 @@
   var demo = (function () {
     var field = document.getElementById('field');
     if (!field || !window.Telex) return null;
+    var inputEl = document.getElementById('field-input');
     var doneEl = document.getElementById('field-done');
     var wordEl = document.getElementById('field-word');
     var keysEl = document.getElementById('keys');
@@ -91,16 +113,18 @@
 
     var SCRIPTS = [
       { keys: 'Tooi gox tieengs Vieejt, khoong gajch chaan.',
-        note: { vi: 'Telex: mỗi từ hiện ra đã có dấu, không gạch chân.', en: 'Telex: every word lands with its marks, no underline.' } },
+        note: { vi: 'Telex: dấu hiện ngay, không gạch chân.', en: 'Telex: instant marks, no underline.' } },
       { keys: 'Guwir file text cho seeps nhes.',
-        note: { vi: 'Gõ lẫn tiếng Anh: <b>text</b> trở lại đúng như gõ khi hết từ.', en: 'Mixed English: <b>text</b> comes back as typed when the word ends.' } },
+        note: { vi: 'Gõ lẫn tiếng Anh: <b>text</b> tự giữ nguyên sau Space.', en: 'Mixed English: <b>text</b> stays English after Space.' } },
       { keys: 'vn ddepj lawms!',
-        note: { vi: 'Gõ tắt: <b>vn</b> thành Việt Nam.', en: 'Abbreviation: <b>vn</b> becomes Việt Nam.' } }
+        note: { vi: 'Gõ tắt: <b>vn</b> → Việt Nam.', en: 'Abbreviation: <b>vn</b> → Việt Nam.' } }
     ];
-    var LIVE_NOTE = { vi: 'Bạn đang gõ. Escape trả lại phím vừa gõ.', en: 'You are typing. Escape gives back the keys you typed.' };
+    var LIVE_NOTE = { vi: 'Đang gõ thử. Nhấn Esc để giữ phím gốc.', en: 'Live typing. Press Esc to keep raw keys.' };
 
     var segs = [];   // committed words: { text, cls }
     var raw = [];    // keys of the word being typed
+    var composing = false;
+    var compText = '';
     var noteKey = null;
     var mode = 'auto';
     var timer = null, scriptIdx = 0, keyIdx = 0, visible = true;
@@ -116,7 +140,14 @@
           doneEl.appendChild(sp);
         } else doneEl.appendChild(document.createTextNode(s.text));
       });
-      wordEl.textContent = Telex.compose(raw);
+      wordEl.textContent = composing ? compText : Telex.compose(raw);
+      if (inputEl && mode === 'live' && !composing) {
+        var full = doneEl.textContent + wordEl.textContent;
+        if (inputEl.value !== full) inputEl.value = full;
+        if (document.activeElement === inputEl) {
+          try { inputEl.setSelectionRange(full.length, full.length); } catch (e) {}
+        }
+      }
     }
 
     function setNote(n) {
@@ -136,6 +167,12 @@
       }
     }
 
+    function trimSegs() {
+      // Keep the live field to one comfortable line.
+      var total = segs.reduce(function (n, s) { return n + s.text.length; }, 0);
+      while (total > 64 && segs.length > 1) { total -= segs.shift().text.length; }
+    }
+
     function commit(sep) {
       if (raw.length) {
         var f = Telex.finish(raw);
@@ -143,9 +180,59 @@
         raw = [];
       }
       if (sep) segs.push({ text: sep, cls: '' });
-      // Keep the live field to one comfortable line.
-      var total = segs.reduce(function (n, s) { return n + s.text.length; }, 0);
-      while (total > 64 && segs.length > 1) { total -= segs.shift().text.length; }
+      trimSegs();
+    }
+
+    function deleteChars(n) {
+      if (n <= 0) return;
+      if (raw.length) {
+        var visLen = Array.from(Telex.compose(raw)).length;
+        if (n >= visLen) {
+          raw = [];
+          n -= visLen;
+          for (var p = 0; p < visLen; p++) {
+            if (keysEl.lastChild) keysEl.removeChild(keysEl.lastChild);
+          }
+        } else {
+          while (n > 0 && raw.length) {
+            raw.pop();
+            if (keysEl.lastChild) keysEl.removeChild(keysEl.lastChild);
+            n--;
+          }
+        }
+      }
+      while (n > 0 && segs.length) {
+        var last = segs[segs.length - 1];
+        var chars = Array.from(last.text);
+        if (chars.length <= n) {
+          n -= chars.length;
+          segs.pop();
+          for (var j = 0; j < chars.length; j++) {
+            if (keysEl.lastChild) keysEl.removeChild(keysEl.lastChild);
+          }
+        } else {
+          last.text = chars.slice(0, -n).join('');
+          for (var k = 0; k < n; k++) {
+            if (keysEl.lastChild) keysEl.removeChild(keysEl.lastChild);
+          }
+          n = 0;
+        }
+      }
+      if (!raw.length && !segs.length) keysEl.textContent = '';
+    }
+
+    function insertExternal(text, selLen) {
+      if (selLen > 0) deleteChars(selLen);
+      if (raw.length) {
+        segs.push({ text: Telex.compose(raw), cls: '' });
+        raw = [];
+      }
+      if (text) {
+        segs.push({ text: text, cls: '' });
+        trimSegs();
+        Array.from(text).forEach(function (ch) { addKey(ch); });
+      }
+      render();
     }
 
     function press(k) {
@@ -155,7 +242,12 @@
       render();
     }
 
-    function clear() { segs = []; raw = []; keysEl.textContent = ''; render(); }
+    function clear() {
+      segs = []; raw = []; composing = false; compText = '';
+      keysEl.textContent = '';
+      if (inputEl) inputEl.value = '';
+      render();
+    }
 
     // Autoplay
     function step() {
@@ -178,7 +270,7 @@
     function startAuto() {
       mode = 'auto';
       if (reduce) { showStatic(); return; }
-      if (!timer) timer = setTimeout(step, 500);
+      if (!timer) timer = setTimeout(step, 620);
     }
     function stopAuto() { clearTimeout(timer); timer = null; field.classList.remove('is-typing'); }
 
@@ -197,43 +289,91 @@
     }
 
     // Live typing
-    if (!touch) {
-      field.addEventListener('focus', function () {
+    if (!touch && inputEl) {
+      inputEl.addEventListener('focus', function () {
         if (mode === 'live') return;
         stopAuto(); mode = 'live'; keyIdx = 0;
         clear(); setNote(LIVE_NOTE);
       });
-      field.addEventListener('blur', function () {
+      inputEl.addEventListener('blur', function () {
+        composing = false; compText = '';
         commit('');
         render();
         setTimeout(function () {
-          if (document.activeElement !== field && mode === 'live') { scriptIdx = 0; startAuto(); }
+          if (document.activeElement !== inputEl && mode === 'live') { scriptIdx = 0; startAuto(); }
         }, 8000);
       });
-      field.addEventListener('keydown', function (e) {
-        if (mode !== 'live' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      inputEl.addEventListener('keydown', function (e) {
+        if (mode !== 'live' || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || composing) return;
         var k = e.key;
         if (k === 'Backspace') {
-          if (raw.length) raw.pop();
-          else if (segs.length) {
-            var last = segs[segs.length - 1];
-            last.text = Array.from(last.text).slice(0, -1).join('');
-            if (!last.text) segs.pop();
-          }
+          var selLen = Math.max(0, (inputEl.selectionEnd || 0) - (inputEl.selectionStart || 0));
+          deleteChars(selLen || 1);
           render(); e.preventDefault(); return;
         }
         if (k === 'Escape') {
           if (raw.length) { segs.push({ text: raw.join(''), cls: '' }); raw = []; render(); }
-          else field.blur();
+          else inputEl.blur();
           e.preventDefault(); return;
         }
         if (k === 'Enter') { commit(' '); render(); e.preventDefault(); return; }
-        if (k.length === 1) { press(k); e.preventDefault(); }
       });
-    } else {
-      field.removeAttribute('tabindex');
-      field.removeAttribute('role');
-      field.setAttribute('aria-hidden', 'true');
+      inputEl.addEventListener('beforeinput', function (e) {
+        if (mode !== 'live' || composing || e.isComposing) return;
+        if (e.inputType === 'deleteContentBackward') {
+          var delLen = Math.max(0, (inputEl.selectionEnd || 0) - (inputEl.selectionStart || 0));
+          e.preventDefault();
+          deleteChars(delLen || 1);
+          render();
+          return;
+        }
+        if (e.inputType === 'insertText' && e.data) {
+          var selLen = Math.max(0, (inputEl.selectionEnd || 0) - (inputEl.selectionStart || 0));
+          e.preventDefault();
+          if (selLen === 0 && e.data.length === 1 && /^[\x20-\x7E]$/.test(e.data)) {
+            press(e.data);
+          } else {
+            insertExternal(e.data, selLen);
+          }
+        }
+      });
+      window.addEventListener('blur', function () {
+        if (document.activeElement === inputEl) inputEl.blur();
+      });
+      inputEl.addEventListener('compositionstart', function () {
+        if (mode !== 'live') return;
+        if (raw.length) {
+          segs.push({ text: Telex.compose(raw), cls: '' });
+          raw = [];
+        }
+        composing = true;
+        compText = '';
+      });
+      inputEl.addEventListener('compositionupdate', function (e) {
+        if (mode !== 'live') return;
+        compText = e.data || '';
+        render();
+      });
+      inputEl.addEventListener('compositionend', function (e) {
+        if (mode !== 'live') return;
+        composing = false;
+        compText = '';
+        if (e.data) insertExternal(e.data, 0);
+        else render();
+      });
+      inputEl.addEventListener('input', function () {
+        if (mode !== 'live' || composing) return;
+        var expected = doneEl.textContent + wordEl.textContent;
+        if (inputEl.value !== expected) {
+          segs = inputEl.value ? [{ text: inputEl.value, cls: '' }] : [];
+          raw = [];
+          render();
+        }
+      });
+    } else if (inputEl) {
+      inputEl.disabled = true;
+      inputEl.tabIndex = -1;
+      inputEl.setAttribute('aria-hidden', 'true');
     }
 
     if ('IntersectionObserver' in window) {
@@ -251,4 +391,53 @@
   })();
 
   setLang(root.dataset.lang === 'en' ? 'en' : 'vi', false);
+
+  // ---------- Scroll flow reveals ----------
+  (function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+    if (!nodes.length) return;
+    var thresholdY = window.innerHeight * 0.94;
+    var remaining = 0;
+    nodes.forEach(function (el) {
+      if (el.getBoundingClientRect().top < thresholdY) el.classList.add('is-in');
+      else remaining++;
+    });
+    root.classList.add('has-motion');
+    if (!remaining) return;
+
+    function mark(el) {
+      if (el.classList.contains('is-in')) return;
+      el.classList.add('is-in');
+      io.unobserve(el);
+      remaining--;
+      if (remaining <= 0) window.removeEventListener('scroll', onScroll);
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting || entry.boundingClientRect.top < 0) mark(entry.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+
+    nodes.forEach(function (el) {
+      if (!el.classList.contains('is-in')) io.observe(el);
+    });
+
+    var raf = 0;
+    function sweep() {
+      raf = 0;
+      var cutoff = window.innerHeight * 0.96;
+      for (var i = 0; i < nodes.length; i++) {
+        if (!nodes[i].classList.contains('is-in') && nodes[i].getBoundingClientRect().top < cutoff) {
+          mark(nodes[i]);
+        }
+      }
+    }
+    function onScroll() {
+      if (!raf) raf = window.requestAnimationFrame(sweep);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+  })();
 })();
