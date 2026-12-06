@@ -1,0 +1,10 @@
+keys,1189
+seconds,109.621
+span_start,3546.197
+span_end,3656.820
+client_cpu_ms,12117.867
+latency_p50_ms,7.423
+latency_p90_ms,8.635
+latency_p99_ms,11.087
+latency_max_ms,43.539
+latency_timeouts,0

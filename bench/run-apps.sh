@@ -97,6 +97,12 @@ fi
 # The process to sample: the app's own, or for built-in Telex the system's
 # Vietnamese input method when it can be found.
 ime_pid="${IME_PID:-$(pgrep -x "$name" | head -n 1 || true)}"
+# On macOS 26 the built-in Vietnamese IME runs as VIM_Extension, an extension
+# inside VietnameseIM.app, so there is no process named VietnameseIM.
+if [ -z "$ime_pid" ] && [ "$app" = builtin ]; then
+  ime_pid="$(pgrep -x VIM_Extension | head -n 1 || true)"
+  if [ -n "$ime_pid" ]; then name=VIM_Extension; fi
+fi
 
 # Size on disk.
 if [ "$app" = builtin ]; then

@@ -1,0 +1,17 @@
+builtin,size_mb,9,part of macOS
+builtin,idle_footprint_mb,9,4.32
+builtin,idle_cpu_ms_per_min,9,0.97
+builtin,idle_wakeups_per_min,9,7.98
+builtin,human_cpu_ms_per_1k_client,9,10338.84
+builtin,human_cpu_ms_per_1k_ime,9,2641.20
+builtin,typing_footprint_mb,9,4.39
+builtin,accuracy_vi_pct,9,98.03
+builtin,burst_cpu_ms_per_1k_client,9,7323.40
+builtin,burst_cpu_ms_per_1k_ime,9,2194.33
+builtin,accuracy_vi_burst_pct,9,98.03
+builtin,accuracy_en_pct,9,65.00
+builtin,latency_p50_ms,9,7.592
+builtin,latency_p90_ms,9,8.830
+builtin,latency_p99_ms,9,12.131
+builtin,latency_max_ms,9,45.638
+builtin,latency_timeouts,9,0

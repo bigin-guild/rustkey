@@ -1,0 +1,25 @@
+{
+  "model": "MacBookPro16,4",
+  "chip": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+  "macos": "26.7.3",
+  "power": "AC Power",
+  "date": "2026-12-06",
+  "commit": "cef9b8b",
+  "apps": {
+    "rustkey": {
+      "version": "0.2.0",
+      "settings": "Telex, old tone style; everything else as shipped",
+      "power": "AC Power"
+    },
+    "builtin": {
+      "version": "macOS 26.7.3",
+      "settings": "Telex, old tone style; everything else as shipped",
+      "power": "AC Power"
+    },
+    "evkey": {
+      "version": "3.3.10",
+      "settings": "Telex, old tone style; everything else as shipped",
+      "power": "AC Power"
+    }
+  }
+}

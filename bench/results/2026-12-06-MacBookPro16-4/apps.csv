@@ -1,0 +1,358 @@
+app,metric,run,value
+rustkey,size_mb,1,7.1
+rustkey,idle_footprint_mb,1,8.39
+rustkey,idle_cpu_ms_per_min,1,11.70
+rustkey,idle_wakeups_per_min,1,117.67
+rustkey,human_cpu_ms_per_1k_client,1,11057.52
+rustkey,human_cpu_ms_per_1k_ime,1,435.41
+rustkey,typing_footprint_mb,1,8.46
+rustkey,accuracy_vi_pct,1,100.00
+rustkey,burst_cpu_ms_per_1k_client,1,6964.28
+rustkey,burst_cpu_ms_per_1k_ime,1,230.11
+rustkey,accuracy_vi_burst_pct,1,100.00
+rustkey,accuracy_en_pct,1,100.00
+rustkey,latency_p50_ms,1,4.790
+rustkey,latency_p90_ms,1,14.256
+rustkey,latency_p99_ms,1,24.009
+rustkey,latency_max_ms,1,39.727
+rustkey,latency_timeouts,1,0
+rustkey,size_mb,2,7.1
+rustkey,idle_footprint_mb,2,8.56
+rustkey,idle_cpu_ms_per_min,2,12.03
+rustkey,idle_wakeups_per_min,2,121.62
+rustkey,human_cpu_ms_per_1k_client,2,10326.38
+rustkey,human_cpu_ms_per_1k_ime,2,392.61
+rustkey,typing_footprint_mb,2,8.62
+rustkey,accuracy_vi_pct,2,100.00
+rustkey,burst_cpu_ms_per_1k_client,2,7008.11
+rustkey,burst_cpu_ms_per_1k_ime,2,234.92
+rustkey,accuracy_vi_burst_pct,2,99.01
+rustkey,accuracy_en_pct,2,100.00
+rustkey,latency_p50_ms,2,4.792
+rustkey,latency_p90_ms,2,15.722
+rustkey,latency_p99_ms,2,26.178
+rustkey,latency_max_ms,2,45.149
+rustkey,latency_timeouts,2,0
+rustkey,size_mb,3,7.1
+rustkey,idle_footprint_mb,3,8.63
+rustkey,idle_cpu_ms_per_min,3,13.40
+rustkey,idle_wakeups_per_min,3,120.64
+rustkey,human_cpu_ms_per_1k_client,3,10467.50
+rustkey,human_cpu_ms_per_1k_ime,3,392.13
+rustkey,typing_footprint_mb,3,8.68
+rustkey,accuracy_vi_pct,3,100.00
+rustkey,burst_cpu_ms_per_1k_client,3,6963.85
+rustkey,burst_cpu_ms_per_1k_ime,3,224.24
+rustkey,accuracy_vi_burst_pct,3,97.04
+rustkey,accuracy_en_pct,3,100.00
+rustkey,latency_p50_ms,3,4.865
+rustkey,latency_p90_ms,3,14.961
+rustkey,latency_p99_ms,3,25.856
+rustkey,latency_max_ms,3,43.344
+rustkey,latency_timeouts,3,0
+rustkey,size_mb,4,7.1
+rustkey,idle_footprint_mb,4,8.68
+rustkey,idle_cpu_ms_per_min,4,12.85
+rustkey,idle_wakeups_per_min,4,119.60
+rustkey,human_cpu_ms_per_1k_client,4,10940.99
+rustkey,human_cpu_ms_per_1k_ime,4,388.28
+rustkey,typing_footprint_mb,4,8.72
+rustkey,accuracy_vi_pct,4,100.00
+rustkey,burst_cpu_ms_per_1k_client,4,7048.07
+rustkey,burst_cpu_ms_per_1k_ime,4,232.41
+rustkey,accuracy_vi_burst_pct,4,98.03
+rustkey,accuracy_en_pct,4,100.00
+rustkey,latency_p50_ms,4,4.864
+rustkey,latency_p90_ms,4,15.617
+rustkey,latency_p99_ms,4,24.929
+rustkey,latency_max_ms,4,43.396
+rustkey,latency_timeouts,4,0
+rustkey,size_mb,5,7.1
+rustkey,idle_footprint_mb,5,8.70
+rustkey,idle_cpu_ms_per_min,5,12.46
+rustkey,idle_wakeups_per_min,5,125.58
+rustkey,human_cpu_ms_per_1k_client,5,10286.14
+rustkey,human_cpu_ms_per_1k_ime,5,392.62
+rustkey,typing_footprint_mb,5,8.73
+rustkey,accuracy_vi_pct,5,100.00
+rustkey,burst_cpu_ms_per_1k_client,5,7059.26
+rustkey,burst_cpu_ms_per_1k_ime,5,236.21
+rustkey,accuracy_vi_burst_pct,5,99.01
+rustkey,accuracy_en_pct,5,100.00
+rustkey,latency_p50_ms,5,4.853
+rustkey,latency_p90_ms,5,15.920
+rustkey,latency_p99_ms,5,25.343
+rustkey,latency_max_ms,5,43.117
+rustkey,latency_timeouts,5,0
+builtin,size_mb,1,part of macOS
+builtin,idle_footprint_mb,1,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,1,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,1,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,1,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,1,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,1,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,1,10558.95
+builtin,accuracy_vi_pct,1,98.03
+builtin,burst_cpu_ms_per_1k_client,1,7292.77
+builtin,accuracy_vi_burst_pct,1,98.03
+builtin,accuracy_en_pct,1,65.00
+builtin,latency_p50_ms,1,7.586
+builtin,latency_p90_ms,1,8.857
+builtin,latency_p99_ms,1,12.871
+builtin,latency_max_ms,1,45.147
+builtin,latency_timeouts,1,0
+builtin,size_mb,2,part of macOS
+builtin,idle_footprint_mb,2,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,2,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,2,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,2,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,2,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,2,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,2,10559.58
+builtin,accuracy_vi_pct,2,98.03
+builtin,burst_cpu_ms_per_1k_client,2,7263.02
+builtin,accuracy_vi_burst_pct,2,98.03
+builtin,accuracy_en_pct,2,65.00
+builtin,latency_p50_ms,2,7.600
+builtin,latency_p90_ms,2,8.783
+builtin,latency_p99_ms,2,11.541
+builtin,latency_max_ms,2,44.145
+builtin,latency_timeouts,2,0
+builtin,size_mb,3,part of macOS
+builtin,idle_footprint_mb,3,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,3,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,3,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,3,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,3,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,3,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,3,10598.85
+builtin,accuracy_vi_pct,3,98.03
+builtin,burst_cpu_ms_per_1k_client,3,7223.37
+builtin,accuracy_vi_burst_pct,3,98.03
+builtin,accuracy_en_pct,3,65.00
+builtin,latency_p50_ms,3,7.423
+builtin,latency_p90_ms,3,8.635
+builtin,latency_p99_ms,3,11.087
+builtin,latency_max_ms,3,43.539
+builtin,latency_timeouts,3,0
+builtin,size_mb,4,part of macOS
+builtin,idle_footprint_mb,4,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,4,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,4,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,4,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,4,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,4,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,4,10547.55
+builtin,accuracy_vi_pct,4,98.03
+builtin,burst_cpu_ms_per_1k_client,4,7257.39
+builtin,accuracy_vi_burst_pct,4,98.03
+builtin,accuracy_en_pct,4,65.00
+builtin,latency_p50_ms,4,7.608
+builtin,latency_p90_ms,4,8.811
+builtin,latency_p99_ms,4,10.660
+builtin,latency_max_ms,4,43.835
+builtin,latency_timeouts,4,0
+builtin,size_mb,5,part of macOS
+builtin,idle_footprint_mb,5,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,5,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,5,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,5,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,5,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,5,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,5,10690.32
+builtin,accuracy_vi_pct,5,98.03
+builtin,burst_cpu_ms_per_1k_client,5,7179.35
+builtin,accuracy_vi_burst_pct,5,98.03
+builtin,accuracy_en_pct,5,65.00
+builtin,latency_p50_ms,5,7.553
+builtin,latency_p90_ms,5,8.814
+builtin,latency_p99_ms,5,13.202
+builtin,latency_max_ms,5,45.422
+builtin,latency_timeouts,5,0
+evkey,size_mb,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,idle_footprint_mb,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,idle_cpu_ms_per_min,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,idle_wakeups_per_min,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,typing_footprint_mb,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,human_cpu_ms_per_1k_ime,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,burst_cpu_ms_per_1k_ime,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,human_cpu_ms_per_1k_client,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,burst_cpu_ms_per_1k_client,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,latency_p50_ms,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,latency_p90_ms,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,latency_p99_ms,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,latency_max_ms,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,latency_timeouts,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,accuracy_vi_pct,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,accuracy_vi_burst_pct,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,accuracy_en_pct,1,not measured: doesn't type RKBench's posted keys (probe failed)
+evkey,size_mb,2,1.7
+evkey,idle_footprint_mb,2,31.11
+evkey,idle_cpu_ms_per_min,2,6.04
+evkey,idle_wakeups_per_min,2,69.80
+evkey,human_cpu_ms_per_1k_client,2,9415.83
+evkey,human_cpu_ms_per_1k_ime,2,1263.77
+evkey,typing_footprint_mb,2,31.59
+evkey,accuracy_vi_pct,2,100.00
+evkey,burst_cpu_ms_per_1k_client,2,6232.92
+evkey,burst_cpu_ms_per_1k_ime,2,684.78
+evkey,accuracy_vi_burst_pct,2,100.00
+evkey,accuracy_en_pct,2,65.00
+evkey,latency_p50_ms,2,5.998
+evkey,latency_p90_ms,2,20.395
+evkey,latency_p99_ms,2,28.295
+evkey,latency_max_ms,2,44.206
+evkey,latency_timeouts,2,0
+evkey,size_mb,3,1.7
+evkey,idle_footprint_mb,3,33.82
+evkey,idle_cpu_ms_per_min,3,7.06
+evkey,idle_wakeups_per_min,3,79.75
+evkey,human_cpu_ms_per_1k_client,3,9125.72
+evkey,human_cpu_ms_per_1k_ime,3,1338.74
+evkey,typing_footprint_mb,3,35.31
+evkey,accuracy_vi_pct,3,100.00
+evkey,burst_cpu_ms_per_1k_client,3,6303.64
+evkey,burst_cpu_ms_per_1k_ime,3,760.00
+evkey,accuracy_vi_burst_pct,3,100.00
+evkey,accuracy_en_pct,3,65.00
+evkey,latency_p50_ms,3,5.996
+evkey,latency_p90_ms,3,20.185
+evkey,latency_p99_ms,3,27.033
+evkey,latency_max_ms,3,43.838
+evkey,latency_timeouts,3,0
+evkey,size_mb,4,1.7
+evkey,idle_footprint_mb,4,38.90
+evkey,idle_cpu_ms_per_min,4,6.82
+evkey,idle_wakeups_per_min,4,72.77
+evkey,human_cpu_ms_per_1k_client,4,9036.57
+evkey,human_cpu_ms_per_1k_ime,4,1329.66
+evkey,typing_footprint_mb,4,40.65
+evkey,accuracy_vi_pct,4,100.00
+evkey,burst_cpu_ms_per_1k_client,4,6538.67
+evkey,burst_cpu_ms_per_1k_ime,4,789.80
+evkey,accuracy_vi_burst_pct,4,100.00
+evkey,accuracy_en_pct,4,65.00
+evkey,latency_p50_ms,4,6.017
+evkey,latency_p90_ms,4,21.200
+evkey,latency_p99_ms,4,27.667
+evkey,latency_max_ms,4,43.827
+evkey,latency_timeouts,4,0
+evkey,size_mb,5,1.7
+evkey,idle_footprint_mb,5,44.43
+evkey,idle_cpu_ms_per_min,5,6.96
+evkey,idle_wakeups_per_min,5,77.77
+evkey,human_cpu_ms_per_1k_client,5,9169.51
+evkey,human_cpu_ms_per_1k_ime,5,1347.80
+evkey,typing_footprint_mb,5,46.18
+evkey,accuracy_vi_pct,5,100.00
+evkey,burst_cpu_ms_per_1k_client,5,6410.59
+evkey,burst_cpu_ms_per_1k_ime,5,760.26
+evkey,accuracy_vi_burst_pct,5,100.00
+evkey,accuracy_en_pct,5,65.00
+evkey,latency_p50_ms,5,6.011
+evkey,latency_p90_ms,5,20.909
+evkey,latency_p99_ms,5,28.023
+evkey,latency_max_ms,5,43.458
+evkey,latency_timeouts,5,0
+evkey,size_mb,6,1.7
+evkey,idle_footprint_mb,6,49.98
+evkey,idle_cpu_ms_per_min,6,7.03
+evkey,idle_wakeups_per_min,6,64.82
+evkey,human_cpu_ms_per_1k_client,6,9214.20
+evkey,human_cpu_ms_per_1k_ime,6,1353.05
+evkey,typing_footprint_mb,6,51.73
+evkey,accuracy_vi_pct,6,100.00
+evkey,burst_cpu_ms_per_1k_client,6,6524.78
+evkey,burst_cpu_ms_per_1k_ime,6,775.80
+evkey,accuracy_vi_burst_pct,6,100.00
+evkey,accuracy_en_pct,6,65.00
+evkey,latency_p50_ms,6,6.025
+evkey,latency_p90_ms,6,22.096
+evkey,latency_p99_ms,6,28.748
+evkey,latency_max_ms,6,43.299
+evkey,latency_timeouts,6,0
+builtin,size_mb,6,part of macOS
+builtin,idle_footprint_mb,6,4.31
+builtin,idle_cpu_ms_per_min,6,0.64
+builtin,idle_wakeups_per_min,6,1.99
+builtin,human_cpu_ms_per_1k_client,6,10640.33
+builtin,human_cpu_ms_per_1k_ime,6,2633.44
+builtin,typing_footprint_mb,6,4.39
+builtin,accuracy_vi_pct,6,98.03
+builtin,burst_cpu_ms_per_1k_client,6,7442.65
+builtin,burst_cpu_ms_per_1k_ime,6,2192.77
+builtin,accuracy_vi_burst_pct,6,98.03
+builtin,accuracy_en_pct,6,65.00
+builtin,latency_p50_ms,6,7.619
+builtin,latency_p90_ms,6,8.821
+builtin,latency_p99_ms,6,10.382
+builtin,latency_max_ms,6,44.689
+builtin,latency_timeouts,6,0
+builtin,size_mb,7,part of macOS
+builtin,idle_footprint_mb,7,4.32
+builtin,idle_cpu_ms_per_min,7,0.98
+builtin,idle_wakeups_per_min,7,5.98
+builtin,human_cpu_ms_per_1k_client,7,10405.37
+builtin,human_cpu_ms_per_1k_ime,7,2621.81
+builtin,typing_footprint_mb,7,4.39
+builtin,accuracy_vi_pct,7,98.03
+builtin,burst_cpu_ms_per_1k_client,7,7540.54
+builtin,burst_cpu_ms_per_1k_ime,7,2144.46
+builtin,accuracy_vi_burst_pct,7,98.03
+builtin,accuracy_en_pct,7,65.00
+builtin,latency_p50_ms,7,7.641
+builtin,latency_p90_ms,7,8.850
+builtin,latency_p99_ms,7,19.934
+builtin,latency_max_ms,7,45.779
+builtin,latency_timeouts,7,0
+builtin,size_mb,8,part of macOS
+builtin,idle_footprint_mb,8,4.32
+builtin,idle_cpu_ms_per_min,8,0.83
+builtin,idle_wakeups_per_min,8,6.98
+builtin,human_cpu_ms_per_1k_client,8,10326.50
+builtin,human_cpu_ms_per_1k_ime,8,2613.96
+builtin,typing_footprint_mb,8,4.38
+builtin,accuracy_vi_pct,8,98.03
+builtin,burst_cpu_ms_per_1k_client,8,7415.75
+builtin,burst_cpu_ms_per_1k_ime,8,2207.05
+builtin,accuracy_vi_burst_pct,8,98.03
+builtin,accuracy_en_pct,8,65.00
+builtin,latency_p50_ms,8,7.612
+builtin,latency_p90_ms,8,8.788
+builtin,latency_p99_ms,8,13.856
+builtin,latency_max_ms,8,41.110
+builtin,latency_timeouts,8,0
+builtin,size_mb,9,part of macOS
+builtin,idle_footprint_mb,9,4.32
+builtin,idle_cpu_ms_per_min,9,0.97
+builtin,idle_wakeups_per_min,9,7.98
+builtin,human_cpu_ms_per_1k_client,9,10338.84
+builtin,human_cpu_ms_per_1k_ime,9,2641.20
+builtin,typing_footprint_mb,9,4.39
+builtin,accuracy_vi_pct,9,98.03
+builtin,burst_cpu_ms_per_1k_client,9,7323.40
+builtin,burst_cpu_ms_per_1k_ime,9,2194.33
+builtin,accuracy_vi_burst_pct,9,98.03
+builtin,accuracy_en_pct,9,65.00
+builtin,latency_p50_ms,9,7.592
+builtin,latency_p90_ms,9,8.830
+builtin,latency_p99_ms,9,12.131
+builtin,latency_max_ms,9,45.638
+builtin,latency_timeouts,9,0
+builtin,size_mb,10,part of macOS
+builtin,idle_footprint_mb,10,4.34
+builtin,idle_cpu_ms_per_min,10,0.95
+builtin,idle_wakeups_per_min,10,6.98
+builtin,human_cpu_ms_per_1k_client,10,10715.34
+builtin,human_cpu_ms_per_1k_ime,10,2673.97
+builtin,typing_footprint_mb,10,4.39
+builtin,accuracy_vi_pct,10,98.03
+builtin,burst_cpu_ms_per_1k_client,10,7550.40
+builtin,burst_cpu_ms_per_1k_ime,10,2171.48
+builtin,accuracy_vi_burst_pct,10,98.03
+builtin,accuracy_en_pct,10,65.00
+builtin,latency_p50_ms,10,7.612
+builtin,latency_p90_ms,10,8.832
+builtin,latency_p99_ms,10,11.029
+builtin,latency_max_ms,10,45.372
+builtin,latency_timeouts,10,0
