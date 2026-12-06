@@ -377,11 +377,16 @@ struct TypingPane: View {
                     get: { state.quickTelex },
                     set: { state.setQuickTelex($0) }
                 ))
-                .disabled(!state.quickTelexAvailable)
+                .disabled(!state.telexOptionsAvailable)
+                Toggle("Quick consonants", isOn: Binding(
+                    get: { state.quickConsonants },
+                    set: { state.setQuickConsonants($0) }
+                ))
+                .disabled(!state.telexOptionsAvailable)
             } header: {
                 Text("Input method")
             } footer: {
-                Text("Quick Telex, with Telex only: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th")
+                Text("Quick Telex: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Quick consonants: at the start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only.")
             }
             Section("Tone") {
                 Picker("Style", selection: Binding(

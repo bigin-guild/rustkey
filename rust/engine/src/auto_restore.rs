@@ -52,8 +52,9 @@ fn is_one_of(table: &[&str], part: &[char]) -> bool {
 }
 
 // The 10,000 most frequent English words (Gõ Nhanh's english_100k.txt, BSD
-// 3-Clause; ATTRIBUTION.md). Only read to tell a Telex undo from a real
-// double letter, so it never decides a word that has no undo key.
+// 3-Clause; ATTRIBUTION.md). Read to tell a Telex undo from a real double
+// letter, and to let a common word of three letters or more win over a quick
+// consonant (`dog`, not dong).
 const COMMON_ENGLISH: &str = include_str!("../data/english_common_10k.txt");
 static COMMON: OnceLock<Vec<&'static str>> = OnceLock::new();
 
@@ -288,7 +289,7 @@ mod tests {
     fn letters_of(keys: &str) -> telex::Word {
         let mut word = telex::Word::new();
         for (index, ch) in keys.chars().enumerate() {
-            word.press(ch, index, false);
+            word.press(ch, index, crate::telex::Quick::default());
         }
         word
     }
@@ -344,7 +345,7 @@ mod tests {
         for raw in ENGLISH_WORDS.lines() {
             let mut word = telex::Word::new();
             for (index, ch) in raw.chars().enumerate() {
-                word.press(ch, index, false);
+                word.press(ch, index, crate::telex::Quick::default());
             }
             if word.render(ToneStyle::Old) != raw && is_valid_syllable(word.letters()) {
                 assert!(

@@ -18,6 +18,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → General → Interface language shows Rustkey in Tiếng Việt or English whatever the Mac's language ([record](docs/sdlc/changes/2026-12-05-m-interface-language.md)).
 - The menu bar shows the RK mark beside an `EN` or `VI` badge that takes the menu bar's colour ([record](docs/sdlc/changes/2026-12-05-s-menu-badges.md)).
 - An English word whose Vietnamese form is no real syllable comes back as typed: `more` stays `more`, not `mỏe` ([record](docs/sdlc/changes/2026-12-06-m-real-syllables.md)).
+- Settings → Typing → Quick consonants: `f` → ph, `j` → gi, `w` → qu to start a word, `g` → ng, `h` → nh, `k` → ch to end one; off by default ([record](docs/sdlc/changes/2026-12-06-m-quick-consonants.md)).
 - Settings → Typing → Quick Telex types a doubled consonant as its pair (`cc` → ch, `nn` → ng, `tt` → th); off by default ([record](docs/sdlc/changes/2026-12-06-m-quick-telex.md)).
 - Settings → Learned Words → Edit… lists the words Rustkey keeps as typed, to remove one or add your own ([record](docs/sdlc/changes/2026-12-06-m-learned-words-edit.md)).
 

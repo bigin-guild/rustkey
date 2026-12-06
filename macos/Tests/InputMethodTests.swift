@@ -14,6 +14,7 @@ struct InputMethodTests {
     static func main() {
         vniIsChosenAndRemembered()
         quickTelexIsChosenAndRemembered()
+        quickConsonantsAreChosenAndRemembered()
         if failures > 0 {
             exit(1)
         }
@@ -85,13 +86,54 @@ struct InputMethodTests {
         expect(relaunched.quickTelex, "Quick Telex was not remembered")
         expect(typesQuickTelex(), "the remembered Quick Telex did not reach the engine")
 
-        expect(relaunched.quickTelexAvailable, "Quick Telex is unavailable with Telex")
+        expect(relaunched.telexOptionsAvailable, "Quick Telex is unavailable with Telex")
         relaunched.setInputMethod(.vni)
-        expect(!relaunched.quickTelexAvailable, "Quick Telex is available with VNI")
+        expect(!relaunched.telexOptionsAvailable, "Quick Telex is available with VNI")
         relaunched.setInputMethod(.telex)
 
         relaunched.setQuickTelex(false)
         expect(!typesQuickTelex(), "turning Quick Telex off did not reach the engine")
         expect(!AppState(defaults: defaults, ownBundleID: "dev.rustkey.app").quickTelex, "off was not remembered")
+    }
+
+    // `f` starting a word makes `ph` only with Quick consonants.
+    static func typesQuickConsonants() -> Bool {
+        vietkey_reset()
+        let result = vietkey_process_key(3, 0, 0)
+        vietkey_reset()
+        guard result.action == VIETKEY_REPLACE, let text = result.text else {
+            return false
+        }
+        return String(cString: text) == "ph"
+    }
+
+    static func quickConsonantsAreChosenAndRemembered() {
+        let name = "dev.rustkey.quick-consonants-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        defer { defaults.removePersistentDomain(forName: name) }
+
+        vietkey_init(0)
+        let state = AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")
+        expect(!state.quickConsonants, "Quick consonants are on by default")
+        expect(!typesQuickConsonants(), "f became ph with Quick consonants off")
+
+        state.setQuickConsonants(true)
+        expect(state.quickConsonants, "Quick consonants were not turned on")
+        expect(typesQuickConsonants(), "Quick consonants did not reach the engine")
+
+        vietkey_init(0)
+        expect(!typesQuickConsonants(), "a fresh engine has Quick consonants on")
+        let relaunched = AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")
+        expect(relaunched.quickConsonants, "Quick consonants were not remembered")
+        expect(typesQuickConsonants(), "the remembered Quick consonants did not reach the engine")
+
+        relaunched.setInputMethod(.vni)
+        expect(!relaunched.telexOptionsAvailable, "the Quick settings are available with VNI")
+        relaunched.setInputMethod(.telex)
+
+        relaunched.setQuickConsonants(false)
+        expect(!typesQuickConsonants(), "turning Quick consonants off did not reach the engine")
+        expect(!AppState(defaults: defaults, ownBundleID: "dev.rustkey.app").quickConsonants, "off was not remembered")
     }
 }

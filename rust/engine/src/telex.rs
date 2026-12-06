@@ -51,6 +51,14 @@ impl Letter {
     }
 }
 
+/// The Quick settings: Quick Telex pairs (`cc` → ch) and quick consonants
+/// (`f` → ph to start a word, `g` → ng to end one).
+#[derive(Clone, Copy, Debug, Default)]
+pub(crate) struct Quick {
+    pub telex: bool,
+    pub consonants: bool,
+}
+
 pub(crate) struct Word {
     letters: Vec<Letter>,
     tone: Option<Tone>,
@@ -76,11 +84,12 @@ impl Word {
         }
     }
 
-    // `quick` turns on Quick Telex: a doubled consonant types its pair.
-    pub(crate) fn press(&mut self, key: char, raw_index: usize, quick: bool) {
+    pub(crate) fn press(&mut self, key: char, raw_index: usize, quick: Quick) {
         let lower = key.to_lowercase().next().unwrap_or(key);
         let upper = lower != key;
-        if quick && self.press_quick(lower, upper, raw_index) {
+        if (quick.consonants && self.press_consonant(lower, upper, raw_index))
+            || (quick.telex && self.press_quick(lower, upper, raw_index))
+        {
             self.complete_uo();
             return;
         }
@@ -94,6 +103,53 @@ impl Word {
             _ => self.letters.push(Letter::plain(lower, upper, raw_index)),
         }
         self.complete_uo();
+    }
+
+    // `f` → ph, `j` → gi, `w` → qu to start a word; `g` → ng, `h` → nh,
+    // `k` → ch after a vowel. The pair's second letter holds no key, so
+    // Backspace takes both; the same key again undoes the pair (`ff` → f).
+    fn press_consonant(&mut self, key: char, upper: bool, raw_index: usize) -> bool {
+        let (first, second, second_upper) = match key {
+            'f' => ('p', 'h', false),
+            'j' => ('g', 'i', false),
+            'w' => ('q', 'u', false),
+            'g' => ('n', 'g', upper),
+            'h' => ('n', 'h', upper),
+            'k' => ('c', 'h', upper),
+            _ => return false,
+        };
+        let count = self.letters.len();
+        if count >= 2 {
+            let (before, last) = (&self.letters[count - 2], &self.letters[count - 1]);
+            if last.keys.is_empty() && before.base == first && last.base == second {
+                self.letters.pop();
+                let letter = self.letters.last_mut().expect("checked above");
+                letter.base = key;
+                letter.keys.push(raw_index);
+                self.cancel_keys.push(raw_index);
+                // `jf` → gì, then `j`: the tone had only the pair's i to sit on.
+                self.drop_stranded_tone();
+                return true;
+            }
+        }
+        let opens = matches!(key, 'f' | 'j' | 'w') && self.letters.is_empty();
+        // The u of qu and the i of gi are part of the initial, not a vowel to close.
+        let initial_only = count == 2
+            && matches!((self.letters[0].base, self.letters[1].base), ('q', 'u') | ('g', 'i'));
+        let closes = matches!(key, 'g' | 'h' | 'k')
+            && !initial_only
+            && self.letters.last().is_some_and(Letter::is_vowel);
+        if !opens && !closes {
+            return false;
+        }
+        self.letters.push(Letter::plain(first, upper, raw_index));
+        self.letters.push(Letter {
+            base: second,
+            modifier: Modifier::None,
+            upper: second_upper,
+            keys: Vec::new(),
+        });
+        true
     }
 
     // `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu,
@@ -122,10 +178,7 @@ impl Word {
             last.keys.push(raw_index);
             self.cancel_keys.push(raw_index);
             // `ggf` → gì, then `g`: the tone had only the pair's i to sit on.
-            if !self.letters.iter().any(Letter::is_vowel) && self.tone.is_some() {
-                self.tone = None;
-                self.cancel_keys.append(&mut self.tone_keys);
-            }
+            self.drop_stranded_tone();
             return true;
         }
         // A letter a pair made starts no pair of its own (`nng` stays ngg).
@@ -313,6 +366,12 @@ impl Word {
         let target = tone::tone_index(&self.letters, style);
         let last_is_vowel = self.letters[last_index].is_vowel();
         let mut removed = self.letters.pop().expect("checked above").keys;
+        // A quick consonant's second letter holds no key: the pair goes together.
+        if removed.is_empty()
+            && let Some(first) = self.letters.pop()
+        {
+            removed = first.keys;
+        }
         if self.tone.is_some() && (target == Some(last_index) || (target.is_none() && last_is_vowel))
         {
             self.tone = None;
@@ -349,6 +408,25 @@ impl Word {
 
     pub(crate) fn tone(&self) -> Option<Tone> {
         self.tone
+    }
+
+    // An undone pair that leaves no vowel drops the tone; its keys join the
+    // last letter, so Backspace removes them with it.
+    fn drop_stranded_tone(&mut self) {
+        if self.tone.is_none() || self.letters.iter().any(Letter::is_vowel) {
+            return;
+        }
+        self.tone = None;
+        let keys = std::mem::take(&mut self.tone_keys);
+        self.cancel_keys.extend(&keys);
+        if let Some(last) = self.letters.last_mut() {
+            last.keys.extend(keys);
+        }
+    }
+
+    /// True when a quick consonant made part of the word (`f` → ph, `g` → ng).
+    pub(crate) fn has_quick_consonant(&self) -> bool {
+        self.letters.iter().any(|letter| letter.keys.is_empty())
     }
 
     pub(crate) fn cancel_keys(&self) -> &[usize] {

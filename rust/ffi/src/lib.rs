@@ -55,8 +55,9 @@ struct State {
     // whether the word being typed starts one.
     capitalize: bool,
     sentence: SentenceStart,
-    // The "Quick Telex" setting, given to each word's engine.
+    // The "Quick Telex" and "Quick consonants" settings, given to each word's engine.
     quick_telex: bool,
+    quick_consonants: bool,
     capital_word: bool,
     // The keys the last restoring Escape gave back, NUL-terminated: learned
     // words match the keys typed, not the sentence capital shown.
@@ -79,6 +80,7 @@ impl State {
             capitalize: false,
             sentence: SentenceStart::default(),
             quick_telex: false,
+            quick_consonants: false,
             capital_word: false,
             escaped: Vec::new(),
             shown: String::new(),
@@ -89,6 +91,7 @@ impl State {
     fn end_word(&mut self) {
         self.engine.reset(self.style, self.method);
         self.engine.set_quick_telex(self.quick_telex);
+        self.engine.set_quick_consonants(self.quick_consonants);
         self.shown.clear();
         self.text.clear();
         self.capital_word = false;
@@ -217,6 +220,20 @@ pub extern "C" fn vietkey_set_quick_telex(on: i32) {
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         if let Some(state) = guard.as_mut() {
             state.quick_telex = on != 0;
+            state.end_word();
+        }
+    })
+}
+
+/// Turns quick consonants on (1) or off (0): `f` → ph to start a word, `g` → ng to end one.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_quick_consonants(on: i32) {
+    guarded((), || {
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(state) = guard.as_mut() {
+            state.quick_consonants = on != 0;
             state.end_word();
         }
     })

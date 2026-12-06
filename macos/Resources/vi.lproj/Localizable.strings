@@ -66,8 +66,9 @@
 "More" = "Tùy chọn khác";
 "No abbreviations." = "Chưa có từ tắt nào.";
 "No learned words." = "Chưa có từ đã học nào.";
+"Quick consonants" = "Phụ âm nhanh";
 "Quick Telex" = "Telex nhanh";
-"Quick Telex, with Telex only: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th" = "Telex nhanh, chỉ dùng với Telex: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th";
+"Quick Telex: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Quick consonants: at the start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only." = "Telex nhanh: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Phụ âm nhanh: đầu từ f → ph, j → gi, w → qu; cuối từ g → ng, h → nh, k → ch. Chỉ dùng với Telex.";
 "Remove" = "Xóa";
 "Remove %@" = "Xóa %@";
 "Restart Now" = "Khởi động lại ngay";

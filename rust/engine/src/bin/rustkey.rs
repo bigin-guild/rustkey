@@ -13,9 +13,10 @@ fn main() {
     }
 }
 
-fn type_keys(keys: &str, method: InputMethod, quick_telex: bool) -> String {
+fn type_keys(keys: &str, method: InputMethod, quick: bool) -> String {
     let mut engine = Engine::with_method(ToneStyle::Old, method);
-    engine.set_quick_telex(quick_telex);
+    engine.set_quick_telex(quick);
+    engine.set_quick_consonants(quick);
     let mut words = Vec::new();
     let mut current = String::new();
     for key in keys.chars() {

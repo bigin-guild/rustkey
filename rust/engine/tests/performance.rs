@@ -91,3 +91,25 @@ fn quick_telex_stays_within_budget() {
     eprintln!("quick telex: {per_key_ms:.5} ms per key");
     assert!(per_key_ms < 1.0, "quick telex: {per_key_ms:.4} ms per key");
 }
+
+// Quick consonants check the start and end keys of each word.
+#[test]
+fn quick_consonants_stay_within_budget() {
+    let words = ["fas", "sakj", "wys", "big", "tieegs", "with", "jaf", "agg"];
+    let mut engine = Engine::new(ToneStyle::Old);
+    engine.set_quick_consonants(true);
+    let rounds = 20_000;
+    let start = Instant::now();
+    let mut events = 0;
+    for i in 0..rounds {
+        for ch in words[i % words.len()].chars() {
+            engine.press(Key::Char(ch));
+            events += 1;
+        }
+        engine.press(Key::Space);
+        events += 1;
+    }
+    let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / events as f64;
+    eprintln!("quick consonants: {per_key_ms:.5} ms per key");
+    assert!(per_key_ms < 1.0, "quick consonants: {per_key_ms:.4} ms per key");
+}
