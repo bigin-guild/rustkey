@@ -477,6 +477,7 @@ html.has-motion [data-reveal="clip"].is-in {
 .why tbody tr:nth-child(4) { --d: 120ms; }
 .why tbody tr:nth-child(5) { --d: 160ms; }
 .why tbody tr:nth-child(6) { --d: 200ms; }
+.why tbody tr:nth-child(7) { --d: 240ms; }
 .facts li:nth-child(even) { --d: 75ms; }
 .steps li:nth-child(2) { --d: 75ms; }
 .steps li:nth-child(3) { --d: 150ms; }
