@@ -1119,6 +1119,10 @@ struct AboutPane: View {
                     Link("Download", destination: download)
                         .accessibilityLabel(updates.status.downloadLabel ?? NSLocalizedString("Download", comment: ""))
                 }
+                Toggle(UpdateStatus.dailyToggle, isOn: Binding(
+                    get: { updates.checksDaily },
+                    set: { updates.setChecksDaily($0) }
+                ))
             } footer: {
                 if updates.status.download != nil {
                     Text(UpdateStatus.homebrewHint)
@@ -1236,10 +1240,11 @@ final class SettingsWindowController: NSWindowController {
             queue: .main
         ) { _ in state.refreshLoginItem() }
         // A result adds lines to About; the window grows once SwiftUI has laid them out.
-        // VoiceOver stays on the button, so the result is announced.
-        statusObserver = updates.$status.dropFirst().sink { [weak self] status in
+        // VoiceOver stays on the button, so the result of a click is announced; a daily check is
+        // silent, since it can finish while the user is in another pane.
+        statusObserver = updates.$status.dropFirst().sink { [weak self, unowned updates] status in
             DispatchQueue.main.async { self?.tabs.fitWindow() }
-            if let announcement = status.announcement {
+            if updates.announcesResult, let announcement = status.announcement {
                 NSAccessibility.post(
                     element: NSApp as Any,
                     notification: .announcementRequested,
@@ -1285,19 +1290,21 @@ final class SettingsWindowController: NSWindowController {
 /// Builds the Settings window on first open, since its SwiftUI panes cost more memory than the rest of the app, and drops it on close.
 final class SettingsPresenter {
     private let state: AppState
+    private let updates: UpdateChecker
     private(set) var controller: SettingsWindowController?
     private var closeObserver: NSObjectProtocol?
     // A rebuilt window opens where the closed one was, as a kept window would.
     private var lastTab: SettingsTab?
     private var lastTopLeft: NSPoint?
 
-    init(state: AppState) {
+    init(state: AppState, updates: UpdateChecker = .live()) {
         self.state = state
+        self.updates = updates
     }
 
     func present() {
         if controller == nil {
-            let controller = SettingsWindowController(state: state)
+            let controller = SettingsWindowController(state: state, updates: updates)
             if let lastTab {
                 controller.select(lastTab)
             }

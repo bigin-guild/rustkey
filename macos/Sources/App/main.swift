@@ -12,6 +12,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var state: AppState?
     private var menuBar: MenuBar?
     private var settings: SettingsPresenter?
+    private var updates: UpdateChecker?
+    private var dailyCheck: Timer?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let current = NSRunningApplication.current
@@ -68,9 +70,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         tap = manager
 
-        let settings = SettingsPresenter(state: state)
+        let updates = UpdateChecker.live()
+        self.updates = updates
+        let settings = SettingsPresenter(state: state, updates: updates)
         self.settings = settings
-        menuBar = MenuBar(state: state, openSettings: { settings.present() })
+        menuBar = MenuBar(state: state, updates: updates, openSettings: { settings.present() })
+        // Only while the user has turned the daily check on; each call sends at most one
+        // request a day. A menu-bar app may run for weeks, so launch alone isn't enough.
+        updates.checkIfDue()
+        dailyCheck = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { _ in
+            updates.checkIfDue()
+        }
         DistributedNotificationCenter.default().addObserver(
             forName: SingleInstance.showSettings, object: nil, queue: .main
         ) { _ in settings.present() }

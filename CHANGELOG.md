@@ -25,6 +25,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → Learned Words → Edit… lists the words Rustkey keeps as typed, to remove one or add your own ([record](docs/sdlc/changes/2026-12-06-m-learned-words-edit.md)).
 - While a Chinese, Japanese or Korean input method is active, keys pass through to it and the menu names it ([record](docs/sdlc/changes/2026-12-06-m-cjk-pass-through.md)).
 - Settings → General → Backup saves every setting, your abbreviations, learned words and remembered apps to one file, and restores them on this Mac or another ([record](docs/sdlc/changes/2026-12-06-m-settings-backup.md)).
+- Settings → About → Check for updates daily (off by default) checks once a day, and the menu offers a newer version; constitution § III amended to allow it ([record](docs/sdlc/changes/2026-12-06-m-daily-update-check.md)).
 
 ### Changed
 

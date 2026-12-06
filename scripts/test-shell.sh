@@ -6,6 +6,7 @@ strategy="$(mktemp "${TMPDIR:-/tmp}/rustkey-strategy-tests.XXXXXX")"
 menu="$(mktemp "${TMPDIR:-/tmp}/rustkey-menu-tests.XXXXXX")"
 settings="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-tests.XXXXXX")"
 updates="$(mktemp "${TMPDIR:-/tmp}/rustkey-update-tests.XXXXXX")"
+daily="$(mktemp "${TMPDIR:-/tmp}/rustkey-daily-update-tests.XXXXXX")"
 modes="$(mktemp "${TMPDIR:-/tmp}/rustkey-app-mode-tests.XXXXXX")"
 learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
 backup="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-backup-tests.XXXXXX")"
@@ -20,10 +21,13 @@ abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$daily" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
+
+swiftc -O macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
+"$daily"
 
 swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o "$watchdog"
 "$watchdog"

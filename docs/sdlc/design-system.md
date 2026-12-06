@@ -75,7 +75,9 @@ its own.
   missing), and an accessibility label naming the
   language ("Rustkey: Vietnamese" / "Rustkey: English").
 - `NSMenu` items: a check mark on the active language, a disabled Secure Input
-  lock item plus its hint, Settings, Quit. The Secure Input item is present only
+  lock item plus its hint, "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
+  has found a newer version, across relaunches and failed automatic checks; a failed
+  click on "Check for Updates…" hides it until the next launch; it opens the release page), Settings, Quit. The Secure Input item is present only
   while `IsSecureEventInputEnabled()` is true. While a Chinese, Japanese or
   Korean input method is active, a disabled `keyboard` item names it ("Pinyin –
   Simplified is active") with a hint line, after the Secure Input item.
@@ -178,7 +180,9 @@ its own.
   "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is available.",
   "Couldn't check for updates. Try again later."). When a newer version exists,
   a `Link` "Download" opens its release page, and the footer reads "Installed
-  with Homebrew? Run brew upgrade --cask rustkey."
+  with Homebrew? Run brew upgrade --cask rustkey." Last comes a system `Toggle`
+  "Check for updates daily" ("Tự động kiểm tra cập nhật mỗi ngày", off by
+  default). VoiceOver announces the result of a click only; a daily check is silent.
 - A launch failure (the keyboard tap refused while Accessibility is allowed) is
   a system `NSAlert`, warning style, with the title and message from
   `PermissionNotice` and two buttons: **Open System Settings** (the default;
