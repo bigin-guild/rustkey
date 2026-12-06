@@ -26,7 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      # v5 (upload-artifact v7 inside) uploads an artifact the Pages service
+      # fails to deploy: three runs in a row ended "Deployment failed".
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - id: deployment
