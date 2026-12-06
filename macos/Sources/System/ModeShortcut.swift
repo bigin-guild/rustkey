@@ -53,6 +53,8 @@ struct SwitchShortcut: Equatable, CustomStringConvertible {
     let modifiers: Modifiers
 
     static let optionZ = SwitchShortcut(keycode: 6, modifiers: .option)
+    /// A new install's shortcut: a tap of Control and Shift, as in Unikey.
+    static let controlShift = SwitchShortcut(keycode: nil, modifiers: [.control, .shift])
 
     init(keycode: UInt16?, modifiers: Modifiers) {
         self.keycode = keycode
@@ -157,7 +159,7 @@ enum ModeShortcut {
         case recordShortcut
     }
 
-    // The global language switch (prd.md § 6.1), Option+Z unless the user chose another chord.
+    // The global language switch (prd.md § 6.1): the chosen chord, or a modifier tap handled elsewhere.
     static func action(
         keycode: UInt16,
         flags: CGEventFlags,

@@ -117,7 +117,7 @@ struct GlobeShortcutTests {
         let defaults = freshDefaults()
         let first = AppState(defaults: defaults)
         failures += check(
-            first.shortcuts == ShortcutSettings(custom: true, globe: true),
+            first.shortcuts == ShortcutSettings(custom: true, globe: true, shortcut: .controlShift),
             "a fresh install did not have both shortcuts on: \(first.shortcuts)"
         )
         first.setShortcuts(ShortcutSettings(custom: false, globe: true))

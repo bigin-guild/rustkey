@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Changed
 
+- A new install switches the language with a tap of Control+Shift, as in Unikey, instead of Option+Z; an existing install keeps its shortcut ([record](docs/sdlc/changes/2026-12-06-s-control-shift-default.md)).
 - Escape learns a word only when you roll the same word back a second time, so an Escape that closes Spotlight or a dialog no longer teaches it; Settings → Learned Words → "Escape gives back the typed keys" turns Escape's roll-back off ([record](docs/sdlc/changes/2026-12-06-m-escape-learns-twice.md)).
 
 ## 0.4.1 — 2026-12-06

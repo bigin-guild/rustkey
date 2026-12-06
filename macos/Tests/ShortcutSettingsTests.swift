@@ -24,10 +24,30 @@ struct ShortcutSettingsTests {
     static func main() {
         vietkey_init(0)
 
-        let fresh = AppState(defaults: freshDefaults())
+        let freshStore = freshDefaults()
+        let fresh = AppState(defaults: freshStore)
         expect(
-            fresh.shortcuts == ShortcutSettings(custom: true, globe: true, shortcut: .optionZ),
-            "a fresh install isn't Option+Z and Globe: \(fresh.shortcuts)"
+            fresh.shortcuts == ShortcutSettings(custom: true, globe: true, shortcut: controlShift),
+            "a fresh install isn't a Control+Shift tap and Globe: \(fresh.shortcuts)"
+        )
+        expect(
+            freshStore.object(forKey: "rustkey.shortcut.keycode") as? Int == -1
+                && freshStore.object(forKey: "rustkey.shortcut.modifiers") as? Int == controlShift.storedModifiers,
+            "a fresh install's Control+Shift isn't saved, so a later default could change it"
+        )
+
+        // An install from before Control+Shift was the default, its shortcut never changed.
+        let earlier = freshDefaults()
+        earlier.set("telex", forKey: "rustkey.inputMethod")
+        let kept = AppState(defaults: earlier)
+        expect(
+            kept.shortcuts == ShortcutSettings(custom: true, globe: true, shortcut: .optionZ),
+            "an existing install lost Option+Z: \(kept.shortcuts)"
+        )
+        expect(
+            AppState(defaults: earlier).shortcuts.shortcut == .optionZ
+                && earlier.object(forKey: "rustkey.shortcut.keycode") as? Int == 6,
+            "an existing install's Option+Z isn't saved"
         )
         expect(!fresh.recordingShortcut, "a fresh install is recording a shortcut")
 
