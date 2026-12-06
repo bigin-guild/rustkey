@@ -42,6 +42,9 @@ struct LocalizationTests {
         expect(LearnedWordsCopy.notOneWord, "Từ đã học là một từ, không có dấu cách.")
         expect(LearnedWordsCopy.refusal(for: "rồi"), "Gõ các phím của từ, không dấu: rows, không phải rớ.")
         expect(LearnedWordsCopy.refusal(for: "hai từ"), "Từ đã học là một từ, không có dấu cách.")
+        expect(LearnedWordsCopy.escapeToggle, "Esc trả từ về phím đã gõ")
+        expect(LearnedWordsCopy.footer(escapeRestores: true), "Nhấn Esc ngay sau một từ để trả về các phím đã gõ; trả về cùng một từ hai lần thì Rustkey học từ đó. Từ đã học được lưu trên máy Mac này và không bao giờ được gửi đi. Nút Xóa sẽ xóa các từ này.")
+        expect(LearnedWordsCopy.footer(escapeRestores: false), "Esc kết thúc từ và đến ứng dụng như bình thường; không phím nào được trả về và không từ nào được học. Từ đã học được lưu trên máy Mac này và không bao giờ được gửi đi. Nút Xóa sẽ xóa các từ này.")
         expect(
             LoginItemCopy.footer(status: .enabled, failure: nil, installed: true),
             "Mở Rustkey khi bạn đăng nhập để gõ tiếng Việt được ngay."
@@ -122,6 +125,9 @@ struct LocalizationTests {
         expect(LearnedWordsCopy.notOneWord, "A learned word is one word, with no spaces.")
         expect(LearnedWordsCopy.refusal(for: "rồi"), "Type the word's keys, without marks: rows, not rớ.")
         expect(LearnedWordsCopy.refusal(for: "two words"), "A learned word is one word, with no spaces.")
+        expect(LearnedWordsCopy.escapeToggle, "Escape gives back the typed keys")
+        expect(LearnedWordsCopy.footer(escapeRestores: true), "Press Escape right after a word to get back the keys you typed; roll the same word back twice and Rustkey learns it. Learned words are stored on this Mac and never sent. Clear removes them.")
+        expect(LearnedWordsCopy.footer(escapeRestores: false), "Escape ends the word and reaches the app as usual; no keys are given back and no word is learned. Learned words are stored on this Mac and never sent. Clear removes them.")
         expect(AbbreviationsCopy.summary(count: 16), "16 shortcuts")
         expect(AbbreviationsCopy.footer(.unreadableFile(line: 2)), "Line 2 of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.")
         expect(AbbreviationsCopy.footer(.notSavedUnreadable(line: 2)), "Rustkey couldn't save your abbreviations, and line 2 of abbreviations.tsv can't be read, so the built-in list is still in use.")

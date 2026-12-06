@@ -5,6 +5,7 @@
 Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
 - [ ] Letters dropped in Safari, Arc and Raycast address bars (Spotlight is fixed). Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
+- [ ] With "Escape gives back the typed keys" off, Escape with Cmd, Option or Control held, in English mode or under Secure Input keeps a pending sentence capital; with it on, those cancel it. Plain Escape behaves the same both ways. Why it waits: low, from code review F2-1 of 2026-12-06-m-escape-learns-twice (2026-12-06)
 - [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
 - [ ] With Capitalize sentences on, the FFI builds a new String on each letter of a sentence's first word (`capitalize_first`); capitalize into a reused buffer. Why it waits: it predates engine speed part two, which covers the default settings (code review, 2026-12-06-m-faster-engine-2) (2026-12-06)
 - [ ] The engine's rendered word and raw keys keep the size of the longest word ever typed (tens of KB after a long paste); shrink them where the word is cleared, as `Word::clear` does for its letters. Why it waits: a ticket from code review CR2-1 of 2026-12-06-m-faster-engine-2 (2026-12-06)
@@ -14,6 +15,7 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 
 ## Done
 
+- [x] Escape learns a word only on the second roll-back, and Settings can turn Escape's roll-back off ([record](changes/2026-12-06-m-escape-learns-twice.md)) (2026-12-06)
 - [x] Vietnamese in Spotlight: the text goes to the app with the keyboard, by select-and-retype ([record](changes/2026-12-06-s-spotlight-key-focus.md)) (2026-12-06)
 - [x] Engine speed, part two: no allocation on a letter key; about 60 ns per key on the M4 ([record](changes/2026-12-06-m-faster-engine-2.md)) (2026-12-06)
 - [x] The English-list triage test uses the real-syllable check; 21 allow-list entries it made redundant are gone, and a stale entry now fails the test (L2) (2026-12-06)

@@ -13,7 +13,8 @@ enum ToneStyle: String {
 }
 
 enum Learning {
-    // Escape (keycode 53) with a replacement is the user's explicit signal.
+    // Escape (keycode 53) with a replacement hands the keys to
+    // `AppState.escapeRolledBack`, which learns them the second time.
     static func shouldLearn(keycode: UInt16, action: vietkey_action) -> Bool {
         keycode == 53 && action == VIETKEY_REPLACE
     }
@@ -536,6 +537,8 @@ final class AppState: ObservableObject {
     @Published private(set) var capitalizeSentences: Bool
     @Published private(set) var quickTelex: Bool
     @Published private(set) var quickConsonants: Bool
+    /// Whether Escape right after a converted word gives back the typed keys.
+    @Published private(set) var escapeRestores: Bool
     /// Apps with a language chosen for them, by bundle ID.
     @Published private(set) var rememberedApps: [RememberedApp] = []
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
@@ -554,6 +557,8 @@ final class AppState: ObservableObject {
     private let modes: AppModes
     private let learned: LearnedWords
     private let ownBundleID: String?
+    /// Keys rolled back once, held in memory only: typed text the user hasn't chosen to keep.
+    private var rolledBackOnce: [String] = []
     private let loginItem: LoginItem
 
     init(
@@ -594,6 +599,7 @@ final class AppState: ObservableObject {
         capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
         quickTelex = defaults.bool(forKey: "rustkey.quickTelex")
         quickConsonants = defaults.bool(forKey: "rustkey.quickConsonants")
+        escapeRestores = defaults.object(forKey: "rustkey.escapeRestores") as? Bool ?? true
         rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
@@ -739,6 +745,14 @@ final class AppState: ObservableObject {
         quickTelex = on
         defaults.set(on, forKey: "rustkey.quickTelex")
         vietkey_set_quick_telex(on ? 1 : 0)
+    }
+
+    func setEscapeRestores(_ on: Bool) {
+        if !on {
+            rolledBackOnce.removeAll()
+        }
+        escapeRestores = on
+        defaults.set(on, forKey: "rustkey.escapeRestores")
     }
 
     func setQuickConsonants(_ on: Bool) {
@@ -901,6 +915,24 @@ final class AppState: ObservableObject {
         return added
     }
 
+    /// True when `keys` were rolled back before and are now learned. One Escape can
+    /// be a reflex, closing Spotlight or a dialog, so the first only gives the keys back.
+    @discardableResult
+    func escapeRolledBack(_ keys: String) -> Bool {
+        guard let index = rolledBackOnce.firstIndex(of: keys) else {
+            rolledBackOnce.append(keys)
+            if rolledBackOnce.count > 100 {
+                rolledBackOnce.removeFirst()
+            }
+            return false
+        }
+        guard learn(keys) else {
+            return false
+        }
+        rolledBackOnce.remove(at: index)
+        return true
+    }
+
     /// False when the shorter list could not be saved.
     @discardableResult
     func removeLearnedWord(_ word: String) -> Bool {
@@ -918,6 +950,7 @@ final class AppState: ObservableObject {
     }
 
     func clearLearnedWords() {
+        rolledBackOnce.removeAll()
         learned.clear()
         learnedWords = learned.sortedWords
     }

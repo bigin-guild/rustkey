@@ -10,6 +10,9 @@ struct LearnedWordsTests {
         failures += defaultDirectoryFailures()
         failures += removalFailures()
         failures += manualAddFailures()
+        failures += escapeTwiceFailures()
+        failures += escapeSettingFailures()
+        failures += escapeForgetFailures()
         if failures > 0 {
             exit(1)
         }
@@ -295,6 +298,132 @@ struct LearnedWordsTests {
         }
         expect(state.learnedWords == ["rows"], "a refused word changed the list to \(state.learnedWords)")
         expect(savedWords(directory) == ["rows"], "a refused word changed the file")
+        return failures
+    }
+
+    // tieengs and vieetj, by keycode.
+    static let tieengs: [UInt16] = [17, 34, 14, 14, 45, 5, 1]
+
+    // One Escape can be a reflex (closing Spotlight or a dialog); the same word
+    // rolled back twice is a choice.
+    static func escapeTwiceFailures() -> Int {
+        vietkey_init(0)
+        let directory = freshDirectory()
+        var failures = 0
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+
+        if state.escapeRolledBack("tieengs") {
+            print("FAIL the first Escape learned tieengs")
+            failures += 1
+        }
+        if state.learnedCount != 0 || !savedWords(directory).isEmpty {
+            print("FAIL the first Escape stored \(state.learnedWords) / \(savedWords(directory))")
+            failures += 1
+        }
+        if restores(tieengs) {
+            print("FAIL the engine keeps tieengs after one Escape")
+            failures += 1
+        }
+        if state.escapeRolledBack("vieetj") {
+            print("FAIL the first Escape learned vieetj")
+            failures += 1
+        }
+        if !state.escapeRolledBack("tieengs") {
+            print("FAIL the second Escape of tieengs, with another word between, wasn't learned")
+            failures += 1
+        }
+        if state.learnedWords != ["tieengs"] || savedWords(directory) != ["tieengs"] {
+            print("FAIL after the second Escape: \(state.learnedWords) / \(savedWords(directory))")
+            failures += 1
+        }
+        if !restores(tieengs) {
+            print("FAIL the engine doesn't keep tieengs after the second Escape")
+            failures += 1
+        }
+
+        // Words rolled back once are held in memory only.
+        let relaunched = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        if relaunched.escapeRolledBack("vieetj") {
+            print("FAIL one Escape before a relaunch and one after learned vieetj")
+            failures += 1
+        }
+        if relaunched.learnedWords != ["tieengs"] {
+            print("FAIL after the relaunch: \(relaunched.learnedWords)")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func escapeSettingFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let defaults = freshDefaults()
+        let state = AppState(defaults: defaults, learnedDirectory: freshDirectory())
+        if !state.escapeRestores {
+            print("FAIL Escape restores is off by default")
+            failures += 1
+        }
+        state.setEscapeRestores(false)
+        if state.escapeRestores || AppState(defaults: defaults, learnedDirectory: freshDirectory()).escapeRestores {
+            print("FAIL turning Escape restores off didn't take or didn't persist")
+            failures += 1
+        }
+        state.setEscapeRestores(true)
+        if !AppState(defaults: defaults, learnedDirectory: freshDirectory()).escapeRestores {
+            print("FAIL turning Escape restores back on didn't persist")
+            failures += 1
+        }
+        return failures
+    }
+
+    // Clear and turning the switch off forget the words rolled back once; a failed
+    // save keeps the roll-back; at most the last 100 words are held.
+    static func escapeForgetFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+
+        state.escapeRolledBack("tieengs")
+        state.clearLearnedWords()
+        if state.escapeRolledBack("tieengs") {
+            print("FAIL one Escape after Clear learned a word rolled back before it")
+            failures += 1
+        }
+        state.setEscapeRestores(false)
+        state.setEscapeRestores(true)
+        if state.escapeRolledBack("tieengs") {
+            print("FAIL one Escape after turning the switch off and on learned a word")
+            failures += 1
+        }
+
+        let root = freshDirectory()
+        let path = root.appendingPathComponent("blocked")
+        try? Data().write(to: path)
+        let blocked = AppState(defaults: freshDefaults(), learnedDirectory: path)
+        blocked.escapeRolledBack("vieetj")
+        if blocked.escapeRolledBack("vieetj") {
+            print("FAIL a second Escape learned a word whose save failed")
+            failures += 1
+        }
+        try? FileManager.default.removeItem(at: path)
+        try? FileManager.default.createDirectory(at: path, withIntermediateDirectories: true)
+        if !blocked.escapeRolledBack("vieetj") {
+            print("FAIL a failed save lost the earlier roll-back")
+            failures += 1
+        }
+
+        let capped = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        for index in 0...100 {
+            capped.escapeRolledBack("word\(index)")
+        }
+        if capped.escapeRolledBack("word0") {
+            print("FAIL the oldest of 101 roll-backs was still held")
+            failures += 1
+        }
+        if !capped.escapeRolledBack("word100") {
+            print("FAIL the newest of 101 roll-backs was dropped")
+            failures += 1
+        }
         return failures
     }
 }

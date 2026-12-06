@@ -81,6 +81,7 @@ struct SettingsBackupTests {
         state.setCapitalizeSentences(true)
         state.setQuickTelex(true)
         state.setQuickConsonants(true)
+        state.setEscapeRestores(false)
         state.setShortcuts(ShortcutSettings(custom: false, globe: false, shortcut: shortcut))
         state.setShowMark(false)
         state.setInterfaceLanguage(.vietnamese)
@@ -107,6 +108,7 @@ struct SettingsBackupTests {
         expect(file["capitalizeSentences"] as? Bool == true, "capitalize sentences")
         expect(file["quickTelex"] as? Bool == true, "quick telex")
         expect(file["quickConsonants"] as? Bool == true, "quick consonants")
+        expect(file["escapeRestores"] as? Bool == false, "escape restores")
         let switchShortcut = file["switchShortcut"] as? [String: Any] ?? [:]
         expect(switchShortcut["enabled"] as? Bool == false, "switch shortcut enabled")
         expect(switchShortcut["keycode"] as? Int == 6, "switch shortcut keycode")
@@ -205,6 +207,7 @@ struct SettingsBackupTests {
         expect(state.inputMethod == .vni, "\(when): input method")
         expect(state.toneStyle == .new, "\(when): tone style")
         expect(state.capitalizeSentences && state.quickTelex && state.quickConsonants, "\(when): toggles")
+        expect(!state.escapeRestores, "\(when): escape restores")
         expect(state.shortcuts == ShortcutSettings(custom: false, globe: false, shortcut: shortcut), "\(when): shortcuts")
         expect(!state.showMark, "\(when): badge")
         expect(state.interfaceLanguage == .vietnamese, "\(when): interface language")

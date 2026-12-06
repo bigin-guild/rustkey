@@ -107,7 +107,7 @@ chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
-at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks) and Clear; About the version, the license,
+at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
 the open-source notices, a link to the source code, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
@@ -159,8 +159,9 @@ request (the host and path, `Accept-Encoding`, and connection details that
 differ between HTTP/1.1 and HTTP/2). There are no cookies and nothing about
 you, your Mac or its settings, though GitHub, like any server, sees the IP
 address the request comes from. If the Mac uses a proxy, the proxy sees the
-connection to `api.github.com` too. Only the word currently being typed and the words you
-have learned are held in memory. It stores the words you Escape-roll back, one
+connection to `api.github.com` too. Only the word currently being typed, the words you
+have learned and the last 100 words you rolled back once with Escape are held in
+memory. It stores the words you roll back twice with Escape, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
 is sent anywhere, and Settings lists the words, removes one, adds one or clears the list. The other
 preferences are the language per app (by bundle ID), the default language,
@@ -204,8 +205,12 @@ its rendering, and your own Space or Enter still reaches the app. The built-in
 English list is `rust/engine/data/english_words.txt`, compiled into the engine.
 
 An English word whose rendering is a real Vietnamese syllable (`row` → `rơ`)
-and that is not on the built-in list still needs Escape — and once you press Escape, the
-word is remembered and stays English from then on.
+and that is not on the built-in list still needs Escape, which gives back the keys
+you typed. Roll the same word back a second time and it is remembered and stays
+English from then on; one Escape alone, such as the one that closes Spotlight or a
+dialog, learns nothing, and a word rolled back once is forgotten when Rustkey quits.
+Settings → Learned Words → "Escape gives back the typed keys" (on by default) turns
+this off: Escape then ends the word and reaches the app, and nothing is rolled back or learned.
 
 ## Abbreviations
 
@@ -308,7 +313,7 @@ end (`big`, `with`, `fine`), and so does a common English word of three letters
 or more even when it makes a Vietnamese syllable (`dog`, `ask`, `was`); type the
 consonant in full for the Vietnamese word (`bang`, `quas` → quá). Two keys stay
 Vietnamese (`ah` → anh, `fa` → pha, `we` → que). A rarer English word that makes a
-syllable stays (`jam` → giam), so press Escape once and Rustkey learns it. Both work with Telex only.
+syllable stays (`jam` → giam), so press Escape after it twice and Rustkey learns it. Both work with Telex only.
 `rustkey type --quick "ccos lannf fas sakj"` tries them from the command line.
 
 ## VNI
