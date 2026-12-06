@@ -290,7 +290,7 @@ struct LearnedWordsTests {
         expect(savedWords(directory) == ["rows"], "after adding rows the file holds \(savedWords(directory))")
         expect(restores(rows), "an added word does not restore")
 
-        for refused in ["two words", "   ", "", "tab\tword"] {
+        for refused in ["two words", "   ", "", "tab\tword", "rồi", "rớ", "Đi", "o\u{0302}"] {
             expect(!state.learn(refused), "\"\(refused)\" was accepted")
         }
         expect(state.learnedWords == ["rows"], "a refused word changed the list to \(state.learnedWords)")

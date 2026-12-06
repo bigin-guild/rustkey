@@ -103,6 +103,7 @@
 "This file isn't a Rustkey backup" = "Tệp này không phải bản sao lưu của Rustkey";
 "Type a shortcut…" = "Nhấn tổ hợp phím…";
 "Type a word by its keys, like rows. A learned word stays as typed when it ends." = "Gõ từ theo đúng các phím đã nhấn, ví dụ rows. Từ đã học được giữ nguyên khi bạn gõ xong.";
+"Type the word's keys, without marks: rows, not rớ." = "Gõ các phím của từ, không dấu: rows, không phải rớ.";
 "Update Rustkey, then restore it. Nothing was changed." = "Hãy cập nhật Rustkey rồi khôi phục lại. Chưa có gì thay đổi.";
 "Word" = "Từ";
 "Your current settings, abbreviations, learned words and remembered apps are replaced." = "Cài đặt, gõ tắt, từ đã học và ứng dụng đã nhớ hiện có sẽ được thay bằng bản sao lưu.";

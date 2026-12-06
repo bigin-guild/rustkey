@@ -107,7 +107,7 @@ chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
-at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
+at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks) and Clear; About the version, the license,
 the open-source notices, a link to the source code, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
