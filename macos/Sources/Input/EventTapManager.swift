@@ -166,6 +166,11 @@ final class EventTapManager {
         if EventTapInput.interruptsGlobe(type) {
             globe.keyDown()
             modifierTap.interrupt()
+            if EventTapInput.endsWord(type) {
+                // Otherwise the next key that changes the word retypes it,
+                // old letters included, into the field just clicked.
+                processor.reset()
+            }
             return Unmanaged.passUnretained(event)
         }
 

@@ -4,7 +4,8 @@ cd "$(dirname "$0")/.."
 
 globe="$(mktemp "${TMPDIR:-/tmp}/rustkey-globe-tests.XXXXXX")"
 chords="$(mktemp "${TMPDIR:-/tmp}/rustkey-globe-chord-tests.XXXXXX")"
-trap 'rm -f "$globe" "$chords"' EXIT
+clicks="$(mktemp "${TMPDIR:-/tmp}/rustkey-click-ends-word-tests.XXXXXX")"
+trap 'rm -f "$globe" "$chords" "$clicks"' EXIT
 
 swiftc -O \
   macos/Sources/System/ModeShortcut.swift \
@@ -12,6 +13,13 @@ swiftc -O \
   -framework CoreGraphics \
   -o "$chords"
 "$chords"
+
+swiftc -O \
+  macos/Sources/System/ModeShortcut.swift \
+  macos/Tests/ClickEndsWordTests.swift \
+  -framework CoreGraphics \
+  -o "$clicks"
+"$clicks"
 
 cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
