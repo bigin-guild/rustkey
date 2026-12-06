@@ -90,7 +90,7 @@ Settings has five tabs. General holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
-default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI, and Quick Telex) and the tone style (Old `hòa` / New
+default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
 at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
@@ -256,7 +256,18 @@ a third time undoes the pair (`ccc` → cc). An English word the pair turns into
 non-word comes back as typed when it ends (`apple`, `letter`); one that ends in
 `nn` and makes a real syllable stays Vietnamese (`mann` → mang), so press Escape
 for it. VNI is unchanged.
-`rustkey type --quick "ccos lannf"` tries it from the command line.
+
+Settings → Typing → Quick consonants (off by default) gives one key for a
+two-letter consonant: `f` → ph, `j` → gi, `w` → qu to start a word (`fas` → phá,
+`jaf` → già, `wys` → quý), and `g` → ng, `h` → nh, `k` → ch after a vowel (`ag`
+→ ang, `sakj` → sạch). The same key again undoes it (`ff` → f, `agg` → ag), and
+Backspace removes the pair at once. English words come back as typed when they
+end (`big`, `with`, `fine`), and so does a common English word of three letters
+or more even when it makes a Vietnamese syllable (`dog`, `ask`, `was`); type the
+consonant in full for the Vietnamese word (`bang`, `quas` → quá). Two keys stay
+Vietnamese (`ah` → anh, `fa` → pha, `we` → que). A rarer English word that makes a
+syllable stays (`jam` → giam), so press Escape once and Rustkey learns it. Both work with Telex only.
+`rustkey type --quick "ccos lannf fas sakj"` tries them from the command line.
 
 ## VNI
 

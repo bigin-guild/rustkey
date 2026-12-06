@@ -5,7 +5,6 @@
 Competitor gap list, user-approved 2026-12-05. Build in this order, one change each.
 
 - [ ] Settings' learned-word Add accepts a word with Vietnamese marks (`rồi`), which never matches typed keys; refuse it or explain (code review L2 of the learned-words change). Why it waits: which characters a keyboard layout can type needs its own check (2026-12-06)
-- [ ] Quick start and end consonants (f→ph, j→gi, w→qu at the start; g→ng, h→nh, k→ch at the end), off by default; Quick Telex shipped on its own. Why it waits: queued, 5 of 9 (2026-12-05)
 - [ ] Simple Telex, where `w` is a plain letter. Why it waits: queued, 6 of 9 (2026-12-05)
 - [ ] Pass keys through, and show it in the menu bar, while a Chinese, Japanese or Korean input method is active. Why it waits: queued, 7 of 9 (2026-12-05)
 - [ ] Back up and restore settings to and from a file. Why it waits: queued, 8 of 9 (2026-12-05)
@@ -17,6 +16,7 @@ Competitor gap list, user-approved 2026-12-05. Build in this order, one change e
 
 ## Done
 
+- [x] Quick start and end consonants (f→ph, j→gi, w→qu; g→ng, h→nh, k→ch), off by default ([record](changes/2026-12-06-m-quick-consonants.md)) (2026-12-06)
 - [x] Quick Telex (cc→ch, gg→gi, kk→kh, nn→ng, pp→ph, qq→qu, tt→th), off by default ([record](changes/2026-12-06-m-quick-telex.md)) (2026-12-06)
 - [x] View and edit learned words in Settings, prd.md § 7.4 ([record](changes/2026-12-06-m-learned-words-edit.md)) (2026-12-06)
 - [x] Restore "more" and every English word whose rendering is no real Vietnamese syllable ([record](changes/2026-12-06-m-real-syllables.md)) (2026-12-06)

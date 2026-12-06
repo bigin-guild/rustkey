@@ -30,6 +30,7 @@ void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
 void vietkey_set_capitalize_sentences(int on);
 void vietkey_set_quick_telex(int on);
+void vietkey_set_quick_consonants(int on);
 /* The keys the last restoring Escape gave back, as typed (the word to learn); valid until the next key, NULL before any Escape. */
 const char *vietkey_escaped_keys(void);
 void vietkey_add_learned_word(const char *word);

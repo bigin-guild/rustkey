@@ -9,7 +9,7 @@ pub struct Engine {
     raw: Vec<char>,
     style: ToneStyle,
     method: InputMethod,
-    quick_telex: bool,
+    quick: telex::Quick,
     rendered: String,
 }
 
@@ -27,14 +27,20 @@ impl Engine {
             raw: Vec::new(),
             style,
             method,
-            quick_telex: false,
+            quick: telex::Quick::default(),
             rendered: String::new(),
         }
     }
 
     /// Turns Quick Telex on or off: a doubled consonant types its pair (`cc` → ch).
     pub fn set_quick_telex(&mut self, on: bool) {
-        self.quick_telex = on;
+        self.quick.telex = on;
+    }
+
+    /// Turns quick consonants on or off: `f` → ph, `j` → gi, `w` → qu to start
+    /// a word, `g` → ng, `h` → nh, `k` → ch after a vowel.
+    pub fn set_quick_consonants(&mut self, on: bool) {
+        self.quick.consonants = on;
     }
 
     /// Applies one key and returns the word as it should now be displayed.
@@ -43,7 +49,7 @@ impl Engine {
             Key::Char(ch) => {
                 self.raw.push(ch);
                 match self.method {
-                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick_telex),
+                    InputMethod::Telex => self.word.press(ch, self.raw.len() - 1, self.quick),
                     InputMethod::Vni => self.word.press_vni(ch, self.raw.len() - 1),
                 }
                 self.rendered = self.word.render(self.style);
@@ -91,6 +97,14 @@ impl Engine {
             if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
             } else if auto_restore::is_english(&raw) {
+                (raw != self.rendered).then_some(raw)
+            } else if self.raw.len() >= 3
+                && self.word.has_quick_consonant()
+                && auto_restore::is_common_english(&raw)
+            {
+                // A quick consonant gives way to a common English word (`dog`,
+                // `ask`); the consonant typed in full stays Vietnamese. Two
+                // keys are the shortcut's own words (`ah` → anh, `fa` → pha).
                 (raw != self.rendered).then_some(raw)
             } else if self.method == InputMethod::Telex
                 && auto_restore::is_valid_word(self.word.letters(), self.word.tone())

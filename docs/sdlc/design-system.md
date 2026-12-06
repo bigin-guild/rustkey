@@ -84,10 +84,12 @@ its own.
 - SwiftUI `Picker` with the segmented style for the default language, and the
   radio-group style for the input method and the tone style. Settings' Typing
   tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
-  "VNI (a6 → â, a1 → á)", Telex by default, then the `Toggle` "Quick Telex"
-  ("Telex nhanh", off by default, disabled while VNI is chosen) and the footer
-  "Quick Telex, with Telex only: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph,
-  qq → qu, tt → th"), then "Tone". Both radio pickers hide
+  "VNI (a6 → â, a1 → á)", Telex by default, then the `Toggle`s "Quick Telex"
+  ("Telex nhanh") and "Quick consonants" ("Phụ âm nhanh"), both off by default
+  and disabled while VNI is chosen, and the footer "Quick Telex: cc → ch, gg →
+  gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Quick consonants: at the
+  start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch.
+  Telex only."), then "Tone". Both radio pickers hide
   their label (the section header names them), so each choice is its own row
   with the radio on the right. Next, "Capitals" ("Chữ hoa"), with the `Toggle`
   "Capitalize sentences" (off by default) and the footer "Capitalizes the first
@@ -195,7 +197,7 @@ its own.
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
-  words), Gõ tắt (abbreviations), Telex nhanh (Quick Telex, never Gõ tắt), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  words), Gõ tắt (abbreviations), Telex nhanh (Quick Telex, never Gõ tắt), Phụ âm nhanh (quick consonants), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
   "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
   for the General tab (short, so the five toolbar tabs fit at 380 pt).
 

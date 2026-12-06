@@ -67,6 +67,14 @@ fn ac_001_backspace_and_escape() {
     }
     assert_eq!(engine.press(Key::Escape), "ccos");
 
+    // An undone pair's stranded tone goes with the Backspace that follows.
+    for ch in "ggfg".chars() {
+        engine.press(Key::Char(ch));
+    }
+    assert_eq!(engine.press(Key::Backspace), "g");
+    assert_eq!(engine.press(Key::Backspace), "");
+    assert_eq!(engine.raw(), "");
+
     // The setting outlives the word.
     for ch in "ttooi".chars() {
         engine.press(Key::Char(ch));
