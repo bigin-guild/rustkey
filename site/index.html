@@ -40,6 +40,7 @@
     </div>
     <nav class="nav__links" aria-label="Sections">
       <a href="#how"><span lang="vi">Cách hoạt động</span><span lang="en">How it works</span></a>
+      <a href="#speed"><span lang="vi">Hiệu năng</span><span lang="en">Speed</span></a>
       <a href="#features"><span lang="vi">Tính năng</span><span lang="en">Features</span></a>
       <a href="#privacy"><span lang="vi">Riêng tư</span><span lang="en">Privacy</span></a>
       <a href="#install"><span lang="vi">Cài đặt</span><span lang="en">Install</span></a>
@@ -191,6 +192,47 @@
           <tr data-reveal="row"><td><kbd>dduowcj</kbd></td><td>được</td><td class="win-cell">được</td></tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <section class="sect" id="speed" aria-labelledby="speed-h">
+    <div class="wrap split">
+      <div class="sect__head" data-reveal>
+        <h2 id="speed-h">
+          <span lang="vi">Nhẹ và nhanh, có số đo hẳn hoi</span>
+          <span lang="en">Light and fast, with the numbers</span>
+        </h2>
+        <p>
+          <span lang="vi">Engine Rust quyết định mỗi phím trong khoảng 100&nbsp;nano giây, nhanh hơn mức 1&nbsp;ms cho phép khoảng mười nghìn lần. Engine C++ của OpenKey còn nhanh hơn chút, khoảng 75&nbsp;nano giây. Cả hai đều nhanh hơn ngón tay rất xa.</span>
+          <span lang="en">The Rust engine decides each key in about 100&nbsp;nanoseconds, roughly ten thousand times under the 1&nbsp;ms budget. OpenKey’s C++ engine is a little faster still, at about 75&nbsp;nanoseconds. Both are far beyond any typist.</span>
+        </p>
+        <p class="muted">
+          <span lang="vi">Bộ nhớ, CPU và độ trễ khi gõ trong ứng dụng thật, so với bộ gõ macOS, EVKey và OpenKey: đang đo, sẽ cập nhật tại đây.</span>
+          <span lang="en">Memory, CPU and keystroke latency inside real apps, against macOS’s built-in input, EVKey and OpenKey: being measured, and they will land here.</span>
+        </p>
+      </div>
+      <div class="bench" data-reveal>
+        <h3><span lang="vi">Thời gian engine cho mỗi phím</span><span lang="en">Engine time per key</span></h3>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><span lang="vi">Bộ gõ</span><span lang="en">Input method</span></th>
+              <th scope="col" class="num"><span lang="vi">Từ tiếng Việt</span><span lang="en">Vietnamese words</span></th>
+              <th scope="col" class="num"><span lang="vi">Đoạn văn</span><span lang="en">Prose</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="bench__rk" data-reveal="row"><th scope="row">Rustkey</th><td class="num">103 ns</td><td class="num">99 ns</td></tr>
+            <tr data-reveal="row"><th scope="row">OpenKey</th><td class="num">77 ns</td><td class="num">75 ns</td></tr>
+            <tr data-reveal="row"><th scope="row">EVKey</th><td class="num" colspan="2"><span class="tag"><span lang="vi">Đang đo trên máy Intel</span><span lang="en">On the Intel run</span></span></td></tr>
+            <tr data-reveal="row"><th scope="row"><span lang="vi">Bộ gõ macOS</span><span lang="en">macOS Telex</span></th><td class="num bench__na" colspan="2"><span lang="vi">Không có engine riêng để đo</span><span lang="en">No standalone engine to time</span></td></tr>
+          </tbody>
+        </table>
+        <p class="bench__fine">
+          <span lang="vi">Apple M4, trung vị 200 lượt gõ hết bộ mẫu. <a href="https://github.com/bigin-io/rustkey/blob/main/docs/benchmarks.md">Số liệu đầy đủ và cách đo</a></span>
+          <span lang="en">Apple M4, median of 200 passes over the corpus. <a href="https://github.com/bigin-io/rustkey/blob/main/docs/benchmarks.md">Full results and method</a></span>
+        </p>
+      </div>
     </div>
   </section>
 
