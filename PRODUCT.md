@@ -29,7 +29,7 @@ Rustkey is a Vietnamese input method for macOS: a pure-Rust Telex and VNI engine
 
 Telex and VNI; old/new tone style (`hòa` / `hoà`); per-app language memory (terminals, IDEs, Adobe start in English); switch shortcut (Option+Z by default, custom chords or modifier taps) and Globe key; abbreviations (`vn` → `Việt Nam`), editable and importable as TSV; optional sentence capitals; learned words; keyboard layouts AZERTY, QWERTZ, Dvorak, Colemak; Vietnamese or English interface; universal binary for Apple Silicon and Intel; opens at login from Applications; Secure Input is respected.
 
-Install: `brew install --cask bigin-io/tap/rustkey`, or the DMG from GitHub Releases (https://github.com/bigin-io/rustkey/releases). Current version 0.2.0. Requires macOS 13 or newer.
+Install: `brew install --cask bigin-guild/tap/rustkey`, or the DMG from GitHub Releases (https://github.com/bigin-guild/rustkey/releases). Current version 0.2.0. Requires macOS 13 or newer.
 
 ## Brand Commitments
 

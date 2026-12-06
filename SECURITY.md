@@ -4,7 +4,7 @@ Rustkey reads every key you type, so a flaw in it matters. Please report one pri
 
 ## Reporting a vulnerability
 
-Use GitHub's private reporting: open the repository's [Security tab](https://github.com/bigin-io/rustkey/security) and choose **Report a vulnerability**. Only the maintainers see the report. Include the Rustkey version (Settings → About), your macOS version, and the steps that show the problem.
+Use GitHub's private reporting: open the repository's [Security tab](https://github.com/bigin-guild/rustkey/security) and choose **Report a vulnerability**. Only the maintainers see the report. Include the Rustkey version (Settings → About), your macOS version, and the steps that show the problem.
 
 We aim to acknowledge a report within a week, and we credit reporters in the release notes unless you ask us not to.
 

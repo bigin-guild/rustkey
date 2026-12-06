@@ -152,7 +152,7 @@ struct DailyUpdateCheckTests {
         harness.answer(200, #"{"tag_name": "v9.9.9"}"#)
         let item = UpdateNotice.menuItem(for: checker.status)
         expect(item?.title == "Download Rustkey 9.9.9", "menu title: \(String(describing: item?.title))")
-        expect(item?.url == URL(string: "https://github.com/bigin-io/rustkey/releases/tag/v9.9.9"), "menu URL: \(String(describing: item?.url))")
+        expect(item?.url == URL(string: "https://github.com/bigin-guild/rustkey/releases/tag/v9.9.9"), "menu URL: \(String(describing: item?.url))")
 
         // The offer survives a relaunch and a failed automatic check.
         let relaunched = harness.launch()

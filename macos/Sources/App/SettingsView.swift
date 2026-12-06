@@ -1068,8 +1068,8 @@ enum AboutInfo {
     static let summary = NSLocalizedString("Vietnamese Telex and VNI input for macOS", comment: "")
     static let license = "GNU GPL v3.0"
     static let acknowledgments = NSLocalizedString("Open-source notices", comment: "")
-    static let sourceTitle = "github.com/bigin-io/rustkey"
-    static let sourceURL = URL(string: "https://github.com/bigin-io/rustkey")!
+    static let sourceTitle = "github.com/bigin-guild/rustkey"
+    static let sourceURL = URL(string: "https://github.com/bigin-guild/rustkey")!
 
     static func versionLine(_ info: [String: Any]?) -> String {
         guard let version = info?["CFBundleShortVersionString"] as? String else {

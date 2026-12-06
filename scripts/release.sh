@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 # The cask downloads from this repository, whatever the checkout's remotes say.
-repo="bigin-io/rustkey"
+repo="bigin-guild/rustkey"
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' macos/Info.plist)"
 tag="v$version"
 
@@ -65,4 +65,4 @@ mkdir -p build
 sh ./scripts/cask.sh "$version" Rustkey.dmg > build/rustkey.rb
 gh release edit "$tag" --repo "$repo" --draft=false
 published=1
-echo "Released $tag; copy build/rustkey.rb to Casks/rustkey.rb in bigin-io/homebrew-tap and push it"
+echo "Released $tag; copy build/rustkey.rb to Casks/rustkey.rb in bigin-guild/homebrew-tap and push it"

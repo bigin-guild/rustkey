@@ -4,6 +4,10 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ## Unreleased
 
+### Changed
+
+- The project moved to the bigin-guild organization: the source is at github.com/bigin-guild/rustkey, and Homebrew installs with `brew install --cask bigin-guild/tap/rustkey`. Check for Updates asks the new repository. Old github.com/bigin-io links redirect.
+
 ## 0.3.0 — 2026-12-06
 
 ### Added

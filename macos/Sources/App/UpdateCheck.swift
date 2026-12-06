@@ -36,7 +36,7 @@ enum UpdateStatus: Equatable {
         guard case .available(let version) = self else {
             return nil
         }
-        return URL(string: "https://github.com/bigin-io/rustkey/releases/tag/v\(version)")
+        return URL(string: "https://github.com/bigin-guild/rustkey/releases/tag/v\(version)")
     }
 }
 
@@ -58,7 +58,7 @@ struct UpdateNotice: Equatable {
 final class UpdateChecker: ObservableObject {
     typealias Fetch = (URLRequest, @escaping (Data?, URLResponse?, Error?) -> Void) -> Void
 
-    static let latestRelease = URL(string: "https://api.github.com/repos/bigin-io/rustkey/releases/latest")!
+    static let latestRelease = URL(string: "https://api.github.com/repos/bigin-guild/rustkey/releases/latest")!
     static let dailyInterval: TimeInterval = 24 * 60 * 60
 
     @Published private(set) var status: UpdateStatus = .idle

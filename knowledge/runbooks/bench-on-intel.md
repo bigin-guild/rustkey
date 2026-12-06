@@ -12,7 +12,7 @@ The method is in [`bench/README.md`](../../bench/README.md); this page covers on
 
 ## Setup (once)
 
-1. `git clone https://github.com/bigin-io/rustkey && cd rustkey` (or `git pull` on `main`).
+1. `git clone https://github.com/bigin-guild/rustkey && cd rustkey` (or `git pull` on `main`).
 2. Install the Rust toolchain, Xcode command-line tools and Python 3.
 3. Install the apps:
    - **Rustkey:** `make app`, then copy `Rustkey.app` to `/Applications`. Or install the DMG from Releases.
