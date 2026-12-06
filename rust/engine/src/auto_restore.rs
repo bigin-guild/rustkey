@@ -182,11 +182,6 @@ fn takes_no_final(vowel: &[char], final_consonant: &[char]) -> bool {
 
 // A word is valid when it is `initial + vowel cluster + final`, each from the
 // Vietnamese tables. The tone mark does not change that structure.
-#[cfg(test)]
-fn is_valid_syllable(letters: &[Letter]) -> bool {
-    with_marked(letters, is_valid_split)
-}
-
 fn is_valid_split(chars: &[char]) -> bool {
     let Some(first_vowel) = chars.iter().position(|&c| is_vowel(c)) else {
         return false;
@@ -328,31 +323,30 @@ mod tests {
         }
     }
 
-    // Entries whose rendering is a valid syllable but whose English reading is
+    // Entries whose rendering is a real syllable but whose English reading is
     // the likely one (prd.md § 6.3). Each was checked against Vietnamese: the
     // rendering is not a lexical word, or (`is`, `us`, `test`, `texts`) the
     // English reading deliberately wins. Every other entry that renders a
-    // valid syllable must be dropped instead, or a Vietnamese word is corrupted.
-    const ALLOWED_VALID_SYLLABLES: &[&str] = &[
-        "dad", "data", "deed", "deeds", "defend", "dense", "did", "does", "donor", "error",
-        "gene", "genes", "genre", "ghana", "her", "is", "meters", "metres", "next", "papa", "per", "pest", "photo", "photos", "piece",
-        "pieces", "port", "post", "refuse", "sense", "sort", "tense", "term", "test", "text",
-        "texts", "those", "us",
+    // real syllable must be dropped instead, or a Vietnamese word is corrupted.
+    const ALLOWED_REAL_SYLLABLES: &[&str] = &[
+        "dad", "deed", "deeds", "defend", "did", "her", "is", "meters", "metres", "per", "pest", "photos", "sense", "term", "test", "texts", "us",
     ];
 
     #[test]
     fn every_list_entry_is_triaged() {
+        let mut wrong = Vec::new();
         for raw in ENGLISH_WORDS.lines() {
             let mut word = telex::Word::new();
             for (index, ch) in raw.chars().enumerate() {
                 word.press(ch, index, crate::telex::Quick::default());
             }
-            if word.render(ToneStyle::Old) != raw && is_valid_syllable(word.letters()) {
-                assert!(
-                    ALLOWED_VALID_SYLLABLES.contains(&raw),
-                    "{raw} renders as a valid Vietnamese syllable; drop it or allow it explicitly"
-                );
+            let real = word.render(ToneStyle::Old) != raw && is_real_syllable(word.letters(), word.tone());
+            if real != ALLOWED_REAL_SYLLABLES.contains(&raw) {
+                wrong.push(raw);
             }
         }
+        // A word that renders a real syllable is allowed explicitly or dropped from the list,
+        // and an allowed word that no longer renders one comes off the allow list.
+        assert!(wrong.is_empty(), "triage these: {wrong:?}");
     }
 }

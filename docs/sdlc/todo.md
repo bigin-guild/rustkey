@@ -5,12 +5,12 @@
 Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
 - [ ] Letters dropped in Spotlight, Safari, Arc and Raycast address bars. Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
-- [ ] Switch `every_list_entry_is_triaged` (auto_restore.rs) to the real-syllable check and drop `ALLOWED_VALID_SYLLABLES` entries it makes redundant. Why it waits: review ticket L2, 2026-12-06-m-real-syllables (2026-12-06)
 - [ ] Engine speed, part two: give `Letter::keys` inline storage and render into a reused buffer in `telex.rs`, the allocations left after 2026-12-06-m-faster-engine (~100 ns per key against OpenKey's ~75). Why it waits: `telex.rs` is mid-change on 2026-12-06-m-quick-telex (2026-12-06)
 - [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
 
 ## Done
 
+- [x] The English-list triage test uses the real-syllable check; 21 allow-list entries it made redundant are gone, and a stale entry now fails the test (L2) (2026-12-06)
 - [x] Abbreviations: an expansion refused for a line break says so (CR3-3) ([record](changes/2026-12-06-s-abbreviation-line-break.md)) (2026-12-06)
 - [x] Abbreviations: a failed save while abbreviations.tsv is unreadable says both problems (CR3-2) ([record](changes/2026-12-06-s-abbreviation-save-unreadable.md)) (2026-12-06)
 - [x] Settings' learned-word Add refuses a word with Vietnamese marks and says why ([record](changes/2026-12-06-s-learned-word-marks.md)) (2026-12-06)
