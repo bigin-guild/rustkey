@@ -2,12 +2,24 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
-## Unreleased
+## 0.4.0 — 2026-12-06
+
+### Added
+
+- While a Chinese, Japanese or Korean input method is active, keys pass through to it and the menu names it ([record](docs/sdlc/changes/2026-12-06-m-cjk-pass-through.md)).
+- Settings → General → Backup saves every setting, your abbreviations, learned words and remembered apps to one file, and restores them on this Mac or another ([record](docs/sdlc/changes/2026-12-06-m-settings-backup.md)).
+- Settings → About → Check for updates daily (off by default) checks once a day, and the menu offers a newer version; constitution § III amended to allow it ([record](docs/sdlc/changes/2026-12-06-m-daily-update-check.md)).
 
 ### Changed
 
 - With the default settings the engine allocates nothing on a letter key, and a key costs about 60 ns instead of about 100 on an M4 ([record](docs/sdlc/changes/2026-12-06-m-faster-engine-2.md)).
 - The project moved to the bigin-guild organization: the source is at github.com/bigin-guild/rustkey, and Homebrew installs with `brew install --cask bigin-guild/tap/rustkey`. Check for Updates asks the new repository. Old github.com/bigin-io links redirect.
+
+### Fixed
+
+- An abbreviation expansion pasted with a line break is refused with "An expansion is one line, with no line breaks." instead of the length rule ([record](docs/sdlc/changes/2026-12-06-s-abbreviation-line-break.md)).
+- When abbreviations.tsv can't be read and a change then can't be saved, Settings says both, not only "not saved" ([record](docs/sdlc/changes/2026-12-06-s-abbreviation-save-unreadable.md)).
+- Settings → Learned Words refuses a word typed with Vietnamese marks (`rồi`), which could never match the keys, and says to type the keys ([record](docs/sdlc/changes/2026-12-06-s-learned-word-marks.md)).
 
 ## 0.3.0 — 2026-12-06
 
@@ -28,9 +40,6 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → Typing → Quick consonants: `f` → ph, `j` → gi, `w` → qu to start a word, `g` → ng, `h` → nh, `k` → ch to end one; off by default ([record](docs/sdlc/changes/2026-12-06-m-quick-consonants.md)).
 - Settings → Typing → Quick Telex types a doubled consonant as its pair (`cc` → ch, `nn` → ng, `tt` → th); off by default ([record](docs/sdlc/changes/2026-12-06-m-quick-telex.md)).
 - Settings → Learned Words → Edit… lists the words Rustkey keeps as typed, to remove one or add your own ([record](docs/sdlc/changes/2026-12-06-m-learned-words-edit.md)).
-- While a Chinese, Japanese or Korean input method is active, keys pass through to it and the menu names it ([record](docs/sdlc/changes/2026-12-06-m-cjk-pass-through.md)).
-- Settings → General → Backup saves every setting, your abbreviations, learned words and remembered apps to one file, and restores them on this Mac or another ([record](docs/sdlc/changes/2026-12-06-m-settings-backup.md)).
-- Settings → About → Check for updates daily (off by default) checks once a day, and the menu offers a newer version; constitution § III amended to allow it ([record](docs/sdlc/changes/2026-12-06-m-daily-update-check.md)).
 
 ### Changed
 
@@ -38,9 +47,6 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
-- An abbreviation expansion pasted with a line break is refused with "An expansion is one line, with no line breaks." instead of the length rule ([record](docs/sdlc/changes/2026-12-06-s-abbreviation-line-break.md)).
-- When abbreviations.tsv can't be read and a change then can't be saved, Settings says both, not only "not saved" ([record](docs/sdlc/changes/2026-12-06-s-abbreviation-save-unreadable.md)).
-- Settings → Learned Words refuses a word typed with Vietnamese marks (`rồi`), which could never match the keys, and says to type the keys ([record](docs/sdlc/changes/2026-12-06-s-learned-word-marks.md)).
 - A click into another field ends the word being typed, so its letters no longer appear in front of the next field's text ([record](docs/sdlc/changes/2026-12-06-s-click-ends-word.md)).
 - Changing a tone and then deleting its vowel no longer leaves a stray key (#9).
 - A bug inside the engine passes the key through instead of quitting Rustkey (#10).
