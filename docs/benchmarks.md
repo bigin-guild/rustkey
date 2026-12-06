@@ -72,5 +72,5 @@ Nanoseconds per key through each engine's own entry point (Rustkey's FFI, OpenKe
 
 | Engine | telex p50 of passes (ns/key) | telex p99 of passes (ns/key) | prose p50 of passes (ns/key) | prose p99 of passes (ns/key) |
 |---|---|---|---|---|
-| Rustkey | 428.3 | 874.2 | 454.2 | 704.1 |
-| OpenKey | 180.1 | 323.5 | 162.3 | 305.2 |
+| Rustkey | 103.2 | 112.3 | 99.4 | 106.6 |
+| OpenKey | 76.7 | 111.7 | 75.4 | 78.9 |
