@@ -152,7 +152,13 @@ checks the built-in list (`text`, `expect`, `window`) first, then whether the
 rendering is a valid Vietnamese syllable: `build` and `script` render strings no
 Vietnamese syllable allows, so they come back as typed. So does a syllable ending
 in `c`, `ch`, `p` or `t` with a huyền, hỏi or ngã tone, which Vietnamese never
-writes: `cert` shows `cẻt` while you type it and becomes `cert` at Space. Doubled
+writes: `cert` shows `cẻt` while you type it and becomes `cert` at Space. An
+English word whose rendering follows the rules but is no syllable Vietnamese
+uses comes back too: `more` shows `mỏe` and becomes `more`. The syllables
+Vietnamese uses are listed in `rust/engine/data/vietnamese_syllables.txt`, drawn
+from Hồ Ngọc Đức's Viet74K word list plus a few it lacks and the other i/y
+spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
+`uwmf` still gives `ừm`. Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, while `error` and
@@ -162,12 +168,12 @@ the word without the undo keys when it is (`toolbarr` → `toolbar`), and what
 the screen shows when neither is (`befforr` → `befor`). A rare word outside that
 list with a real double `s`, `f`, `r`, `x` or `j` loses a letter; Escape
 restores it. A Vietnamese word keeps
-its rendering, and your own Space or Enter still reaches the app. The list is
-`rust/engine/data/english_words.txt`, compiled into the engine.
+its rendering, and your own Space or Enter still reaches the app. The built-in
+English list is `rust/engine/data/english_words.txt`, compiled into the engine.
 
-An English word that both looks like valid Vietnamese and is not on the list
-still needs Escape — and once you press Escape, the word is remembered and
-stays English from then on.
+An English word whose rendering is a real Vietnamese syllable (`row` → `rơ`)
+and that is not on the built-in list still needs Escape — and once you press Escape, the
+word is remembered and stays English from then on.
 
 ## Abbreviations
 

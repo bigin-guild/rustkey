@@ -85,6 +85,16 @@ impl Engine {
                 Some(expansion.to_string())
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
+            } else if self.method == InputMethod::Telex
+                && auto_restore::is_valid_word(self.word.letters(), self.word.tone())
+                && !auto_restore::is_real_syllable(self.word.letters(), self.word.tone())
+                && auto_restore::is_dictionary_english(&raw)
+            {
+                // An English word whose rendering follows the spelling rules
+                // but is no syllable Vietnamese uses (`more` → `mỏe`). Keys
+                // that aren't English keep the rendering, so a syllable the
+                // list lacks (`uwmf` → `ừm`) still types.
+                (raw != self.rendered).then_some(raw)
             } else if self.method == InputMethod::Vni
                 && !auto_restore::is_valid_word(self.word.letters(), self.word.tone())
             {

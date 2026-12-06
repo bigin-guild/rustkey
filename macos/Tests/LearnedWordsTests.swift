@@ -45,7 +45,7 @@ struct LearnedWordsTests {
         var failures = 0
 
         let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
-        state.learn("sees")
+        state.learn("rows")
         if state.learnedCount != 1 {
             print("FAIL the learned count is \(state.learnedCount)")
             failures += 1
@@ -54,15 +54,15 @@ struct LearnedWordsTests {
             print("FAIL no learned_words.txt under the Application Support directory")
             failures += 1
         }
-        // `sees` renders `sế`; learned, it restores at word end.
-        let first = typed([1, 14, 14, 1])
-        if first != "sế" {
+        // `rows` renders `rớ`; learned, it restores at word end.
+        let first = typed([15, 31, 13, 1])
+        if first != "rớ" {
             print("FAIL the pre-learning rendering is \(first ?? "nil")")
             failures += 1
         }
         let ended = vietkey_process_key(49, 0, 0)
         if ended.action != VIETKEY_REPLACE_AND_PASS || ended.text == nil
-            || String(cString: ended.text!) != "sees" {
+            || String(cString: ended.text!) != "rows" {
             print("FAIL the learned word was not restored")
             failures += 1
         }
@@ -74,14 +74,14 @@ struct LearnedWordsTests {
             print("FAIL the learned word did not reload")
             failures += 1
         }
-        _ = typed([1, 14, 14, 1])
+        _ = typed([15, 31, 13, 1])
         let restored = vietkey_process_key(49, 0, 0)
         if restored.action != VIETKEY_REPLACE_AND_PASS {
             print("FAIL the reloaded word did not reach the engine")
             failures += 1
         }
 
-        reloaded.learn("sees")
+        reloaded.learn("rows")
         if reloaded.learnedCount != 1 {
             print("FAIL a duplicate was counted")
             failures += 1
@@ -100,7 +100,7 @@ struct LearnedWordsTests {
             print("FAIL clear left words in the file")
             failures += 1
         }
-        _ = typed([1, 14, 14, 1])
+        _ = typed([15, 31, 13, 1])
         let afterClear = vietkey_process_key(49, 0, 0)
         if afterClear.action == VIETKEY_REPLACE_AND_PASS {
             print("FAIL the cleared word still restores")
@@ -145,7 +145,7 @@ struct LearnedWordsTests {
             .appendingPathComponent("rustkey-learned-\(UUID().uuidString)")
         let nested = root.appendingPathComponent("Rustkey")
         let state = AppState(defaults: freshDefaults(), learnedDirectory: nested)
-        state.learn("sees")
+        state.learn("rows")
         if state.learnedCount != 1
             || !FileManager.default.fileExists(
                 atPath: nested.appendingPathComponent("learned_words.txt").path
@@ -157,7 +157,7 @@ struct LearnedWordsTests {
         // Blank and duplicate lines collapse to one word.
         let lines = root.appendingPathComponent("lines")
         try? FileManager.default.createDirectory(at: lines, withIntermediateDirectories: true)
-        try? "sees\nsees\n   \n".write(
+        try? "rows\nrows\n   \n".write(
             to: lines.appendingPathComponent("learned_words.txt"),
             atomically: true,
             encoding: .utf8
@@ -173,12 +173,12 @@ struct LearnedWordsTests {
         try? Data().write(to: blocker)
         vietkey_init(0)
         let blocked = AppState(defaults: freshDefaults(), learnedDirectory: blocker)
-        blocked.learn("sees")
+        blocked.learn("rows")
         if blocked.learnedCount != 0 {
             print("FAIL an unwritable path still counted a word")
             failures += 1
         }
-        _ = typed([1, 14, 14, 1])
+        _ = typed([15, 31, 13, 1])
         let space = vietkey_process_key(49, 0, 0)
         if space.action == VIETKEY_REPLACE_AND_PASS {
             print("FAIL an unwritable path still learned the word")
@@ -188,7 +188,7 @@ struct LearnedWordsTests {
         // Clear that cannot persist reports failure instead of pretending.
         let protected = root.appendingPathComponent("protected")
         try? FileManager.default.createDirectory(at: protected, withIntermediateDirectories: true)
-        try? "sees\n".write(
+        try? "rows\n".write(
             to: protected.appendingPathComponent("learned_words.txt"),
             atomically: true,
             encoding: .utf8

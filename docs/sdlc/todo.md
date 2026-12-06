@@ -2,8 +2,6 @@
 
 ## Open
 
-- [ ] Restore "more" at word end (Telex gives "mỏe", a valid but non-lexical syllable): add it to `english_words.txt` and its allowed-valid list with a corpus row. "row" (rơ) and "rows" (rớ) stay Escape-once words, since both are Vietnamese. Why it waits: the user's report from Orca, queued after the custom shortcut (2026-12-05)
-
 Competitor gap list, user-approved 2026-12-05. Build in this order, one change each.
 
 - [ ] View and edit learned words in Settings (prd.md § 7.4 *từ điển cá nhân*). Why it waits: queued, 4 of 9 (2026-12-05)
@@ -15,8 +13,11 @@ Competitor gap list, user-approved 2026-12-05. Build in this order, one change e
 - [ ] Letters dropped in Spotlight, Safari, Arc and Raycast address bars. Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
 - [ ] Abbreviations: when a save fails while abbreviations.tsv is unreadable, show both problems, not only "not saved". Why it waits: review ticket CR3-2, 2026-12-05-m-user-abbreviations (2026-12-05)
 - [ ] Abbreviations: say "no line breaks" when an expansion pasted with one is refused. Why it waits: review ticket CR3-3, 2026-12-05-m-user-abbreviations (2026-12-05)
+- [ ] Switch `every_list_entry_is_triaged` (auto_restore.rs) to the real-syllable check and drop `ALLOWED_VALID_SYLLABLES` entries it makes redundant. Why it waits: review ticket L2, 2026-12-06-m-real-syllables (2026-12-06)
 
 ## Done
+
+- [x] Restore "more" and every English word whose rendering is no real Vietnamese syllable ([record](changes/2026-12-06-m-real-syllables.md)) (2026-12-06)
 
 - [x] Let the user choose their own language-switch shortcut ([record](changes/2026-12-05-m-custom-shortcut.md)) (2026-12-05)
 
