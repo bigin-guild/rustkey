@@ -33,6 +33,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- When abbreviations.tsv can't be read and a change then can't be saved, Settings says both, not only "not saved" ([record](docs/sdlc/changes/2026-12-06-s-abbreviation-save-unreadable.md)).
 - Settings → Learned Words refuses a word typed with Vietnamese marks (`rồi`), which could never match the keys, and says to type the keys ([record](docs/sdlc/changes/2026-12-06-s-learned-word-marks.md)).
 - A click into another field ends the word being typed, so its letters no longer appear in front of the next field's text ([record](docs/sdlc/changes/2026-12-06-s-click-ends-word.md)).
 - Changing a tone and then deleting its vowel no longer leaves a stray key (#9).

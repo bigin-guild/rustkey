@@ -225,7 +225,8 @@ added), exports the list, or restores the defaults. Files are UTF-8
 per line, with `#` comments. A shortcut can't start with `#`. Your list is kept in
 `~/Library/Application Support/Rustkey/abbreviations.tsv`, written only once
 you change something. If that file can't be read, Rustkey uses the built-in
-list, leaves the file as it is, and Settings names the bad line; your next change
+list, leaves the file as it is, and Settings names the bad line, even when a
+change then can't be saved; your next change
 first keeps that file as `abbreviations.tsv.bak` (`.bak-2` and so on when an older
 backup is there).
 

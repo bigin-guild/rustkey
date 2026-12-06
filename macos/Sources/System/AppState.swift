@@ -322,6 +322,8 @@ enum AbbreviationProblem: Equatable {
     case notSaved
     /// The file on disk fails to parse at this line (0: not UTF-8 text); the built-ins are in use.
     case unreadableFile(line: Int)
+    /// A save failed while the file read at launch is still unreadable at this line.
+    case notSavedUnreadable(line: Int)
     case invalidImport(line: Int)
     case invalidEntry
 }
@@ -333,8 +335,8 @@ final class AbbreviationStore {
     /// A problem with the file itself (unreadable at launch, or the last save failed), until a save succeeds.
     private(set) var lastingProblem: AbbreviationProblem?
     private let file: URL?
-    // The file failed to parse at launch: it is kept as `.bak` before the first save.
-    private var keepUnreadableFile = false
+    // The line the file failed to parse at, at launch: it is kept as `.bak` before the first save.
+    private var unreadableLine: Int?
 
     init(directory: URL?) {
         file = directory?.appendingPathComponent("abbreviations.tsv")
@@ -351,7 +353,7 @@ final class AbbreviationStore {
             entries = Self.entries(fromParsed: text)
         case let .failure(refusal):
             lastingProblem = .unreadableFile(line: refusal.line)
-            keepUnreadableFile = true
+            unreadableLine = refusal.line
         }
         apply(entries)
     }
@@ -405,8 +407,8 @@ final class AbbreviationStore {
             return .invalidEntry
         }
         guard save(text) else {
-            lastingProblem = .notSaved
-            return .notSaved
+            lastingProblem = unreadableLine.map { .notSavedUnreadable(line: $0) } ?? .notSaved
+            return lastingProblem
         }
         entries = list
         apply(entries)
@@ -444,12 +446,12 @@ final class AbbreviationStore {
             )
             // Fails closed: a bad file that can't be copied is never overwritten. One the user
             // has since removed needs no copy.
-            if keepUnreadableFile, FileManager.default.fileExists(atPath: file.path) {
+            if unreadableLine != nil, FileManager.default.fileExists(atPath: file.path) {
                 try FileManager.default.copyItem(at: file, to: freeBackupName(in: directory))
             }
             try Data(text.utf8).write(to: file, options: .atomic)
             try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
-            keepUnreadableFile = false
+            unreadableLine = nil
             lastingProblem = nil
             return true
         } catch {
