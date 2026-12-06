@@ -4,10 +4,20 @@ import Foundation
 final class KeyProcessor {
     private let injector = TextInjector()
     private let layout = CurrentKeyLayout()
+    private let inputMethod: CurrentInputMethod
     var onEscape: ((String) -> Void)?
+
+    init(inputMethod: CurrentInputMethod = CurrentInputMethod()) {
+        self.inputMethod = inputMethod
+    }
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
     func process(keycode: UInt16, flags: UInt64, secure: Bool, bundleID: String?, pid: pid_t) -> Bool {
+        if inputMethod.passesThrough() {
+            // The input method composes from these keys; a word begun before it is over.
+            vietkey_reset()
+            return false
+        }
         if layout.changed() {
             // A word begun on another layout is not this one's letters.
             vietkey_reset()

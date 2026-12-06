@@ -56,6 +56,11 @@ struct LocalizationTests {
         expect(PermissionNotice.accessibilityMissing.title, "Rustkey cần quyền Trợ năng")
         expect(PermissionNotice.openSettingsTitle, "Mở cài đặt Trợ năng…")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Nhập liệu bảo mật đang bật")
+        expect(InputMethodNotice.forInputMethod("Pinyin – Simplified")?.title, "Đang dùng Pinyin – Simplified")
+        expect(
+            InputMethodNotice.forInputMethod("Pinyin – Simplified")?.hint,
+            "Rustkey tạm không gõ dấu. Hãy chuyển sang ABC để gõ tiếng Việt."
+        )
         expect(
             ShortcutHint.title(for: ShortcutSettings(custom: true, globe: true)),
             "Nhấn Option+Z hoặc phím Globe (fn) để chuyển ngôn ngữ"
@@ -105,6 +110,7 @@ struct LocalizationTests {
         expect(UpdateStatus.available("1.1").downloadLabel, "Download Rustkey 1.1")
         expect(PermissionNotice.accessibilityMissing.title, "Rustkey needs Accessibility access")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Secure Input is on")
+        expect(InputMethodNotice.forInputMethod("Pinyin – Simplified")?.title, "Pinyin – Simplified is active")
         expect(
             ShortcutHint.title(for: ShortcutSettings(custom: true, globe: true)),
             "Option+Z or Globe (fn) switches the language"

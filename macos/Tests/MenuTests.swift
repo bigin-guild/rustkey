@@ -6,6 +6,7 @@ struct MenuTests {
         var failures = 0
         failures += statusTitleFailures()
         failures += secureNoticeFailures()
+        failures += inputMethodNoticeFailures()
         failures += persistenceFailures()
         failures += permissionNoticeFailures()
         if failures > 0 {
@@ -70,6 +71,27 @@ struct MenuTests {
         }
         if notice.hint.isEmpty {
             print("FAIL the notice has no hint")
+            failures += 1
+        }
+        return failures
+    }
+
+    static func inputMethodNoticeFailures() -> Int {
+        var failures = 0
+        if InputMethodNotice.forInputMethod(nil) != nil {
+            print("FAIL a notice was offered with no input method active")
+            failures += 1
+        }
+        guard let notice = InputMethodNotice.forInputMethod("Pinyin – Simplified") else {
+            print("FAIL no notice while an input method is active")
+            return failures + 1
+        }
+        if notice.title != "Pinyin – Simplified is active" {
+            print("FAIL input method notice title: \(notice.title)")
+            failures += 1
+        }
+        if notice.hint != "Keys pass through. Switch to ABC to type Vietnamese." {
+            print("FAIL input method notice hint: \(notice.hint)")
             failures += 1
         }
         return failures

@@ -9,6 +9,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private let openSettings: () -> Void
     private var modeObserver: AnyCancellable?
     private var badges: [StatusMark.Badge: NSImage] = [:]
+    private let inputMethod = CurrentInputMethod()
 
     init(state: AppState, openSettings: @escaping () -> Void) {
         self.state = state
@@ -90,6 +91,17 @@ final class MenuBar: NSObject, NSMenuDelegate {
             lock.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: nil)
             lock.isEnabled = false
             menu.addItem(lock)
+            let hint = NSMenuItem(title: notice.hint, action: nil, keyEquivalent: "")
+            hint.isEnabled = false
+            menu.addItem(hint)
+        }
+
+        if let notice = InputMethodNotice.forInputMethod(inputMethod.passThroughName()) {
+            menu.addItem(.separator())
+            let item = NSMenuItem(title: notice.title, action: nil, keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil)
+            item.isEnabled = false
+            menu.addItem(item)
             let hint = NSMenuItem(title: notice.hint, action: nil, keyEquivalent: "")
             hint.isEnabled = false
             menu.addItem(hint)

@@ -20,7 +20,8 @@ its own.
 
 ## Icons
 
-- SF Symbols only, sized by the system: `lock.fill` for Secure Input; the
+- SF Symbols only, sized by the system: `lock.fill` for Secure Input;
+  `keyboard` for an active Chinese, Japanese or Korean input method; the
   Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
   (Shortcuts), `book` (Learned Words) and `info.circle` (About).
 - Two exceptions: the status item's language badges (`StatusBadge-*.svg`), and the app's
@@ -75,7 +76,9 @@ its own.
   language ("Rustkey: Vietnamese" / "Rustkey: English").
 - `NSMenu` items: a check mark on the active language, a disabled Secure Input
   lock item plus its hint, Settings, Quit. The Secure Input item is present only
-  while `IsSecureEventInputEnabled()` is true.
+  while `IsSecureEventInputEnabled()` is true. While a Chinese, Japanese or
+  Korean input method is active, a disabled `keyboard` item names it ("Pinyin –
+  Simplified is active") with a hint line, after the Secure Input item.
 - While Accessibility is not allowed, the menu opens with a disabled title
   ("Rustkey needs Accessibility access") and two short hint lines
   (`PermissionNotice.menuHints`; a menu item never wraps), then

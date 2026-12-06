@@ -1,5 +1,6 @@
 /* Vietnamese. Keys are the English text; System Settings names follow macOS's own Vietnamese. */
 
+"%@ is active" = "Đang dùng %@";
 "%@ or Globe (fn) switches the language" = "Nhấn %@ hoặc phím Globe (fn) để chuyển ngôn ngữ";
 "%@ switches the language" = "Nhấn %@ để chuyển ngôn ngữ";
 "%lld apps" = "%lld ứng dụng";
@@ -55,6 +56,7 @@
 "Input method" = "Kiểu gõ";
 "Installed with Homebrew? Run brew upgrade --cask rustkey." = "Cài bằng Homebrew? Hãy chạy brew upgrade --cask rustkey.";
 "Interface language" = "Ngôn ngữ giao diện";
+"Keys pass through. Switch to ABC to type Vietnamese." = "Rustkey tạm không gõ dấu. Hãy chuyển sang ABC để gõ tiếng Việt.";
 "Keys pass through. Turn it off in the app that enabled it." = "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong ứng dụng đã bật nó.";
 "Language" = "Ngôn ngữ";
 "Language for %@" = "Ngôn ngữ cho %@";
