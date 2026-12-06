@@ -360,4 +360,10 @@ enum EventTapInput {
     static func interruptsGlobe(_ type: CGEventType) -> Bool {
         globeInterruptingTypes.contains(type)
     }
+
+    /// A click can move the focus to another field, so it ends the word being
+    /// typed; media and brightness keys don't.
+    static func endsWord(_ type: CGEventType) -> Bool {
+        type == .leftMouseDown || type == .rightMouseDown || type == .otherMouseDown
+    }
 }

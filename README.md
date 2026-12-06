@@ -161,7 +161,7 @@ untouched, the word buffer is dropped and nothing is learned.
 
 An English word is restored to the keys you typed when the word ends: at Space,
 Enter, a punctuation mark or, in Telex, a digit (`cert,` and `text.` come out as typed).
-Arrows and other keys that move the caret end the word without changing it. The engine
+Arrows and other keys that move the caret, and a click, end the word without changing it. The engine
 checks the built-in list (`text`, `expect`, `window`) first, then whether the
 rendering is a valid Vietnamese syllable: `build` and `script` render strings no
 Vietnamese syllable allows, so they come back as typed. So does a syllable ending
