@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: Rustkey",
+  "extensions": {
+    "colorMeta": {
+      "accent": { "role": "primary", "displayName": "Caret Vermilion", "canonical": "oklch(55.5% 0.2 33)", "tonalRamp": ["oklch(18% 0.06 33)", "oklch(28% 0.1 33)", "oklch(38% 0.15 33)", "oklch(47% 0.18 33)", "oklch(55.5% 0.2 33)", "oklch(66% 0.16 33)", "oklch(80% 0.09 33)", "oklch(93% 0.04 33)"] },
+      "accent-hover": { "role": "primary", "displayName": "Pressed Vermilion", "canonical": "oklch(51% 0.2 33)", "tonalRamp": ["oklch(18% 0.06 33)", "oklch(28% 0.1 33)", "oklch(38% 0.15 33)", "oklch(51% 0.2 33)", "oklch(58% 0.19 33)", "oklch(68% 0.15 33)", "oklch(82% 0.08 33)", "oklch(95% 0.03 33)"] },
+      "accent-ink": { "role": "primary", "displayName": "Vermilion Paper", "canonical": "oklch(99% 0.01 33)", "tonalRamp": ["oklch(15% 0.01 33)", "oklch(25% 0.01 33)", "oklch(35% 0.01 33)", "oklch(45% 0.01 33)", "oklch(55% 0.01 33)", "oklch(65% 0.01 33)", "oklch(80% 0.01 33)", "oklch(99% 0.01 33)"] },
+      "paper": { "role": "neutral", "displayName": "Cool Paper", "canonical": "oklch(97.6% 0.004 255)", "tonalRamp": ["oklch(15% 0.004 255)", "oklch(25% 0.004 255)", "oklch(35% 0.004 255)", "oklch(45% 0.004 255)", "oklch(55% 0.004 255)", "oklch(65% 0.004 255)", "oklch(80% 0.004 255)", "oklch(97.6% 0.004 255)"] },
+      "paper-2": { "role": "neutral", "displayName": "Shaded Paper", "canonical": "oklch(95% 0.005 255)", "tonalRamp": ["oklch(15% 0.005 255)", "oklch(25% 0.005 255)", "oklch(35% 0.005 255)", "oklch(45% 0.005 255)", "oklch(55% 0.005 255)", "oklch(65% 0.005 255)", "oklch(80% 0.005 255)", "oklch(95% 0.005 255)"] },
+      "surface": { "role": "neutral", "displayName": "Lit Surface", "canonical": "oklch(99.5% 0.002 255)", "tonalRamp": ["oklch(15% 0.002 255)", "oklch(25% 0.002 255)", "oklch(35% 0.002 255)", "oklch(45% 0.002 255)", "oklch(55% 0.002 255)", "oklch(65% 0.002 255)", "oklch(80% 0.002 255)", "oklch(99.5% 0.002 255)"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "oklch(19% 0.012 262)", "tonalRamp": ["oklch(15% 0.01 262)", "oklch(19% 0.012 262)", "oklch(30% 0.012 262)", "oklch(43% 0.014 262)", "oklch(55% 0.012 262)", "oklch(68% 0.01 262)", "oklch(83% 0.008 262)", "oklch(95% 0.005 262)"] },
+      "ink-2": { "role": "neutral", "displayName": "Second Ink", "canonical": "oklch(43% 0.014 262)", "tonalRamp": ["oklch(15% 0.01 262)", "oklch(25% 0.012 262)", "oklch(35% 0.013 262)", "oklch(43% 0.014 262)", "oklch(55% 0.012 262)", "oklch(68% 0.01 262)", "oklch(83% 0.008 262)", "oklch(95% 0.005 262)"] },
+      "ink-3": { "role": "neutral", "displayName": "Third Ink", "canonical": "oklch(50% 0.012 262)", "tonalRamp": ["oklch(15% 0.01 262)", "oklch(25% 0.011 262)", "oklch(35% 0.012 262)", "oklch(50% 0.012 262)", "oklch(60% 0.011 262)", "oklch(70% 0.01 262)", "oklch(83% 0.008 262)", "oklch(95% 0.005 262)"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "oklch(89.5% 0.006 262)", "tonalRamp": ["oklch(15% 0.006 262)", "oklch(25% 0.006 262)", "oklch(35% 0.006 262)", "oklch(45% 0.006 262)", "oklch(55% 0.006 262)", "oklch(70% 0.006 262)", "oklch(83% 0.008 262)", "oklch(89.5% 0.006 262)"] },
+      "line-2": { "role": "neutral", "displayName": "Firm Hairline", "canonical": "oklch(83% 0.008 262)", "tonalRamp": ["oklch(15% 0.008 262)", "oklch(25% 0.008 262)", "oklch(35% 0.008 262)", "oklch(45% 0.008 262)", "oklch(55% 0.008 262)", "oklch(70% 0.008 262)", "oklch(83% 0.008 262)", "oklch(93% 0.006 262)"] },
+      "night": { "role": "neutral", "displayName": "Night", "canonical": "oklch(20% 0.014 262)", "tonalRamp": ["oklch(15% 0.012 262)", "oklch(20% 0.014 262)", "oklch(26% 0.016 262)", "oklch(34% 0.016 262)", "oklch(50% 0.014 262)", "oklch(65% 0.012 262)", "oklch(76% 0.012 262)", "oklch(96% 0.006 262)"] },
+      "night-2": { "role": "neutral", "displayName": "Night Raised", "canonical": "oklch(26% 0.016 262)", "tonalRamp": ["oklch(15% 0.012 262)", "oklch(20% 0.014 262)", "oklch(26% 0.016 262)", "oklch(34% 0.016 262)", "oklch(50% 0.014 262)", "oklch(65% 0.012 262)", "oklch(80% 0.01 262)", "oklch(95% 0.006 262)"] },
+      "night-line": { "role": "neutral", "displayName": "Night Rule", "canonical": "oklch(34% 0.016 262)", "tonalRamp": ["oklch(15% 0.012 262)", "oklch(20% 0.014 262)", "oklch(26% 0.016 262)", "oklch(34% 0.016 262)", "oklch(50% 0.014 262)", "oklch(65% 0.012 262)", "oklch(80% 0.01 262)", "oklch(95% 0.006 262)"] },
+      "night-ink": { "role": "neutral", "displayName": "Night Ink", "canonical": "oklch(96% 0.006 262)", "tonalRamp": ["oklch(15% 0.006 262)", "oklch(25% 0.006 262)", "oklch(35% 0.006 262)", "oklch(45% 0.006 262)", "oklch(55% 0.006 262)", "oklch(70% 0.006 262)", "oklch(85% 0.006 262)", "oklch(96% 0.006 262)"] },
+      "night-ink-2": { "role": "neutral", "displayName": "Night Second Ink", "canonical": "oklch(76% 0.012 262)", "tonalRamp": ["oklch(15% 0.01 262)", "oklch(25% 0.011 262)", "oklch(35% 0.012 262)", "oklch(45% 0.012 262)", "oklch(55% 0.012 262)", "oklch(65% 0.012 262)", "oklch(76% 0.012 262)", "oklch(92% 0.008 262)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline, closing statement and the Telex & VNI feature lead." },
+      "headline": { "displayName": "Headline", "purpose": "Section heads; smaller clamp inside two-column splits." },
+      "demo": { "displayName": "Demo", "purpose": "The live typing field and the comparison rows." },
+      "title": { "displayName": "Title", "purpose": "Feature names, privacy fact heads, install step heads." },
+      "body": { "displayName": "Body", "purpose": "Running text at 60-66ch." },
+      "label": { "displayName": "Label", "purpose": "Small sentence-case headings over tables and the comparison column." },
+      "key": { "displayName": "Key", "purpose": "Keycaps, commands, inline code and kbd: literal input only." }
+    },
+    "shadows": [
+      { "name": "window", "value": "0 1px 2px oklch(19% 0.012 262 / 0.06), 0 12px 32px -8px oklch(19% 0.012 262 / 0.14), 0 40px 80px -24px oklch(19% 0.012 262 / 0.16)", "purpose": "The demo window only." },
+      { "name": "key", "value": "0 1px 0 var(--line-2), 0 2px 3px -1px oklch(19% 0.012 262 / 0.12)", "purpose": "Keycaps at rest; collapses when pressed." },
+      { "name": "accent-lift", "value": "0 1px 0 oklch(45% 0.18 33) inset, 0 6px 16px -6px oklch(55.5% 0.2 33 / 0.55)", "purpose": "Primary button at rest." },
+      { "name": "accent-lift-hover", "value": "0 1px 0 oklch(45% 0.18 33) inset, 0 10px 22px -8px oklch(55.5% 0.2 33 / 0.6)", "purpose": "Primary button on hover, with a 1px rise." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Button lift, key return, word settle." },
+      { "name": "key-press", "value": "0.05s in, 140ms hold, 0.35s return", "purpose": "A keycap flashing vermilion and dropping 2px." },
+      { "name": "settle", "value": "0.5s ease-out, accent to ink", "purpose": "A restored or expanded word settling in the demo field." },
+      { "name": "caret-blink", "value": "1.1s steps(1) infinite", "purpose": "Idle caret; held solid while typing and under reduced motion." },
+      { "name": "typing-cadence", "value": "95-165ms per letter, 240ms space, 300ms punctuation, 2600ms between scripts", "purpose": "Demo autoplay; replaced by a static finished line under reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "960px" },
+      { "name": "sm", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Download DMG; one per call-to-action row, beside the command bar.",
+      "html": "<a class=\"ds-btn\" href=\"#\"><svg viewBox=\"0 0 20 20\" width=\"18\" height=\"18\" aria-hidden=\"true\"><path d=\"M10 3v9.5m0 0 3.75-3.75M10 12.5 6.25 8.75M4 15.5h12\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Download DMG</a>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; background: var(--accent, oklch(55.5% 0.2 33)); color: var(--accent-ink, oklch(99% 0.01 33)); font: 600 16px/1 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; text-decoration: none; border-radius: 10px; box-shadow: 0 1px 0 oklch(45% 0.18 33) inset, 0 6px 16px -6px oklch(55.5% 0.2 33 / 0.55); transition: transform 0.2s cubic-bezier(0.16,1,0.3,1), box-shadow 0.2s cubic-bezier(0.16,1,0.3,1), background-color 0.2s; } .ds-btn:hover { background: oklch(51% 0.2 33); transform: translateY(-1px); box-shadow: 0 1px 0 oklch(45% 0.18 33) inset, 0 10px 22px -8px oklch(55.5% 0.2 33 / 0.6); } .ds-btn:active { transform: translateY(0); } .ds-btn:focus-visible { outline: 2px solid oklch(55.5% 0.2 33); outline-offset: 3px; }"
+    },
+    {
+      "name": "Command Bar",
+      "kind": "custom",
+      "refersTo": "command-bar",
+      "description": "The brew install line as a small terminal with a copy button that turns vermilion once copied.",
+      "html": "<div class=\"ds-cmd\"><span class=\"ds-cmd-prompt\">$</span><code class=\"ds-cmd-text\">brew install --cask bigin-io/tap/rustkey</code><button type=\"button\" class=\"ds-cmd-copy\">Copy</button></div>",
+      "css": ".ds-cmd { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 6px 6px 18px; background: oklch(20% 0.014 262); color: oklch(96% 0.006 262); border-radius: 10px; max-width: 100%; } .ds-cmd-prompt { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; color: oklch(76% 0.012 262); font-size: 15px; } .ds-cmd-text { font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 15px; white-space: nowrap; overflow-x: auto; } .ds-cmd-copy { flex: none; font: 600 14px/1 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; color: oklch(96% 0.006 262); background: oklch(26% 0.016 262); border: 1px solid oklch(34% 0.016 262); border-radius: 7px; padding: 0 14px; height: 40px; min-width: 76px; cursor: pointer; transition: background-color 0.2s, color 0.2s; } .ds-cmd-copy:hover { background: oklch(34% 0.016 262); } .ds-cmd-copy:active { background: oklch(55.5% 0.2 33); border-color: oklch(55.5% 0.2 33); color: oklch(99% 0.01 33); } .ds-cmd-copy:focus-visible { outline: 2px solid oklch(55.5% 0.2 33); outline-offset: 3px; }"
+    },
+    {
+      "name": "Keycap",
+      "kind": "custom",
+      "refersTo": "keycap",
+      "description": "A CSS-drawn key; flashes vermilion and drops 2px when pressed.",
+      "html": "<div class=\"ds-keys\"><span class=\"ds-key\">v</span><span class=\"ds-key\">i</span><span class=\"ds-key\">e</span><span class=\"ds-key ds-key-hot\">e</span><span class=\"ds-key ds-key-wide\">space</span></div>",
+      "css": ".ds-keys { display: flex; gap: 8px; } .ds-key { display: inline-grid; place-items: center; min-width: 48px; height: 48px; padding: 0 12px; font: 500 18px/1 'JetBrains Mono', ui-monospace, Menlo, monospace; color: oklch(43% 0.014 262); background: oklch(99.5% 0.002 255); border: 1px solid oklch(83% 0.008 262); border-radius: 9px; box-shadow: 0 1px 0 oklch(83% 0.008 262), 0 2px 3px -1px oklch(19% 0.012 262 / 0.12); transition: color 0.35s, background-color 0.35s, border-color 0.35s, transform 0.35s cubic-bezier(0.16,1,0.3,1), box-shadow 0.35s; } .ds-key:hover, .ds-key-hot { color: oklch(99% 0.01 33); background: oklch(55.5% 0.2 33); border-color: oklch(55.5% 0.2 33); transform: translateY(2px); box-shadow: 0 0 0 oklch(83% 0.008 262), 0 1px 2px -1px oklch(19% 0.012 262 / 0.2); transition-duration: 0.05s; } .ds-key-wide { min-width: 108px; font-size: 13px; letter-spacing: 0.02em; }"
+    },
+    {
+      "name": "Inline kbd",
+      "kind": "custom",
+      "refersTo": "kbd-inline",
+      "description": "A typed key sequence inside running text, followed by its result.",
+      "html": "<p class=\"ds-kbd-line\"><kbd class=\"ds-kbd\">vieejt</kbd> → việt</p>",
+      "css": ".ds-kbd-line { font: 400 17px/1.6 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; color: oklch(19% 0.012 262); } .ds-kbd { display: inline-block; padding: 0.08em 0.42em; font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace; font-size: 0.86em; line-height: 1.35; border: 1px solid oklch(83% 0.008 262); border-bottom-width: 2px; border-radius: 5px; background: oklch(99.5% 0.002 255); color: oklch(19% 0.012 262); white-space: nowrap; }"
+    },
+    {
+      "name": "Demo Window",
+      "kind": "card",
+      "refersTo": "demo-window",
+      "description": "The macOS-style window holding the live typing field; the only lifted surface.",
+      "html": "<div class=\"ds-win\"><div class=\"ds-win-bar\"><i></i><i></i><i></i><span class=\"ds-win-title\">New note</span></div><div class=\"ds-field\" tabindex=\"0\">Tôi gõ tiếng Việt<span class=\"ds-caret\"></span></div></div>",
+      "css": ".ds-win { background: oklch(99.5% 0.002 255); border: 1px solid oklch(89.5% 0.006 262); border-radius: 16px; box-shadow: 0 1px 2px oklch(19% 0.012 262 / 0.06), 0 12px 32px -8px oklch(19% 0.012 262 / 0.14), 0 40px 80px -24px oklch(19% 0.012 262 / 0.16); overflow: hidden; } .ds-win-bar { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-bottom: 1px solid oklch(89.5% 0.006 262); background: oklch(97.6% 0.004 255); position: relative; } .ds-win-bar i { width: 12px; height: 12px; border-radius: 50%; background: oklch(83% 0.008 262); } .ds-win-title { position: absolute; left: 50%; transform: translateX(-50%); font: 500 13px/1 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; color: oklch(50% 0.012 262); } .ds-field { padding: 28px 40px; font: 500 2.4rem/1.22 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.025em; color: oklch(19% 0.012 262); outline: none; cursor: text; } .ds-field:focus-visible { box-shadow: inset 0 0 0 2px oklch(55.5% 0.2 33); } .ds-caret { display: inline-block; width: 3px; height: 1.02em; margin-left: 2px; vertical-align: -0.14em; background: oklch(55.5% 0.2 33); border-radius: 2px; animation: ds-blink 1.1s steps(1) infinite; } @keyframes ds-blink { 50% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .ds-caret { animation: none; } }"
+    },
+    {
+      "name": "Language Toggle",
+      "kind": "nav",
+      "refersTo": "lang-toggle",
+      "description": "Pill VI/EN switch in the nav; the active language takes an ink fill.",
+      "html": "<div class=\"ds-lang\" role=\"group\"><button type=\"button\" aria-pressed=\"true\">VI</button><button type=\"button\" aria-pressed=\"false\">EN</button></div>",
+      "css": ".ds-lang { display: inline-flex; padding: 3px; border: 1px solid oklch(89.5% 0.006 262); border-radius: 999px; background: oklch(99.5% 0.002 255); } .ds-lang button { font: 600 12px/1 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; color: oklch(43% 0.014 262); background: none; border: 0; border-radius: 999px; padding: 6px 10px; cursor: pointer; } .ds-lang button[aria-pressed=\"true\"] { background: oklch(19% 0.012 262); color: oklch(97.6% 0.004 255); } .ds-lang button:not([aria-pressed=\"true\"]):hover { color: oklch(19% 0.012 262); } .ds-lang button:focus-visible { outline: 2px solid oklch(55.5% 0.2 33); outline-offset: 3px; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Pill naming an app or layout, with an optional bold EN/VI suffix.",
+      "html": "<span class=\"ds-tag\">Terminal <b>EN</b></span> <span class=\"ds-tag\">Zalo <b>VI</b></span>",
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font: 500 13px/1.4 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; color: oklch(43% 0.014 262); border: 1px solid oklch(83% 0.008 262); border-radius: 999px; background: oklch(99.5% 0.002 255); } .ds-tag b { font: 600 11px/1 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.04em; color: oklch(19% 0.012 262); }"
+    },
+    {
+      "name": "Hairline List Item",
+      "kind": "card",
+      "description": "Feature, fact or step hanging from a firm top rule instead of sitting in a card.",
+      "html": "<div class=\"ds-feat\"><div class=\"ds-feat-t\">Abbreviations</div><div class=\"ds-feat-d\">A shortcut expands when the word ends.</div></div>",
+      "css": ".ds-feat { padding: 26px 0 34px; border-top: 1px solid oklch(83% 0.008 262); max-width: 340px; } .ds-feat-t { font: 700 19px/1.3 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.012em; color: oklch(19% 0.012 262); } .ds-feat-d { margin-top: 10px; font: 400 16px/1.6 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; color: oklch(43% 0.014 262); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Typing Proof",
+    "overview": "The site is a precise tool page in the Linear / Raycast register, played straight: cool near-white paper, near-black ink, and one vermilion accent that only ever means \"a key was just pressed\" or \"do this now\". The centrepiece is a live text field inside a drawn macOS window, with CSS keycaps lighting under it as the keys land, so the product proves itself by typing rather than by screenshots or icons.\n\nStructure comes from hairlines and type, not boxes. Sections are open bands on the paper separated by 1px rules; lists of facts, features and install steps hang from a top rule instead of sitting in cards. Display type is large, heavy and tightly tracked in Be Vietnam Pro, whose stacked Vietnamese marks (ệ, ặ, ỗ, ữ) are drawn natively. JetBrains Mono appears only where something is literally typed: keys, commands, file paths.\n\nOne dark band (night) carries the English-mixing table, and the install command always sits on night, so the terminal reads as a terminal. Everything else stays on paper.",
+    "keyCharacteristics": [
+      "One accent, rationed to the caret, the pressed key, the primary action and confirmation states.",
+      "Hairline structure on open paper; the demo window is the only lifted surface.",
+      "Heavy, negatively tracked Be Vietnam Pro display; mono only for literal input.",
+      "Keycaps and inline `kbd` drawn in CSS with a thicker bottom edge.",
+      "Bilingual by construction: every string exists in Vietnamese and English, and the layout must hold both lengths."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Vermilion marks input and action only: caret, pressed key, primary button, confirmation, focus. It is never a heading colour, a section fill, or decoration.", "section": "colors" },
+      { "name": "The Night Is a Terminal Rule", "body": "Night surfaces hold commands and the one data band that shows keys becoming words. Don't use night as a generic contrast section.", "section": "colors" },
+      { "name": "The Native Marks Rule", "body": "Every typeface must carry Vietnamese stacked diacritics as drawn glyphs; check ệ, ặ, ỗ, ữ at display weight before adopting any face.", "section": "typography" },
+      { "name": "The Literal Mono Rule", "body": "Mono is for what the user would literally type or read in a terminal. Never set headings, labels or UI chrome in mono.", "section": "typography" },
+      { "name": "The Objects Lift Rule", "body": "Only the window, keycaps and the primary button cast shadows. Content groups never do; they hang from hairlines.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do let the typing carry the proof: a keystroke sequence and its finished word (`vieejt` → việt), in a field or a table, before any claim.",
+      "Do keep vermilion to caret, pressed key, primary action, confirmation and focus (The One Signal Rule).",
+      "Do structure with 1px hairlines on paper and hang list items from a top rule.",
+      "Do draw keys in CSS with a thicker bottom edge, and set them in JetBrains Mono.",
+      "Do write every string in both Vietnamese and English and check the layout at both lengths.",
+      "Do stop autoplay and caret blinking under prefers-reduced-motion and show the finished state instead."
+    ],
+    "donts": [
+      "Don't use screenshots or an icon-and-feature-card grid in place of the live demo.",
+      "Don't put content in shadowed cards; only the window, keycaps and primary button lift (The Objects Lift Rule).",
+      "Don't use decorative gradients; linear-gradient appears only as a mask to fade overflowing keys and commands.",
+      "Don't add a second accent colour or tint sections with vermilion.",
+      "Don't set headings or UI chrome in mono, or use a typeface without native Vietnamese stacked marks."
+    ]
+  }
+}

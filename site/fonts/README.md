@@ -1,0 +1,1 @@
+Be Vietnam Pro and JetBrains Mono, self-hosted (latin, latin-ext and vietnamese subsets) so the site makes no third-party requests. Both are under the SIL Open Font License 1.1: https://openfontlicense.org
