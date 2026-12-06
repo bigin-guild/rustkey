@@ -92,7 +92,7 @@ chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), and the interface language; Typing the input method (Telex or VNI) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, Option+Z
-at first, and Globe, both on by default); Learned Words the count and Clear; About the version, the license,
+at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys) and Clear; About the version, the license,
 the open-source notices, a link to the source code and the update check. The
 license and the notices open in TextEdit (or your default text app). All settings are remembered across launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
@@ -131,7 +131,7 @@ address the request comes from. If the Mac uses a proxy, the proxy sees the
 connection to `api.github.com` too. Only the word currently being typed and the words you
 have learned are held in memory. It stores the words you Escape-roll back, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
-is sent anywhere, and Settings shows the count and can clear the list. The other
+is sent anywhere, and Settings lists the words, removes one, adds one or clears the list. The other
 preferences are the language per app (by bundle ID), the default language,
 the input method (Telex or VNI) and the tone style. When Secure Input is enabled, every key passes through
 untouched, the word buffer is dropped and nothing is learned.

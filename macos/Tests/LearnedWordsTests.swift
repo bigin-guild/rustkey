@@ -8,6 +8,8 @@ struct LearnedWordsTests {
         failures += learningRuleFailures()
         failures += failureModeFailures()
         failures += defaultDirectoryFailures()
+        failures += removalFailures()
+        failures += manualAddFailures()
         if failures > 0 {
             exit(1)
         }
@@ -212,6 +214,87 @@ struct LearnedWordsTests {
             [.posixPermissions: 0o700],
             ofItemAtPath: protected.path
         )
+        return failures
+    }
+
+    static let rows: [UInt16] = [15, 31, 13, 1]
+    static let mama: [UInt16] = [46, 0, 46, 0]
+
+    static func restores(_ keycodes: [UInt16]) -> Bool {
+        _ = typed(keycodes)
+        return vietkey_process_key(49, 0, 0).action == VIETKEY_REPLACE_AND_PASS
+    }
+
+    static func savedWords(_ directory: URL) -> [String] {
+        let text = (try? String(contentsOf: directory.appendingPathComponent("learned_words.txt"), encoding: .utf8)) ?? ""
+        return text.split(separator: "\n").map(String.init)
+    }
+
+    static func removalFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+
+        let directory = freshDirectory()
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        state.learn("rows")
+        state.learn("mama")
+        expect(state.learnedWords == ["mama", "rows"], "the list is \(state.learnedWords)")
+
+        state.removeLearnedWord("rows")
+        expect(state.learnedWords == ["mama"], "after removing rows the list is \(state.learnedWords)")
+        expect(state.learnedCount == 1, "after removing rows the count is \(state.learnedCount)")
+        expect(savedWords(directory) == ["mama"], "after removing rows the file holds \(savedWords(directory))")
+        expect(!restores(rows), "a removed word still restores")
+        expect(restores(mama), "removing one word lost another")
+
+        state.removeLearnedWord("mama")
+        expect(state.learnedWords.isEmpty, "removing the last word left \(state.learnedWords)")
+        expect(savedWords(directory).isEmpty, "removing the last word left \(savedWords(directory)) in the file")
+        expect(!restores(mama), "the last removed word still restores")
+
+        // A removal that cannot be saved keeps the word everywhere.
+        let protected = freshDirectory()
+        try? "rows\n".write(to: protected.appendingPathComponent("learned_words.txt"), atomically: true, encoding: .utf8)
+        // Locked rather than read-only: saving makes the folder 0700 again first.
+        try? FileManager.default.setAttributes([.immutable: true], ofItemAtPath: protected.path)
+        vietkey_init(0)
+        let locked = AppState(defaults: freshDefaults(), learnedDirectory: protected)
+        locked.removeLearnedWord("rows")
+        expect(locked.learnedWords == ["rows"], "an unsaved removal changed the list to \(locked.learnedWords)")
+        expect(savedWords(protected) == ["rows"], "an unsaved removal changed the file")
+        expect(restores(rows), "an unsaved removal reached the engine")
+        try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: protected.path)
+        return failures
+    }
+
+    static func manualAddFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+
+        let directory = freshDirectory()
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        expect(state.learn(" rows "), "adding rows was refused")
+        expect(state.learnedWords == ["rows"], "after adding rows the list is \(state.learnedWords)")
+        expect(savedWords(directory) == ["rows"], "after adding rows the file holds \(savedWords(directory))")
+        expect(restores(rows), "an added word does not restore")
+
+        for refused in ["two words", "   ", "", "tab\tword"] {
+            expect(!state.learn(refused), "\"\(refused)\" was accepted")
+        }
+        expect(state.learnedWords == ["rows"], "a refused word changed the list to \(state.learnedWords)")
+        expect(savedWords(directory) == ["rows"], "a refused word changed the file")
         return failures
     }
 }

@@ -23,6 +23,7 @@ struct AppListTests {
         escapeClosesTheSheet()
         sheetFindsTheSettingsWindow()
         namesAreLookedUpOnce()
+        learnedWordsSheet()
         if failures > 0 {
             exit(1)
         }
@@ -116,6 +117,14 @@ struct AppListTests {
         let sheet = RememberedAppsSheet.makeWindow(state: freshState()) { closed += 1 }
         sheet.cancelOperation(nil)
         expect(closed == 1, "Escape did not close the sheet")
+    }
+
+    static func learnedWordsSheet() {
+        var closed = 0
+        let sheet = LearnedWordsSheet.makeWindow(state: freshState()) { closed += 1 }
+        expect(sheet.contentViewController is NSHostingController<LearnedWordsSheet>, "the sheet does not show the learned words")
+        sheet.cancelOperation(nil)
+        expect(closed == 1, "Escape did not close the learned words sheet")
     }
 
     static func sheetFindsTheSettingsWindow() {

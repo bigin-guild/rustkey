@@ -132,9 +132,21 @@ its own.
   so the window refits when the shortcut changes and when recording starts or
   ends. A footer tells the user to set "Press 🌐 key to" to Do Nothing
   (the quoted macOS label is the only place the glyph appears).
-- Settings' Learned Words tab shows "1 word learned" or "N words learned" and a
+- Settings' Learned Words tab shows "1 word learned" or "N words learned",
+  `Button` "Edit…" (accessibility label "Edit learned words") and a
   system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
-  words"). A `Section` footer states that the words are stored on this Mac and
+  words"). Edit… opens a 380 × 360 pt AppKit sheet built the way Remembered apps
+  is: the title "Learned words" (`.headline`), a `List` of the words sorted
+  (each with `Button` "Remove", accessibility label "Remove <word>"), or "No
+  learned words." in `.secondary` when empty; then `TextField` "Word" with
+  `Button` "Add" and the caption "Type a word by its keys, like rows. A learned
+  word stays as typed when it ends." in `.callout` `.secondary`; then "Done".
+  Return adds a typed word and is Done when the field is empty. A refused word
+  (a space inside) or a change that can't be saved beeps and takes the
+  caption's place with its reason ("A learned word is one word, with no
+  spaces.", "Rustkey couldn't save the learned words. The list is
+  unchanged."), as the Abbreviations sheet shows its problem; typing clears it.
+  Escape closes the sheet. A `Section` footer states that the words are stored on this Mac and
   never sent, and that Clear removes them.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line

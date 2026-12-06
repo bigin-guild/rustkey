@@ -28,6 +28,10 @@ final class LearnedWords {
         words = directory.map(LearnedWords.load) ?? []
     }
 
+    var sortedWords: [String] {
+        words.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
     static func defaultDirectory() -> URL {
         let base = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)
@@ -36,15 +40,11 @@ final class LearnedWords {
         return base.appendingPathComponent("Rustkey", isDirectory: true)
     }
 
-    var count: Int {
-        words.count
-    }
-
-    /// False when the word could not be persisted, so the session is a no-op.
+    /// False when the word is not one word or could not be persisted, so nothing changes.
     @discardableResult
     func add(_ word: String) -> Bool {
         let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
+        guard LearnedWords.isOneWord(trimmed) else {
             return false
         }
         if words.contains(trimmed) {
@@ -57,6 +57,30 @@ final class LearnedWords {
         }
         words = updated
         vietkey_add_learned_word(trimmed)
+        return true
+    }
+
+    /// A learned word matches one word's keys, so a space inside could never match.
+    static func isOneWord(_ word: String) -> Bool {
+        let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty
+            && !trimmed.unicodeScalars.contains { CharacterSet.whitespacesAndNewlines.contains($0) || $0.value < 0x20 }
+    }
+
+    /// False when the shorter list could not be persisted, so nothing changes.
+    @discardableResult
+    func remove(_ word: String) -> Bool {
+        guard words.contains(word) else {
+            return true
+        }
+        var updated = words
+        updated.remove(word)
+        guard save(updated) else {
+            return false
+        }
+        words = updated
+        vietkey_clear_learned_words()
+        applyToEngine()
         return true
     }
 
@@ -472,7 +496,7 @@ final class AppState: ObservableObject {
     @Published private(set) var defaultMode: InputMode
     @Published private(set) var toneStyle: ToneStyle
     @Published private(set) var inputMethod: InputMethod = .telex
-    @Published private(set) var learnedCount: Int
+    @Published private(set) var learnedWords: [String]
     @Published private(set) var shortcuts: ShortcutSettings
     /// While Settings records a shortcut, no shortcut switches the language.
     @Published private(set) var recordingShortcut = false
@@ -519,7 +543,7 @@ final class AppState: ObservableObject {
         self.ownBundleID = ownBundleID
         modes = AppModes(defaults: defaults)
         learned = LearnedWords(directory: learnedDirectory)
-        learnedCount = learned.words.count
+        learnedWords = learned.sortedWords
         defaultMode = modes.defaultMode
         bundleID = nil
         mode = modes.mode(for: nil)
@@ -802,16 +826,29 @@ final class AppState: ObservableObject {
         return problem == nil
     }
 
-    func learn(_ word: String) {
-        if learned.add(word) {
-            learnedCount = learned.count
-        }
+    var learnedCount: Int {
+        learnedWords.count
+    }
+
+    /// False when the word was refused or could not be saved.
+    @discardableResult
+    func learn(_ word: String) -> Bool {
+        let added = learned.add(word)
+        learnedWords = learned.sortedWords
+        return added
+    }
+
+    /// False when the shorter list could not be saved.
+    @discardableResult
+    func removeLearnedWord(_ word: String) -> Bool {
+        let removed = learned.remove(word)
+        learnedWords = learned.sortedWords
+        return removed
     }
 
     func clearLearnedWords() {
-        if learned.clear() {
-            learnedCount = 0
-        }
+        learned.clear()
+        learnedWords = learned.sortedWords
     }
 
     private func apply(_ mode: InputMode) {

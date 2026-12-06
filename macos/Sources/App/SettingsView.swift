@@ -830,6 +830,10 @@ struct LearnedWordsPane: View {
                 HStack {
                     Text(LearnedWordsCopy.count(state.learnedCount))
                     Spacer()
+                    Button("Edit…") {
+                        LearnedWordsSheet.present(state: state)
+                    }
+                    .accessibilityLabel("Edit learned words")
                     Button("Clear") {
                         state.clearLearnedWords()
                     }
@@ -844,7 +848,115 @@ struct LearnedWordsPane: View {
     }
 }
 
+final class LearnedWordDraft: ObservableObject {
+    @Published var word = "" {
+        didSet { problem = nil }
+    }
+    @Published var problem: String?
+}
+
+struct LearnedWordsSheet: View {
+    @ObservedObject var state: AppState
+    @ObservedObject var draft: LearnedWordDraft
+    let done: () -> Void
+
+    @MainActor
+    static func present(state: AppState) {
+        guard let window = RememberedAppsSheet.settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
+            return
+        }
+        var sheet: NSWindow?
+        sheet = makeWindow(state: state) { [weak window] in
+            if let window, let sheet {
+                window.endSheet(sheet)
+            }
+        }
+        if let sheet {
+            window.beginSheet(sheet)
+        }
+    }
+
+    @MainActor
+    static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
+        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+        sheet.onCancel = done
+        sheet.contentViewController = NSHostingController(
+            rootView: LearnedWordsSheet(state: state, draft: LearnedWordDraft(), done: done)
+        )
+        return sheet
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Learned words")
+                .font(.headline)
+                .padding()
+            if state.learnedWords.isEmpty {
+                Text("No learned words.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                List {
+                    ForEach(state.learnedWords, id: \.self) { word in
+                        HStack {
+                            Text(verbatim: word)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .help(word)
+                            Spacer()
+                            Button("Remove") {
+                                draft.problem = state.removeLearnedWord(word) ? nil : LearnedWordsCopy.notSaved
+                            }
+                            .accessibilityLabel("Remove \(word)")
+                        }
+                    }
+                }
+            }
+            Divider()
+            VStack(alignment: .leading) {
+                HStack {
+                    TextField("Word", text: $draft.word)
+                        .onSubmit(add)
+                    // Return adds a typed word and is Done when the field is empty.
+                    Button("Add", action: add)
+                        .disabled(draft.word.isEmpty)
+                        .keyboardShortcut(draft.word.isEmpty ? nil : .defaultAction)
+                }
+                Text(draft.problem ?? LearnedWordsCopy.caption)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding()
+            Divider()
+            HStack {
+                Spacer()
+                Button("Done") { done() }
+                    .keyboardShortcut(draft.word.isEmpty ? .defaultAction : nil)
+            }
+            .padding()
+        }
+        .frame(width: SettingsLayout.windowWidth, height: 360)
+    }
+
+    private func add() {
+        guard !draft.word.isEmpty else {
+            return
+        }
+        if state.learn(draft.word) {
+            draft.word = ""
+        } else {
+            NSSound.beep()
+            draft.problem = LearnedWords.isOneWord(draft.word) ? LearnedWordsCopy.notSaved : LearnedWordsCopy.notOneWord
+        }
+    }
+}
+
 enum LearnedWordsCopy {
+    static let caption = NSLocalizedString("Type a word by its keys, like rows. A learned word stays as typed when it ends.", comment: "")
+    static let notOneWord = NSLocalizedString("A learned word is one word, with no spaces.", comment: "")
+    static let notSaved = NSLocalizedString("Rustkey couldn't save the learned words. The list is unchanged.", comment: "")
+
     static func count(_ count: Int) -> String {
         count == 1
             ? NSLocalizedString("1 word learned", comment: "")
