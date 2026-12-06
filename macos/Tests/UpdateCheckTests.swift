@@ -15,7 +15,7 @@ struct UpdateCheckTests {
             }
         }
         func reply(_ status: Int, _ body: String) -> (Data?, URLResponse?, Error?) {
-            let url = URL(string: "https://api.github.com/repos/bigin-io/rustkey/releases/latest")!
+            let url = URL(string: "https://api.github.com/repos/bigin-guild/rustkey/releases/latest")!
             let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
             return (Data(body.utf8), response, nil)
         }
@@ -52,7 +52,7 @@ struct UpdateCheckTests {
         expect(checker.status.message == "Checking…", "checking message: \(checker.status.message)")
         expect(!checker.canCheck, "the button is enabled while checking")
         if let request = requests.first {
-            expect(request.url?.absoluteString == "https://api.github.com/repos/bigin-io/rustkey/releases/latest",
+            expect(request.url?.absoluteString == "https://api.github.com/repos/bigin-guild/rustkey/releases/latest",
                    "request URL: \(String(describing: request.url))")
             expect(request.httpMethod == "GET", "request method: \(String(describing: request.httpMethod))")
             expect(request.httpBody == nil, "the request has a body")
@@ -66,7 +66,7 @@ struct UpdateCheckTests {
         answer(reply(200, #"{"tag_name": "v0.2.0", "html_url": "https://evil.example/"}"#))
         expect(checker.status == .available("0.2.0"), "newer release: \(checker.status)")
         expect(checker.status.message == "Rustkey 0.2.0 is available.", "available message: \(checker.status.message)")
-        expect(checker.status.download?.absoluteString == "https://github.com/bigin-io/rustkey/releases/tag/v0.2.0",
+        expect(checker.status.download?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
                "download link: \(String(describing: checker.status.download))")
         expect(UpdateStatus.homebrewHint == "Installed with Homebrew? Run brew upgrade --cask rustkey.",
                "Homebrew line: \(UpdateStatus.homebrewHint)")
@@ -217,7 +217,7 @@ final class LoopbackServer {
             close(fd)
             return nil
         }
-        url = URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))/repos/bigin-io/rustkey/releases/latest")!
+        url = URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))/repos/bigin-guild/rustkey/releases/latest")!
         let listener = fd
         Thread.detachNewThread { [self] in
             let client = accept(listener, nil, nil)

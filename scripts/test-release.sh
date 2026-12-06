@@ -20,8 +20,8 @@ for line in \
   'cask "rustkey" do' \
   'version "1.2.3"' \
   "sha256 \"$sum\"" \
-  'url "https://github.com/bigin-io/rustkey/releases/download/v#{version}/Rustkey.dmg"' \
-  'homepage "https://github.com/bigin-io/rustkey"' \
+  'url "https://github.com/bigin-guild/rustkey/releases/download/v#{version}/Rustkey.dmg"' \
+  'homepage "https://github.com/bigin-guild/rustkey"' \
   'depends_on macos: ">= :ventura"' \
   'app "Rustkey.app"' \
   'uninstall quit: "dev.rustkey.app"' \
@@ -71,7 +71,7 @@ case "$1" in
     [ -n "${FAKE_DIRTY:-}" ] && echo " M macos/Sources/App/main.swift"
     exit 0 ;;
   ls-remote)
-    [ "$3" = "https://github.com/bigin-io/rustkey" ] || { echo "ls-remote asked $3, not bigin-io/rustkey" >&2; exit 2; }
+    [ "$3" = "https://github.com/bigin-guild/rustkey" ] || { echo "ls-remote asked $3, not bigin-guild/rustkey" >&2; exit 2; }
     [ -n "${FAKE_LS_FAIL:-}" ] && { echo "fatal: unable to access" >&2; exit 128; }
     [ -n "${FAKE_TAG:-}" ] && printf '%s\t%s\n' 0123456789abcdef "$4"
     exit 0 ;;
@@ -87,7 +87,7 @@ case " $* " in
   *" auth status "*)
     echo "gh auth status without --hostname github.com" >&2
     exit 1 ;;
-  *" api repos/bigin-io/rustkey/commits/"*)
+  *" api repos/bigin-guild/rustkey/commits/"*)
     [ -n "${FAKE_UNPUSHED:-}" ] && { echo "gh: No commit found for SHA (HTTP 422)" >&2; exit 1; }
     exit 0 ;;
   *" api "*)
@@ -95,8 +95,8 @@ case " $* " in
     exit 1 ;;
 esac
 case " $* " in
-  *" --repo bigin-io/rustkey "*) ;;
-  *) echo "gh called without --repo bigin-io/rustkey: $*" >&2; exit 1 ;;
+  *" --repo bigin-guild/rustkey "*) ;;
+  *) echo "gh called without --repo bigin-guild/rustkey: $*" >&2; exit 1 ;;
 esac
 case " $* " in
   *" release view "*)
@@ -132,7 +132,7 @@ refuses() {
 }
 refuses "a dirty tree" "uncommitted" FAKE_DIRTY=1
 refuses "a failing git status" "could not read the working tree" FAKE_STATUS_FAIL=1
-refuses "an unpushed HEAD" "is not on bigin-io/rustkey" FAKE_UNPUSHED=1
+refuses "an unpushed HEAD" "is not on bigin-guild/rustkey" FAKE_UNPUSHED=1
 refuses "a logged-out gh" "gh auth login" FAKE_NO_AUTH=1
 refuses "an existing release" "v$version already exists" FAKE_RELEASED=1
 refuses "a failing release lookup" "HTTP 503" FAKE_GH_ERROR=1

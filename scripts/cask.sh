@@ -48,10 +48,10 @@ cask "rustkey" do
   version "$version"
   sha256 "$sum"
 
-  url "https://github.com/bigin-io/rustkey/releases/download/v#{version}/Rustkey.dmg"
+  url "https://github.com/bigin-guild/rustkey/releases/download/v#{version}/Rustkey.dmg"
   name "Rustkey"
   desc "Vietnamese Telex and VNI input method"
-  homepage "https://github.com/bigin-io/rustkey"
+  homepage "https://github.com/bigin-guild/rustkey"
 
   livecheck do
     url :url

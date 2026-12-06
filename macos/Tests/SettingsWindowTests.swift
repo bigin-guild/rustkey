@@ -43,7 +43,7 @@ struct SettingsWindowTests {
         expect(none == "Version unknown", "no version: \(none)")
         expect(AboutInfo.license == "GNU GPL v3.0", "license: \(AboutInfo.license)")
         expect(
-            AboutInfo.sourceURL.absoluteString == "https://github.com/bigin-io/rustkey",
+            AboutInfo.sourceURL.absoluteString == "https://github.com/bigin-guild/rustkey",
             "source link: \(AboutInfo.sourceURL)"
         )
         for item in tabs.tabViewItems {
