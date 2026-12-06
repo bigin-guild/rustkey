@@ -12,6 +12,7 @@
 "A learned word is one word, with no spaces." = "Từ đã học là một từ, không có dấu cách.";
 "A shortcut expands when the word ends: vn → Việt Nam." = "Từ tắt được thay khi kết thúc từ: vn → Việt Nam.";
 "A shortcut is 1–32 letters or digits, and an expansion 1–500 characters." = "Từ tắt gồm 1–32 chữ cái hoặc chữ số, phần thay bằng gồm 1–500 ký tự.";
+"An expansion is one line, with no line breaks." = "Phần thay bằng chỉ có một dòng, không xuống dòng.";
 "Abbreviations" = "Gõ tắt";
 "About" = "Giới thiệu";
 "Acknowledgments" = "Ghi công";

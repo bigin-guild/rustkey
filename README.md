@@ -216,8 +216,8 @@ keys typed (`VN` is not `vn`).
 
 Settings → Typing → Abbreviations → Edit… changes the list. It starts as the
 built-in shortcuts (`rust/engine/data/abbreviations.tsv`). Add a shortcut (1–32
-letters or digits) and what it becomes (up to 500 characters, no tabs or control
-characters). Adding one that exists changes it, selecting a row fills the
+letters or digits) and what it becomes (up to 500 characters on one line, no tabs or
+control characters; Settings says so when a pasted one has a line break). Adding one that exists changes it, selecting a row fills the
 fields, and Return adds what the fields hold. Remove takes one out.
 The ⋯ menu imports a file (its shortcuts replace the same ones, the rest are
 added), exports the list, or restores the defaults. Files are UTF-8

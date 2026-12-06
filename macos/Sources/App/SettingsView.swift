@@ -468,7 +468,7 @@ enum AbbreviationsCopy {
     private static func isLasting(_ problem: AbbreviationProblem) -> Bool {
         switch problem {
         case .notSaved, .unreadableFile, .notSavedUnreadable: return true
-        case .invalidImport, .invalidEntry: return false
+        case .invalidImport, .invalidEntry, .lineBreak: return false
         }
     }
 
@@ -490,6 +490,8 @@ enum AbbreviationsCopy {
             return String(format: NSLocalizedString("Line %lld of that file can't be read. Nothing was imported.", comment: ""), line)
         case .invalidEntry:
             return NSLocalizedString("A shortcut is 1–32 letters or digits, and an expansion 1–500 characters.", comment: "")
+        case .lineBreak:
+            return NSLocalizedString("An expansion is one line, with no line breaks.", comment: "")
         }
     }
 }
