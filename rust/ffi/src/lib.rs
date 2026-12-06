@@ -55,6 +55,8 @@ struct State {
     // whether the word being typed starts one.
     capitalize: bool,
     sentence: SentenceStart,
+    // The "Quick Telex" setting, given to each word's engine.
+    quick_telex: bool,
     capital_word: bool,
     // The keys the last restoring Escape gave back, NUL-terminated: learned
     // words match the keys typed, not the sentence capital shown.
@@ -76,6 +78,7 @@ impl State {
             abbreviations: Abbreviations::builtin(),
             capitalize: false,
             sentence: SentenceStart::default(),
+            quick_telex: false,
             capital_word: false,
             escaped: Vec::new(),
             shown: String::new(),
@@ -85,6 +88,7 @@ impl State {
 
     fn end_word(&mut self) {
         self.engine = Engine::with_method(self.style, self.method);
+        self.engine.set_quick_telex(self.quick_telex);
         self.shown.clear();
         self.text.clear();
         self.capital_word = false;
@@ -192,6 +196,20 @@ pub extern "C" fn vietkey_set_capitalize_sentences(on: i32) {
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         if let Some(state) = guard.as_mut() {
             state.capitalize = on != 0;
+        }
+    })
+}
+
+/// Turns Quick Telex on (1) or off (0): `cc` → ch, `nn` → ng and the other pairs.
+#[unsafe(no_mangle)]
+pub extern "C" fn vietkey_set_quick_telex(on: i32) {
+    guarded((), || {
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(state) = guard.as_mut() {
+            state.quick_telex = on != 0;
+            state.end_word();
         }
     })
 }

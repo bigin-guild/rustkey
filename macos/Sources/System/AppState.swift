@@ -504,6 +504,7 @@ final class AppState: ObservableObject {
     var keyName: (UInt16) -> String? = SwitchShortcut.usKey
     @Published private(set) var showMark: Bool
     @Published private(set) var capitalizeSentences: Bool
+    @Published private(set) var quickTelex: Bool
     /// Apps with a language chosen for them, by bundle ID.
     @Published private(set) var rememberedApps: [RememberedApp] = []
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
@@ -560,6 +561,7 @@ final class AppState: ObservableObject {
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
         capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
+        quickTelex = defaults.bool(forKey: "rustkey.quickTelex")
         rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
@@ -582,6 +584,7 @@ final class AppState: ObservableObject {
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
         vietkey_set_capitalize_sentences(capitalizeSentences ? 1 : 0)
+        vietkey_set_quick_telex(quickTelex ? 1 : 0)
         learned.applyToEngine()
         abbreviationStore = AbbreviationStore(directory: abbreviationsDirectory)
         abbreviations = abbreviationStore.entries
@@ -683,6 +686,17 @@ final class AppState: ObservableObject {
         capitalizeSentences = on
         defaults.set(on, forKey: "rustkey.capitalizeSentences")
         vietkey_set_capitalize_sentences(on ? 1 : 0)
+    }
+
+    /// Quick Telex pairs Telex keys only, so VNI greys out its switch.
+    var quickTelexAvailable: Bool {
+        inputMethod == .telex
+    }
+
+    func setQuickTelex(_ on: Bool) {
+        quickTelex = on
+        defaults.set(on, forKey: "rustkey.quickTelex")
+        vietkey_set_quick_telex(on ? 1 : 0)
     }
 
     func setShortcuts(_ shortcuts: ShortcutSettings) {

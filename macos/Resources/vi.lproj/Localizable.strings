@@ -66,6 +66,8 @@
 "More" = "Tùy chọn khác";
 "No abbreviations." = "Chưa có từ tắt nào.";
 "No learned words." = "Chưa có từ đã học nào.";
+"Quick Telex" = "Telex nhanh";
+"Quick Telex, with Telex only: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th" = "Telex nhanh, chỉ dùng với Telex: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th";
 "Remove" = "Xóa";
 "Remove %@" = "Xóa %@";
 "Restart Now" = "Khởi động lại ngay";
