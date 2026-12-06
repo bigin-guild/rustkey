@@ -11,6 +11,7 @@ learned="$(mktemp "${TMPDIR:-/tmp}/rustkey-learned-tests.XXXXXX")"
 watchdog="$(mktemp "${TMPDIR:-/tmp}/rustkey-watchdog-tests.XXXXXX")"
 single="$(mktemp "${TMPDIR:-/tmp}/rustkey-single-instance-tests.XXXXXX")"
 layout="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-layout-tests.XXXXXX")"
+processor="$(mktemp "${TMPDIR:-/tmp}/rustkey-key-processor-tests.XXXXXX")"
 notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
 methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
 language="$(mktemp "${TMPDIR:-/tmp}/rustkey-interface-language-tests.XXXXXX")"
@@ -18,7 +19,7 @@ abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
+trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$modes" "$learned" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -143,6 +144,20 @@ swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -
 "$layout"
 swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
 "$layout"
+
+swiftc -O \
+  -import-objc-header macos/Sources/Bridge/vietkey.h \
+  macos/Sources/Input/KeyProcessor.swift \
+  macos/Sources/Input/TextInjector.swift \
+  macos/Sources/Input/InjectionStrategy.swift \
+  macos/Sources/Input/KeyLayout.swift \
+  macos/Sources/System/AppState.swift \
+  macos/Sources/System/ModeShortcut.swift \
+  macos/Tests/KeyProcessorTests.swift \
+  -L rust/target/release -lrustkey_ffi \
+  -framework Carbon -framework AppKit \
+  -o "$processor"
+"$processor"
 
 swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o "$single"
 "$single"

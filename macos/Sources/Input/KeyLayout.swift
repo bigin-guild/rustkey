@@ -103,3 +103,67 @@ final class CurrentKeyLayout {
         switched = true
     }
 }
+
+/// Chinese, Japanese and Korean input methods compose text from the keys
+/// themselves, so Rustkey must not transform those keys first.
+enum InputMethodPassThrough {
+    private static let cjk: Set<String> = ["zh", "ja", "ko", "yue"]
+
+    static func applies(type: String, languages: [String]) -> Bool {
+        guard type != kTISTypeKeyboardLayout as String,
+              let first = languages.first,
+              let base = first.split(whereSeparator: { $0 == "-" || $0 == "_" }).first else {
+            return false
+        }
+        return cjk.contains(String(base))
+    }
+
+    static func applies(to source: TISInputSource) -> Bool {
+        let type = property(source, kTISPropertyInputSourceType) as? String ?? ""
+        let languages = property(source, kTISPropertyInputSourceLanguages) as? [String] ?? []
+        return applies(type: type, languages: languages)
+    }
+
+    static func name(of source: TISInputSource) -> String? {
+        property(source, kTISPropertyLocalizedName) as? String
+    }
+
+    private static func property(_ source: TISInputSource, _ key: CFString) -> AnyObject? {
+        guard let raw = TISGetInputSourceProperty(source, key) else {
+            return nil
+        }
+        return Unmanaged<AnyObject>.fromOpaque(raw).takeUnretainedValue()
+    }
+}
+
+/// The active input method when keys must pass through, re-read on every key
+/// for the same reason as `CurrentKeyLayout`.
+final class CurrentInputMethod {
+    private let currentSource: () -> TISInputSource?
+    private var source: TISInputSource?
+    private var passes = false
+
+    init(currentSource: @escaping () -> TISInputSource? = { TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() }) {
+        self.currentSource = currentSource
+    }
+
+    /// The input method's name while keys pass through, else nil.
+    func passThroughName() -> String? {
+        refresh()
+        return passes ? source.flatMap(InputMethodPassThrough.name) : nil
+    }
+
+    func passesThrough() -> Bool {
+        refresh()
+        return passes
+    }
+
+    private func refresh() {
+        let now = currentSource()
+        guard now != source else {
+            return
+        }
+        source = now
+        passes = now.map(InputMethodPassThrough.applies) ?? false
+    }
+}

@@ -95,7 +95,8 @@ menu remembers it for that app, and the switch shortcut (Option+Z unless you
 choose another) or a tap of the Globe (fn) key toggles the current app. A
 Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer than half a
 second never toggles. The menu also holds Settings
-and Quit, and shows a lock with a hint while Secure Input is on. Opening Rustkey
+and Quit, and shows a lock with a hint while Secure Input is on, and the
+input method's name with a hint while a Chinese, Japanese or Korean one is active. Opening Rustkey
 again while it runs shows its Settings. A second copy (say a build beside the
 installed app) quits at once, and the copy already running shows its Settings,
 so only one copy ever reads the keyboard.
@@ -261,6 +262,12 @@ Backspace removes one visible letter at a time. A composed letter (`â`, `ơ`, `
 and the tone that belongs to it go together; Escape restores the raw keys still
 typed.
 
+## Simple Telex
+
+Rustkey's Telex is the "Simple Telex" some input methods offer as an option: `w`
+on its own stays `w`, and only after a vowel does it add the horn or breve
+(`uw` → ư, `aw` → ă, `tuwf` → từ). Typing ư at the start of a word takes `uw`.
+
 ## Quick Telex
 
 Settings → Typing → Quick Telex (off by default) types a doubled consonant as its
@@ -311,6 +318,16 @@ through, so nothing changes while the menu still shows `VI`. Dead keys (AZERTY's
 `^`, QWERTZ's `´`) end the word: type a composed letter such as `ê` with the
 input method instead (Telex `ee`, VNI `e6`). A chord shortcut stays on its key's position, and Settings and the
 menu name it by the current layout: Option+Z shows as Option+W on AZERTY.
+
+## Chinese, Japanese and Korean input methods
+
+While a Chinese, Japanese or Korean input method is the current input source
+(Pinyin, Zhuyin, Kana, Romaji, 2-Set Korean and the like), every key passes
+through to it and the word being typed is dropped. The menu says which input
+method is active, with a hint to switch to a layout such as ABC. Switching back
+types Vietnamese again on the next key. Japanese's alphanumeric mode is not
+paused. Other input methods are not paused either: choose a keyboard layout to
+type with Rustkey.
 
 ## Capitals
 

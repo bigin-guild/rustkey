@@ -49,6 +49,22 @@ struct SecureInputNotice: Equatable {
     }
 }
 
+struct InputMethodNotice: Equatable {
+    let title: String
+    let hint: String
+
+    /// `name` is the active Chinese, Japanese or Korean input method's, nil when there is none.
+    static func forInputMethod(_ name: String?) -> InputMethodNotice? {
+        guard let name else {
+            return nil
+        }
+        return InputMethodNotice(
+            title: String(format: NSLocalizedString("%@ is active", comment: "Menu item; %@ is an input method such as Pinyin – Simplified"), name),
+            hint: NSLocalizedString("Keys pass through. Switch to ABC to type Vietnamese.", comment: "Menu line")
+        )
+    }
+}
+
 enum ShortcutHint {
     /// `key` gives the character the current layout prints on a keycode.
     static func title(for shortcuts: ShortcutSettings, key: (UInt16) -> String? = SwitchShortcut.usKey) -> String? {
