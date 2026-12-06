@@ -1,0 +1,17 @@
+evkey,size_mb,4,1.7
+evkey,idle_footprint_mb,4,38.90
+evkey,idle_cpu_ms_per_min,4,6.82
+evkey,idle_wakeups_per_min,4,72.77
+evkey,human_cpu_ms_per_1k_client,4,9036.57
+evkey,human_cpu_ms_per_1k_ime,4,1329.66
+evkey,typing_footprint_mb,4,40.65
+evkey,accuracy_vi_pct,4,100.00
+evkey,burst_cpu_ms_per_1k_client,4,6538.67
+evkey,burst_cpu_ms_per_1k_ime,4,789.80
+evkey,accuracy_vi_burst_pct,4,100.00
+evkey,accuracy_en_pct,4,65.00
+evkey,latency_p50_ms,4,6.017
+evkey,latency_p90_ms,4,21.200
+evkey,latency_p99_ms,4,27.667
+evkey,latency_max_ms,4,43.827
+evkey,latency_timeouts,4,0

@@ -1,0 +1,5 @@
+engine,scenario,keys,iterations,ns_per_key_p50,ns_per_key_p99
+rustkey,telex,357,200,411.7,1322.8
+rustkey,prose,832,200,412.3,701.6
+openkey,telex,357,200,198.8,448.9
+openkey,prose,832,200,211.2,356.7

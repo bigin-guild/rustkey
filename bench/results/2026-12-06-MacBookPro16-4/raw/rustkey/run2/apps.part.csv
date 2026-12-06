@@ -1,0 +1,17 @@
+rustkey,size_mb,2,7.1
+rustkey,idle_footprint_mb,2,8.56
+rustkey,idle_cpu_ms_per_min,2,12.03
+rustkey,idle_wakeups_per_min,2,121.62
+rustkey,human_cpu_ms_per_1k_client,2,10326.38
+rustkey,human_cpu_ms_per_1k_ime,2,392.61
+rustkey,typing_footprint_mb,2,8.62
+rustkey,accuracy_vi_pct,2,100.00
+rustkey,burst_cpu_ms_per_1k_client,2,7008.11
+rustkey,burst_cpu_ms_per_1k_ime,2,234.92
+rustkey,accuracy_vi_burst_pct,2,99.01
+rustkey,accuracy_en_pct,2,100.00
+rustkey,latency_p50_ms,2,4.792
+rustkey,latency_p90_ms,2,15.722
+rustkey,latency_p99_ms,2,26.178
+rustkey,latency_max_ms,2,45.149
+rustkey,latency_timeouts,2,0

@@ -1,0 +1,17 @@
+builtin,size_mb,5,part of macOS
+builtin,idle_footprint_mb,5,not measured: no VietnameseIM process found
+builtin,idle_cpu_ms_per_min,5,not measured: no VietnameseIM process found
+builtin,idle_wakeups_per_min,5,not measured: no VietnameseIM process found
+builtin,typing_footprint_mb,5,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_ime,5,not measured: no VietnameseIM process found
+builtin,burst_cpu_ms_per_1k_ime,5,not measured: no VietnameseIM process found
+builtin,human_cpu_ms_per_1k_client,5,10690.32
+builtin,accuracy_vi_pct,5,98.03
+builtin,burst_cpu_ms_per_1k_client,5,7179.35
+builtin,accuracy_vi_burst_pct,5,98.03
+builtin,accuracy_en_pct,5,65.00
+builtin,latency_p50_ms,5,7.553
+builtin,latency_p90_ms,5,8.814
+builtin,latency_p99_ms,5,13.202
+builtin,latency_max_ms,5,45.422
+builtin,latency_timeouts,5,0
