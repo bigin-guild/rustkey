@@ -95,6 +95,8 @@ struct LocalizationTests {
         expect(AbbreviationsCopy.message(.invalidImport(line: 3)), "Không đọc được dòng 3 của tệp đó. Chưa nhập mục nào.")
         expect(AbbreviationsCopy.footer(.notSavedUnreadable(line: 2)), "Rustkey không lưu được danh sách từ tắt, và không đọc được dòng 2 của abbreviations.tsv, nên vẫn đang dùng danh sách có sẵn.")
         expect(AbbreviationsCopy.message(.notSavedUnreadable(line: 0)), "Rustkey không lưu được danh sách từ tắt, và không đọc được abbreviations.tsv, nên vẫn đang dùng danh sách có sẵn.")
+        expect(AbbreviationsCopy.message(.lineBreak), "Phần thay bằng chỉ có một dòng, không xuống dòng.")
+        expect(AbbreviationsCopy.footer(.lineBreak), "Từ tắt được thay khi kết thúc từ: vn → Việt Nam.")
         expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
         expect(InterfaceLanguage.english.title, "English")
         expect(RestartCopy.footer, "Khởi động lại Rustkey để đổi ngôn ngữ.")
@@ -124,6 +126,7 @@ struct LocalizationTests {
         expect(AbbreviationsCopy.footer(.unreadableFile(line: 2)), "Line 2 of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.")
         expect(AbbreviationsCopy.footer(.notSavedUnreadable(line: 2)), "Rustkey couldn't save your abbreviations, and line 2 of abbreviations.tsv can't be read, so the built-in list is still in use.")
         expect(AbbreviationsCopy.message(.notSavedUnreadable(line: 0)), "Rustkey couldn't save your abbreviations, and can't read abbreviations.tsv, so the built-in list is still in use.")
+        expect(AbbreviationsCopy.message(.lineBreak), "An expansion is one line, with no line breaks.")
         expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
         expect(InterfaceLanguage.english.title, "English")
         expect(

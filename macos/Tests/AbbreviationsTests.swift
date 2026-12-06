@@ -140,8 +140,13 @@ struct AbbreviationsTests {
         // An entry whose text would read back differently is refused, never silently dropped or split.
         let beforeOdd = state.abbreviations
         expect(!state.addAbbreviation(shortcut: "#bc", expansion: "x"), "a # shortcut was reported added")
-        expect(!state.addAbbreviation(shortcut: "nn", expansion: "a\nzz\tb"), "an expansion with a newline was added")
+        expect(state.abbreviationProblem == .invalidEntry, "# shortcut problem: \(String(describing: state.abbreviationProblem))")
+        for broken in ["a\nzz\tb", "dòng một\r\ndòng hai", "a\rb"] {
+            expect(!state.addAbbreviation(shortcut: "nn", expansion: broken), "an expansion with a line break was added: \(broken.debugDescription)")
+            expect(state.abbreviationProblem == .lineBreak, "line break problem: \(String(describing: state.abbreviationProblem))")
+        }
         expect(state.abbreviations == beforeOdd, "an odd entry changed the list")
+        expect(expansion("nn") == nil, "an expansion with a line break reached the engine")
         expect(expansion("zz") == nil, "an embedded line reached the engine")
 
         // The sheet's notices go when it closes; a lasting problem stays.

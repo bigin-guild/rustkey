@@ -326,6 +326,8 @@ enum AbbreviationProblem: Equatable {
     case notSavedUnreadable(line: Int)
     case invalidImport(line: Int)
     case invalidEntry
+    /// An expansion holds a line break, which the one-entry-per-line file can't keep.
+    case lineBreak
 }
 
 /// The user's shortcut list, kept as `abbreviations.tsv` beside the learned words. Only the
@@ -404,7 +406,8 @@ final class AbbreviationStore {
         // never saved with an entry silently dropped or split.
         guard case let .success(text) = Self.parse(Data(Self.text(list).utf8)),
               Self.entries(fromParsed: text) == list else {
-            return .invalidEntry
+            let split = list.contains { $0.expansion.unicodeScalars.contains { $0 == "\n" || $0 == "\r" } }
+            return split ? .lineBreak : .invalidEntry
         }
         guard save(text) else {
             lastingProblem = unreadableLine.map { .notSavedUnreadable(line: $0) } ?? .notSaved
