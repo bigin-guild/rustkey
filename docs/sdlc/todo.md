@@ -5,7 +5,6 @@
 Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
 - [ ] Letters dropped in Safari, Arc and Raycast address bars (Spotlight is fixed). Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
-- [ ] With Capitalize sentences on, a sentence's first word, or the word after a one-letter first word, isn't converted in TextEdit: keys posted at the HID tap 30 ms apart gave `Vieetj` for `vieetj` and `X vieetj tiếng` for `x vieetj tieengs`, on main too. Why it waits: found in the Spotlight hand check, not yet reproduced by hand (2026-12-06)
 - [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
 - [ ] With Capitalize sentences on, the FFI builds a new String on each letter of a sentence's first word (`capitalize_first`); capitalize into a reused buffer. Why it waits: it predates engine speed part two, which covers the default settings (code review, 2026-12-06-m-faster-engine-2) (2026-12-06)
 - [ ] The engine's rendered word and raw keys keep the size of the longest word ever typed (tens of KB after a long paste); shrink them where the word is cleared, as `Word::clear` does for its letters. Why it waits: a ticket from code review CR2-1 of 2026-12-06-m-faster-engine-2 (2026-12-06)
