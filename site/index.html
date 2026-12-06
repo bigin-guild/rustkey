@@ -43,6 +43,7 @@
       <a href="#speed"><span lang="vi">Hiệu năng</span><span lang="en">Speed</span></a>
       <a href="#features"><span lang="vi">Tính năng</span><span lang="en">Features</span></a>
       <a href="#privacy"><span lang="vi">Riêng tư</span><span lang="en">Privacy</span></a>
+      <a href="#why"><span lang="vi">Vì sao chọn</span><span lang="en">Why Rustkey</span></a>
       <a href="#install"><span lang="vi">Cài đặt</span><span lang="en">Install</span></a>
     </nav>
     <div class="nav__end">
@@ -343,6 +344,67 @@
         <span lang="vi">Mã nguồn mở GPL-3.0 trên <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
         <span lang="en">Open source (GPL-3.0) on <a href="https://github.com/bigin-io/rustkey">GitHub</a>.</span>
       </p>
+    </div>
+  </section>
+
+  <section class="sect" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="sect__head" data-reveal>
+        <h2 id="why-h">
+          <span lang="vi">Vì sao nên đổi sang Rustkey</span>
+          <span lang="en">Why switch to Rustkey</span>
+        </h2>
+        <p>
+          <span lang="vi">Những lỗi khiến người dùng Mac bỏ bộ gõ đang dùng, và cách Rustkey xử lý từng lỗi.</span>
+          <span lang="en">The problems that make Mac users give up on their input method, and what Rustkey does about each.</span>
+        </p>
+      </div>
+      <table class="why">
+        <thead data-reveal>
+          <tr>
+            <th scope="col"><span class="vh"><span lang="vi">Vấn đề</span><span lang="en">Problem</span></span></th>
+            <th scope="col"><span lang="vi">Thường gặp</span><span lang="en">The usual story</span></th>
+            <th scope="col">Rustkey</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Teams, Chrome nuốt chữ</span><span lang="en">Teams and Chrome eat letters</span></th>
+            <td><span lang="vi">Bộ gõ macOS giữ chữ trong vùng gạch chân, nên gõ nhanh là Teams và Chrome mất hoặc lặp chữ. Teams cũng là nơi EVKey lỗi nhiều nhất.</span><span lang="en">macOS holds the word in an underlined pre-edit, so fast typing makes Teams and Chrome drop or double letters. Teams is also where EVKey breaks the most.</span></td>
+            <td><span lang="vi">Không gạch chân. Rustkey thay cả từ đã hoàn chỉnh, với cách gửi phím chọn riêng cho từng ứng dụng.</span><span lang="en">No underline. Rustkey swaps in the finished word, sent the way each app handles best.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Xóa một chữ, hiện ra hai</span><span lang="en">Backspace doubles the word</span></th>
+            <td><span lang="vi">Trong Teams, gõ <kbd>tieesng</kbd> bằng bộ gõ macOS rồi bấm Backspace hai lần ra “tiếntiến” thay vì “tiế”. Bấm tiếp còn sinh thêm chữ thay vì xóa.</span><span lang="en">In Teams, type <kbd>tieesng</kbd> with the macOS input method and press Backspace twice: you get “tiếntiến” instead of “tiế”. Keep pressing and it adds letters instead of deleting.</span></td>
+            <td><span lang="vi">Backspace chỉ xóa. Cùng những phím đó, Rustkey ra đúng “tiế”.</span><span lang="en">Backspace only deletes. The same keys give exactly “tiế” with Rustkey.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Gõ tiếng Anh ra dấu</span><span lang="en">English comes out accented</span></th>
+            <td><span lang="vi">Gõ <kbd>text</kbd> ra “tẽt”, nên chen một từ tiếng Anh là phải tắt bộ gõ.</span><span lang="en">Typing <kbd>text</kbd> gives “tẽt”, so every English word means switching the input method off.</span></td>
+            <td><span lang="vi">Bấm Space là từ tiếng Anh trở lại đúng như đã gõ, nhờ 97.592 từ tiếng Anh và bảng âm tiết tiếng Việt.</span><span lang="en">Press Space and the English word comes back as typed, checked against 97,592 English words and Vietnamese syllables.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Không chạy native trên Mac đời mới</span><span lang="en">Not native on newer Macs</span></th>
+            <td><span lang="vi">EVKey chỉ có bản Intel, phải chạy qua Rosetta, và không qua được Gatekeeper: macOS chặn lần mở đầu, Homebrew đã gỡ khỏi danh sách cài.</span><span lang="en">EVKey is Intel-only, runs through Rosetta and fails Gatekeeper: macOS blocks the first launch, and Homebrew has disabled its cask.</span></td>
+            <td><span lang="vi">Một bản universal chạy native trên Apple Silicon và Intel, đã được Apple notarize, cài bằng một lệnh brew.</span><span lang="en">One universal build, native on Apple Silicon and Intel, notarized by Apple, installed with one brew command.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Không rõ phím bạn gõ đi đâu</span><span lang="en">No idea where your keys go</span></th>
+            <td><span lang="vi">Bộ gõ đọc mọi phím bạn bấm, kể cả tin nhắn riêng.</span><span lang="en">An input method reads every key you press, private messages included.</span></td>
+            <td><span lang="vi">Mã nguồn mở GPL-3.0. Không lưu phím, không dùng clipboard, chỉ gọi mạng khi bạn kiểm tra cập nhật, tự đứng ngoài ô mật khẩu.</span><span lang="en">Open source under GPL-3.0. No key logs, no clipboard, no network except when you check for updates, and hands off password fields.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">Đang gõ thì mất dấu</span><span lang="en">Marks stop mid-sentence</span></th>
+            <td><span lang="vi">Khi máy bận hoặc đổi phiên đăng nhập, macOS có thể tắt bộ bắt phím của bộ gõ giữa chừng.</span><span lang="en">When the Mac is busy or switches user sessions, macOS can turn an input method’s key tap off mid-sentence.</span></td>
+            <td><span lang="vi">Rustkey nhận ra trong vòng một giây và tự bật lại. Click sang ô khác là kết thúc từ; dùng bộ gõ Trung, Nhật, Hàn thì Rustkey nhường phím.</span><span lang="en">Rustkey notices within a second and turns it back on. A click ends the word, and with a Chinese, Japanese or Korean input method active, Rustkey steps aside.</span></td>
+          </tr>
+          <tr data-reveal="row">
+            <th scope="row"><span lang="vi">“Nhẹ, nhanh” chỉ là lời nói</span><span lang="en">“Light and fast” is just a claim</span></th>
+            <td><span lang="vi">Hiếm bộ gõ nào công bố số đo, hay cách để bạn tự đo lại.</span><span lang="en">Few input methods publish numbers, or a way to check them yourself.</span></td>
+            <td><span lang="vi">Số đo và cách đo nằm ngay trong repo, ai cũng chạy lại được. <a href="#speed">Phần Hiệu năng</a> ghi cả chỗ OpenKey nhanh hơn.</span><span lang="en">The numbers and the method live in the repo for anyone to rerun. <a href="#speed">Speed</a> shows where OpenKey is faster, too.</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
