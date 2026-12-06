@@ -1,0 +1,18 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-06T03:34:53.950Z",
+        "reason": "agent triaged: L90 .win__bar is an intentional 44px macOS titlebar per DESIGN.md with 13px centered text, not cramped"
+      }
+    ]
+  }
+}
