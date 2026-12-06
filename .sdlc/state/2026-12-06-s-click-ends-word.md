@@ -17,6 +17,9 @@ Current: Stage 4 – Ship
 ## Public Surface
 - none
 
+## PRs
+- (workbench): https://github.com/bigin-io/rustkey/pull/35
+
 ## Gate log
 - 2026-12-06 Stage 1: pass
 - 2026-12-06 Stage 2: pass — UI review PASS, round 1
