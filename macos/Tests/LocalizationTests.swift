@@ -38,6 +38,8 @@ struct LocalizationTests {
         expect(RememberedAppsCopy.summary(count: 3), "3 ứng dụng")
         expect(LearnedWordsCopy.count(1), "Đã học 1 từ")
         expect(LearnedWordsCopy.count(12), "Đã học 12 từ")
+        expect(LearnedWordsCopy.caption, "Gõ từ theo đúng các phím đã nhấn, ví dụ rows. Từ đã học được giữ nguyên khi bạn gõ xong.")
+        expect(LearnedWordsCopy.notOneWord, "Từ đã học là một từ, không có dấu cách.")
         expect(
             LoginItemCopy.footer(status: .enabled, failure: nil, installed: true),
             "Mở Rustkey khi bạn đăng nhập để gõ tiếng Việt được ngay."
@@ -87,6 +89,8 @@ struct LocalizationTests {
         expect(RememberedAppsCopy.summary(count: 3), "3 apps")
         expect(LearnedWordsCopy.count(1), "1 word learned")
         expect(LearnedWordsCopy.count(12), "12 words learned")
+        expect(LearnedWordsCopy.caption, "Type a word by its keys, like rows. A learned word stays as typed when it ends.")
+        expect(LearnedWordsCopy.notOneWord, "A learned word is one word, with no spaces.")
         expect(AbbreviationsCopy.summary(count: 16), "16 shortcuts")
         expect(AbbreviationsCopy.footer(.unreadableFile(line: 2)), "Line 2 of abbreviations.tsv can't be read, so the built-in list is in use. Your next change keeps that file as abbreviations.tsv.bak.")
         expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
