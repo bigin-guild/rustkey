@@ -2,7 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-for data in rust/engine/data/english_words.txt rust/engine/data/abbreviations.tsv; do
+for data in rust/engine/data/english_words.txt rust/engine/data/abbreviations.tsv rust/engine/data/vietnamese_syllables.txt; do
     grep -q "$data" ATTRIBUTION.md || {
         echo "ATTRIBUTION.md does not say where $data comes from"
         exit 1

@@ -23,6 +23,8 @@ const G: u16 = 5;
 const X: u16 = 7;
 const V: u16 = 9;
 const E: u16 = 14;
+const R: u16 = 15;
+const W: u16 = 13;
 const T: u16 = 17;
 const O: u16 = 31;
 const I: u16 = 34;
@@ -347,22 +349,22 @@ fn learned_words_restore_at_word_end() {
     let _guard = lock();
     vietkey_init(OLD_STYLE);
 
-    // `sees` renders `sế` and is not in the embedded English list.
+    // `rows` renders `rớ`, a real syllable, and is not in the embedded English list.
     let mut screen = Screen::new();
-    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
-    assert_eq!(screen.text, "sế");
+    type_keys(&mut screen, &[(R, 'r'), (O, 'o'), (W, 'w'), (S, 's')]);
+    assert_eq!(screen.text, "rớ");
     let space = screen.press(SPACE, Some(' '));
     assert!(!space.replace);
-    assert_eq!(screen.text, "sế ");
+    assert_eq!(screen.text, "rớ ");
 
-    unsafe { vietkey_add_learned_word(c"sees".as_ptr()) };
+    unsafe { vietkey_add_learned_word(c"rows".as_ptr()) };
     let mut screen = Screen::new();
-    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    type_keys(&mut screen, &[(R, 'r'), (O, 'o'), (W, 'w'), (S, 's')]);
     let space = screen.press(SPACE, Some(' '));
     assert!(space.replace);
     assert!(space.pass);
-    assert_eq!(space.text.as_deref(), Some("sees"));
-    assert_eq!(screen.text, "sees ");
+    assert_eq!(space.text.as_deref(), Some("rows"));
+    assert_eq!(screen.text, "rows ");
 
     // Another word is unaffected.
     let mut screen = Screen::new();
@@ -374,10 +376,10 @@ fn learned_words_restore_at_word_end() {
 
     vietkey_clear_learned_words();
     let mut screen = Screen::new();
-    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    type_keys(&mut screen, &[(R, 'r'), (O, 'o'), (W, 'w'), (S, 's')]);
     let space = screen.press(SPACE, Some(' '));
     assert!(!space.replace, "after clear: {space:?}");
-    assert_eq!(screen.text, "sế ");
+    assert_eq!(screen.text, "rớ ");
 }
 
 #[test]
@@ -392,19 +394,19 @@ fn learned_word_inputs_are_validated() {
         vietkey_add_learned_word(c"\xff".as_ptr());
     }
     let mut screen = Screen::new();
-    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    type_keys(&mut screen, &[(R, 'r'), (O, 'o'), (W, 'w'), (S, 's')]);
     let space = screen.press(SPACE, Some(' '));
     assert!(!space.replace, "an invalid input learned a word");
 
     unsafe {
-        vietkey_add_learned_word(c"sees".as_ptr());
-        vietkey_add_learned_word(c"sees".as_ptr());
+        vietkey_add_learned_word(c"rows".as_ptr());
+        vietkey_add_learned_word(c"rows".as_ptr());
     }
     let mut screen = Screen::new();
-    type_keys(&mut screen, &[(S, 's'), (E, 'e'), (E, 'e'), (S, 's')]);
+    type_keys(&mut screen, &[(R, 'r'), (O, 'o'), (W, 'w'), (S, 's')]);
     let space = screen.press(SPACE, Some(' '));
     assert!(space.replace);
-    assert_eq!(space.text.as_deref(), Some("sees"));
+    assert_eq!(space.text.as_deref(), Some("rows"));
 }
 
 #[test]

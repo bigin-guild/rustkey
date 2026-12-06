@@ -17,6 +17,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 - Settings → Typing → Capitalize sentences puts a capital letter after `.`, `!` or `?` and a space, or after Return; off by default ([record](docs/sdlc/changes/2026-12-05-m-sentence-capitals.md)).
 - Settings → General → Interface language shows Rustkey in Tiếng Việt or English whatever the Mac's language ([record](docs/sdlc/changes/2026-12-05-m-interface-language.md)).
 - The menu bar shows the RK mark beside an `EN` or `VI` badge that takes the menu bar's colour ([record](docs/sdlc/changes/2026-12-05-s-menu-badges.md)).
+- An English word whose Vietnamese form is no real syllable comes back as typed: `more` stays `more`, not `mỏe` ([record](docs/sdlc/changes/2026-12-06-m-real-syllables.md)).
 
 ### Fixed
 

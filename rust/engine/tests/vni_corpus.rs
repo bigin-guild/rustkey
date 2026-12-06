@@ -130,3 +130,10 @@ fn ac_010_vni_keys_within_budget() {
     }
     assert_eq!(engine.word(), "đường");
 }
+
+// VNI keys hold digits, so they are never an English word: a rendering
+// Vietnamese doesn't use keeps it.
+#[test]
+fn syl_001_vni_keeps_its_rendering() {
+    check("SYL-001", true);
+}

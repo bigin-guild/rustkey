@@ -72,3 +72,9 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
+
+## Hồ Ngọc Đức's Vietnamese word list
+
+`rust/engine/data/vietnamese_syllables.txt` is made by `scripts/gen-syllables.py` from `Viet74K.txt` of the Free Vietnamese Dictionary Project's word list by Hồ Ngọc Đức, as published at https://github.com/duyet/vietnamese-wordlist: every syllable of its words written in Vietnamese letters, as letters and a tone digit, plus a few syllables it lacks (Nguyễn, Duẩn, ừm, ưm, ờm, ừa, ùi, chời, ẻ, ẻm, kô) and the other i/y spelling after b, h, k, l, m, s, t and v (kĩ, kỹ).
+
+The word list is distributed under the GNU General Public License. Its notice names no version, so under the license's own terms ("If the Program does not specify a version number of this License, you may choose any version ever published by the Free Software Foundation") Rustkey takes it under the GNU GPL v3.0, its own license, in `LICENSE`.

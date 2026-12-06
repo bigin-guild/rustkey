@@ -88,3 +88,8 @@ fn ac_004_unchanged_words_pass() {
         );
     }
 }
+
+#[test]
+fn syl_001_a_rendering_that_is_no_real_syllable_comes_back_as_typed() {
+    check("SYL-001");
+}

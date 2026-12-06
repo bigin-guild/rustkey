@@ -1,6 +1,7 @@
 //! Decides whether a finished word keeps its typed keys instead of the Telex
-//! rendering: an English word from the embedded list, or a rendering that is
-//! not a valid Vietnamese syllable (prd.md § 6.1).
+//! rendering: an English word from the embedded list, a rendering that is not
+//! a valid Vietnamese syllable, or an English word whose rendering is no
+//! syllable Vietnamese uses (prd.md § 6.1).
 
 use std::sync::OnceLock;
 
@@ -34,10 +35,36 @@ fn dictionary() -> &'static [&'static str] {
     DICTIONARY.get_or_init(|| DICTIONARY_ENGLISH.lines().collect())
 }
 
+// The syllables of Hồ Ngọc Đức's Viet74K word list (GNU GPL; ATTRIBUTION.md)
+// and a few it lacks, written by scripts/gen-syllables.py: the letters with
+// their vowel marks, then the tone as a digit, sorted. A rendering not on it is
+// likely no Vietnamese word, so only English keys are restored for it.
+const SYLLABLES: &str = include_str!("../data/vietnamese_syllables.txt");
+static SYLLABLE_LIST: OnceLock<Vec<&'static str>> = OnceLock::new();
+
+fn syllables() -> &'static [&'static str] {
+    SYLLABLE_LIST.get_or_init(|| SYLLABLES.lines().collect())
+}
+
+/// Whether Vietnamese uses this syllable, by the Viet74K list.
+pub(crate) fn is_real_syllable(letters: &[Letter], tone: Option<Tone>) -> bool {
+    let mut key: String = letters.iter().map(Letter::marked).collect();
+    key.push(match tone {
+        None => '0',
+        Some(Tone::Sac) => '1',
+        Some(Tone::Huyen) => '2',
+        Some(Tone::Hoi) => '3',
+        Some(Tone::Nga) => '4',
+        Some(Tone::Nang) => '5',
+    });
+    syllables().binary_search(&key.as_str()).is_ok()
+}
+
 /// Splits the word lists up front, so no key pays for it.
 pub(crate) fn load_dictionary() {
     dictionary();
     common();
+    syllables();
 }
 
 pub(crate) fn is_dictionary_english(word: &str) -> bool {
@@ -153,6 +180,48 @@ mod tests {
         }
         for word in ["worrk", "vieejt", "zzzz", ""] {
             assert!(!is_common_english(word), "{word} is not on the list");
+        }
+    }
+
+    fn letters_of(keys: &str) -> telex::Word {
+        let mut word = telex::Word::new();
+        for (index, ch) in keys.chars().enumerate() {
+            word.press(ch, index);
+        }
+        word
+    }
+
+    #[test]
+    fn real_syllables() {
+        for keys in ["hoaf", "vieetj", "nguwowif", "khuya", "giuwx", "xawng", "quyeenf", "ror", "roo", "uwmf", "owmf"] {
+            let word = letters_of(keys);
+            assert!(is_real_syllable(word.letters(), word.tone()), "{keys} is a real syllable");
+        }
+        // Each follows the spelling rules, but Vietnamese has no such syllable.
+        for keys in ["more", "moer", "boer"] {
+            let word = letters_of(keys);
+            assert!(is_valid_word(word.letters(), word.tone()), "{keys} follows the spelling rules");
+            assert!(!is_real_syllable(word.letters(), word.tone()), "{keys} is not a real syllable");
+        }
+        // Only a consonant that takes either spelling gets the other one.
+        let list: Vec<&str> = SYLLABLES.lines().collect();
+        for absent in ["chy0", "try0", "nhy2", "gy0"] {
+            assert!(!list.contains(&absent), "{absent} is not Vietnamese");
+        }
+    }
+
+    #[test]
+    fn syllable_list_is_sorted_lowercase() {
+        let lines: Vec<&str> = SYLLABLES.lines().collect();
+        assert!(lines.len() > 8_000, "{} syllables", lines.len());
+        assert!(lines.windows(2).all(|pair| pair[0] < pair[1]), "sorted and unique");
+        for line in lines {
+            let (letters, tone) = line.split_at(line.len() - 1);
+            assert!(matches!(tone, "0" | "1" | "2" | "3" | "4" | "5"), "{line} ends in a tone digit");
+            assert!(
+                !letters.is_empty() && letters.chars().all(|c| "abcdeghiklmnopqrstuvxyăâđêôơư".contains(c)),
+                "{line} is lowercase Vietnamese letters"
+            );
         }
     }
 
