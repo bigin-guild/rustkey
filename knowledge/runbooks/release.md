@@ -24,6 +24,7 @@ Needs this Mac's Developer ID certificate, the `rustkey-notary` profile and a `g
    If a step after the upload fails, `make release` leaves the release as a draft and prints the command that deletes it. Delete it and run `make release` again.
 
 4. Check it: `brew update && brew audit --cask --online bigin-io/tap/rustkey`, then `brew upgrade --cask rustkey`. Run `spctl -a -vv /Applications/Rustkey.app` and expect `source=Notarized Developer ID`.
+5. Update the website's version in `site/index.html`: the nav tag (`v<version>`) and `softwareVersion` in the JSON-LD block in `<head>`. Merging to `main` redeploys the site.
 
 A cask's `sha256` must match the uploaded DMG byte for byte. Never rebuild the DMG after `make release` has uploaded it.
 
