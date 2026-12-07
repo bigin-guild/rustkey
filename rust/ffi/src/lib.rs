@@ -569,7 +569,8 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             let kept = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
             let passed = word == state.shown[..kept];
             let backspaces = state.shown.chars().count();
-            state.shown = word;
+            state.shown.clear();
+            state.shown.push_str(&word);
             if passed {
                 return pass_through();
             }
