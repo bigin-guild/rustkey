@@ -22,7 +22,7 @@ EN = {
     "description": "A free, open-source Telex and VNI input method for macOS. Types cleanly in Chrome, Word, Teams, Terminal and every other app, with no underline, jumping letters or dropped marks.",
     "og_title": "Rustkey – Vietnamese input for Mac, with no underline",
     "og_description": "Telex and VNI for macOS, free and open source. Types cleanly in Chrome, Word, Teams and every other app, without jumping letters or dropped marks.",
-    "og_image_alt": "Rustkey: typing v i e e j t gives việt, with no underline.",
+    "og_image_alt": "Rustkey: Type Vietnamese on your Mac, calm and effortless. Typing v i e e j t gives việt, with no underline.",
     "app_description": "A Telex and VNI Vietnamese input method for macOS with no underline, free and open source.",
 }
 
@@ -79,6 +79,7 @@ def english(page):
     p = sub_once(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{BASE}en/">', p, "og:url")
     p = sub_once(r'<meta property="og:locale" content="vi_VN">\s*<meta property="og:locale:alternate" content="en_US">',
                  '<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="vi_VN">', p, "og:locale")
+    p = sub_once(r'(<meta property="og:image" content="[^"]*/assets/og)(\.png)', r'\1-en\2', p, "og:image")
     p = sub_once(r'<meta property="og:image:alt" content="[^"]*">',
                  f'<meta property="og:image:alt" content="{html.escape(EN["og_image_alt"])}">', p, "og:image:alt")
     p = sub_once(r'("@type": "SoftwareApplication",\s*"name": "Rustkey",\s*"description": )"[^"]*"',
@@ -100,6 +101,15 @@ def check(page):
             fail(f"{label} is not in main.js; the in-page switch must use the same text: {s!r}")
     for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
         json.loads(block)
+    # Share caches key on the image URL: its ?v= changes with each release, and
+    # so does the card's version tag (scripts/render_og.sh).
+    version = re.search(r'"softwareVersion": "([^"]*)"', page).group(1)
+    image = re.search(r'<meta property="og:image" content="([^"]*)">', page).group(1)
+    if not image.endswith(f"/assets/og.png?v={version}"):
+        fail(f"og:image {image!r} must end in /assets/og.png?v={version} (softwareVersion)")
+    for name in ("og.png", "og-en.png"):
+        if not (SRC / "assets" / name).exists():
+            fail(f"site/assets/{name} is missing; run scripts/render_og.sh")
 
 
 def main():
