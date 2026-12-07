@@ -53,7 +53,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.onAppChange = { state.frontmostChanged(bundleID: $0) }
         manager.onModeToggle = { state.toggleMode() }
         manager.onEscapeWord = { state.escapeRolledBack($0) }
-        manager.escapeRestores = { state.escapeRestores }
         manager.shortcuts = { state.shortcuts }
         manager.recordingShortcut = { state.recordingShortcut }
         // Its own layout reader, so reading names never uses up the tap's layout-change signal.

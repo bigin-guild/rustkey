@@ -630,6 +630,7 @@ final class AppState: ObservableObject {
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
         vietkey_set_capitalize_sentences(capitalizeSentences ? 1 : 0)
+        vietkey_set_escape_restores(escapeRestores ? 1 : 0)
         vietkey_set_quick_telex(quickTelex ? 1 : 0)
         vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
         learned.applyToEngine()
@@ -761,6 +762,7 @@ final class AppState: ObservableObject {
         }
         escapeRestores = on
         defaults.set(on, forKey: "rustkey.escapeRestores")
+        vietkey_set_escape_restores(on ? 1 : 0)
     }
 
     func setQuickConsonants(_ on: Bool) {

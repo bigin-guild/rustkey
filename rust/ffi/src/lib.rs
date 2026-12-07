@@ -64,6 +64,8 @@ struct State {
     quick_telex: bool,
     quick_consonants: bool,
     capital_word: bool,
+    // "Escape gives back the typed keys": off, Escape only ends the word.
+    escape_restores: bool,
     // The keys the last restoring Escape gave back, NUL-terminated: learned
     // words match the keys typed, not the sentence capital shown.
     escaped: Vec<u8>,
@@ -89,6 +91,7 @@ impl State {
             quick_telex: false,
             quick_consonants: false,
             capital_word: false,
+            escape_restores: true,
             escaped: Vec::new(),
             shown: String::new(),
             capped: String::new(),
@@ -209,21 +212,17 @@ fn reset() {
     }
 }
 
-/// Ends the current word without injecting anything, keeping where the sentence
-/// stands: an Escape that only ends the word keeps a pending capital, as a
-/// restoring Escape does.
+/// Turns Escape's roll-back of the word to its typed keys on (1) or off (0).
 #[unsafe(no_mangle)]
-pub extern "C" fn vietkey_end_word() {
-    guarded((), end_word)
-}
-
-fn end_word() {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
-        state.end_word();
-    }
+pub extern "C" fn vietkey_set_escape_restores(on: i32) {
+    guarded((), || {
+        let mut guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(state) = guard.as_mut() {
+            state.escape_restores = on != 0;
+        }
+    })
 }
 
 /// Turns the capital letter at a sentence start on (1) or off (0).
@@ -578,8 +577,9 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
         }
         Key::Escape => {
             // Escape is an undo, not a key to own: with nothing transformed there
-            // is nothing to restore, so it passes through to the app.
-            if state.capped(state.engine.raw()) == state.shown {
+            // is nothing to restore, and with the switch off it only ends the word,
+            // so either way it passes through to the app.
+            if !state.escape_restores || state.capped(state.engine.raw()) == state.shown {
                 state.end_word();
                 return pass_through();
             }
@@ -667,21 +667,6 @@ mod tests {
             state.shown.capacity(),
             state.text.capacity()
         );
-    }
-
-    #[test]
-    fn ending_a_word_keeps_a_pending_sentence_capital() {
-        let _guard = lock();
-        vietkey_init(0);
-        vietkey_set_capitalize_sentences(1);
-        for keycode in [0u16, 47, 49] {
-            vietkey_process_key(keycode, 0, 0); // "a. "
-        }
-        vietkey_end_word();
-        let next = vietkey_process_key(11, 0, 0);
-        let text = unsafe { std::ffi::CStr::from_ptr(next.text) }.to_string_lossy().into_owned();
-        vietkey_set_capitalize_sentences(0);
-        assert_eq!(text, "B");
     }
 
     #[test]

@@ -12,6 +12,7 @@ struct LearnedWordsTests {
         failures += manualAddFailures()
         failures += escapeTwiceFailures()
         failures += escapeSettingFailures()
+        failures += escapeSwitchReachesTheEngineFailures()
         failures += escapeForgetFailures()
         if failures > 0 {
             exit(1)
@@ -371,6 +372,33 @@ struct LearnedWordsTests {
         state.setEscapeRestores(true)
         if !AppState(defaults: defaults, learnedDirectory: freshDirectory()).escapeRestores {
             print("FAIL turning Escape restores back on didn't persist")
+            failures += 1
+        }
+        return failures
+    }
+
+    // The saved switch reaches the engine at launch, and a change reaches it at once.
+    static func escapeSwitchReachesTheEngineFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let defaults = freshDefaults()
+        defaults.set(false, forKey: "rustkey.escapeRestores")
+        let state = AppState(defaults: defaults, learnedDirectory: freshDirectory())
+        func escapeAfterVieej() -> vietkey_action {
+            for keycode: UInt16 in [9, 34, 14, 14, 38] {
+                _ = vietkey_process_key(keycode, 0, 0)
+            }
+            let action = vietkey_process_key(53, 0, 0).action
+            _ = vietkey_process_key(49, 0, 0)
+            return action
+        }
+        if escapeAfterVieej() != VIETKEY_PASS_THROUGH {
+            print("FAIL Escape rolled back with the switch saved as off")
+            failures += 1
+        }
+        state.setEscapeRestores(true)
+        if escapeAfterVieej() == VIETKEY_PASS_THROUGH {
+            print("FAIL Escape didn't roll back once the switch was turned on")
             failures += 1
         }
         return failures

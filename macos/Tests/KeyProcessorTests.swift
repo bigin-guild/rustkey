@@ -104,7 +104,8 @@ struct KeyProcessorTests {
             inputMethod: CurrentInputMethod(currentSource: { abc }),
             keyFocus: KeyFocus(focusedPid: { nil })
         )
-        processor.escapeRestores = { false }
+        vietkey_set_escape_restores(0)
+        defer { vietkey_set_escape_restores(1) }
         var learned: String?
         processor.onEscape = { learned = $0 }
         var ok = true
@@ -144,7 +145,8 @@ struct KeyProcessorTests {
             inputMethod: CurrentInputMethod(currentSource: { abc }),
             keyFocus: KeyFocus(focusedPid: { nil })
         )
-        processor.escapeRestores = { false }
+        vietkey_set_escape_restores(0)
+        defer { vietkey_set_escape_restores(1) }
         _ = press(0, "a")
         _ = press(47, ".")
         _ = press(49, " ")

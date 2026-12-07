@@ -26,11 +26,10 @@ void vietkey_set_input_method(int method);
 vietkey_result vietkey_process_key(uint16_t keycode, uint64_t flags, int secure_input);
 vietkey_result vietkey_process_char(uint16_t keycode, uint32_t ch, uint64_t flags, int secure_input);
 void vietkey_reset(void);
-/* Ends the word and keeps where the sentence stands (a pending capital). */
-void vietkey_end_word(void);
 void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
 void vietkey_set_capitalize_sentences(int on);
+void vietkey_set_escape_restores(int on);
 void vietkey_set_quick_telex(int on);
 void vietkey_set_quick_consonants(int on);
 /* The keys the last restoring Escape gave back, as typed (the word to learn); valid until the next key, NULL before any Escape. */
