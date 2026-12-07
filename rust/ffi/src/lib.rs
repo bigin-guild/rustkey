@@ -42,6 +42,10 @@ pub struct VietkeyResult {
     pub backspaces: usize,
 }
 
+/// The bytes kept between words for what the field shows, the reply text and the
+/// keys Escape gave back: an ordinary word fits, a very long one gives the rest back.
+const KEPT_BYTES: usize = 256;
+
 struct State {
     style: ToneStyle,
     method: InputMethod,
@@ -94,6 +98,7 @@ impl State {
         self.engine.set_quick_telex(self.quick_telex);
         self.engine.set_quick_consonants(self.quick_consonants);
         self.shown.clear();
+        self.shown.shrink_to(KEPT_BYTES);
         self.text.clear();
         self.capital_word = false;
     }
@@ -483,7 +488,9 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
 
     // `text` and `escaped` are only valid until this call; never keep the last word's bytes.
     state.text.clear();
+    state.text.shrink_to(KEPT_BYTES);
     state.escaped.clear();
+    state.escaped.shrink_to(KEPT_BYTES);
 
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
@@ -633,6 +640,29 @@ mod tests {
     // Every unit test that touches `STATE` takes this one lock.
     pub(crate) fn lock() -> MutexGuard<'static, ()> {
         TEST_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    #[test]
+    fn a_very_long_word_gives_its_memory_back_when_it_ends() {
+        let _guard = lock();
+        vietkey_init(0);
+        for _ in 0..10_000 {
+            vietkey_process_key(11, 0, 0); // b
+        }
+        vietkey_process_key(0, 0, 0);
+        vietkey_process_key(0, 0, 0); // aa: the reply carries the whole word
+        vietkey_process_key(49, 0, 0); // Space's reply restores the keys, and stays valid until the next key
+        vietkey_process_key(49, 0, 0);
+        let guard = STATE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let state = guard.as_ref().expect("initialized");
+        assert!(
+            state.shown.capacity() <= KEPT_BYTES && state.text.capacity() <= KEPT_BYTES,
+            "kept {} shown and {} text bytes",
+            state.shown.capacity(),
+            state.text.capacity()
+        );
     }
 
     #[test]

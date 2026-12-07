@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- A very long word, such as a held key or a pasted URL, no longer keeps its memory after it ends ([record](docs/sdlc/changes/2026-12-07-s-long-word-memory.md)).
+
 ## 0.4.2 — 2026-12-06
 
 ### Changed
