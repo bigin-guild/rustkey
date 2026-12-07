@@ -45,9 +45,18 @@ enum InjectionStrategy: Equatable {
         guard strategy != .selectThenRetype, kept > 0 else {
             return (backspaces, text)
         }
-        // The engine counts Unicode scalars, not Swift Characters.
-        let tail = String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(kept)))
-        return (backspaces - kept, tail)
+        // The engine counts Unicode scalars; the cut moves back to the start of
+        // the character it falls in, so a decomposed accent stays with its letter.
+        var whole = 0
+        for character in text {
+            let scalars = character.unicodeScalars.count
+            guard whole + scalars <= kept else {
+                break
+            }
+            whole += scalars
+        }
+        let tail = String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(whole)))
+        return (backspaces - whole, tail)
     }
 
     // A long replacement would pace past what the tap tolerates, so it falls

@@ -77,12 +77,17 @@ struct InjectionStrategyTests {
             (.slowPerCharacter, 1, "đ", 0, 1, "đ"),
             (.normal, 3, "text", 1, 2, "ext"),
             (.selectThenRetype, 3, "viê", 2, 3, "viê"),
+            // A decomposed expansion: the kept `a` and its accent are one character.
+            (.normal, 2, "a\u{301}bc", 1, 2, "a\u{301}bc"),
+            (.perCharacter, 3, "ab\u{301}\u{323}c", 2, 2, "b\u{301}\u{323}c"),
         ]
 
         var failures = 0
         for (strategy, backspaces, text, kept, expectedBackspaces, expectedText) in cases {
             let edit = InjectionStrategy.edit(strategy, backspaces: backspaces, text: text, kept: kept)
-            guard edit.backspaces == expectedBackspaces, edit.text == expectedText else {
+            // String equality ignores NFC/NFD; the injected scalars must match exactly.
+            guard edit.backspaces == expectedBackspaces,
+                  Array(edit.text.unicodeScalars) == Array(expectedText.unicodeScalars) else {
                 print("FAIL edit \(strategy) \(backspaces) \(text) \(kept): \(edit) != \(expectedBackspaces) \(expectedText)")
                 failures += 1
                 continue

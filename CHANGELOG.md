@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- An abbreviation whose expansion is saved in decomposed Unicode (an accent stored apart from its letter) no longer sends the accent on its own in Terminal, Cursor or Adobe apps: a shortened replacement always starts on a whole character ([record](docs/sdlc/changes/2026-12-07-s-decomposed-tail.md)).
+
 ## 0.4.6 — 2026-12-07
 
 ### Changed
