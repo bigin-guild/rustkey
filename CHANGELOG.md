@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- VoiceOver now says why the Learned Words or Abbreviations sheet refused an entry, a removal or an import, instead of only beeping ([record](docs/sdlc/changes/2026-12-07-s-refusal-announcement.md)).
 - A very long word, such as a held key or a pasted URL, no longer keeps its memory after it ends ([record](docs/sdlc/changes/2026-12-07-s-long-word-memory.md)).
 - With Capitalize sentences on, typing a sentence's first word no longer allocates memory on each letter ([record](docs/sdlc/changes/2026-12-07-s-capitalize-no-alloc.md)).
 - A letter typed after a Backspace inside a word no longer allocates memory ([record](docs/sdlc/changes/2026-12-07-s-backspace-keeps-buffer.md)).

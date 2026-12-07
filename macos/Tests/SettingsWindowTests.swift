@@ -108,9 +108,80 @@ struct SettingsWindowTests {
         expect(presenter.controller === second, "reopening during the release built another window")
         expect(presenter.controller?.window?.isVisible == true, "reopening during the release closed Settings")
 
+        failures += refusalAnnouncementFailures()
         if failures > 0 {
             exit(1)
         }
         print("settings window tests: all cases pass")
+    }
+
+    // A refusal changes only the line under the fields, so VoiceOver must be told
+    // that line, each time; an accepted entry says nothing.
+    static func refusalAnnouncementFailures() -> Int {
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+        var heard: [String] = []
+        let post = Announcement.post
+        Announcement.post = { heard.append($0) }
+        defer { Announcement.post = post }
+
+        let name = "dev.rustkey.announce-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let learned = directory.appendingPathComponent("learned")
+        let abbreviations = directory.appendingPathComponent("abbreviations")
+        try? FileManager.default.createDirectory(at: learned, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: abbreviations, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        // A file where the folder was: no save can make the folder again.
+        func breakSaving(_ folder: URL) {
+            try? FileManager.default.removeItem(at: folder)
+            FileManager.default.createFile(atPath: folder.path, contents: Data())
+        }
+        let state = AppState(defaults: defaults, learnedDirectory: learned, abbreviationsDirectory: abbreviations)
+
+        let word = LearnedWordDraft()
+        word.word = "a b"
+        LearnedWordsSheet.add(word, to: state)
+        LearnedWordsSheet.add(word, to: state)
+        expect(heard == [LearnedWordsCopy.notOneWord, LearnedWordsCopy.notOneWord], "a refused learned word, twice, announced \(heard)")
+        heard = []
+        word.word = "rows"
+        LearnedWordsSheet.add(word, to: state)
+        expect(heard.isEmpty, "a learned word that was added announced \(heard)")
+        breakSaving(learned)
+        LearnedWordsSheet.remove("rows", draft: word, from: state)
+        expect(heard == [LearnedWordsCopy.notSaved], "a learned word that couldn't be removed announced \(heard)")
+
+        heard = []
+        let entry = AbbreviationDraft()
+        entry.shortcut = "a b"
+        entry.expansion = "anh bạn"
+        AbbreviationsSheet.add(entry, to: state)
+        AbbreviationsSheet.add(entry, to: state)
+        expect(
+            heard == [AbbreviationsCopy.message(.invalidEntry), AbbreviationsCopy.message(.invalidEntry)],
+            "a refused abbreviation, twice, announced \(heard)"
+        )
+        heard = []
+        entry.shortcut = "ab"
+        AbbreviationsSheet.add(entry, to: state)
+        expect(heard.isEmpty, "an abbreviation that was added announced \(heard)")
+        AbbreviationsSheet.importFile(directory.appendingPathComponent("missing.tsv"), to: state)
+        expect(heard == [AbbreviationsCopy.message(.invalidImport(line: 0))], "a refused import announced \(heard)")
+        heard = []
+        breakSaving(abbreviations)
+        AbbreviationsSheet.remove("ab", from: state)
+        expect(heard == [AbbreviationsCopy.message(.notSaved)], "an abbreviation that couldn't be removed announced \(heard)")
+        heard = []
+        AbbreviationsSheet.restoreDefaults(to: state)
+        expect(heard == [AbbreviationsCopy.message(.notSaved)], "defaults that couldn't be restored announced \(heard)")
+        return failures
     }
 }

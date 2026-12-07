@@ -5,13 +5,14 @@
 Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
 - [ ] Letters dropped in Safari, Arc and Raycast address bars (Spotlight is fixed). Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
-- [ ] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06)
 - [ ] Idle wakeups: Rustkey wakes ~120 times a minute idle on the Intel run (EVKey ~73, built-in Telex ~7) and spends 12.5 ms CPU a minute; find the timers (likely the one-second tap watchdog and the input-source poll) and wake only on events. Why it waits: found in the Intel benchmark (docs/benchmarks.md), not yet profiled (2026-12-06)
 - [ ] Keystroke latency tail: p99 25 ms and p90 16 ms against built-in Telex's 12 and 9 on the Intel run, though Rustkey's p50 (4.9 ms) is lowest; see which injection step (select-and-retype, pacing) makes the tail. Why it waits: found in the Intel benchmark, measured on Rustkey 0.2.0 (2026-12-06)
+- [ ] A refused Add in the Abbreviations sheet doesn't beep, while the Learned Words sheet and the shortcut recorder do; decide whether every refusal there beeps and say so in design-system.md. Why it waits: predates the change, UI review L3 of 2026-12-07-s-refusal-announcement (2026-12-07)
 - [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 
 ## Done
 
+- [x] Learned Words and Abbreviations sheets: VoiceOver doesn't announce why an entry was refused, only the beep; post an announcement when the line under the fields changes. Why it waits: it predates the marks change and covers every refusal (UI review L3, 2026-12-06-s-learned-word-marks) (2026-12-06) (done 2026-12-07)
 - [x] Allocation checks: `rust/bench` tests (`engine_allocs`) run in neither CI nor the configured `test` command; add an engine test that `capitalize_first_into` replaces what `out` held, check `capped`'s capacity after a long capitalized word, and rename the `capped` field or the `State::capped` method, which share a name. Why it waits: nits from the code review run on 2026-12-07-s-capitalize-no-alloc, after it merged (2026-12-07) (done 2026-12-07)
 - [x] After a Backspace inside a word, the next letter key allocates: the Backspace arm sets `state.shown = word`, dropping the kept buffer; clear and push into it instead, and have `engine_allocs` type a Backspace. Why it waits: predates the change, found by the code review run on 2026-12-07-s-capitalize-no-alloc (2026-12-07) (done 2026-12-07)
 
