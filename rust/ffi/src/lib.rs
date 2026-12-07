@@ -12,7 +12,7 @@ use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
-use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first};
+use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first, capitalize_first_into};
 use rustkey_engine::{Abbreviations, BUILTIN_TSV, Engine, InputMethod, Key, ToneStyle};
 
 /// A chord's modifier bit, from `CGEventFlags`.
@@ -69,6 +69,8 @@ struct State {
     escaped: Vec<u8>,
     // What the focused field currently shows for this word.
     shown: String,
+    // The word with its sentence capital, kept so a letter key allocates nothing.
+    capped: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
     text: Vec<u8>,
 }
@@ -89,6 +91,7 @@ impl State {
             capital_word: false,
             escaped: Vec::new(),
             shown: String::new(),
+            capped: String::new(),
             text: Vec::new(),
         }
     }
@@ -99,6 +102,8 @@ impl State {
         self.engine.set_quick_consonants(self.quick_consonants);
         self.shown.clear();
         self.shown.shrink_to(KEPT_BYTES);
+        self.capped.clear();
+        self.capped.shrink_to(KEPT_BYTES);
         self.text.clear();
         self.capital_word = false;
     }
@@ -534,10 +539,9 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
                 state.sentence.observe(Boundary::Letter);
             }
             let word = state.engine.press_char(ch);
-            let capped;
             let word = if state.capital_word {
-                capped = capitalize_first(word);
-                capped.as_str()
+                capitalize_first_into(word, &mut state.capped);
+                state.capped.as_str()
             } else {
                 word
             };

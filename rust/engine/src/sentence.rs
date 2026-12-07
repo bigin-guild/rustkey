@@ -53,9 +53,20 @@ impl SentenceStart {
 
 /// `text` with a leading letter in capitals (`đi` → `Đi`); anything else is unchanged.
 pub fn capitalize_first(text: &str) -> String {
+    let mut out = String::new();
+    capitalize_first_into(text, &mut out);
+    out
+}
+
+/// [`capitalize_first`] into `out`, replacing what it held, so a kept buffer is reused.
+pub fn capitalize_first_into(text: &str, out: &mut String) {
+    out.clear();
     let mut chars = text.chars();
     match chars.next() {
-        Some(first) if first.is_alphabetic() => first.to_uppercase().chain(chars).collect(),
-        _ => text.to_owned(),
+        Some(first) if first.is_alphabetic() => {
+            out.extend(first.to_uppercase());
+            out.push_str(chars.as_str());
+        }
+        _ => out.push_str(text),
     }
 }
