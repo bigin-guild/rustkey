@@ -847,14 +847,19 @@ final class AppState: ObservableObject {
         return replaceAbbreviations(list)
     }
 
-    func removeAbbreviation(_ shortcut: String) {
+    /// False when the list could not be saved, so it stays as it was.
+    @discardableResult
+    func removeAbbreviation(_ shortcut: String) -> Bool {
         replaceAbbreviations(abbreviations.filter { $0.shortcut != shortcut })
     }
 
-    func restoreDefaultAbbreviations() {
-        if case let .success(text) = AbbreviationStore.parse(Data(AbbreviationStore.builtinText.utf8)) {
-            replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
+    /// False when the list could not be saved, so it stays as it was.
+    @discardableResult
+    func restoreDefaultAbbreviations() -> Bool {
+        guard case let .success(text) = AbbreviationStore.parse(Data(AbbreviationStore.builtinText.utf8)) else {
+            return false
         }
+        return replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
     }
 
     /// Merges `text`: its shortcuts replace the same ones in the list, the rest are added.

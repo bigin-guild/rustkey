@@ -593,7 +593,7 @@ struct AbbreviationsSheet: View {
                                 .help(entry.expansion)
                             Spacer()
                             Button("Remove") {
-                                state.removeAbbreviation(entry.shortcut)
+                                Self.remove(entry.shortcut, from: state)
                             }
                             .accessibilityLabel("Remove \(entry.shortcut)")
                         }
@@ -606,11 +606,11 @@ struct AbbreviationsSheet: View {
                 HStack {
                     TextField("Shortcut", text: $draft.shortcut)
                         .frame(width: AbbreviationsLayout.shortcutWidth)
-                        .onSubmit(add)
+                        .onSubmit { Self.add(draft, to: state) }
                     TextField("Expansion", text: $draft.expansion)
-                        .onSubmit(add)
+                        .onSubmit { Self.add(draft, to: state) }
                     // Return adds a complete entry, does nothing for a half-typed one, and is Done when both fields are empty.
-                    Button("Add", action: add)
+                    Button("Add") { Self.add(draft, to: state) }
                         .disabled(!draft.canAdd)
                         .keyboardShortcut(draft.canAdd ? .defaultAction : nil)
                 }
@@ -644,15 +644,37 @@ struct AbbreviationsSheet: View {
         .frame(width: SettingsLayout.windowWidth, height: 440)
     }
 
-    private func add() {
+    static func add(_ draft: AbbreviationDraft, to state: AppState) {
         guard draft.canAdd else {
             return
         }
-        if state.addAbbreviation(shortcut: draft.shortcut, expansion: draft.expansion) {
+        if announceRefusal(state.addAbbreviation(shortcut: draft.shortcut, expansion: draft.expansion), state) {
             draft.shortcut = ""
             draft.expansion = ""
             draft.selected = nil
         }
+    }
+
+    static func remove(_ shortcut: String, from state: AppState) {
+        announceRefusal(state.removeAbbreviation(shortcut), state)
+    }
+
+    static func restoreDefaults(to state: AppState) {
+        announceRefusal(state.restoreDefaultAbbreviations(), state)
+    }
+
+    static func importFile(_ url: URL, to state: AppState) {
+        announceRefusal(state.importAbbreviations(contentsOf: url), state)
+    }
+
+    // A refusal changes only the line under the fields, where focus isn't, so
+    // VoiceOver is told it too.
+    @discardableResult
+    private static func announceRefusal(_ accepted: Bool, _ state: AppState) -> Bool {
+        if !accepted, let problem = state.abbreviationProblem {
+            Announcement.post(AbbreviationsCopy.message(problem))
+        }
+        return accepted
     }
 
     private func importFile() {
@@ -662,7 +684,7 @@ struct AbbreviationsSheet: View {
         guard panel.runModal() == .OK, let url = panel.url else {
             return
         }
-        state.importAbbreviations(contentsOf: url)
+        Self.importFile(url, to: state)
     }
 
     private func exportFile() {
@@ -688,7 +710,7 @@ struct AbbreviationsSheet: View {
             .hasDestructiveAction = true
         alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
         if alert.runModal() == .alertFirstButtonReturn {
-            state.restoreDefaultAbbreviations()
+            Self.restoreDefaults(to: state)
         }
     }
 }
@@ -793,7 +815,7 @@ final class ShortcutRecording: ObservableObject {
         recorder = ShortcutRecorder()
         active = true
         state.setRecordingShortcut(true)
-        Self.announce(ShortcutCopy.prompt(nil))
+        Announcement.post(ShortcutCopy.prompt(nil))
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             self?.handle(event)
             // Modifier changes still reach the window; keys are taken.
@@ -821,18 +843,6 @@ final class ShortcutRecording: ObservableObject {
         }
     }
 
-    /// The row swaps without moving focus, so VoiceOver is told what it now says.
-    private static func announce(_ text: String) {
-        NSAccessibility.post(
-            element: NSApp.keyWindow as Any,
-            notification: .announcementRequested,
-            userInfo: [
-                .announcement: text,
-                .priority: NSAccessibilityPriorityLevel.high.rawValue,
-            ]
-        )
-    }
-
     private func handle(_ event: NSEvent) {
         // NSEvent's modifier bits are the CGEvent ones.
         let flags = CGEventFlags(rawValue: UInt64(event.modifierFlags.rawValue))
@@ -852,7 +862,8 @@ final class ShortcutRecording: ObservableObject {
             problem = reason
             // The prompt and the refusal look alike, so the refusal is heard too.
             NSSound.beep()
-            Self.announce(ShortcutCopy.prompt(reason))
+            // The row swaps without moving focus, so VoiceOver is told what it now says.
+            Announcement.post(ShortcutCopy.prompt(reason))
         case .cancelled:
             stop()
         }
@@ -949,6 +960,21 @@ struct LearnedWordsPane: View {
     }
 }
 
+/// Tells VoiceOver a line that changed where focus isn't; tests replace it.
+enum Announcement {
+    // The app, not its key window: right after a panel or alert closes there may be none.
+    static var post: (String) -> Void = { text in
+        NSAccessibility.post(
+            element: NSApp as Any,
+            notification: .announcementRequested,
+            userInfo: [
+                .announcement: text,
+                .priority: NSAccessibilityPriorityLevel.high.rawValue,
+            ]
+        )
+    }
+}
+
 final class LearnedWordDraft: ObservableObject {
     @Published var word = "" {
         didSet { problem = nil }
@@ -1006,7 +1032,7 @@ struct LearnedWordsSheet: View {
                                 .help(word)
                             Spacer()
                             Button("Remove") {
-                                draft.problem = state.removeLearnedWord(word) ? nil : LearnedWordsCopy.notSaved
+                                Self.remove(word, draft: draft, from: state)
                             }
                             .accessibilityLabel("Remove \(word)")
                         }
@@ -1017,9 +1043,9 @@ struct LearnedWordsSheet: View {
             VStack(alignment: .leading) {
                 HStack {
                     TextField("Word", text: $draft.word)
-                        .onSubmit(add)
+                        .onSubmit { Self.add(draft, to: state) }
                     // Return adds a typed word and is Done when the field is empty.
-                    Button("Add", action: add)
+                    Button("Add") { Self.add(draft, to: state) }
                         .disabled(draft.word.isEmpty)
                         .keyboardShortcut(draft.word.isEmpty ? nil : .defaultAction)
                 }
@@ -1040,7 +1066,9 @@ struct LearnedWordsSheet: View {
         .frame(width: SettingsLayout.windowWidth, height: 360)
     }
 
-    private func add() {
+    // A refusal changes only the line under the field, where focus isn't, so
+    // VoiceOver is told it too, each time.
+    static func add(_ draft: LearnedWordDraft, to state: AppState) {
         guard !draft.word.isEmpty else {
             return
         }
@@ -1048,8 +1076,22 @@ struct LearnedWordsSheet: View {
             draft.word = ""
         } else {
             NSSound.beep()
-            draft.problem = LearnedWordsCopy.refusal(for: draft.word)
+            refuse(LearnedWordsCopy.refusal(for: draft.word), draft: draft)
         }
+    }
+
+    static func remove(_ word: String, draft: LearnedWordDraft, from state: AppState) {
+        if state.removeLearnedWord(word) {
+            draft.problem = nil
+        } else {
+            NSSound.beep()
+            refuse(LearnedWordsCopy.notSaved, draft: draft)
+        }
+    }
+
+    private static func refuse(_ problem: String, draft: LearnedWordDraft) {
+        draft.problem = problem
+        Announcement.post(problem)
     }
 }
 
@@ -1271,14 +1313,7 @@ final class SettingsWindowController: NSWindowController {
         statusObserver = updates.$status.dropFirst().sink { [weak self, unowned updates] status in
             DispatchQueue.main.async { self?.tabs.fitWindow() }
             if updates.announcesResult, let announcement = status.announcement {
-                NSAccessibility.post(
-                    element: NSApp as Any,
-                    notification: .announcementRequested,
-                    userInfo: [
-                        .announcement: announcement,
-                        .priority: NSAccessibilityPriorityLevel.high.rawValue,
-                    ]
-                )
+                Announcement.post(announcement)
             }
         }
     }

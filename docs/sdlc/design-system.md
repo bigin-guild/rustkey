@@ -115,7 +115,8 @@ its own.
   whose Restore Defaults is the destructive action) and "Done". Return adds while
   both fields hold text, does nothing while only one does, and is Done when both
   are empty. Changing the Shortcut field away from the selected row clears the
-  selection.
+  selection. VoiceOver hears each refused Add, Remove, Import or Restore Defaults
+  as an announcement of the problem line, every time.
 - The status item's badge or title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is
@@ -164,7 +165,8 @@ its own.
   saved beeps and takes the caption's place with its reason ("A learned word is
   one word, with no spaces.", "Type the word's keys, without marks: rows, not
   rớ.", "Rustkey couldn't save the learned words. The list is unchanged."), as
-  the Abbreviations sheet shows its problem; typing clears it.
+  the Abbreviations sheet shows its problem; typing clears it. VoiceOver hears
+  each refusal as an announcement of that line, every time.
   Escape closes the sheet. Below the count row, a `Toggle` "Escape gives back the typed keys"
   (on by default). The `Section` footer follows the switch: on, it says that Escape right after
   a word gives back the typed keys and that rolling the same word back twice learns it; off,
