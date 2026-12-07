@@ -128,9 +128,10 @@ fn escape_after_backspace_returns_every_typed_key() {
 
     let mut engine = Engine::new(ToneStyle::Old);
     type_keys(&mut engine, "assts");
-    assert_eq!(engine.word(), "ást");
-    assert_eq!(engine.press(Key::Backspace), "ás");
-    assert_eq!(engine.press(Key::Escape), "asss");
+    // The undo (`ss`) leaves the last s a letter.
+    assert_eq!(engine.word(), "asts");
+    assert_eq!(engine.press(Key::Backspace), "ast");
+    assert_eq!(engine.press(Key::Escape), "asst");
 }
 
 #[test]

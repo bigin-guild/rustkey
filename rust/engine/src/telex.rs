@@ -197,6 +197,10 @@ pub(crate) struct Word {
     // Raw indices of the second keys of Quick Telex pairs (`cc` → ch), so a
     // third key can undo the pair.
     quick_keys: Vec<usize>,
+    // A tone key pressed again to give back its letter (`ss` → s) means the
+    // user is typing English: the rest of the word is plain letters until a
+    // Backspace. Other undos (`ooo` → oo) are Vietnamese too: boóng, soóc.
+    english: bool,
 }
 
 impl Word {
@@ -207,6 +211,7 @@ impl Word {
             tone_keys: Vec::new(),
             cancel_keys: Vec::new(),
             quick_keys: Vec::new(),
+            english: false,
         }
     }
 
@@ -219,9 +224,25 @@ impl Word {
         self.tone_keys.clear();
         self.cancel_keys.clear();
         self.quick_keys.clear();
+        self.english = false;
     }
 
     pub(crate) fn press(&mut self, key: char, raw_index: usize, quick: Quick) {
+        self.press_unless_english(raw_index, key, |word| word.press_telex(key, raw_index, quick));
+    }
+
+    /// Runs `press` on the word, or adds `key` as a plain letter once an undone
+    /// tone has made the word English.
+    pub(crate) fn press_unless_english(&mut self, raw_index: usize, key: char, press: impl FnOnce(&mut Self)) {
+        if self.english {
+            let lower = key.to_lowercase().next().unwrap_or(key);
+            self.letters.push(Letter::plain(lower, lower != key, raw_index));
+            return;
+        }
+        press(self);
+    }
+
+    fn press_telex(&mut self, key: char, raw_index: usize, quick: Quick) {
         let lower = key.to_lowercase().next().unwrap_or(key);
         let upper = lower != key;
         if (quick.consonants && self.press_consonant(lower, upper, raw_index))
@@ -342,6 +363,7 @@ impl Word {
             self.tone_keys.clear();
             self.cancel_keys.push(raw_index);
             self.letters.push(Letter::plain(key, upper, raw_index));
+            self.english = true;
         } else {
             self.tone = Some(tone);
             self.tone_keys.push(raw_index);
@@ -495,6 +517,7 @@ impl Word {
 
     // Removes the last visible letter and returns the raw key indices it took.
     pub(crate) fn backspace(&mut self, style: ToneStyle) -> Vec<usize> {
+        self.english = false;
         let Some(last_index) = self.letters.len().checked_sub(1) else {
             return Vec::new();
         };

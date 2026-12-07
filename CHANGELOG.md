@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Changed
+
+- A tone key pressed twice to type its letter (`ss`, `rr`, `jj`; VNI `11`) now keeps the rest of the word as typed until a Backspace: `minissforum` types `minisforum` instead of `minisoủm` ([record](docs/sdlc/changes/2026-12-07-m-undo-keeps-english.md)).
+
 ## 0.4.3 — 2026-12-07
 
 ### Fixed
