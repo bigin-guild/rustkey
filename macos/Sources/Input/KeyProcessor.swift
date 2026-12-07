@@ -9,7 +9,6 @@ final class KeyProcessor {
     private let inputMethod: CurrentInputMethod
     private let keyFocus: KeyFocus
     var onEscape: ((String) -> Void)?
-    var escapeRestores: () -> Bool = { true }
 
     init(inputMethod: CurrentInputMethod = CurrentInputMethod(), keyFocus: KeyFocus = KeyFocus()) {
         self.inputMethod = inputMethod
@@ -21,11 +20,6 @@ final class KeyProcessor {
         if inputMethod.passesThrough() {
             // The input method composes from these keys; a word begun before it is over.
             vietkey_reset()
-            return false
-        }
-        if keycode == 53 && !escapeRestores() {
-            // Escape then only ends the word, and reaches the app.
-            vietkey_end_word()
             return false
         }
         if layout.changed() {

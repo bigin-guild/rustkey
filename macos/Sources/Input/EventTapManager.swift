@@ -28,16 +28,12 @@ final class EventTapManager {
     var onEscapeWord: ((String) -> Void)?
     var shortcuts: () -> ShortcutSettings = { ShortcutSettings(custom: true, globe: true) }
     var recordingShortcut: () -> Bool = { false }
-    var escapeRestores: () -> Bool = { true }
 
     func start() -> Bool {
         observeFrontmost()
         observeSessions()
         processor.onEscape = { [weak self] word in
             self?.onEscapeWord?(word)
-        }
-        processor.escapeRestores = { [weak self] in
-            self?.escapeRestores() ?? true
         }
         let watchdog = TapWatchdog(
             isTrusted: { AXIsProcessTrusted() },
