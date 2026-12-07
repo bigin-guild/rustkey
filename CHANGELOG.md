@@ -7,6 +7,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 ### Fixed
 
 - A very long word, such as a held key or a pasted URL, no longer keeps its memory after it ends ([record](docs/sdlc/changes/2026-12-07-s-long-word-memory.md)).
+- With Capitalize sentences on, typing a sentence's first word no longer allocates memory on each letter ([record](docs/sdlc/changes/2026-12-07-s-capitalize-no-alloc.md)).
 
 ## 0.4.2 — 2026-12-06
 
