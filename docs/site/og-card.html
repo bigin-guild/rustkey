@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- Source of site/assets/og.png, the 1200×630 share image. After a change,
-     render it at 1200×630 (for example `impeccable shot docs/site/og-card.html
-     --viewport 1200x630 --out <dir>`) and copy the PNG to site/assets/og.png.
-     The JSON-LD softwareVersion in site/index.html changes with each release. -->
+<!-- Source of the 1200×630 share images: site/assets/og.png (Vietnamese) and
+     site/assets/og-en.png (English, ?lang=en). Render both with
+     scripts/render_og.sh, which passes the version from site/index.html as
+     ?version=. The headline is the page's hero headline: change them together. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -16,28 +16,52 @@
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body { background: var(--paper); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; padding: 64px 72px; display: flex; flex-direction: column; }
+  body { background: var(--paper); color: var(--ink); font-family: 'Be Vietnam Pro', sans-serif; padding: 60px 72px; display: flex; flex-direction: column; }
+  [lang="en"] [data-l="vi"], [lang="vi"] [data-l="en"] { display: none; }
   .brand { display: flex; align-items: center; gap: 14px; font-weight: 600; font-size: 30px; letter-spacing: -0.01em; }
   .brand img { width: 52px; height: auto; }
-  h1 { margin-top: 44px; font-size: 72px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; max-width: 21ch; text-wrap: balance; }
+  .ver { margin-left: 4px; padding: 5px 12px; font-size: 19px; font-weight: 500; line-height: 1; color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; font-variant-numeric: tabular-nums; }
+  .ver:empty { display: none; }
+  h1 { margin-top: 38px; font-size: 68px; font-weight: 600; letter-spacing: -0.035em; line-height: 1.06; max-width: 22ch; text-wrap: balance; }
+  .lede { margin-top: 20px; font-size: 26px; color: var(--ink-2); letter-spacing: -0.005em; }
   .row { margin-top: auto; display: flex; align-items: center; gap: 28px; }
   .keys { display: flex; gap: 10px; }
-  .key { display: inline-grid; place-items: center; min-width: 60px; height: 60px; padding: 0 14px; font: 500 24px/1 'JetBrains Mono', monospace; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 1px 0 var(--line-2), 0 3px 8px -3px oklch(23% 0.014 260 / 0.08); }
+  .key { display: inline-grid; place-items: center; min-width: 56px; height: 56px; padding: 0 14px; font: 500 23px/1 'JetBrains Mono', monospace; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 13px; box-shadow: 0 1px 0 var(--line-2), 0 3px 8px -3px oklch(23% 0.014 260 / 0.08); }
   .key--on { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-  .arrow { font-size: 36px; color: var(--ink-3); }
-  .word { font-size: 72px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: center; }
-  .caret { display: inline-block; width: 4px; height: 64px; margin-left: 6px; background: var(--accent); border-radius: 2px; }
-  .meta { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line-2); display: flex; justify-content: space-between; font-size: 22px; color: var(--ink-2); }
+  .arrow { font-size: 34px; color: var(--ink-3); }
+  .word { font-size: 66px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; display: flex; align-items: center; }
+  .caret { display: inline-block; width: 4px; height: 58px; margin-left: 6px; background: var(--accent); border-radius: 2px; }
+  .meta { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-2); display: flex; justify-content: space-between; font-size: 22px; color: var(--ink-2); }
 </style>
+<script>
+  // ?lang=en for the English card, ?version=0.4.2 for the version tag.
+  var q = new URLSearchParams(location.search);
+  if (q.get('lang') === 'en') document.documentElement.lang = 'en';
+  document.addEventListener('DOMContentLoaded', function () {
+    var v = q.get('version');
+    document.querySelector('.ver').textContent = v ? 'v' + v : '';
+  });
+</script>
 </head>
 <body>
-  <div class="brand"><img src="../../site/assets/rk-mark.svg" alt="">Rustkey</div>
-  <h1>Bộ gõ tiếng Việt cho Mac, không gạch chân.</h1>
+  <div class="brand"><img src="../../site/assets/rk-mark.svg" alt="">Rustkey<span class="ver"></span></div>
+  <h1>
+    <span data-l="vi">Gõ tiếng Việt trên Mac, thảnh&nbsp;thơi không rối&nbsp;bời.</span>
+    <span data-l="en">Type Vietnamese on your Mac, calm and&nbsp;effortless.</span>
+  </h1>
+  <p class="lede">
+    <span data-l="vi">Không gạch chân · Tự trả lại từ tiếng Anh · Đã được Apple notarize</span>
+    <span data-l="en">No underline · Restores English words · Notarized by Apple</span>
+  </p>
   <div class="row">
     <div class="keys"><span class="key">v</span><span class="key">i</span><span class="key">e</span><span class="key">e</span><span class="key">j</span><span class="key key--on">t</span></div>
     <span class="arrow">→</span>
     <span class="word">việt<span class="caret"></span></span>
   </div>
-  <div class="meta"><span>Telex · VNI · macOS 13+ · Apple Silicon &amp; Intel</span><span>Miễn phí, mã nguồn mở</span></div>
+  <div class="meta">
+    <span>Telex · VNI · macOS 13+ · Apple Silicon &amp; Intel</span>
+    <span data-l="vi">Miễn phí, mã nguồn mở</span>
+    <span data-l="en">Free and open source</span>
+  </div>
 </body>
 </html>
