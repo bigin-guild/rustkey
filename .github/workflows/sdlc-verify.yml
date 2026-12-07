@@ -61,6 +61,10 @@ jobs:
         working-directory: rust/ffi
         run: |
           cargo fetch
+      - name: "bench · install"
+        working-directory: rust/bench
+        run: |
+          cargo fetch
       - name: "engine · lint"
         working-directory: rust/engine
         run: |
@@ -93,3 +97,11 @@ jobs:
         working-directory: rust/ffi
         run: |
           cargo test
+      - name: "bench · lint"
+        working-directory: rust/bench
+        run: |
+          cargo clippy --all-targets -- -D warnings
+      - name: "bench · test"
+        working-directory: rust/bench
+        run: |
+          cargo test --release --test engine_allocs

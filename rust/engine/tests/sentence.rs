@@ -1,4 +1,4 @@
-use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first};
+use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first, capitalize_first_into};
 
 fn after(keys: &[Boundary]) -> bool {
     let mut tracker = SentenceStart::default();
@@ -34,4 +34,13 @@ fn ac_001_sentence_tracker() {
     assert_eq!(capitalize_first("Bạn"), "Bạn");
     assert_eq!(capitalize_first("1a"), "1a");
     assert_eq!(capitalize_first(""), "");
+}
+
+#[test]
+fn capitalize_first_into_replaces_what_the_buffer_held() {
+    let mut out = String::from("xyz");
+    capitalize_first_into("đi", &mut out);
+    assert_eq!(out, "Đi");
+    capitalize_first_into("1a", &mut out);
+    assert_eq!(out, "1a");
 }

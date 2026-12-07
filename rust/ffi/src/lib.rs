@@ -112,7 +112,7 @@ impl State {
     }
 
     /// The word's output, with its first letter in capitals when it starts a sentence.
-    fn capped(&self, text: String) -> String {
+    fn with_capital(&self, text: String) -> String {
         if self.capital_word {
             capitalize_first(&text)
         } else {
@@ -564,7 +564,7 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
                 state.sentence.resume();
                 state.capital_word = false;
             }
-            let word = state.capped(word);
+            let word = state.with_capital(word);
             // The key passed when the word is what was shown less its last char.
             let kept = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
             let passed = word == state.shown[..kept];
@@ -580,12 +580,12 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             // Escape is an undo, not a key to own: with nothing transformed there
             // is nothing to restore, and with the switch off it only ends the word,
             // so either way it passes through to the app.
-            if !state.escape_restores || state.capped(state.engine.raw()) == state.shown {
+            if !state.escape_restores || state.with_capital(state.engine.raw()) == state.shown {
                 state.end_word();
                 return pass_through();
             }
             let typed = state.engine.press(Key::Escape);
-            let raw = state.capped(typed.clone());
+            let raw = state.with_capital(typed.clone());
             state.escaped.clear();
             state.escaped.extend_from_slice(typed.as_bytes());
             state.escaped.push(0);
@@ -624,7 +624,7 @@ fn finish_word(state: &mut State) -> VietkeyResult {
         Some(raw) => Some(raw),
         None => state.engine.end_word_with(&state.abbreviations),
     };
-    let restored = restored.map(|text| state.capped(text));
+    let restored = restored.map(|text| state.with_capital(text));
     state.end_word();
     match restored {
         Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
@@ -651,6 +651,10 @@ mod tests {
     fn a_very_long_word_gives_its_memory_back_when_it_ends() {
         let _guard = lock();
         vietkey_init(0);
+        vietkey_set_capitalize_sentences(1);
+        for keycode in [0u16, 47, 49] {
+            vietkey_process_key(keycode, 0, 0); // "a. ": the long word starts a sentence
+        }
         for _ in 0..10_000 {
             vietkey_process_key(11, 0, 0); // b
         }
@@ -658,15 +662,19 @@ mod tests {
         vietkey_process_key(0, 0, 0); // aa: the reply carries the whole word
         vietkey_process_key(49, 0, 0); // Space's reply restores the keys, and stays valid until the next key
         vietkey_process_key(49, 0, 0);
+        vietkey_set_capitalize_sentences(0);
         let guard = STATE
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let state = guard.as_ref().expect("initialized");
         assert!(
-            state.shown.capacity() <= KEPT_BYTES && state.text.capacity() <= KEPT_BYTES,
-            "kept {} shown and {} text bytes",
+            state.shown.capacity() <= KEPT_BYTES
+                && state.text.capacity() <= KEPT_BYTES
+                && state.capped.capacity() <= KEPT_BYTES,
+            "kept {} shown, {} text and {} capitalized bytes",
             state.shown.capacity(),
-            state.text.capacity()
+            state.text.capacity(),
+            state.capped.capacity()
         );
     }
 
