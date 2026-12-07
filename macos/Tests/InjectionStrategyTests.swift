@@ -7,6 +7,7 @@ struct InjectionStrategyTests {
         failures += mappingFailures()
         failures += capFailures()
         failures += budgetFailures()
+        failures += editFailures()
         if failures > 0 {
             exit(1)
         }
@@ -62,6 +63,27 @@ struct InjectionStrategyTests {
             )
             guard actual == expected else {
                 print("FAIL cap \(strategy) \(backspaces)+\(characters): \(actual) != \(expected)")
+                failures += 1
+                continue
+            }
+        }
+        return failures
+    }
+
+    static func editFailures() -> Int {
+        let cases: [(InjectionStrategy, Int, String, Int, Int, String)] = [
+            (.normal, 3, "viê", 2, 1, "ê"),
+            (.perCharacter, 3, "việ", 2, 1, "ệ"),
+            (.slowPerCharacter, 1, "đ", 0, 1, "đ"),
+            (.normal, 3, "text", 1, 2, "ext"),
+            (.selectThenRetype, 3, "viê", 2, 3, "viê"),
+        ]
+
+        var failures = 0
+        for (strategy, backspaces, text, kept, expectedBackspaces, expectedText) in cases {
+            let edit = InjectionStrategy.edit(strategy, backspaces: backspaces, text: text, kept: kept)
+            guard edit.backspaces == expectedBackspaces, edit.text == expectedText else {
+                print("FAIL edit \(strategy) \(backspaces) \(text) \(kept): \(edit) != \(expectedBackspaces) \(expectedText)")
                 failures += 1
                 continue
             }

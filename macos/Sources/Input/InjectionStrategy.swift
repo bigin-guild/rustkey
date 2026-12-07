@@ -34,6 +34,22 @@ enum InjectionStrategy: Equatable {
         }
     }
 
+    // Retyping only what changed keeps the caret moving forward; Chromium's
+    // path selects the whole word, so it retypes all of it.
+    static func edit(
+        _ strategy: InjectionStrategy,
+        backspaces: Int,
+        text: String,
+        kept: Int
+    ) -> (backspaces: Int, text: String) {
+        guard strategy != .selectThenRetype, kept > 0 else {
+            return (backspaces, text)
+        }
+        // The engine counts Unicode scalars, not Swift Characters.
+        let tail = String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(kept)))
+        return (backspaces - kept, tail)
+    }
+
     // A long replacement would pace past what the tap tolerates, so it falls
     // back to the fast path instead of freezing input (prd.md §8.2).
     static func effective(

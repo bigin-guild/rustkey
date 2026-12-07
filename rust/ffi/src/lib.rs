@@ -2,7 +2,8 @@
 //!
 //! The shell sends one macOS keycode at a time and gets back PASS_THROUGH
 //! (forward the original event), REPLACE (delete `backspaces` characters and
-//! type `text`), or REPLACE_AND_PASS (do the replacement, then forward the key,
+//! type `text`, both the whole word, whose first `kept` characters both replace
+//! actions leave as they were; every count is in Unicode scalars), or REPLACE_AND_PASS (do the replacement, then forward the key,
 //! so a restored word keeps the user's own Space or Enter). All key mapping and
 //! pass/replace decisions live here, so the shell holds no input logic.
 
@@ -40,6 +41,8 @@ pub struct VietkeyResult {
     pub text: *const c_char,
     pub text_len: usize,
     pub backspaces: usize,
+    /// Leading characters of the word the replacement leaves as they were.
+    pub kept: usize,
 }
 
 /// The bytes kept between words for what the field shows, the reply text and the
@@ -129,6 +132,7 @@ fn pass_through() -> VietkeyResult {
         text: std::ptr::null(),
         text_len: 0,
         backspaces: 0,
+        kept: 0,
     }
 }
 
@@ -146,7 +150,12 @@ fn guarded<T>(fallback: T, body: impl FnOnce() -> T) -> T {
     })
 }
 
-fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
+// Characters at the start of `shown` that `word` repeats.
+fn kept_chars(shown: &str, word: &str) -> usize {
+    shown.chars().zip(word.chars()).take_while(|(a, b)| a == b).count()
+}
+
+fn replace_with(state: &mut State, text: &str, backspaces: usize, kept: usize) -> VietkeyResult {
     state.text.clear();
     state.text.extend_from_slice(text.as_bytes());
     state.text.push(0);
@@ -155,10 +164,11 @@ fn replace_with(state: &mut State, text: &str, backspaces: usize) -> VietkeyResu
         text: state.text.as_ptr().cast(),
         text_len: text.len(),
         backspaces,
+        kept,
     }
 }
 
-fn replace_word(state: &mut State, backspaces: usize) -> VietkeyResult {
+fn replace_word(state: &mut State, backspaces: usize, kept: usize) -> VietkeyResult {
     let State { text, shown, .. } = state;
     text.clear();
     text.extend_from_slice(shown.as_bytes());
@@ -168,11 +178,12 @@ fn replace_word(state: &mut State, backspaces: usize) -> VietkeyResult {
         text: text.as_ptr().cast(),
         text_len: shown.len(),
         backspaces,
+        kept,
     }
 }
 
-fn replace_and_pass(state: &mut State, text: &str, backspaces: usize) -> VietkeyResult {
-    let mut result = replace_with(state, text, backspaces);
+fn replace_and_pass(state: &mut State, text: &str, backspaces: usize, kept: usize) -> VietkeyResult {
+    let mut result = replace_with(state, text, backspaces, kept);
     result.action = VietkeyAction::ReplaceAndPass;
     result
 }
@@ -547,12 +558,13 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             // The key passed when the word is what was shown plus `ch`.
             let passed = word.strip_suffix(ch) == Some(state.shown.as_str());
             let backspaces = if passed { 0 } else { state.shown.chars().count() };
+            let kept = kept_chars(&state.shown, word);
             state.shown.clear();
             state.shown.push_str(word);
             if passed {
                 return pass_through();
             }
-            replace_word(state, backspaces)
+            replace_word(state, backspaces, kept)
         }
         Key::Backspace => {
             if state.shown.is_empty() {
@@ -566,15 +578,16 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             }
             let word = state.with_capital(word);
             // The key passed when the word is what was shown less its last char.
-            let kept = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
-            let passed = word == state.shown[..kept];
+            let last = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
+            let passed = word == state.shown[..last];
             let backspaces = state.shown.chars().count();
+            let kept = kept_chars(&state.shown, &word);
             state.shown.clear();
             state.shown.push_str(&word);
             if passed {
                 return pass_through();
             }
-            replace_word(state, backspaces)
+            replace_word(state, backspaces, kept)
         }
         Key::Escape => {
             // Escape is an undo, not a key to own: with nothing transformed there
@@ -590,8 +603,9 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             state.escaped.extend_from_slice(typed.as_bytes());
             state.escaped.push(0);
             let backspaces = state.shown.chars().count();
+            let kept = kept_chars(&state.shown, &raw);
             state.end_word();
-            replace_with(state, &raw, backspaces)
+            replace_with(state, &raw, backspaces, kept)
         }
         Key::Space | Key::Enter => {
             let result = finish_word(state);
@@ -625,9 +639,10 @@ fn finish_word(state: &mut State) -> VietkeyResult {
         None => state.engine.end_word_with(&state.abbreviations),
     };
     let restored = restored.map(|text| state.with_capital(text));
+    let kept = restored.as_deref().map_or(0, |raw| kept_chars(&state.shown, raw));
     state.end_word();
     match restored {
-        Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces),
+        Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces, kept),
         _ => pass_through(),
     }
 }

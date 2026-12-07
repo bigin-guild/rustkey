@@ -19,6 +19,8 @@ typedef struct {
     const char *text;
     size_t text_len;
     size_t backspaces;
+    /* Leading Unicode scalars of the word the replacement leaves as they were. */
+    size_t kept;
 } vietkey_result;
 
 void vietkey_init(int tone_style);
