@@ -4,6 +4,7 @@
 
 Competitor gap list, user-approved 2026-12-05: every item is built except the address-bar letter drops, which wait on the user.
 
+- [ ] Teams: a tone key sometimes lands at the start of the word (`minissforum` came out `sminisforum`, also with r and j). The engine's replies are right, so the field gets the backspaces and text out of order; reproduce in Teams (`com.microsoft.teams2`, plain injection), then try select-and-retype as for Chrome. Why it waits: needs a test in Teams that sends nothing to anyone (2026-12-07)
 - [ ] Letters dropped in Safari, Arc and Raycast address bars (Spotlight is fixed). Why it waits: the user tests which apps misbehave, since synthetic keys skip the tap (2026-12-05)
 - [ ] Idle wakeups: Rustkey wakes ~120 times a minute idle on the Intel run (EVKey ~73, built-in Telex ~7) and spends 12.5 ms CPU a minute; find the timers (likely the one-second tap watchdog and the input-source poll) and wake only on events. Why it waits: found in the Intel benchmark (docs/benchmarks.md), not yet profiled (2026-12-06)
 - [ ] Keystroke latency tail: p99 25 ms and p90 16 ms against built-in Telex's 12 and 9 on the Intel run, though Rustkey's p50 (4.9 ms) is lowest; see which injection step (select-and-retype, pacing) makes the tail. Why it waits: found in the Intel benchmark, measured on Rustkey 0.2.0 (2026-12-06)

@@ -31,8 +31,8 @@ KEEP	bliss	bliss
 KEEP	compass	compass
 KEEP	concession	concession
 KEEP	tariffs	tariffs
-SCREEN	befforr	befor
-SCREEN	Befforr	Befor
+SCREEN	befforr	beforr
+SCREEN	Befforr	Beforr
 SCREEN	cerrt	cert
 SCREEN	tooolbarr	toolbar
 SCREEN	toolbarr	toolbar

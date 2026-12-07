@@ -17,6 +17,10 @@ const FINALS: [&str; 9] = ["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
 
 impl Word {
     pub(crate) fn press_vni(&mut self, key: char, raw_index: usize) {
+        self.press_unless_english(raw_index, key, |word| word.press_vni_key(key, raw_index));
+    }
+
+    fn press_vni_key(&mut self, key: char, raw_index: usize) {
         let lower = key.to_lowercase().next().unwrap_or(key);
         let upper = lower != key;
         let outcome = match lower {
@@ -56,6 +60,7 @@ impl Word {
             // A copy, so `tone_keys` keeps its buffer for the next tone.
             let keys = self.tone_keys.clone();
             self.tone_keys.clear();
+            self.english = true;
             return Outcome::Undone(keys);
         }
         self.tone = Some(tone);

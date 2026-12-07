@@ -164,7 +164,7 @@ impl Engine {
                 // it is a common English word, then the typed keys when they
                 // are an English word, then the spelling without the undo keys
                 // (`toolbarr` → `toolbar`), and the screen text otherwise
-                // (`befforr` → `befor`). The middle key of a run of three always goes
+                // (`minissforum` → `minisforum`). The middle key of a run of three always goes
                 // (`passs` → `pass`).
                 let cancel = self.word.cancel_keys();
                 let typed: String = self
