@@ -5,7 +5,7 @@
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::cell::Cell;
 
 use rustkey_ffi::{
     vietkey_init, vietkey_process_char, vietkey_process_key, vietkey_set_capitalize_sentences,
@@ -17,11 +17,22 @@ static FFI: Mutex<()> = Mutex::new(());
 
 struct Counting;
 
-static ALLOCATIONS: AtomicUsize = AtomicUsize::new(0);
+thread_local! {
+    // Per thread: the harness runs the other tests, and allocates, on threads of its own.
+    static ALLOCATIONS: Cell<usize> = const { Cell::new(0) };
+}
+
+fn count() {
+    ALLOCATIONS.with(|count| count.set(count.get() + 1));
+}
+
+fn allocations_so_far() -> usize {
+    ALLOCATIONS.with(Cell::get)
+}
 
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        count();
         unsafe { System.alloc(layout) }
     }
 
@@ -30,7 +41,7 @@ unsafe impl GlobalAlloc for Counting {
     }
 
     unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
-        ALLOCATIONS.fetch_add(1, Ordering::Relaxed);
+        count();
         unsafe { System.realloc(ptr, layout, new_size) }
     }
 }
@@ -67,9 +78,9 @@ fn type_key(ch: char) {
 }
 
 fn allocations(keys: &str) -> usize {
-    let before = ALLOCATIONS.load(Ordering::Relaxed);
+    let before = allocations_so_far();
     keys.chars().for_each(type_key);
-    ALLOCATIONS.load(Ordering::Relaxed) - before
+    allocations_so_far() - before
 }
 
 #[test]
@@ -86,10 +97,10 @@ fn letter_keys_allocate_nothing() {
     let mut allocating = Vec::new();
     for word in &all {
         for ch in word.chars() {
-            let before = ALLOCATIONS.load(Ordering::Relaxed);
+            let before = allocations_so_far();
             type_key(ch);
             // Punctuation ends the word, which is allowed to allocate.
-            if ch.is_ascii_alphabetic() && ALLOCATIONS.load(Ordering::Relaxed) != before {
+            if ch.is_ascii_alphabetic() && allocations_so_far() != before {
                 allocating.push(word.as_str());
             }
         }
@@ -124,6 +135,18 @@ fn letters_after_escape_or_a_stranded_tone_allocate_nothing() {
 }
 
 #[test]
+fn a_letter_after_backspace_allocates_nothing() {
+    let _ffi = FFI.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    vietkey_init(0);
+    vietkey_set_quick_consonants(0);
+    allocations("vieejt dduwowngf ");
+    allocations("vieet");
+    vietkey_process_key(51, 0, 0);
+    assert_eq!(allocations("t"), 0, "a letter after Backspace allocated");
+    allocations(" ");
+}
+
+#[test]
 fn a_sentences_first_word_allocates_nothing() {
     let _ffi = FFI.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     vietkey_init(0);
@@ -134,9 +157,9 @@ fn a_sentences_first_word_allocates_nothing() {
     let mut last = String::new();
     for ch in "vieetj".chars() {
         let (code, flags) = keycode(ch);
-        let before = ALLOCATIONS.load(Ordering::Relaxed);
+        let before = allocations_so_far();
         let result = vietkey_process_char(code, ch as u32, flags, 0);
-        allocated += ALLOCATIONS.load(Ordering::Relaxed) - before;
+        allocated += allocations_so_far() - before;
         if !result.text.is_null() {
             // SAFETY: the reply's text is `text_len` bytes of UTF-8, valid until the next call.
             let bytes = unsafe { std::slice::from_raw_parts(result.text.cast::<u8>(), result.text_len) };

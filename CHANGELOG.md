@@ -8,6 +8,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 - A very long word, such as a held key or a pasted URL, no longer keeps its memory after it ends ([record](docs/sdlc/changes/2026-12-07-s-long-word-memory.md)).
 - With Capitalize sentences on, typing a sentence's first word no longer allocates memory on each letter ([record](docs/sdlc/changes/2026-12-07-s-capitalize-no-alloc.md)).
+- A letter typed after a Backspace inside a word no longer allocates memory ([record](docs/sdlc/changes/2026-12-07-s-backspace-keeps-buffer.md)).
 - With "Escape gives back the typed keys" off, Escape with Cmd, Option or Control held, under Secure Input or in English mode now cancels a pending sentence capital, as it does with the switch on ([record](docs/sdlc/changes/2026-12-07-m-escape-switch-in-engine.md)).
 
 ## 0.4.2 — 2026-12-06
