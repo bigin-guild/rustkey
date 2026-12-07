@@ -46,6 +46,7 @@ final class KeyProcessor {
         if !injector.replace(
             backspaces: Int(result.backspaces),
             text: text,
+            kept: Int(result.kept),
             strategy: InjectionStrategy.forBundleID(target.bundleID),
             pid: target.pid
         ) {

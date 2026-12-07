@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Changed
+
+- A tone, mark, Escape, Backspace or restored English word now retypes only the letters from the first one that changed, so the caret no longer jumps back to the start of the word (Chrome, Cốc Cốc, Edge and Spotlight still retype the whole word) ([record](docs/sdlc/changes/2026-12-07-m-smooth-caret.md)).
+
 ## 0.4.5 — 2026-12-07
 
 ### Fixed

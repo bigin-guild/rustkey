@@ -7,10 +7,16 @@ final class TextInjector {
 
     /// False when there is no target or an event cannot be created, so the
     /// caller can resync the engine's word.
-    func replace(backspaces: Int, text: String, strategy: InjectionStrategy, pid: pid_t) -> Bool {
+    func replace(backspaces: Int, text: String, kept: Int, strategy: InjectionStrategy, pid: pid_t) -> Bool {
         guard pid > 0 else {
             return false
         }
+        let (backspaces, text) = InjectionStrategy.edit(
+            strategy,
+            backspaces: backspaces,
+            text: text,
+            kept: kept
+        )
         let effective = InjectionStrategy.effective(
             strategy,
             backspaces: backspaces,

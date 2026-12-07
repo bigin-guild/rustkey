@@ -259,6 +259,10 @@ The bundle ID of the app that has the keyboard decides how the replacement is in
 | Adobe apps | keys 20 ms apart |
 | everything else (TextEdit, Word, …) | fast |
 
+Outside the first row, a replacement deletes and retypes only the letters after
+the ones it leaves unchanged (`vie` + `e` sends one backspace and `ê`), so the caret
+never jumps back to the start of the word.
+
 A replacement that would pace past 100 ms falls back to the fast path, so one key
 cannot freeze the tap. Every event is posted to the app that has the keyboard when
 the key arrives, and marked so the tap never reprocesses it. That is usually the
