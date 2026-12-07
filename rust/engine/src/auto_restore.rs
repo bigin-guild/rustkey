@@ -154,13 +154,22 @@ pub(crate) fn is_valid_word(letters: &[Letter], tone: Option<Tone>) -> bool {
         if !is_valid_split(chars) {
             return false;
         }
-        let stop_final = letters
-            .iter()
-            .rposition(Letter::is_vowel)
-            .map(|last_vowel| matches!(&chars[last_vowel + 1..], ['c'] | ['c', 'h'] | ['p'] | ['t']))
-            .unwrap_or(false);
-        !(stop_final && matches!(tone, Some(Tone::Huyen | Tone::Hoi | Tone::Nga)))
+        !(ends_in_stop(letters, chars) && matches!(tone, Some(Tone::Huyen | Tone::Hoi | Tone::Nga)))
     })
+}
+
+/// Whether `tone` turns a valid toneless syllable into one Vietnamese can't
+/// spell: huyền, hỏi or ngã on a `c`, `ch`, `p` or `t` ending.
+pub(crate) fn tone_breaks_word(letters: &[Letter], tone: Tone) -> bool {
+    matches!(tone, Tone::Huyen | Tone::Hoi | Tone::Nga)
+        && with_marked(letters, |chars| is_valid_split(chars) && ends_in_stop(letters, chars))
+}
+
+fn ends_in_stop(letters: &[Letter], chars: &[char]) -> bool {
+    letters
+        .iter()
+        .rposition(Letter::is_vowel)
+        .is_some_and(|last_vowel| matches!(&chars[last_vowel + 1..], ['c'] | ['c', 'h'] | ['p'] | ['t']))
 }
 
 fn is_vowel(c: char) -> bool {
@@ -329,7 +338,7 @@ mod tests {
     // English reading deliberately wins. Every other entry that renders a
     // real syllable must be dropped instead, or a Vietnamese word is corrupted.
     const ALLOWED_REAL_SYLLABLES: &[&str] = &[
-        "dad", "deed", "deeds", "defend", "did", "her", "is", "meters", "metres", "per", "pest", "photos", "sense", "term", "test", "texts", "us",
+        "dad", "deed", "deeds", "defend", "did", "her", "is", "per", "pest", "photos", "sense", "term", "test", "texts", "us",
     ];
 
     #[test]

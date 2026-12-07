@@ -1,3 +1,4 @@
+use crate::auto_restore::tone_breaks_word;
 use crate::tone::{self, Tone};
 use crate::ToneStyle;
 
@@ -353,11 +354,13 @@ impl Word {
     }
 
     fn press_tone(&mut self, key: char, upper: bool, raw_index: usize) {
-        if !self.letters.iter().any(Letter::is_vowel) {
+        let tone = Tone::of_key(key).expect("a tone key maps to a tone");
+        if !self.letters.iter().any(Letter::is_vowel)
+            || (self.tone != Some(tone) && tone_breaks_word(&self.letters, tone))
+        {
             self.letters.push(Letter::plain(key, upper, raw_index));
             return;
         }
-        let tone = Tone::of_key(key).expect("a tone key maps to a tone");
         if self.tone == Some(tone) {
             self.tone = None;
             self.tone_keys.clear();

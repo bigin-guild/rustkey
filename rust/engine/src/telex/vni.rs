@@ -2,6 +2,7 @@
 //! Telex word model, so tone placement, Backspace and Escape work the same.
 
 use super::{Keys, Letter, Modifier, Short, Word};
+use crate::auto_restore::tone_breaks_word;
 use crate::tone::Tone;
 
 enum Outcome {
@@ -52,7 +53,9 @@ impl Word {
     }
 
     fn vni_tone(&mut self, tone: Tone, raw_index: usize) -> Outcome {
-        if !self.letters.iter().any(Letter::is_vowel) {
+        if !self.letters.iter().any(Letter::is_vowel)
+            || (self.tone != Some(tone) && tone_breaks_word(&self.letters, tone))
+        {
             return Outcome::Literal;
         }
         if self.tone == Some(tone) {
