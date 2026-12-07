@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Huyền, hỏi or ngã typed on a syllable ending in c, ch, p or t, which Vietnamese can't spell, is now typed as a plain key: VNI `EC2` shows EC2 instead of ÈC, and Telex `ECF` shows ECF ([record](docs/sdlc/changes/2026-12-07-s-stop-final-tones.md)).
+
 ## 0.4.4 — 2026-12-07
 
 ### Changed
