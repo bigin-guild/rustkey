@@ -1,4 +1,4 @@
-# No flash in Chrome, Cốc Cốc and Edge: Rustkey replaces text there through an input method
+# Rustkey becomes an input source: no flash in Chrome, Cốc Cốc and Edge, and its menu moves into the input menu
 
 ## Why
 
@@ -8,7 +8,7 @@ Typing Vietnamese in Chrome, Cốc Cốc, Edge and Electron apps (Orca, the Zalo
 
 **Evidence and root cause.** A 60 fps recording (16.32.07) shows Chrome selecting the whole word for one frame before the replacement; after the parked fix (branch `2026-12-08-m-chrome-select-tail`, Shift+Left over the changed letters only) a second recording (17.36.04) shows one changed letter selected for one frame. In Orca (Electron, the Backspace path) the deleted letter vanishes for a frame. Every replacement Rustkey makes today is at least two synthetic key events (remove, then type); Chromium may paint between them. A single event can't carry both: a Unicode string holding `\b` or DEL before `á` loses the `á` in Chrome. The address bar adds a constraint: its inline autocomplete spends a Backspace on the suggestion (`goo` + Backspace + `ó` → `gooó`). Only the text input system's `insertText(_:replacementRange:)`, which an input method calls on the app, replaces a range in one step.
 
-**The user's words:** "Làm input method" (over shipping the one-letter fix, an Accessibility write, or stopping). After B1: "Đổi ID của Rustkey" (one process, over a second input-method bundle) and "Trình duyệt trước" (browsers now, Electron apps later as their own change), after asking "why dont use this method for everything" and "can you fix orca first?".
+**The user's words:** "Làm input method" (over shipping the one-letter fix, an Accessibility write, or stopping). After B1: "Đổi ID của Rustkey" (one process, over a second input-method bundle) and "Trình duyệt trước" (browsers now, Electron apps later as their own change), after asking "why dont use this method for everything" and "can you fix orca first?". Then: "không đổi id mà thêm id cho ime đi" (a separate bundle ID for the input method; Rustkey.app keeps `dev.rustkey.app`), "lúc dùng chrome tao phải chuyển ime thủ công hay app tự chuyển?" (answered: neither; "Rustkey" stays the selected source), and "nếu làm ime thì đâu cần menu app để đổi vi/en hay mở settings nữa? tích hợp luôn vào menu của ime", folded into this change ("Gộp vào việc này"). Then: "bỏ chế độ tiếng anh đi, rustkey chỉ còn chế độ tiếng việt".
 
 **B1's result (2026-12-08, 60 fps recordings read frame by frame, a throwaway `dev.rustkey.inputmethod.proof` bundle):** one `insertText(_:replacementRange:)` replaces cleanly in Zalo web (no selection, missing or doubled letter in any frame) and in Chrome's address bar with suggestions. In Orca's terminal (xterm.js) the range is ignored and the text appended (`nhaaps` → `nhaâps`); a DEL-prefixed insert fixes the terminal but corrupts ordinary fields, and Chrome and Electron report a document length of 0 everywhere, so the input method cannot tell a terminal from a text field. Electron apps therefore stay on the tap.
 
@@ -27,16 +27,25 @@ Typing Vietnamese in Chrome, Cốc Cốc, Edge and Electron apps (Orca, the Zalo
 | Decision | Ruled out | Why |
 |---|---|---|
 | **Part B1 is a proof, and a gate:** the smallest input method that sends Chromium and Electron keys through the engine and `insertText(_:replacementRange:)`, recorded at 60 fps in a Chrome page field, Chrome's address bar and Orca. The rest is built only if the recordings show no flash and the address bar is right. | Building the whole feature first | `insertText` with a replacement range is the only atomic path, but nothing here has run it in Chrome yet; if Chrome repaints anyway, the architecture change buys nothing. |
-| One process: the existing Rustkey.app gains an `IMKServer` and an `IMKInputController`; the engine, settings, learned words and abbreviations stay one instance. Its bundle ID changes to one containing `inputmethod` (macOS registers input methods only then), and the first run of the new ID copies the old ID's defaults domain once and leaves the old one in place | A second input-method bundle with its own engine | The user's choice ("Đổi ID của Rustkey"). Learned words and abbreviations live in Application Support under the app's name, not the ID; the defaults domain and the Accessibility grant follow the ID, so the grant is asked again once. |
+| Two processes: Rustkey.app keeps `dev.rustkey.app` (its settings, Accessibility grant, tap and Settings window); a small input-method bundle `dev.rustkey.inputmethod` (macOS registers input methods only with `inputmethod` in the ID) ships inside Rustkey.app and runs its own engine instance, linked from the same `librustkey_ffi` | Renaming Rustkey.app (one process); one process was the first design | The user's choice ("không đổi id mà thêm id cho ime đi"): no settings move and no new Accessibility grant. Constitution §I holds: one engine crate, two instances. |
+| Shared settings: the input method reads Rustkey's defaults domain (`dev.rustkey.app`; neither is sandboxed) at start, and Rustkey posts a distributed notification on every settings change, after which the input method re-reads; learned words and abbreviations are read from the same Application Support files, and a word the input method learns is written there and announced the same way | An XPC service; duplicating settings | Settings change rarely and are small; a notification plus a re-read keeps one source of truth (Rustkey's domain) without a new service. |
+| Install: Rustkey copies the input-method bundle from `Rustkey.app/Contents/Library/Input Methods/` into `~/Library/Input Methods/` on launch when it is missing or older, then registers and enables it (`TISRegisterInputSource`, `TISEnableInputSource`); it never selects it for the user | A pkg installer; a symlink | B1 proved a copied bundle registers; a copy keeps Rustkey.app in `/Applications` with its DMG, cask, launch-at-login and update flow unchanged. |
+| The user selects the "Rustkey" input source once and keeps it; nothing switches sources per app | Selecting the source automatically when a browser activates | Per-app switching flickers the menu bar and races the first key; the routing inside Rustkey decides per key instead. |
+| **The menu moves into the input menu:** while Rustkey's input source is enabled, Rustkey shows no menu bar item; the input method's menu (the input menu, under "Rustkey") holds what Rustkey's menu holds today: the Accessibility notice, the Secure Input and other-input-method notices, an available update, Settings…, Quit Rustkey (no VI/EN items: below). Each item sends its command to Rustkey (distributed notification); Settings stays Rustkey's window | Keeping both menus | The user's request; one icon in the menu bar. |
+| **No English mode:** once the input source is enabled, Rustkey is always Vietnamese; typing English means selecting another source (ABC) with macOS's own switch (Globe, Control+Space, the input menu). Rustkey's VI/EN state, its switch shortcut (and the Globe option), the per-app remembered modes (`rustkey.appModes`) and their Settings rows go | Two modes of the input source | The user's request ("rustkey chỉ còn chế độ tiếng việt"); macOS already switches sources and, with "Automatically switch to a document's input source", remembers one per window. |
+| [recommended] The apps Rustkey starts in English today (`englishBundleIDs`, `englishBundlePrefixes`: Adobe, JetBrains, ToDesktop) become apps where Rustkey passes every key, with the Rustkey source selected or not | Dropping the list | Those apps break with Rustkey's replacements; the list protected them, and without an English mode passing is the same protection. |
+| [recommended] Until the input source is enabled, Rustkey keeps today's VI/EN, shortcut and per-app modes unchanged (one code path, gated on "enabled") | Removing them for everyone at once | An updated user who hasn't added the source would otherwise lose the only way to type English without quitting Rustkey. |
+| [recommended] Until the "Rustkey" input source is enabled (an update from today's version), Rustkey works as today and keeps its menu bar item, which offers "Add the Rustkey input source…" (opens Keyboard settings); once enabled, the item goes | Requiring the source right after the update | Otherwise an update silently stops Vietnamese typing for everyone until they find the setting. |
+| With the source enabled, Rustkey changes keys only while "Rustkey" is the selected source: choosing ABC (or any other source) turns Rustkey off | The tap working under any source, as today | The input source is the on/off switch once it is Rustkey's UI; it also keeps Pinyin and other input methods untouched as today. |
+| The input method starts Rustkey.app when it is selected and Rustkey isn't running | A separate login item for the input method | The tap, settings and Settings window live in Rustkey; selecting the source must be enough to type. |
 | Routing: a key goes to the input method only when (1) Rustkey's own input source is the current one, (2) Vietnamese mode is on and Secure Input is off, and (3) the key's target app is Chrome, Cốc Cốc or Edge (bundle IDs `com.google.chrome`, `com.coccoc.coccoc`, `com.microsoft.edgemac`). Otherwise the tap works as today. Electron apps were cut after B1 (above). | Per-app automatic input-source switching | Switching sources per app shows in the menu bar and races the activation; one selected source plus routing inside Rustkey keeps a single switch the user sees. |
 | The replacement: range = (caret − `backspaces` + `kept`, `backspaces` − `kept`), where the caret is `selectedRange().location` (the start of any selection, so the address bar's selected suggestion is left to Chrome), text = the tail after `kept`; one `insertText` call. No marked text, ever. A range that can't hold the word (caret < span, as in a hidden textarea of an editor or terminal) takes the fallback. | `setMarkedText` composition | Marked text is what draws the underline prd.md §2.2 set out to avoid; a direct insert with a range draws none. |
 | Units: the engine counts Unicode scalars; `NSRange` counts UTF-16. B1 sends only replacements whose old and new text are all BMP and precomposed through the input method (Vietnamese words are); the full build adds the replaced span's UTF-16 length to the FFI result (a reported FFI change), so abbreviations and decomposed text go through too | Reading the document text to measure the span | AC-008: the shell reads no document text; only the engine knows what it rendered. |
 | Fallback: when Rustkey's input source is not selected, or the client reports no usable selected range (`NSNotFound`, or too short), Chromium uses the parked one-letter path (Shift+Left over the changed letters, merged from `2026-12-08-m-chrome-select-tail`) | Whole-word selection | Never worse than today. |
 | EN mode, Secure Input, and keys the engine passes through: the input method returns `false` so the key reaches the app untouched | Consuming and reposting | Constitution §III; nothing is reposted. |
-| Install [recommended, B1 checks it]: Rustkey.app stays in `/Applications` (DMG drag, cask `app`, launch at login, Launchpad and the update check unchanged); first run links it into `~/Library/Input Methods` so macOS lists "Rustkey" as an input source, and tells the user to add it in System Settings → Keyboard → Input Sources (one-time). If macOS refuses a linked bundle, the fallback is moving the bundle there (cask `input_method`, a DMG note, `LoginItem` accepting that path), decided with the user after B1. | Moving the bundle for everyone up front | Moving breaks launch at login (`LoginItem.isInstalled` accepts only the Applications folders), Launchpad and the DMG flow; a link keeps all of them if macOS accepts it. |
 | prd.md §2.2 is amended by a decision record (`knowledge/decisions/`): CGEventTap stays the base; InputMethodKit is used for Chromium and Electron apps, with no marked text | Rewriting §2.2 | The tap stays the architecture; the record says where and why IMK joins it. |
 
-**Settled by recommendation (check at approval):** [recommended] the fallback to the one-letter path rather than whole-word; [recommended] the install link instead of a move, verified in B1; [recommended] if B1's gate fails, the parked one-letter fix (`2026-12-08-m-chrome-select-tail`) ships on its own; [recommended] the Messenger desktop app (native, not Chromium) is out of scope.
+**Settled by recommendation (check at approval):** [recommended] the fallback to the one-letter path rather than whole-word; [recommended] if B1's gate fails, the parked one-letter fix (`2026-12-08-m-chrome-select-tail`) ships on its own; [recommended] the Messenger desktop app (native, not Chromium) is out of scope.
 
 **Proposals not asked for:** None.
 
@@ -52,9 +61,14 @@ The rest:
 - **AC-006** Given a Chromium app while Rustkey's source is not selected, or a client with no selected range or one shorter than the word, a replacement uses Shift+Left over the changed letters, then the tail.
 - **AC-007** Given EN mode, Secure Input, or a key the engine passes through, the input method returns `false` and inserts nothing.
 - **AC-008** Given the input method's client, it never asks the client for document text (only the selected range).
-- **AC-009** Given the built bundle, its Info.plist declares the input method (connection name, `tsInputMethodCharacterRepertoireKey` for Vietnamese, the input source ID) and `make app` builds it; on first run Rustkey links itself into `~/Library/Input Methods` and never overwrites another bundle there.
+- **AC-009** Given `make app`, Rustkey.app holds the input-method bundle (`dev.rustkey.inputmethod`, its connection name, controller class, Vietnamese repertoire and the two modes in its Info.plist); on launch Rustkey copies it into `~/Library/Input Methods` only when missing or older, never touches another bundle there, and registers and enables it without selecting it.
 - **AC-010** Given the routing decision on the key path, its measured cost stays under 1 ms per key (Constitution §IV).
-- **AC-011** Given settings saved under the old bundle ID, when the renamed app first starts, then every setting reads as before, and a second start copies nothing again.
+- **AC-011** Given a setting changed in Rustkey (Telex/VNI, tone style, a learned word, an abbreviation), when the next key reaches the input method, then it uses the new value.
+- **AC-012** Given Rustkey's input source is enabled, Rustkey shows no menu bar item, and the input menu's Rustkey menu holds the items today's menu holds, each doing the same thing.
+- **AC-013** Given the input source is enabled, Rustkey has no English mode: no VI/EN items in the menu, no switch shortcut, no per-app mode, and the Settings rows for them are hidden; in an app of today's English list Rustkey passes every key.
+- **AC-014** Given Rustkey's input source is enabled but another source (ABC) is selected, Rustkey changes no key.
+- **AC-015** Given Rustkey's input source is not enabled yet, Rustkey types as today and its menu bar item offers to add the input source.
+- **AC-016** Given Rustkey isn't running, when its input source is selected, the input method starts it.
 
 ## Acceptance tests
 
@@ -68,7 +82,12 @@ The rest:
 | AC-007 | macos/Tests/InputControllerTests.swift › passes through | `sh scripts/test-input-controller.sh` |
 | AC-008 | macos/Tests/InputControllerTests.swift › reads no text | `sh scripts/test-input-controller.sh` |
 | AC-009 | scripts/test-input-method-bundle.sh | `sh scripts/test-input-method-bundle.sh` |
-| AC-011 | macos/Tests/SettingsMigrationTests.swift › old domain copied once | `sh scripts/test-settings-migration.sh` |
+| AC-011 | macos/Tests/SharedSettingsTests.swift › input method re-reads on notice | `sh scripts/test-shared-settings.sh` |
+| AC-012 | macos/Tests/InputMenuTests.swift › same items as the app menu | `sh scripts/test-input-menu.sh` |
+| AC-013 | macos/Tests/InputMenuTests.swift › no English mode once enabled | `sh scripts/test-input-menu.sh` |
+| AC-014 | macos/Tests/InputRouteTests.swift › another source changes nothing | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -o /tmp/rustkey-route-tests && /tmp/rustkey-route-tests` |
+| AC-015 | macos/Tests/InputRouteTests.swift › not enabled types as today | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -o /tmp/rustkey-route-tests && /tmp/rustkey-route-tests` |
+| AC-016 | manual | needs selecting the input source with Rustkey quit |
 | AC-010 | macos/Tests/InputRouteTests.swift › budget | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -o /tmp/rustkey-route-tests && /tmp/rustkey-route-tests` |
 
 ## Definition of Done
@@ -80,11 +99,13 @@ The rest:
 ## Must never break
 
 - Apps outside Chromium and Electron inject exactly as today (Terminal, Cursor, Adobe, Word, TextEdit, Spotlight).
-- With Rustkey's input source not selected, Rustkey works as today (with the one-letter Chromium path).
+- Until Rustkey's input source is enabled, Rustkey works exactly as today (with the one-letter Chromium path), menu bar item included.
 - Other input methods (Pinyin, Japanese) still get their keys untouched and end the word (`CurrentInputMethod`).
 - No keystroke or document text is logged, persisted or read; the input method reads only the caret's range (Constitution §III).
-- Escape restore, Backspace recompute, abbreviations, learned words and the VI/EN shortcuts behave the same in Chromium apps.
-- One engine instance: a word begun through one path is never continued by the other without a reset.
+- Escape restore, Backspace recompute, abbreviations, and learned words behave the same in Chromium apps.
+- A word begun through one path (tap or input method) is never continued by the other without a reset.
+- Settings, learned words and abbreviations have one source of truth (Rustkey's defaults domain and its Application Support files); the input method never writes Rustkey's defaults.
+- Every action of today's menu but VI/EN stays reachable: Settings…, Quit, the Accessibility fix, the update download; English stays one keystroke away (macOS's source switch).
 
 ## Failure modes
 
@@ -92,6 +113,8 @@ The rest:
 - A client with no usable caret (`NSNotFound`) → the fallback → AC-006.
 - Chrome repaints even on `insertText` → B1's gate stops the feature before the rest is built → AC-001.
 - Upgrade: an install in `/Applications` keeps its path and Accessibility grant; first run adds the link and explains the input-source step → AC-009 and the README.
+- The input method and Rustkey disagree on a setting (a notification lost, Rustkey not running) → the input method re-reads on activation, and Rustkey not running is started → AC-011, AC-016.
+- An older input-method copy in `~/Library/Input Methods` after an update → replaced when older → AC-009.
 - Decomposed or non-BMP text, where scalars and UTF-16 differ → the synthetic path until the FFI reports UTF-16 lengths → AC-005.
 
 ## Out of scope
