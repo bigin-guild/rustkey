@@ -266,7 +266,8 @@ again. Keep Rustkey selected: there is no need to switch back to ABC, since
 Rustkey's VI/EN switch and shortcut type English as before, and every other app
 types the same under any input source. The menu bar item and the per-app
 languages work as before. English, a Secure Input field, or another selected
-input source sends the browsers back to the way below, selection flash included.
+input source sends the browsers back to the way below, where a flash, when Chrome
+shows one, covers only the letters that change.
 The input menu shows the source as RK, whichever language Rustkey is in; macOS
 updates that icon only after you log out.
 
@@ -280,12 +281,13 @@ Without the Rustkey input source selected, the bundle ID of the app that has the
 
 | App | Strategy |
 |---|---|
-| Chrome, Cốc Cốc, Edge, Spotlight | select the current word, then retype it |
+| Chrome, Cốc Cốc, Edge | select the letters that change (Shift+Left each), then type them |
+| Spotlight | select the current word, then retype it |
 | Terminal, Cursor | keys 5 ms apart (backspaces and characters) |
 | Adobe apps | keys 20 ms apart |
 | everything else (TextEdit, Word, …) | fast |
 
-Outside the first row, a replacement deletes and retypes only the letters after
+Outside Spotlight, a replacement deletes (or selects) and retypes only the letters after
 the ones it leaves unchanged (`vie` + `e` sends one backspace and `ê`), so the caret
 never jumps back to the start of the word.
 

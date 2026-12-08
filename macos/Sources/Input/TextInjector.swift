@@ -32,8 +32,16 @@ final class TextInjector {
         let source = CGEventSource(stateID: .combinedSessionState)
 
         if effective == .selectThenRetype && backspaces > 0 && !text.isEmpty {
-            guard postSelectWord(source: source, pid: pid) else {
+            guard postSelectLeft(flags: [.maskShift, .maskAlternate], source: source, pid: pid) else {
                 return false
+            }
+        } else if effective == .selectChangedTail && backspaces > 0 && !text.isEmpty {
+            // Chromium's address bar spends a Backspace on its inline suggestion;
+            // a selection replaces the letters, and only the changed ones show selected.
+            for _ in 0..<backspaces {
+                guard postSelectLeft(flags: .maskShift, source: source, pid: pid) else {
+                    return false
+                }
             }
         } else {
             for _ in 0..<backspaces {
@@ -61,7 +69,7 @@ final class TextInjector {
                 }
             }
             return true
-        case .normal, .selectThenRetype:
+        case .normal, .selectThenRetype, .selectChangedTail:
             return postText(text, source: source, pid: pid)
         }
     }
@@ -95,12 +103,11 @@ final class TextInjector {
         return true
     }
 
-    private func postSelectWord(source: CGEventSource?, pid: pid_t) -> Bool {
+    private func postSelectLeft(flags: CGEventFlags, source: CGEventSource?, pid: pid_t) -> Bool {
         guard let down = CGEvent(keyboardEventSource: source, virtualKey: 0x7B, keyDown: true),
               let up = CGEvent(keyboardEventSource: source, virtualKey: 0x7B, keyDown: false) else {
             return false
         }
-        let flags: CGEventFlags = [.maskShift, .maskAlternate]
         down.flags = flags
         up.flags = flags
         mark(down)

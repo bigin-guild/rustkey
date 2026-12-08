@@ -67,23 +67,41 @@ struct TextInjectorTests {
         return 0
     }
 
-    // AC-006: on the tap, Chromium selects the whole word in one key and retypes it;
-    // Google Docs loses a selection built from several Shift+Left presses.
+    // AC-006: on the tap, Chrome, Cốc Cốc and Edge select only the letters that change
+    // (a Backspace would go to the address bar's suggestion); Spotlight selects the word.
     static func chromiumFailures() -> Int {
         var failures = 0
-        if InjectionStrategy.forBundleID("com.google.Chrome") != .selectThenRetype {
-            print("FAIL Chrome's strategy is \(InjectionStrategy.forBundleID("com.google.Chrome"))")
-            failures += 1
+        for id in ["com.google.Chrome", "com.coccoc.CocCoc", "com.microsoft.edgemac"] {
+            let strategy = InjectionStrategy.forBundleID(id)
+            if strategy != .selectChangedTail {
+                print("FAIL \(id)'s strategy is \(strategy)")
+                failures += 1
+            }
         }
         failures += check(
-            "tiếng selects the word once and retypes it",
-            posted(.selectThenRetype, backspaces: 5, text: "tiếng", kept: 2),
-            select([.maskShift, .maskAlternate], times: 1) + typed("tiếng")
+            "viê selects one letter and types ê",
+            posted(.selectChangedTail, backspaces: 3, text: "viê", kept: 2),
+            select(.maskShift, times: 1) + typed("ê")
+        )
+        failures += check(
+            "việt selects two letters and types ệt",
+            posted(.selectChangedTail, backspaces: 4, text: "việt", kept: 2),
+            select(.maskShift, times: 2) + typed("ệt")
+        )
+        failures += check(
+            "đ keeps nothing and selects both letters",
+            posted(.selectChangedTail, backspaces: 2, text: "đ", kept: 0),
+            select(.maskShift, times: 2) + typed("đ")
         )
         failures += check(
             "a word with nothing to remove types only",
-            posted(.selectThenRetype, backspaces: 0, text: "a", kept: 0),
+            posted(.selectChangedTail, backspaces: 0, text: "a", kept: 0),
             typed("a")
+        )
+        failures += check(
+            "Spotlight selects the word once and retypes it",
+            posted(.selectThenRetype, backspaces: 5, text: "tiếng", kept: 2),
+            select([.maskShift, .maskAlternate], times: 1) + typed("tiếng")
         )
         return failures
     }
