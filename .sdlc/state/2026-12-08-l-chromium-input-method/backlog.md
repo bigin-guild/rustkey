@@ -6,4 +6,4 @@ Record: `docs/sdlc/changes/2026-12-08-l-chromium-input-method.md` · Branch: `20
 |---|---|---|---|---|---|---|
 | B1 | Proof (gate): Rustkey answers as an input method, Chromium keys replace through one insertText; the user records Zalo web and the address bar | — | 1, 2 | — | M | done |
 | B2 | Input-method bundle `dev.rustkey.inputmethod.Rustkey` built into Rustkey.app and installed on launch; routing (listed browsers through the input method while its source is selected, everything else through the tap as 0.4.7); single insertText replacement; shared settings; privacy and budget tests | — | 4, 5, 6, 7, 8, 9, 10, 11 | B1 | L | done |
-| B3 | README (adding the Rustkey input source, what it changes), CHANGELOG, the prd §2.2 decision record, knowledge gotchas (input method ID, enabling) | — | — | B2 | S | todo |
+| B3 | README (adding the Rustkey input source, what it changes), CHANGELOG, the prd §2.2 decision record, knowledge gotchas (input method ID, enabling) | — | — | B2 | S | done |
