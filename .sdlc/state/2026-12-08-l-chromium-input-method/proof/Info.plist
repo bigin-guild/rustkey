@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>dev.rustkey.inputmethod.proof</string>
+    <key>CFBundleName</key><string>Rustkey Proof</string>
+    <key>CFBundleDisplayName</key><string>Rustkey Proof</string>
+    <key>CFBundleExecutable</key><string>RustkeyProof</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.0.1</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>LSUIElement</key><true/>
+    <key>LSBackgroundOnly</key><true/>
+    <key>LSMinimumSystemVersion</key><string>13.0</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>InputMethodConnectionName</key><string>dev.rustkey.inputmethod.proof_Connection</string>
+    <key>InputMethodServerControllerClass</key><string>RustkeyProofController</string>
+    <key>TISInputSourceID</key><string>dev.rustkey.inputmethod.proof</string>
+    <key>TISIntendedLanguage</key><string>vi</string>
+    <key>tsInputMethodCharacterRepertoireKey</key><array><string>Latn</string></array>
+    <key>tsInputMethodIconFileKey</key><string>icon.tiff</string>
+</dict>
+</plist>

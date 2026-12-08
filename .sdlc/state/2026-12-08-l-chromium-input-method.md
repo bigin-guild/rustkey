@@ -10,6 +10,8 @@ Started: 2026-12-08
 Base: da3a5d1
 Owner: tam.mai@bigin.vn
 Tool: claude-code
+Slice: B1   Slice base: 2540b87   Slice gates: none
+Verified: 2540b87 tree b9c9db24aba729d9a99bca60f1c208c3ec43f949
 Current: Stage 2 – Build
 
 ## Stages
@@ -40,9 +42,13 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 
 ## Gate log
 - 2026-12-08 Stage 1: pass — design approved by the user (Approve plan); L with an architecture change, so not self-approved
+- 2026-12-08 B1 gate (recordings 18.19.11, 18.20.35, 18.19.54, every frame read): AC-001 pass (Zalo web: no selection, missing or doubled letter); AC-002 pass (address bar ends right, typed nhấp nháy with suggestions); AC-003 fail (Orca terminal-style prompt: insertText ignored the replacement range and appended, nhaaps → nhaâps)
+- 2026-12-08 B1 follow-ups: DEL-in-insert fixes Orca's terminal but corrupts ordinary fields; Chrome and Electron report length 0, so no field discriminator from IMK; proof reverted to range-only, log deleted
 
 ## Deviations
--
+- 2026-12-08 task 1 What: B1's proof is a separate throwaway bundle (dev.rustkey.inputmethod.proof, its own engine instance) built outside the repo, not InputController.swift in Rustkey.app Why: macOS registers an input method only when its bundle ID contains 'inputmethod'; Rustkey.app is dev.rustkey.app, and changing it moves every user's settings domain and Accessibility grant, a decision for the user after the gate Effect: B1 changes no product file; the one-process decision and the bundle ID go to the user with B1's result
+- 2026-12-08 scope cut B1 What: AC-003 (Orca) removed; routing limited to Chrome, Cốc Cốc and Edge Why: B1 showed Orca's terminal ignores the replacement range and Electron reports no document length, so an input method can't tell terminals from text fields; the user chose browsers first Effect: Electron apps keep the tap; a later change
+- 2026-12-08 task 3 What: adds the bundle ID change and a settings copy (AC-011; files macos/Sources/System/SettingsMigration.swift macos/Tests/SettingsMigrationTests.swift scripts/test-settings-migration.sh macos/Info.plist) Why: macOS registers an input method only with 'inputmethod' in its bundle ID; the user chose to rename Rustkey over a second bundle Effect: one process as designed; users grant Accessibility again once
 
 ## Open questions
 -
