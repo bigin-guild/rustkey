@@ -33,6 +33,9 @@ delete:
 - `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey input source;
   remove it from System Settings → Keyboard → Input Sources first if you added it)
 
+Going back to Rustkey 0.4.7 or older leaves the Rustkey input source installed; it
+then passes every key through, and the older Rustkey types as it always did.
+
 Either way, remove Rustkey from System Settings → Privacy & Security →
 Accessibility (select it, then −), and from System Settings → General → Login
 Items if it is still listed there.

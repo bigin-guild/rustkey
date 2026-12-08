@@ -10,8 +10,8 @@ Started: 2026-12-08
 Base: da3a5d1
 Owner: tam.mai@bigin.vn
 Tool: claude-code
-Verified: f127ef7 tree cfb0e14a55468484a8cc18ec468c915f0c953ead
-Slice: B4   Slice base: f127ef7   Slice gates: none
+Verified: 139f494 tree fc24a980909fc558112ff82b6ef2a242b99be335
+Slice: B5   Slice base: 139f494   Slice gates: none
 Current: Stage 2 – Build
 
 ## Stages
@@ -27,7 +27,10 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 - B2 built the input method: `macos/InputMethod/` (InputKeyHandler is the testable core, InputController the IMK adapter), built into `Rustkey.app/Contents/Library/Input Methods/RustkeyInputMethod.app` by build.sh and copied to `~/Library/Input Methods` on launch (`InputMethodInstall`, main.swift `installInputMethod`).
 - Routing: `InputRoute.decide` in the tap (KeyProcessor) and `InputRoute.isBrowser(frontmost)` in the input method; both use the frontmost app. The tap checks only whether the Rustkey source is selected (`CurrentInputMethod.rustkeySelected`); any other source types as 0.4.7.
 - Settings: Rustkey's `AppState.settingsChanged` posts `dev.rustkey.settingsChanged`; the input method re-reads with `SharedSettings.load` (also on activateServer); the input method posts `dev.rustkey.learnedWordsChanged`, Rustkey reloads its list. Mode for the input method: `rustkey.currentMode`, written by AppState.
-- B3 is docs only: README section, CHANGELOG, the decision record amending prd §2.2, the bundle-ID gotcha.
+- B1–B5 are done and committed; next is Feature close: `state.py advance <f> 3 --gate pass`, then Review over the whole branch from Base da3a5d1 (L: code review by `sdlc:code-reviewer`, plus Security and UI if their rows fire), then Ship.
+- B4: the tap in Chrome, Cốc Cốc and Edge selects only the changed letters (`selectChangedTail`); Spotlight keeps whole word. B5: install replaces a same-version copy with other contents; the input method passes keys while an older Rustkey runs (`InputRoute.rustkeyCompatible`, checked on app launch or quit).
+- Manual checks still open, on the machine the user tests with: AC-018 (address bar under ABC, `vieejt` → `việt`), AC-001 in Zalo with the Rustkey source selected, the RK icon in the input menu (refreshes only after logout). Builds are ad hoc signed: re-grant Accessibility after each `make app`.
+- Install checks run by hand on the Intel Mac (2026-12-08): first launch after 0.4.7 copies, registers and enables once; an older copy is replaced and the running one stopped; the same version is kept.
 - Synthetic input bypasses the tap (knowledge/gotchas/testing-the-event-tap.md): manual checks need the user's real key presses.
 
 ## Tasks
@@ -39,6 +42,8 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
    - Files: `README.md`, `CHANGELOG.md`, `knowledge/decisions/input-method-for-chromium.md`, `knowledge/gotchas/input-method-bundle-id.md`, `knowledge/index.md`
 4. **B4 the tap selects only the changed letters in the browsers** — AC-006 AC-017 AC-018
    - Files: `macos/Sources/Input/InjectionStrategy.swift`, `macos/Sources/Input/TextInjector.swift`, `macos/Tests/InjectionStrategyTests.swift`, `macos/Tests/TextInjectorTests.swift`, `README.md`, `CHANGELOG.md`
+5. **B5 same-version reinstall and the downgrade guard** — AC-019 AC-020 AC-021
+   - Files: `macos/Sources/System/InputMethodInstall.swift`, `macos/Sources/Input/InputRoute.swift`, `macos/InputMethod/InputKeyHandler.swift`, `macos/InputMethod/InputController.swift`, `macos/Tests/InputMethodInstallTests.swift`, `macos/Tests/InputRouteTests.swift`, `macos/Tests/InputControllerTests.swift`, `README.md`
 
 ## Public Surface
 - none
@@ -46,6 +51,7 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 ## Test lock
 - `macos/Tests/InjectionStrategyTests.swift` sha256:1e608644a0eab27fb60bb731b12ab9aa688c2c1cdc7a254c328dae6eefc80ee3
 - `macos/Tests/InputControllerTests.swift` sha256:24cae6140f81b6b2cc0b4b96af4e4d9ea5cb25bdd1590cf7ee3ccd3079f71668
+- `macos/Tests/InputMethodInstallTests.swift` sha256:5312cf3753f3b66c44ede47e303897f6c8ffd1917011a77fbe6b861ceffe91c5
 - `macos/Tests/InputRouteTests.swift` sha256:10d90cbc2490fd7c06482923ab43ef0fa4a9d412831eaf9228098223cbe0efad
 - `macos/Tests/SharedSettingsTests.swift` sha256:28948ebf59ab8b93060090fa11bce2c2e33b3229b3282fbb2ff8e5fc7e062596
 - `macos/Tests/TextInjectorTests.swift` sha256:b3228f877bdadeaebf43cbb86cef2fa1a60aa01ad0a0bd7466b43bbf93c0f124
@@ -58,6 +64,7 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 - 2026-12-08 Redesign approved by the user (Approve plan): separate input-method bundle, menu in the input menu, no English mode once enabled
 - 2026-12-08 Reduced scope approved by the user (Approve plan): Rustkey stays as 0.4.7, the Rustkey source only routes the listed browsers
 - 2026-12-08 Scope What: part B4, the tap in Chrome, Cốc Cốc and Edge selects only the changed letters (the parked select-tail branch); AC-006 reworded, AC-017 and AC-018 added Why: the user, after B3: 'include the fix for not replace all word' Effect: under ABC a flash covers the changed letters, not the word; Spotlight keeps whole word
+- 2026-12-08 Scope What: part B5, install replaces a same-version copy with other contents, and the input method passes keys through while an older Rustkey runs (AC-019–021); a Settings button that opens Input Sources is a todo Why: the user approved the recommended set after the install checks Effect: a downgrade to 0.4.7 no longer types twice in Chrome
 
 ## Deviations
 - 2026-12-08 task 1 What: B1's proof is a separate throwaway bundle (dev.rustkey.inputmethod.proof, its own engine instance) built outside the repo, not InputController.swift in Rustkey.app Why: macOS registers an input method only when its bundle ID contains 'inputmethod'; Rustkey.app is dev.rustkey.app, and changing it moves every user's settings domain and Accessibility grant, a decision for the user after the gate Effect: B1 changes no product file; the one-process decision and the bundle ID go to the user with B1's result
@@ -92,6 +99,9 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 - 2026-12-08 B2 files What: macos/Sources/System/AppState.swift changed (settingsChanged callback after each setter, rustkey.currentMode written, reloadLearnedWords) Why: the input method reads Rustkey's settings and mode, so Rustkey must announce each change (AC-011) Effect: none on Rustkey's own behaviour; one distributed notification per settings change
 - 2026-12-08 test-change macos/Tests/TextInjectorTests.swift and macos/Tests/InjectionStrategyTests.swift What: Chrome, Cốc Cốc and Edge expect select-changed-tail (Shift+Left per changed letter) instead of whole-word select-then-retype; Spotlight keeps whole word Why: the user asked for the parked fix ('include the fix for not replace all word') Effect: AC-006's tap half and AC-017 test the new path
 - 2026-12-08 test-change macos/Tests/TextInjectorTests.swift What: the browsers expect Shift+Left per changed letter and the tail, Spotlight one Option+Shift+Left and the word Why: B4, the user's 'include the fix for not replace all word' Effect: AC-006's tap half tests the changed-letters path
+- 2026-12-08 test-change macos/Tests/InputMethodInstallTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
+- 2026-12-08 test-change macos/Tests/InputRouteTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
+- 2026-12-08 test-change macos/Tests/InputControllerTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
 
 ## Open questions
 -

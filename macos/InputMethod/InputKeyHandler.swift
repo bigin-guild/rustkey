@@ -12,16 +12,19 @@ protocol TextClient: AnyObject {
 /// Turns keys in Chromium browsers into one `insertText` per replacement.
 final class InputKeyHandler {
     private let secure: () -> Bool
+    private let allowed: () -> Bool
     var onEscape: ((String) -> Void)?
 
-    init(secure: @escaping () -> Bool = { IsSecureEventInputEnabled() }) {
+    init(secure: @escaping () -> Bool = { IsSecureEventInputEnabled() }, allowed: @escaping () -> Bool = { true }) {
         self.secure = secure
+        self.allowed = allowed
     }
 
     /// True when the key is consumed; false lets it reach the app as typed.
     func handle(keycode: UInt16, character: UInt32, flags: UInt64, client: TextClient) -> Bool {
-        guard InputRoute.isBrowser(client.bundleID) else {
-            // Rustkey's tap types in every other app; a word here would be stale there.
+        guard allowed(), InputRoute.isBrowser(client.bundleID) else {
+            // Rustkey's tap types in every other app, and an older Rustkey's tap types here too;
+            // a word held here would be stale.
             vietkey_reset()
             return false
         }

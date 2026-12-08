@@ -7,6 +7,7 @@ struct InputRouteTests {
         failures += routeFailures()
         failures += anotherSourceFailures()
         failures += budgetFailures()
+        failures += compatibleFailures()
         if failures > 0 {
             exit(1)
         }
@@ -81,5 +82,27 @@ struct InputRouteTests {
             return 1
         }
         return 0
+    }
+
+    // AC-020: the input method types only beside a Rustkey at least its own version.
+    static func compatibleFailures() -> Int {
+        var failures = 0
+        let cases: [(String, String?, [String], Bool)] = [
+            ("no Rustkey running", "12", [], true),
+            ("the same version", "12", ["12"], true),
+            ("a newer Rustkey", "12", ["13"], true),
+            ("0.4.7 after a downgrade", "12", ["11"], false),
+            ("by number, not text", "9", ["10"], true),
+            ("one older among several", "12", ["12", "11"], false),
+            ("an unreadable version", "12", [""], false),
+            ("no version of its own", nil, ["11"], true),
+        ]
+        for (name, own, running, expected) in cases {
+            if InputRoute.rustkeyCompatible(ownVersion: own, runningVersions: running) != expected {
+                print("FAIL compatible \(name): expected \(expected)")
+                failures += 1
+            }
+        }
+        return failures
     }
 }

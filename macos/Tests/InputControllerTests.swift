@@ -31,6 +31,7 @@ struct InputControllerTests {
         failures += noCaretFailures()
         failures += readsNoTextFailures()
         failures += oneLetterBufferFailures()
+        failures += olderRustkeyFailures()
         if failures > 0 {
             exit(1)
         }
@@ -199,5 +200,23 @@ struct InputControllerTests {
 
     static func same(_ a: [(String, NSRange)], _ b: [(String, NSRange)]) -> Bool {
         a.count == b.count && zip(a, b).allSatisfy { $0.0 == $1.0 && NSEqualRanges($0.1, $1.1) }
+    }
+
+    // AC-021: beside an older Rustkey (whose tap types too) every key passes and the word ends.
+    static func olderRustkeyFailures() -> Int {
+        vietkey_init(0)
+        var allowed = true
+        let handler = InputKeyHandler(secure: { false }, allowed: { allowed })
+        let client = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("vie", into: client, handler: handler)
+        allowed = false
+        let consumed = type("e", into: client, handler: handler)
+        allowed = true
+        let after = type("e", into: client, handler: handler)
+        if consumed != [false] || after != [false] || !client.inserts.isEmpty {
+            print("FAIL older Rustkey: consumed \(consumed), then \(after), inserts \(client.inserts)")
+            return 1
+        }
+        return 0
     }
 }

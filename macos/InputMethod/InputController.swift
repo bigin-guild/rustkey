@@ -5,13 +5,18 @@ import InputMethodKit
 final class InputMethodState {
     static let shared = InputMethodState()
 
-    let handler = InputKeyHandler()
+    let handler: InputKeyHandler
+    /// Read when an app launches or quits, so the key path only reads a flag.
+    private var rustkeyCompatible = true
     private let defaults = UserDefaults(suiteName: SharedSettings.domain) ?? .standard
     private var learned: LearnedWords?
     /// Keys rolled back once, held in memory only, as in Rustkey: typed text the user hasn't chosen to keep.
     private var rolledBackOnce: [String] = []
 
     private init() {
+        var compatible: () -> Bool = { true }
+        handler = InputKeyHandler(allowed: { compatible() })
+        compatible = { [unowned self] in self.rustkeyCompatible }
         handler.onEscape = { [weak self] keys in self?.escapeRolledBack(keys) }
     }
 
@@ -20,6 +25,21 @@ final class InputMethodState {
         DistributedNotificationCenter.default().addObserver(
             forName: SharedSettings.settingsChanged, object: nil, queue: .main
         ) { [weak self] _ in self?.reload() }
+        checkRustkey()
+        let workspace = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            workspace.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.checkRustkey() }
+        }
+    }
+
+    private func checkRustkey() {
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: SharedSettings.domain).map { app in
+            // From disk, as the installer reads it: Bundle(url:) caches by path.
+            let info = app.bundleURL.flatMap { NSDictionary(contentsOf: $0.appendingPathComponent("Contents/Info.plist")) }
+            return info?["CFBundleVersion"] as? String ?? ""
+        }
+        let ours = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        rustkeyCompatible = InputRoute.rustkeyCompatible(ownVersion: ours, runningVersions: running)
     }
 
     func reload() {

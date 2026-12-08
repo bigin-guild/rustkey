@@ -5,6 +5,7 @@ struct InputMethodInstallTests {
     static func main() {
         var failures = 0
         failures += installFailures()
+        failures += sameVersionFailures()
         if failures > 0 {
             exit(1)
         }
@@ -56,6 +57,43 @@ struct InputMethodInstallTests {
                 print("FAIL \(name): \(action), version \(installedVersion(in: target) ?? "nil")")
                 failures += 1
             }
+        }
+        return failures
+    }
+
+    // AC-019: a copy of the same version is replaced only when its contents differ.
+    static func sameVersionFailures() -> Int {
+        var failures = 0
+        let id = InputMethodInstall.bundleID
+        for (name, installedExtra, bundledExtra, expected) in [
+            ("same version, same contents", "a", "a", InputMethodInstall.Action.kept),
+            ("same version, different contents", "old", "new", .copied),
+        ] {
+            let source = freshFolder()
+            let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+            let bundled = bundle(in: source, id: id, version: "12")
+            try? bundledExtra.write(to: bundled.appendingPathComponent("Contents/program"), atomically: true, encoding: .utf8)
+            try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+            let installed = bundle(in: target, id: id, version: "12")
+            try? installedExtra.write(to: installed.appendingPathComponent("Contents/program"), atomically: true, encoding: .utf8)
+            let action = InputMethodInstall.install(bundled: bundled, into: target)
+            let program = try? String(contentsOf: installed.appendingPathComponent("Contents/program"), encoding: .utf8)
+            if action != expected || program != bundledExtra {
+                print("FAIL \(name): \(action), program \(program ?? "nil")")
+                failures += 1
+            }
+        }
+        // A newer copy stays even when its contents differ.
+        let source = freshFolder()
+        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let bundled = bundle(in: source, id: id, version: "12")
+        try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        let installed = bundle(in: target, id: id, version: "13")
+        try? "newer".write(to: installed.appendingPathComponent("Contents/program"), atomically: true, encoding: .utf8)
+        let action = InputMethodInstall.install(bundled: bundled, into: target)
+        if action != .kept || installedVersion(in: target) != "13" {
+            print("FAIL newer with other contents: \(action)")
+            failures += 1
         }
         return failures
     }

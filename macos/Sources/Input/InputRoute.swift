@@ -1,3 +1,5 @@
+import Foundation
+
 /// Which path transforms a key: Rustkey's event tap, or its input method.
 enum InputRoute: Equatable {
     case tap
@@ -21,5 +23,16 @@ enum InputRoute: Equatable {
     /// Rustkey's tap types everywhere, as it always has.
     static func decide(rustkeySelected: Bool, vietnamese: Bool, secure: Bool, bundleID: String?) -> InputRoute {
         rustkeySelected && vietnamese && !secure && isBrowser(bundleID) ? .inputMethod : .tap
+    }
+
+    /// Rustkey 0.4.7 and older don't leave browser keys to the input method, so beside them
+    /// it types nothing; with no Rustkey running it types alone.
+    static func rustkeyCompatible(ownVersion: String?, runningVersions: [String]) -> Bool {
+        guard let ownVersion else {
+            return true
+        }
+        return runningVersions.allSatisfy {
+            !$0.isEmpty && $0.compare(ownVersion, options: .numeric) != .orderedAscending
+        }
     }
 }

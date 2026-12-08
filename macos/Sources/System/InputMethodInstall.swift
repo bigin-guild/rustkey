@@ -22,7 +22,8 @@ enum InputMethodInstall {
         Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/\(bundleName)")
     }
 
-    /// Copies `bundled` into `folder` when it is missing there or older.
+    /// Copies `bundled` into `folder` when it is missing there, older, or the same version
+    /// with other contents (a rebuilt or damaged copy).
     static func install(bundled: URL, into folder: URL) -> Action {
         let target = folder.appendingPathComponent(bundleName)
         guard let ours = info(bundled) else {
@@ -32,8 +33,13 @@ enum InputMethodInstall {
             guard let installed = info(target), installed.id == bundleID else {
                 return .leftAlone
             }
-            if installed.version.compare(ours.version, options: .numeric) != .orderedAscending {
+            switch installed.version.compare(ours.version, options: .numeric) {
+            case .orderedDescending:
                 return .kept
+            case .orderedSame where FileManager.default.contentsEqual(atPath: target.path, andPath: bundled.path):
+                return .kept
+            default:
+                break
             }
         }
         do {

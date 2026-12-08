@@ -9,6 +9,7 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Idle wakeups: Rustkey wakes ~120 times a minute idle on the Intel run (EVKey ~73, built-in Telex ~7) and spends 12.5 ms CPU a minute; find the timers (likely the one-second tap watchdog and the input-source poll) and wake only on events. Why it waits: found in the Intel benchmark (docs/benchmarks.md), not yet profiled (2026-12-06)
 - [ ] Keystroke latency tail: p99 25 ms and p90 16 ms against built-in Telex's 12 and 9 on the Intel run, though Rustkey's p50 (4.9 ms) is lowest; see which injection step (select-and-retype, pacing) makes the tail. Why it waits: found in the Intel benchmark, measured on Rustkey 0.2.0 (2026-12-06)
 - [ ] A refused Add in the Abbreviations sheet doesn't beep, while the Learned Words sheet and the shortcut recorder do; decide whether every refusal there beeps and say so in design-system.md. Why it waits: predates the change, UI review L3 of 2026-12-07-s-refusal-announcement (2026-12-07)
+- [ ] Settings → General: a button "Add the Rustkey input source…" that opens Keyboard → Input Sources, with one line on why (macOS lists the source only after the user adds it or logs out). Why it waits: new UI, left out of 2026-12-08-l-chromium-input-method by the user's choice (2026-12-08)
 - [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 
 ## Done
