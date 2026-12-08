@@ -6,7 +6,6 @@ struct InputRouteTests {
         var failures = 0
         failures += routeFailures()
         failures += anotherSourceFailures()
-        failures += notAdoptedFailures()
         failures += budgetFailures()
         if failures > 0 {
             exit(1)
@@ -23,14 +22,12 @@ struct InputRouteTests {
     }
 
     static func route(
-        adopted: Bool = true,
         rustkeySelected: Bool = true,
         vietnamese: Bool = true,
         secure: Bool = false,
         _ bundleID: String?
     ) -> InputRoute {
         InputRoute.decide(
-            adopted: adopted,
             rustkeySelected: rustkeySelected,
             vietnamese: vietnamese,
             secure: secure,
@@ -58,21 +55,11 @@ struct InputRouteTests {
         return failures
     }
 
-    // AC-014: once the source is Rustkey's switch, another source turns Rustkey off.
+    // With any other source selected (ABC), the tap types everywhere as in 0.4.7, browsers included.
     static func anotherSourceFailures() -> Int {
         var failures = 0
         for app in ["com.google.Chrome", "com.apple.TextEdit", "com.apple.Terminal"] {
-            failures += check("ABC selected in \(app) changes nothing", route(rustkeySelected: false, app), .off)
-        }
-        return failures
-    }
-
-    // AC-015: before the user has taken the source up, the tap types everywhere as today.
-    static func notAdoptedFailures() -> Int {
-        var failures = 0
-        for app in ["com.google.Chrome", "com.apple.TextEdit"] {
-            failures += check("not adopted in \(app) types as today",
-                              route(adopted: false, rustkeySelected: false, app), .tap)
+            failures += check("ABC selected in \(app) stays on the tap", route(rustkeySelected: false, app), .tap)
         }
         return failures
     }

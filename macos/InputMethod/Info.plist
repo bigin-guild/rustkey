@@ -7,7 +7,7 @@
     <key>CFBundleExecutable</key>
     <string>RustkeyInputMethod</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.rustkey.inputmethod</string>
+    <string>dev.rustkey.inputmethod.Rustkey</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
@@ -29,11 +29,11 @@
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>InputMethodConnectionName</key>
-    <string>dev.rustkey.inputmethod_Connection</string>
+    <string>dev.rustkey.inputmethod.Rustkey_Connection</string>
     <key>InputMethodServerControllerClass</key>
     <string>RustkeyInputController</string>
     <key>TISInputSourceID</key>
-    <string>dev.rustkey.inputmethod</string>
+    <string>dev.rustkey.inputmethod.Rustkey</string>
     <key>TISIntendedLanguage</key>
     <string>vi</string>
     <key>tsInputMethodCharacterRepertoireKey</key>
@@ -42,5 +42,7 @@
     </array>
     <key>tsInputMethodIconFileKey</key>
     <string>icon.tiff</string>
+    <key>TISIconIsTemplate</key>
+    <true/>
 </dict>
 </plist>

@@ -23,8 +23,7 @@ struct TextInjectorTests {
 
     static func main() {
         var failures = 0
-        failures += tailFailures()
-        failures += wholeWordFailures()
+        failures += chromiumFailures()
         if failures > 0 {
             exit(1)
         }
@@ -68,36 +67,24 @@ struct TextInjectorTests {
         return 0
     }
 
-    static func tailFailures() -> Int {
+    // AC-006: on the tap, Chromium selects the whole word in one key and retypes it;
+    // Google Docs loses a selection built from several Shift+Left presses.
+    static func chromiumFailures() -> Int {
         var failures = 0
+        if InjectionStrategy.forBundleID("com.google.Chrome") != .selectThenRetype {
+            print("FAIL Chrome's strategy is \(InjectionStrategy.forBundleID("com.google.Chrome"))")
+            failures += 1
+        }
         failures += check(
-            "tail viê keeps vi",
-            posted(.selectChangedTail, backspaces: 3, text: "viê", kept: 2),
-            select(.maskShift, times: 1) + typed("ê")
+            "tiếng selects the word once and retypes it",
+            posted(.selectThenRetype, backspaces: 5, text: "tiếng", kept: 2),
+            select([.maskShift, .maskAlternate], times: 1) + typed("tiếng")
         )
         failures += check(
-            "tail việt keeps vi",
-            posted(.selectChangedTail, backspaces: 4, text: "việt", kept: 2),
-            select(.maskShift, times: 2) + typed("ệt")
-        )
-        failures += check(
-            "tail đ keeps nothing",
-            posted(.selectChangedTail, backspaces: 2, text: "đ", kept: 0),
-            select(.maskShift, times: 2) + typed("đ")
-        )
-        failures += check(
-            "tail with nothing to remove types only",
-            posted(.selectChangedTail, backspaces: 0, text: "a", kept: 0),
+            "a word with nothing to remove types only",
+            posted(.selectThenRetype, backspaces: 0, text: "a", kept: 0),
             typed("a")
         )
         return failures
-    }
-
-    static func wholeWordFailures() -> Int {
-        check(
-            "spotlight still selects the whole word",
-            posted(.selectThenRetype, backspaces: 3, text: "viê", kept: 2),
-            select([.maskShift, .maskAlternate], times: 1) + typed("viê")
-        )
     }
 }

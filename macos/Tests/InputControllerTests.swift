@@ -22,7 +22,7 @@ struct InputControllerTests {
         }
     }
 
-    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7]
+    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7, "p": 35]
 
     static func main() {
         var failures = 0
@@ -30,6 +30,7 @@ struct InputControllerTests {
         failures += passThroughFailures()
         failures += noCaretFailures()
         failures += readsNoTextFailures()
+        failures += oneLetterBufferFailures()
         if failures > 0 {
             exit(1)
         }
@@ -167,6 +168,31 @@ struct InputControllerTests {
                 print("FAIL \(file.lastPathComponent) calls \(read)")
                 failures += 1
             }
+        }
+        return failures
+    }
+
+    // Google Docs keeps one letter in its input buffer (caret 1): a one-letter change is typed,
+    // a longer one reaches the app as typed and ends the word, never duplicating text.
+    static func oneLetterBufferFailures() -> Int {
+        var failures = 0
+        vietkey_init(0)
+        let handler = InputKeyHandler(secure: { false })
+        let docs = FakeClient(bundleID: "com.google.Chrome", caret: 1)
+        for (keycode, ch) in [(UInt16(45), "n"), (4, "h"), (0, "a")] {
+            _ = handler.handle(keycode: keycode, character: ch.unicodeScalars.first!.value, flags: 0, client: docs)
+        }
+        let consumed = handler.handle(keycode: 0, character: "a".unicodeScalars.first!.value, flags: 0, client: docs)
+        if !consumed || !same(docs.inserts, [("â", NSRange(location: 0, length: 1))]) {
+            print("FAIL Docs' one-letter change: consumed \(consumed), \(docs.inserts)")
+            failures += 1
+        }
+        docs.inserts.removeAll()
+        _ = handler.handle(keycode: 35, character: "p".unicodeScalars.first!.value, flags: 0, client: docs)
+        if handler.handle(keycode: 38, character: "j".unicodeScalars.first!.value, flags: 0, client: docs)
+            || !docs.inserts.isEmpty {
+            print("FAIL Docs' two-letter change was typed: \(docs.inserts)")
+            failures += 1
         }
         return failures
     }

@@ -83,8 +83,12 @@ cp macos/InputMethod/Info.plist "$im/Contents/Info.plist"
 for key in CFBundleShortVersionString CFBundleVersion; do
   /usr/libexec/PlistBuddy -c "Set :$key $(/usr/libexec/PlistBuddy -c "Print :$key" macos/Info.plist)" "$im/Contents/Info.plist"
 done
-sips -s format png macos/Assets/rustkey-badge-vi.svg --out "$slices/icon.png" >/dev/null
-sips -z 32 32 -s format tiff "$slices/icon.png" --out "$im/Contents/Resources/icon.tiff" >/dev/null
+# The input menu wants a square icon at 16 pt, in 1x and 2x; it tints a template for light and dark.
+for size in 16 32; do
+  sips -s format png -z $size $size macos/Assets/rustkey-input-source.svg --out "$slices/icon-$size.png" >/dev/null
+  sips -s format tiff "$slices/icon-$size.png" --out "$slices/icon-$size.tiff" >/dev/null
+done
+tiffutil -cathidpicheck "$slices/icon-16.tiff" "$slices/icon-32.tiff" -out "$im/Contents/Resources/icon.tiff" >/dev/null 2>&1
 lipo -create "$slices/RustkeyInputMethod-arm64" "$slices/RustkeyInputMethod-x86_64" -o "$im/Contents/MacOS/RustkeyInputMethod"
 rm -rf "$slices"
 

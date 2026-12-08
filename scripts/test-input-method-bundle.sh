@@ -31,7 +31,7 @@ im="Rustkey.app/Contents/Library/Input Methods/RustkeyInputMethod.app"
 [ -d "$im" ] || fail "no input method inside Rustkey.app"
 plist="$im/Contents/Info.plist"
 value() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist" 2>/dev/null || true; }
-[ "$(value CFBundleIdentifier)" = "dev.rustkey.inputmethod" ] || fail "bundle ID is $(value CFBundleIdentifier)"
+[ "$(value CFBundleIdentifier)" = "dev.rustkey.inputmethod.Rustkey" ] || fail "bundle ID is $(value CFBundleIdentifier)"
 [ -n "$(value InputMethodConnectionName)" ] || fail "no connection name"
 [ "$(value InputMethodServerControllerClass)" = "RustkeyInputController" ] || fail "controller class is $(value InputMethodServerControllerClass)"
 [ "$(value TISIntendedLanguage)" = "vi" ] || fail "intended language is $(value TISIntendedLanguage)"

@@ -1,13 +1,13 @@
-/// Which path transforms a key: Rustkey's event tap, its input method, or neither.
+/// Which path transforms a key: Rustkey's event tap, or its input method.
 enum InputRoute: Equatable {
     case tap
     case inputMethod
-    case off
 
-    static let inputMethodBundleID = "dev.rustkey.inputmethod"
+    static let inputMethodBundleID = "dev.rustkey.inputmethod.Rustkey"
 
-    /// Chromium browsers whose fields replace a range atomically through `insertText`;
-    /// Electron apps don't (their terminals ignore the range), so they stay on the tap.
+    /// Apps where the input method types better than the tap: Chromium browsers replace a
+    /// range atomically through `insertText`. Electron apps don't (their terminals ignore the
+    /// range), so they stay on the tap. An app joins only after a check by hand.
     private static let browsers: Set<String> = ["com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac"]
 
     static func isBrowser(_ bundleID: String?) -> Bool {
@@ -17,21 +17,9 @@ enum InputRoute: Equatable {
         return browsers.contains(id)
     }
 
-    /// `adopted`: Rustkey's input source is enabled and the user has picked it once,
-    /// which makes it the switch that turns Rustkey on and off.
-    static func decide(
-        adopted: Bool,
-        rustkeySelected: Bool,
-        vietnamese: Bool,
-        secure: Bool,
-        bundleID: String?
-    ) -> InputRoute {
-        guard adopted else {
-            return .tap
-        }
-        guard rustkeySelected else {
-            return .off
-        }
-        return vietnamese && !secure && isBrowser(bundleID) ? .inputMethod : .tap
+    /// The input method types only while its source is selected; with any other source
+    /// Rustkey's tap types everywhere, as it always has.
+    static func decide(rustkeySelected: Bool, vietnamese: Bool, secure: Bool, bundleID: String?) -> InputRoute {
+        rustkeySelected && vietnamese && !secure && isBrowser(bundleID) ? .inputMethod : .tap
     }
 }

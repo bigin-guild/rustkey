@@ -2,7 +2,6 @@ enum InjectionStrategy: Equatable {
     case normal
     case perCharacter
     case selectThenRetype
-    case selectChangedTail
     case slowPerCharacter
 
     // Per-event pacing for apps that drop rapid input.
@@ -12,7 +11,7 @@ enum InjectionStrategy: Equatable {
             return 5
         case .slowPerCharacter:
             return 20
-        case .normal, .selectThenRetype, .selectChangedTail:
+        case .normal, .selectThenRetype:
             return 0
         }
     }
@@ -26,9 +25,7 @@ enum InjectionStrategy: Equatable {
             return .slowPerCharacter
         }
         switch id {
-        case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac":
-            return .selectChangedTail
-        case "com.apple.campo", "com.apple.spotlight":
+        case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac", "com.apple.campo", "com.apple.spotlight":
             return .selectThenRetype
         case "com.apple.terminal", "com.todesktop.230313mzl4w4u92":
             return .perCharacter
@@ -37,7 +34,7 @@ enum InjectionStrategy: Equatable {
         }
     }
 
-    // Retyping only what changed keeps the caret moving forward; Spotlight's
+    // Retyping only what changed keeps the caret moving forward; Chromium's
     // path selects the whole word, so it retypes all of it.
     static func edit(
         _ strategy: InjectionStrategy,
@@ -73,7 +70,7 @@ enum InjectionStrategy: Equatable {
         case .perCharacter, .slowPerCharacter:
             let events = max(0, backspaces) + max(0, characters)
             return events * strategy.delayMilliseconds > 100 ? .normal : strategy
-        case .normal, .selectThenRetype, .selectChangedTail:
+        case .normal, .selectThenRetype:
             return strategy
         }
     }

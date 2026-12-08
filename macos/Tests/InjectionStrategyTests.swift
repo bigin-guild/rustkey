@@ -16,10 +16,10 @@ struct InjectionStrategyTests {
 
     static func mappingFailures() -> Int {
         let cases: [(String?, InjectionStrategy)] = [
-            ("com.google.Chrome", .selectChangedTail),
-            ("com.google.chrome", .selectChangedTail),
-            ("com.coccoc.CocCoc", .selectChangedTail),
-            ("com.microsoft.edgemac", .selectChangedTail),
+            ("com.google.Chrome", .selectThenRetype),
+            ("com.google.chrome", .selectThenRetype),
+            ("com.coccoc.CocCoc", .selectThenRetype),
+            ("com.microsoft.edgemac", .selectThenRetype),
             ("com.apple.campo", .selectThenRetype),
             ("com.apple.Spotlight", .selectThenRetype),
             ("com.apple.Terminal", .perCharacter),
@@ -52,7 +52,6 @@ struct InjectionStrategyTests {
             (.slowPerCharacter, 3, 3, .normal),
             (.normal, 100, 100, .normal),
             (.selectThenRetype, 100, 100, .selectThenRetype),
-            (.selectChangedTail, 100, 100, .selectChangedTail),
         ]
 
         var failures = 0
@@ -78,10 +77,6 @@ struct InjectionStrategyTests {
             (.slowPerCharacter, 1, "đ", 0, 1, "đ"),
             (.normal, 3, "text", 1, 2, "ext"),
             (.selectThenRetype, 3, "viê", 2, 3, "viê"),
-            (.selectChangedTail, 3, "viê", 2, 1, "ê"),
-            (.selectChangedTail, 4, "việt", 2, 2, "ệt"),
-            (.selectChangedTail, 2, "đ", 0, 2, "đ"),
-            (.selectChangedTail, 3, "ab\u{301}\u{323}c", 2, 2, "b\u{301}\u{323}c"),
             // A decomposed expansion: the kept `a` and its accent are one character.
             (.normal, 2, "a\u{301}bc", 1, 2, "a\u{301}bc"),
             (.perCharacter, 3, "ab\u{301}\u{323}c", 2, 2, "b\u{301}\u{323}c"),

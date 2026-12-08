@@ -41,5 +41,4 @@ The input method `dev.rustkey.inputmethod` ships inside Rustkey.app, is installe
 ## Public Surface
 
 - config `rustkey.currentMode` — AC-011
-- config `rustkey.inputSourceAdopted` — AC-014
 - config `rustkey.inputSourceOffered` — AC-009

@@ -8,19 +8,16 @@ final class KeyProcessor {
     private let layout = CurrentKeyLayout()
     private let inputMethod: CurrentInputMethod
     private let keyFocus: KeyFocus
-    private let sourceState: InputSourceState
     var onEscape: ((String) -> Void)?
     /// Whether the user's language is Vietnamese; English keys pass on either path.
     var vietnamese: () -> Bool = { true }
 
     init(
         inputMethod: CurrentInputMethod = CurrentInputMethod(),
-        keyFocus: KeyFocus = KeyFocus(),
-        sourceState: InputSourceState = InputSourceState()
+        keyFocus: KeyFocus = KeyFocus()
     ) {
         self.inputMethod = inputMethod
         self.keyFocus = keyFocus
-        self.sourceState = sourceState
     }
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
@@ -30,16 +27,14 @@ final class KeyProcessor {
             vietkey_reset()
             return false
         }
-        let selected = inputMethod.rustkeySelected()
         let route = InputRoute.decide(
-            adopted: sourceState.adopted(rustkeySelected: selected),
-            rustkeySelected: selected,
+            rustkeySelected: inputMethod.rustkeySelected(),
             vietnamese: vietnamese(),
             secure: secure,
             bundleID: bundleID
         )
         guard route == .tap else {
-            // Rustkey's input method types here, or Rustkey is off; a word begun on the tap is over.
+            // Rustkey's input method types here; a word begun on the tap is over.
             vietkey_reset()
             return false
         }
