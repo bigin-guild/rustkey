@@ -82,7 +82,7 @@ The rest:
 | AC-007 | macos/Tests/InputControllerTests.swift › passes through | `sh scripts/test-input-controller.sh` |
 | AC-008 | macos/Tests/InputControllerTests.swift › reads no text | `sh scripts/test-input-controller.sh` |
 | AC-009 | scripts/test-input-method-bundle.sh | `sh scripts/test-input-method-bundle.sh` |
-| AC-011 | macos/Tests/SharedSettingsTests.swift › input method re-reads on notice | `sh scripts/test-shared-settings.sh` |
+| AC-011 | macos/Tests/SharedSettingsTests.swift › input method re-reads on notice | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/SharedSettings.swift macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/SharedSettingsTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-shared-settings-tests && /tmp/rustkey-shared-settings-tests` |
 | AC-012 | macos/Tests/InputMenuTests.swift › same items as the app menu | `sh scripts/test-input-menu.sh` |
 | AC-013 | macos/Tests/InputMenuTests.swift › no English mode once enabled | `sh scripts/test-input-menu.sh` |
 | AC-014 | macos/Tests/InputRouteTests.swift › another source changes nothing | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -o /tmp/rustkey-route-tests && /tmp/rustkey-route-tests` |

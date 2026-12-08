@@ -133,6 +133,16 @@ final class LearnedWords {
         return true
     }
 
+    /// Re-reads the file another process (the input method) saved to.
+    func reload() {
+        guard let directory else {
+            return
+        }
+        words = LearnedWords.load(from: directory)
+        vietkey_clear_learned_words()
+        applyToEngine()
+    }
+
     func applyToEngine() {
         for word in words {
             vietkey_add_learned_word(word)
@@ -560,6 +570,8 @@ final class AppState: ObservableObject {
     /// Keys rolled back once, held in memory only: typed text the user hasn't chosen to keep.
     private var rolledBackOnce: [String] = []
     private let loginItem: LoginItem
+    /// Called after every change the input method reads (settings, mode, learned words, abbreviations).
+    var settingsChanged: () -> Void = {}
 
     init(
         defaults: UserDefaults = .standard,
@@ -627,6 +639,7 @@ final class AppState: ObservableObject {
         }
         launchAtLogin = loginItem.status()
         vietkey_set_mode(mode == .english ? 1 : 0)
+        defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
         vietkey_set_capitalize_sentences(capitalizeSentences ? 1 : 0)
@@ -731,18 +744,21 @@ final class AppState: ObservableObject {
         inputMethod = method
         defaults.set(method.rawValue, forKey: "rustkey.inputMethod")
         vietkey_set_input_method(method == .vni ? 1 : 0)
+        settingsChanged()
     }
 
     func setToneStyle(_ toneStyle: ToneStyle) {
         self.toneStyle = toneStyle
         defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+        settingsChanged()
     }
 
     func setCapitalizeSentences(_ on: Bool) {
         capitalizeSentences = on
         defaults.set(on, forKey: "rustkey.capitalizeSentences")
         vietkey_set_capitalize_sentences(on ? 1 : 0)
+        settingsChanged()
     }
 
     /// The Quick settings change Telex keys only, so VNI greys out their switches.
@@ -754,6 +770,7 @@ final class AppState: ObservableObject {
         quickTelex = on
         defaults.set(on, forKey: "rustkey.quickTelex")
         vietkey_set_quick_telex(on ? 1 : 0)
+        settingsChanged()
     }
 
     func setEscapeRestores(_ on: Bool) {
@@ -763,12 +780,14 @@ final class AppState: ObservableObject {
         escapeRestores = on
         defaults.set(on, forKey: "rustkey.escapeRestores")
         vietkey_set_escape_restores(on ? 1 : 0)
+        settingsChanged()
     }
 
     func setQuickConsonants(_ on: Bool) {
         quickConsonants = on
         defaults.set(on, forKey: "rustkey.quickConsonants")
         vietkey_set_quick_consonants(on ? 1 : 0)
+        settingsChanged()
     }
 
     func setShortcuts(_ shortcuts: ShortcutSettings) {
@@ -914,6 +933,7 @@ final class AppState: ObservableObject {
         abbreviationProblem = problem ?? abbreviationStore.lastingProblem
         if problem == nil {
             abbreviations = abbreviationStore.entries
+            settingsChanged()
         }
         return problem == nil
     }
@@ -927,6 +947,7 @@ final class AppState: ObservableObject {
     func learn(_ word: String) -> Bool {
         let added = learned.add(word)
         learnedWords = learned.sortedWords
+        settingsChanged()
         return added
     }
 
@@ -953,6 +974,7 @@ final class AppState: ObservableObject {
     func removeLearnedWord(_ word: String) -> Bool {
         let removed = learned.remove(word)
         learnedWords = learned.sortedWords
+        settingsChanged()
         return removed
     }
 
@@ -961,6 +983,7 @@ final class AppState: ObservableObject {
     func replaceLearnedWords(_ list: [String]) -> Bool {
         let replaced = learned.replace(with: list)
         learnedWords = learned.sortedWords
+        settingsChanged()
         return replaced
     }
 
@@ -968,10 +991,23 @@ final class AppState: ObservableObject {
         rolledBackOnce.removeAll()
         learned.clear()
         learnedWords = learned.sortedWords
+        settingsChanged()
     }
 
     private func apply(_ mode: InputMode) {
+        let changed = mode != self.mode
         self.mode = mode
         vietkey_set_mode(mode == .english ? 1 : 0)
+        // Called on every app switch; the input method only needs to hear of a change.
+        if changed {
+            defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
+            settingsChanged()
+        }
+    }
+
+    /// The input method learned a word into the shared file.
+    func reloadLearnedWords() {
+        learned.reload()
+        learnedWords = learned.sortedWords
     }
 }

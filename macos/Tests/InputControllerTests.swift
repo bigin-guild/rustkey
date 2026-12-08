@@ -1,0 +1,177 @@
+import Foundation
+
+@main
+struct InputControllerTests {
+    final class FakeClient: TextClient {
+        var bundleID: String?
+        var caret: Int
+        var selection = 0
+        var inserts: [(String, NSRange)] = []
+
+        init(bundleID: String?, caret: Int) {
+            self.bundleID = bundleID
+            self.caret = caret
+        }
+
+        func selectedRange() -> NSRange {
+            NSRange(location: caret, length: selection)
+        }
+
+        func insert(_ text: String, replacing range: NSRange) {
+            inserts.append((text, range))
+        }
+    }
+
+    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7]
+
+    static func main() {
+        var failures = 0
+        failures += oneInsertFailures()
+        failures += passThroughFailures()
+        failures += noCaretFailures()
+        failures += readsNoTextFailures()
+        if failures > 0 {
+            exit(1)
+        }
+        print("input controller tests: all cases pass")
+    }
+
+    /// Types `word` key by key the way a field would hold it: a passed key moves the caret by one.
+    static func type(_ word: String, into client: FakeClient, handler: InputKeyHandler) -> [Bool] {
+        word.map { letter in
+            let ch = letter.unicodeScalars.first!.value
+            let consumed = handler.handle(keycode: keys[letter]!, character: ch, flags: 0, client: client)
+            if !consumed {
+                client.caret += 1
+            }
+            return consumed
+        }
+    }
+
+    // AC-005: one insert over exactly the changed letters, the caret's own text untouched.
+    static func oneInsertFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let handler = InputKeyHandler(secure: { false })
+        let client = FakeClient(bundleID: "com.google.Chrome", caret: 10)
+        let consumed = type("viee", into: client, handler: handler)
+        let expected = [(String, NSRange)](arrayLiteral: ("ê", NSRange(location: 12, length: 1)))
+        if consumed != [false, false, false, true] || !same(client.inserts, expected) {
+            print("FAIL viee: consumed \(consumed), inserts \(client.inserts)")
+            failures += 1
+        }
+        client.inserts.removeAll()
+        _ = handler.handle(keycode: 38, character: "j".unicodeScalars.first!.value, flags: 0, client: client)
+        if !same(client.inserts, [("ệ", NSRange(location: 12, length: 1))]) {
+            print("FAIL viêj: \(client.inserts)")
+            failures += 1
+        }
+
+        // A selected suggestion after the caret (the address bar) is left to the browser.
+        vietkey_reset()
+        let bar = FakeClient(bundleID: "com.microsoft.edgemac", caret: 0)
+        _ = type("vie", into: bar, handler: handler)
+        bar.selection = 5
+        _ = handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: bar)
+        if !same(bar.inserts, [("ê", NSRange(location: 2, length: 1))]) {
+            print("FAIL suggestion: \(bar.inserts)")
+            failures += 1
+        }
+        return failures
+    }
+
+    // AC-007: English, Secure Input, another app and a plain key insert nothing.
+    static func passThroughFailures() -> Int {
+        var failures = 0
+        vietkey_init(0)
+        vietkey_set_mode(1)
+        let english = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        let handler = InputKeyHandler(secure: { false })
+        if type("viee", into: english, handler: handler).contains(true) || !english.inserts.isEmpty {
+            print("FAIL English inserted \(english.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let secure = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        let locked = InputKeyHandler(secure: { true })
+        if type("viee", into: secure, handler: locked).contains(true) || !secure.inserts.isEmpty {
+            print("FAIL Secure Input inserted \(secure.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let other = FakeClient(bundleID: "com.apple.TextEdit", caret: 0)
+        if type("viee", into: other, handler: handler).contains(true) || !other.inserts.isEmpty {
+            print("FAIL TextEdit inserted \(other.inserts)")
+            failures += 1
+        }
+
+        // A word begun in another app is not continued in the browser.
+        let chrome = FakeClient(bundleID: "com.google.Chrome", caret: 3)
+        if handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: chrome)
+            || !chrome.inserts.isEmpty {
+            print("FAIL a TextEdit word continued in Chrome: \(chrome.inserts)")
+            failures += 1
+        }
+        return failures
+    }
+
+    // A field with no caret, or one before the word (a hidden textarea), ends the word instead.
+    static func noCaretFailures() -> Int {
+        var failures = 0
+        vietkey_init(0)
+        let handler = InputKeyHandler(secure: { false })
+        let client = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("vie", into: client, handler: handler)
+        client.caret = NSNotFound
+        if handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: client)
+            || !client.inserts.isEmpty {
+            print("FAIL no caret inserted \(client.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let hidden = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = handler.handle(keycode: 9, character: "v".unicodeScalars.first!.value, flags: 0, client: hidden)
+        _ = handler.handle(keycode: 34, character: "i".unicodeScalars.first!.value, flags: 0, client: hidden)
+        _ = handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: hidden)
+        if handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: hidden)
+            || !hidden.inserts.isEmpty {
+            print("FAIL a caret before the word inserted \(hidden.inserts)")
+            failures += 1
+        }
+        // The word ended: the next e starts a new one rather than replacing.
+        hidden.caret = 4
+        if handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: hidden) {
+            print("FAIL the word did not end after the refused replacement")
+            failures += 1
+        }
+        return failures
+    }
+
+    // AC-008: the input method reads the caret only, never the field's text.
+    static func readsNoTextFailures() -> Int {
+        let folder = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "macos/InputMethod")
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        let swift = files.filter { $0.pathExtension == "swift" }
+        guard !swift.isEmpty else {
+            print("FAIL no input method sources under \(folder.path)")
+            return 1
+        }
+        let reads = ["attributedSubstring", "string(from", "characterIndex", ".length()", "firstRect", "attributedString", "markedRange", "setMarkedText"]
+        var failures = 0
+        for file in swift {
+            let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            for read in reads where text.contains(read) {
+                print("FAIL \(file.lastPathComponent) calls \(read)")
+                failures += 1
+            }
+        }
+        return failures
+    }
+
+    static func same(_ a: [(String, NSRange)], _ b: [(String, NSRange)]) -> Bool {
+        a.count == b.count && zip(a, b).allSatisfy { $0.0 == $1.0 && NSEqualRanges($0.1, $1.1) }
+    }
+}

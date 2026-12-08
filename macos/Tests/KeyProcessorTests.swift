@@ -10,6 +10,9 @@ struct KeyProcessorTests {
         ok = withoutAnotherFocusedAppTheFrontmostGetsIt() && ok
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
         ok = escapeOffKeepsTheSentenceCapital() && ok
+        ok = browserKeysGoToTheInputMethod() && ok
+        ok = anotherSourceChangesNothingOnceAdopted() && ok
+        ok = beforeAdoptionTheTapTypesAsToday() && ok
         if !ok {
             exit(1)
         }
@@ -158,5 +161,118 @@ struct KeyProcessorTests {
             return false
         }
         return true
+    }
+
+    static func freshDefaults() -> UserDefaults {
+        let name = "dev.rustkey.processor-tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    /// Whether the engine still holds `vie` from keys the processor saw: a second e makes ê.
+    static func engineHoldsTheWord() -> Bool {
+        let next = press(14, "e")
+        return (next.text.map { String(cString: $0) } ?? "").contains("ê")
+    }
+
+    static func feed(_ processor: KeyProcessor, bundleID: String) {
+        for keycode: UInt16 in [9, 34, 14] {
+            _ = processor.process(keycode: keycode, flags: 0, secure: false, bundleID: bundleID, pid: 0)
+        }
+    }
+
+    // AC-004: with Rustkey's source selected, the tap leaves a browser's keys to the
+    // input method (its own process and engine) and keeps typing in other apps.
+    static func browserKeysGoToTheInputMethod() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        let defaults = freshDefaults()
+        // ABC stands in for Rustkey's source.
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { CFEqual($0, abc) }),
+            keyFocus: KeyFocus(focusedPid: { nil }),
+            sourceState: InputSourceState(defaults: defaults, enabled: { true })
+        )
+        var ok = true
+        vietkey_init(0)
+        feed(processor, bundleID: "com.google.Chrome")
+        if engineHoldsTheWord() {
+            print("FAIL the tap's engine took Chrome's keys while Rustkey's source is selected")
+            ok = false
+        }
+        vietkey_init(0)
+        feed(processor, bundleID: "com.apple.TextEdit")
+        if !engineHoldsTheWord() {
+            print("FAIL the tap stopped typing in TextEdit while Rustkey's source is selected")
+            ok = false
+        }
+        if !defaults.bool(forKey: "rustkey.inputSourceAdopted") {
+            print("FAIL selecting Rustkey's source did not record it as taken up")
+            ok = false
+        }
+        return ok
+    }
+
+    // AC-014: once taken up, Rustkey's source is the switch: ABC means Rustkey is off.
+    static func anotherSourceChangesNothingOnceAdopted() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        let defaults = freshDefaults()
+        defaults.set(true, forKey: "rustkey.inputSourceAdopted")
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil }),
+            sourceState: InputSourceState(defaults: defaults, enabled: { true })
+        )
+        var ok = true
+        for app in ["com.apple.TextEdit", "com.google.Chrome"] {
+            vietkey_init(0)
+            feed(processor, bundleID: app)
+            if engineHoldsTheWord() {
+                print("FAIL ABC selected: the tap typed in \(app)")
+                ok = false
+            }
+        }
+        // Removed from the input menu, the source no longer switches Rustkey off.
+        let removed = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil }),
+            sourceState: InputSourceState(defaults: defaults, enabled: { false })
+        )
+        vietkey_init(0)
+        feed(removed, bundleID: "com.apple.TextEdit")
+        if !engineHoldsTheWord() {
+            print("FAIL with Rustkey's source removed, the tap stopped typing")
+            ok = false
+        }
+        return ok
+    }
+
+    // AC-015: until the user picks Rustkey's source once, everything types as today.
+    static func beforeAdoptionTheTapTypesAsToday() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil }),
+            sourceState: InputSourceState(defaults: freshDefaults(), enabled: { true })
+        )
+        var ok = true
+        for app in ["com.apple.TextEdit", "com.google.Chrome"] {
+            vietkey_init(0)
+            feed(processor, bundleID: app)
+            if !engineHoldsTheWord() {
+                print("FAIL before adoption the tap did not type in \(app)")
+                ok = false
+            }
+        }
+        return ok
     }
 }

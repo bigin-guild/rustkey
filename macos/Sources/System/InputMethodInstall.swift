@@ -1,0 +1,89 @@
+import AppKit
+import Carbon
+
+/// Puts the input method Rustkey.app carries where macOS looks for input methods.
+enum InputMethodInstall {
+    static let bundleID = InputRoute.inputMethodBundleID
+    static let bundleName = "RustkeyInputMethod.app"
+
+    enum Action: Equatable {
+        case copied
+        case kept
+        /// Another bundle has the name; it is the user's, never replaced.
+        case leftAlone
+        case failed
+    }
+
+    static var userFolder: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Input Methods", isDirectory: true)
+    }
+
+    static var bundled: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/\(bundleName)")
+    }
+
+    /// Copies `bundled` into `folder` when it is missing there or older.
+    static func install(bundled: URL, into folder: URL) -> Action {
+        let target = folder.appendingPathComponent(bundleName)
+        guard let ours = info(bundled) else {
+            return .failed
+        }
+        if FileManager.default.fileExists(atPath: target.path) {
+            guard let installed = info(target), installed.id == bundleID else {
+                return .leftAlone
+            }
+            if installed.version.compare(ours.version, options: .numeric) != .orderedAscending {
+                return .kept
+            }
+        }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            // Copied beside the old one, then swapped in, so a failure never leaves half a bundle.
+            let staged = folder.appendingPathComponent(".\(bundleName).\(UUID().uuidString)")
+            try FileManager.default.copyItem(at: bundled, to: staged)
+            if FileManager.default.fileExists(atPath: target.path) {
+                _ = try FileManager.default.replaceItemAt(target, withItemAt: staged)
+            } else {
+                try FileManager.default.moveItem(at: staged, to: target)
+            }
+            return .copied
+        } catch {
+            return .failed
+        }
+    }
+
+    /// Makes the source known to macOS, and adds it to the input menu once ever: a user who
+    /// removes it later keeps it removed. It is never selected for the user.
+    static func register(_ url: URL, defaults: UserDefaults = .standard) {
+        TISRegisterInputSource(url as CFURL)
+        guard !defaults.bool(forKey: "rustkey.inputSourceOffered") else {
+            return
+        }
+        let filter = [kTISPropertyBundleID as String: bundleID] as CFDictionary
+        let sources = TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource] ?? []
+        guard !sources.isEmpty else {
+            return
+        }
+        for source in sources {
+            TISEnableInputSource(source)
+        }
+        defaults.set(true, forKey: "rustkey.inputSourceOffered")
+    }
+
+    /// An older copy may still be running; macOS starts the new one on the next key.
+    static func stopRunningCopy() {
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {
+            app.terminate()
+        }
+    }
+
+    private static func info(_ bundle: URL) -> (id: String, version: String)? {
+        // Read from disk: `Bundle(url:)` caches, and the file may just have been replaced.
+        guard let plist = NSDictionary(contentsOf: bundle.appendingPathComponent("Contents/Info.plist")),
+              let id = plist["CFBundleIdentifier"] as? String,
+              let version = plist["CFBundleVersion"] as? String else {
+            return nil
+        }
+        return (id, version)
+    }
+}

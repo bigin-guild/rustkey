@@ -140,11 +140,30 @@ enum InputMethodPassThrough {
 /// for the same reason as `CurrentKeyLayout`.
 final class CurrentInputMethod {
     private let currentSource: () -> TISInputSource?
+    private let isRustkey: (TISInputSource) -> Bool
     private var source: TISInputSource?
     private var passes = false
+    private var rustkey = false
 
-    init(currentSource: @escaping () -> TISInputSource? = { TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() }) {
+    init(
+        currentSource: @escaping () -> TISInputSource? = { TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() },
+        isRustkey: @escaping (TISInputSource) -> Bool = CurrentInputMethod.isRustkeySource
+    ) {
         self.currentSource = currentSource
+        self.isRustkey = isRustkey
+    }
+
+    static func isRustkeySource(_ source: TISInputSource) -> Bool {
+        guard let raw = TISGetInputSourceProperty(source, kTISPropertyBundleID) else {
+            return false
+        }
+        return Unmanaged<AnyObject>.fromOpaque(raw).takeUnretainedValue() as? String == InputRoute.inputMethodBundleID
+    }
+
+    /// Whether Rustkey's own input source is the selected one.
+    func rustkeySelected() -> Bool {
+        refresh()
+        return rustkey
     }
 
     /// The input method's name while keys pass through, else nil.
@@ -165,5 +184,51 @@ final class CurrentInputMethod {
         }
         source = now
         passes = now.map(InputMethodPassThrough.applies) ?? false
+        rustkey = now.map(isRustkey) ?? false
+    }
+}
+
+/// Whether Rustkey's input source is the switch that turns Rustkey on and off: enabled,
+/// and picked by the user at least once. Until then Rustkey types under any source, as before it had one.
+final class InputSourceState {
+    private static let adoptedKey = "rustkey.inputSourceAdopted"
+    private let defaults: UserDefaults
+    private let enabled: () -> Bool
+    // Listing input sources is too slow for every key; macOS announces each change.
+    private var cachedEnabled: Bool?
+    private var observer: NSObjectProtocol?
+
+    init(defaults: UserDefaults = .standard, enabled: @escaping () -> Bool = InputSourceState.rustkeyEnabled) {
+        self.defaults = defaults
+        self.enabled = enabled
+        observer = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String), object: nil, queue: .main
+        ) { [weak self] _ in self?.cachedEnabled = nil }
+    }
+
+    deinit {
+        observer.map(DistributedNotificationCenter.default().removeObserver)
+    }
+
+    func adopted(rustkeySelected: Bool) -> Bool {
+        if rustkeySelected {
+            if !defaults.bool(forKey: Self.adoptedKey) {
+                defaults.set(true, forKey: Self.adoptedKey)
+            }
+            return true
+        }
+        guard defaults.bool(forKey: Self.adoptedKey) else {
+            return false
+        }
+        if cachedEnabled == nil {
+            cachedEnabled = enabled()
+        }
+        return cachedEnabled ?? false
+    }
+
+    static func rustkeyEnabled() -> Bool {
+        let filter = [kTISPropertyBundleID as String: InputRoute.inputMethodBundleID] as CFDictionary
+        let sources = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] ?? []
+        return !sources.isEmpty
     }
 }
