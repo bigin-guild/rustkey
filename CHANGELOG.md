@@ -8,6 +8,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 - A shortcut no longer expands inside a domain, path or email address: `google.vn` typed in an address bar stays `google.vn` instead of `google.Việt Nam` ([record](docs/sdlc/changes/2026-12-09-s-no-shortcut-in-names.md)).
 - A shortcut before `.`, `/`, `@` and the like waits for the next key: `vn.com` stays `vn.com`, while `vn.` then Space still gives `Việt Nam.` ([record](docs/sdlc/changes/2026-12-09-s-defer-shortcut-before-joiner.md)).
+- `=`, `&`, `?` and `#` count as part of a name too, so a shortcut in a URL query string (`?lang=vn&x=1`) or a hashtag (`#vn`) stays as typed ([record](docs/sdlc/changes/2026-12-09-s-url-query-joiners.md)).
 
 ## 0.5.1 — 2026-12-09
 

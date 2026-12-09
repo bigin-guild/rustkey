@@ -35,12 +35,12 @@ pub(crate) fn is_sentence_mark(keycode: u16, ch: u32, shifted: bool) -> bool {
     matches!((keycode, shifted), (47 | 65, false) | (18, true) | (44, true))
 }
 
-/// The key's character when it is `.`, `@`, `/`, `\`, `:`, `-` or `_`, which
-/// join the parts of a domain, path or email address: the layout's character
-/// when known, else the US key's.
+/// The key's character when it is `.`, `@`, `/`, `\`, `:`, `-`, `_`, `=`, `&`,
+/// `?` or `#`, which join the parts of a domain, path, URL or email address:
+/// the layout's character when known, else the US key's.
 pub(crate) fn joining_char(keycode: u16, ch: u32, shifted: bool) -> Option<char> {
     if ch != 0 && !matches!(keycode, 36 | 49 | 51 | 53 | 66..=92) {
-        return char::from_u32(ch).filter(|c| matches!(c, '.' | '@' | '/' | '\\' | ':' | '-' | '_'));
+        return char::from_u32(ch).filter(|c| matches!(c, '.' | '@' | '/' | '\\' | ':' | '-' | '_' | '=' | '&' | '?' | '#'));
     }
     Some(match (keycode, shifted) {
         (47 | 65, false) => '.',
@@ -50,6 +50,10 @@ pub(crate) fn joining_char(keycode: u16, ch: u32, shifted: bool) -> Option<char>
         (19, true) => '@',
         (27, false) | (78, _) => '-',
         (27, true) => '_',
+        (24, false) | (81, _) => '=',
+        (26, true) => '&',
+        (44, true) => '?',
+        (20, true) => '#',
         _ => return None,
     })
 }
