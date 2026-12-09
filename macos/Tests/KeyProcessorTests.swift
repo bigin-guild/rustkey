@@ -10,6 +10,9 @@ struct KeyProcessorTests {
         ok = withoutAnotherFocusedAppTheFrontmostGetsIt() && ok
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
         ok = escapeOffKeepsTheSentenceCapital() && ok
+        ok = browserKeysGoToTheInputMethod() && ok
+        ok = anotherSourceTypesAsBefore() && ok
+        ok = oneSourceReadPerKey() && ok
         if !ok {
             exit(1)
         }
@@ -155,6 +158,88 @@ struct KeyProcessorTests {
         let text = next.text.map { String(cString: $0) } ?? ""
         guard text == "B" else {
             print("FAIL Escape with the switch off cancelled the sentence capital: \(text)")
+            return false
+        }
+        return true
+    }
+
+    /// Whether the engine still holds `vie` from keys the processor saw: a second e makes ê.
+    static func engineHoldsTheWord() -> Bool {
+        let next = press(14, "e")
+        return (next.text.map { String(cString: $0) } ?? "").contains("ê")
+    }
+
+    static func feed(_ processor: KeyProcessor, bundleID: String) {
+        for keycode: UInt16 in [9, 34, 14] {
+            _ = processor.process(keycode: keycode, flags: 0, secure: false, bundleID: bundleID, pid: 0)
+        }
+    }
+
+    // AC-004: with Rustkey's source selected, the tap leaves a browser's keys to the
+    // input method (its own process and engine) and keeps typing in other apps.
+    static func browserKeysGoToTheInputMethod() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        // ABC stands in for Rustkey's source.
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { CFEqual($0, abc) }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        var ok = true
+        vietkey_init(0)
+        feed(processor, bundleID: "com.google.Chrome")
+        if engineHoldsTheWord() {
+            print("FAIL the tap's engine took Chrome's keys while Rustkey's source is selected")
+            ok = false
+        }
+        vietkey_init(0)
+        feed(processor, bundleID: "com.apple.TextEdit")
+        if !engineHoldsTheWord() {
+            print("FAIL the tap stopped typing in TextEdit while Rustkey's source is selected")
+            ok = false
+        }
+        return ok
+    }
+
+    // With another source selected (ABC), the tap types in every app as in 0.4.7, Chrome included.
+    static func anotherSourceTypesAsBefore() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        var ok = true
+        for app in ["com.apple.TextEdit", "com.google.Chrome"] {
+            vietkey_init(0)
+            feed(processor, bundleID: app)
+            if !engineHoldsTheWord() {
+                print("FAIL ABC selected: the tap did not type in \(app)")
+                ok = false
+            }
+        }
+        return ok
+    }
+
+    // The key path asks macOS for the current source once per key (Constitution §IV).
+    static func oneSourceReadPerKey() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        var reads = 0
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { reads += 1; return abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        vietkey_init(0)
+        _ = processor.process(keycode: 9, flags: 0, secure: false, bundleID: "com.google.Chrome", pid: 0)
+        if reads != 1 {
+            print("FAIL one key read the current source \(reads) times")
             return false
         }
         return true

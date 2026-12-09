@@ -13,6 +13,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 
 ## Decisions
 - [decisions/scaling-roadmap.md](decisions/scaling-roadmap.md) — growth steps and their triggers; a met trigger sizes a change L
+- [decisions/input-method-for-chromium.md](decisions/input-method-for-chromium.md) — why browsers type through an input method beside the tap
 
 ## Gotchas
 - [gotchas/telex-tone-placement.md](gotchas/telex-tone-placement.md) — tone placement rules and why a leading tone key is a letter
@@ -28,6 +29,8 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/smappservice-status.md](gotchas/smappservice-status.md) — requiresApproval also means switched off; only enabled shows on
 - [gotchas/urlsession-implicit-headers.md](gotchas/urlsession-implicit-headers.md) — URLSession sends Accept-Language; test privacy on the wire
 - [gotchas/swift-text-across-the-ffi.md](gotchas/swift-text-across-the-ffi.md) — CRLF is one Swift Character; C strings stop at NUL
+- [gotchas/input-method-bundle-id.md](gotchas/input-method-bundle-id.md) — ID needs text after .inputmethod.; enabling in code doesn't take
+- [gotchas/input-method-word-ends.md](gotchas/input-method-word-ends.md) — the input method never sees clicks; words end by caret continuity, and a reset clears the sentence capital
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap

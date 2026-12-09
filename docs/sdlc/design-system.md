@@ -24,9 +24,13 @@ its own.
   `keyboard` for an active Chinese, Japanese or Korean input method; the
   Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
   (Shortcuts), `book` (Learned Words) and `info.circle` (About).
-- Two exceptions: the status item's language badges (`StatusBadge-*.svg`), and the app's
+- Three exceptions: the status item's language badges (`StatusBadge-*.svg`), the app's
   own icon (`NSApp.applicationIconImage`, 64 pt) at the top of Settings' About
-  tab. No emoji as icons and no other custom image assets in the UI.
+  tab, and the Rustkey input source's icon in the input menu
+  (`macos/Assets/rustkey-input-source.svg`: the letters RK cut out of a square with
+  14 % rounded corners, built at 16 and 32 px into a template `icon.tiff`, the same in
+  either language; macOS refreshes it only after logout). No emoji as icons and no
+  other custom image assets in the UI.
 
 ## Layout
 
@@ -70,6 +74,11 @@ its own.
   missing) the title is the text `VI` / `EN`.
 
 ## Components and states
+
+- The optional "Rustkey" input source, listed under Vietnamese in System Settings
+  and the input menu: installed on launch, never selected for the user, no input
+  modes. Its icon sits beside the status item's badge in the menu bar; it shows
+  no language and changes nothing in Rustkey's own menu.
 
 - `NSStatusItem` with the badge (the text `VI` / `EN` when the badge is off or
   missing), and an accessibility label naming the

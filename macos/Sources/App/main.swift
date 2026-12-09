@@ -55,6 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.onEscapeWord = { state.escapeRolledBack($0) }
         manager.shortcuts = { state.shortcuts }
         manager.recordingShortcut = { state.recordingShortcut }
+        manager.vietnamese = { state.mode == .vietnamese }
+        state.settingsChanged = { SharedSettings.post(SharedSettings.settingsChanged) }
+        DistributedNotificationCenter.default().addObserver(
+            forName: SharedSettings.learnedWordsChanged, object: nil, queue: .main
+        ) { _ in state.reloadLearnedWords() }
+        installInputMethod()
         // Its own layout reader, so reading names never uses up the tap's layout-change signal.
         let names = CurrentKeyLayout()
         state.keyName = { keycode in
@@ -84,6 +90,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DistributedNotificationCenter.default().addObserver(
             forName: SingleInstance.showSettings, object: nil, queue: .main
         ) { _ in settings.present() }
+    }
+
+    private func installInputMethod() {
+        let folder = InputMethodInstall.userFolder
+        switch InputMethodInstall.install(bundled: InputMethodInstall.bundled, into: folder) {
+        case .copied:
+            InputMethodInstall.stopRunningCopy()
+            InputMethodInstall.register(folder.appendingPathComponent(InputMethodInstall.bundleName))
+        case .kept:
+            InputMethodInstall.register(folder.appendingPathComponent(InputMethodInstall.bundleName))
+        case .leftAlone, .failed:
+            break
+        }
     }
 
     // A menu-bar app has no window: opening it again shows Settings.

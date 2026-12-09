@@ -140,11 +140,31 @@ enum InputMethodPassThrough {
 /// for the same reason as `CurrentKeyLayout`.
 final class CurrentInputMethod {
     private let currentSource: () -> TISInputSource?
+    private let isRustkey: (TISInputSource) -> Bool
     private var source: TISInputSource?
     private var passes = false
+    private var rustkey = false
 
-    init(currentSource: @escaping () -> TISInputSource? = { TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() }) {
+    init(
+        currentSource: @escaping () -> TISInputSource? = { TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() },
+        isRustkey: @escaping (TISInputSource) -> Bool = CurrentInputMethod.isRustkeySource
+    ) {
         self.currentSource = currentSource
+        self.isRustkey = isRustkey
+    }
+
+    static func isRustkeySource(_ source: TISInputSource) -> Bool {
+        guard let raw = TISGetInputSourceProperty(source, kTISPropertyBundleID) else {
+            return false
+        }
+        return Unmanaged<AnyObject>.fromOpaque(raw).takeUnretainedValue() as? String == InputRoute.inputMethodBundleID
+    }
+
+    /// Whether keys pass to another input method, and whether Rustkey's own source is the
+    /// selected one, from one read of the current source.
+    func current() -> (passesThrough: Bool, rustkeySelected: Bool) {
+        refresh()
+        return (passes, rustkey)
     }
 
     /// The input method's name while keys pass through, else nil.
@@ -165,5 +185,6 @@ final class CurrentInputMethod {
         }
         source = now
         passes = now.map(InputMethodPassThrough.applies) ?? false
+        rustkey = now.map(isRustkey) ?? false
     }
 }

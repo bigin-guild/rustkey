@@ -30,6 +30,11 @@ delete:
 - `/Applications/Rustkey.app`
 - `~/Library/Application Support/Rustkey` (learned words and your abbreviations)
 - `~/Library/Preferences/dev.rustkey.app.plist` (settings)
+- `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey input source;
+  remove it from System Settings → Keyboard → Text Input → Edit… first if you added it)
+
+Going back to Rustkey 0.4.7 or older leaves the Rustkey input source installed; it
+then passes every key through, and the older Rustkey types as it always did.
 
 Either way, remove Rustkey from System Settings → Privacy & Security →
 Accessibility (select it, then −), and from System Settings → General → Login
@@ -168,7 +173,8 @@ is sent anywhere, and Settings lists the words, removes one, adds one or clears 
 preferences are the language per app (by bundle ID), the default language,
 the input method (Telex or VNI) and the tone style. A backup goes only to the file
 you choose in Settings → General → Backup. When Secure Input is enabled, every key passes through
-untouched, the word buffer is dropped and nothing is learned.
+untouched, the word buffer is dropped and nothing is learned. The Rustkey input source reads
+the same settings and asks the browser only for the caret's position, never the text of the field.
 
 ## Layout
 
@@ -248,18 +254,46 @@ terminal command still capitalize the next word. The capital follows the word: a
 (`vn` → `Việt Nam`), an English word Rustkey restores, and Escape all keep it.
 English mode leaves your typing as it is.
 
+## The Rustkey input source (Chrome, Cốc Cốc, Edge)
+
+Chrome, Cốc Cốc and Edge draw the page between the two steps of a replacement,
+so the selection Rustkey makes flashes for a moment as you type. The optional
+**Rustkey** input source avoids that: while it is the selected input source,
+Rustkey types in those three browsers through macOS's input-method interface,
+which replaces the letters in one step, with no selection and no underline.
+
+Rustkey installs it the first time it runs. To use it, open System Settings →
+Keyboard → Text Input → Edit…, click + at the bottom left, choose Vietnamese, then
+Rustkey, click Add, and select Rustkey in the input menu. If Rustkey is not in the
+list, log out and in again. If it is still missing, look in `~/Library/Input
+Methods`: if `RustkeyInputMethod.app` is not there, quit and reopen Rustkey; if
+another app has that name, Rustkey won't replace it, so move it away and reopen
+Rustkey. Keep Rustkey selected: there is no need to switch back to ABC, since
+Rustkey's VI/EN switch and shortcut type English as before, and every other app
+types the same under any input source. The menu bar item and the per-app
+languages work as before. English, a Secure Input field, or another selected
+input source sends the browsers back to the tap (see Injection strategies), where a
+flash, when Chrome shows one, covers only the letters that change.
+The input menu shows the source with an RK icon, whichever language Rustkey is in;
+macOS updates that icon only after you log out.
+
+Google Docs reports only the last letter it has, so a change to more than one
+letter there passes the key through unchanged and ends the word; Docs did not
+type reliably with Rustkey before either.
+
 ## Injection strategies
 
-The bundle ID of the app that has the keyboard decides how the replacement is injected:
+Without the Rustkey input source selected, the bundle ID of the app that has the keyboard decides how the replacement is injected:
 
 | App | Strategy |
 |---|---|
-| Chrome, Cốc Cốc, Edge, Spotlight | select the current word, then retype it |
+| Chrome, Cốc Cốc, Edge | select the letters that change (Shift+Left each), then type them |
+| Spotlight | select the current word, then retype it |
 | Terminal, Cursor | keys 5 ms apart (backspaces and characters) |
 | Adobe apps | keys 20 ms apart |
 | everything else (TextEdit, Word, …) | fast |
 
-Outside the first row, a replacement deletes and retypes only the letters after
+Outside Spotlight, a replacement deletes (or selects) and retypes only the letters after
 the ones it leaves unchanged (`vie` + `e` sends one backspace and `ê`), so the caret
 never jumps back to the start of the word.
 

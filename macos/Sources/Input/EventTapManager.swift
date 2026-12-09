@@ -28,6 +28,10 @@ final class EventTapManager {
     var onEscapeWord: ((String) -> Void)?
     var shortcuts: () -> ShortcutSettings = { ShortcutSettings(custom: true, globe: true) }
     var recordingShortcut: () -> Bool = { false }
+    var vietnamese: () -> Bool {
+        get { processor.vietnamese }
+        set { processor.vietnamese = newValue }
+    }
 
     func start() -> Bool {
         observeFrontmost()

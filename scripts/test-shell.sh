@@ -3,6 +3,8 @@ set -eu
 cd "$(dirname "$0")/.."
 
 strategy="$(mktemp "${TMPDIR:-/tmp}/rustkey-strategy-tests.XXXXXX")"
+injector="$(mktemp "${TMPDIR:-/tmp}/rustkey-injector-tests.XXXXXX")"
+route="$(mktemp "${TMPDIR:-/tmp}/rustkey-route-tests.XXXXXX")"
 menu="$(mktemp "${TMPDIR:-/tmp}/rustkey-menu-tests.XXXXXX")"
 settings="$(mktemp "${TMPDIR:-/tmp}/rustkey-settings-tests.XXXXXX")"
 updates="$(mktemp "${TMPDIR:-/tmp}/rustkey-update-tests.XXXXXX")"
@@ -21,10 +23,16 @@ abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$menu" "$settings" "$updates" "$daily" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
+trap 'rm -f "$strategy" "$injector" "$route" "$menu" "$settings" "$updates" "$daily" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
+
+swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o "$injector"
+"$injector"
+
+swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -o "$route"
+"$route"
 
 swiftc -O macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
 "$daily"
@@ -158,9 +166,9 @@ swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swi
 sh ./scripts/test-notices.sh
 sh ./scripts/test-localization.sh
 
-swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
+swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
 "$layout"
-swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
+swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swift macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
 "$layout"
 
 swiftc -O \
@@ -169,6 +177,7 @@ swiftc -O \
   macos/Sources/Input/TextInjector.swift \
   macos/Sources/Input/InjectionStrategy.swift \
   macos/Sources/Input/KeyLayout.swift \
+  macos/Sources/Input/InputRoute.swift \
   macos/Sources/System/AppState.swift \
   macos/Sources/System/ModeShortcut.swift \
   macos/Tests/KeyProcessorTests.swift \
@@ -181,6 +190,10 @@ swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTe
 "$single"
 swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceOrderTests.swift -o "$single"
 "$single"
+
+sh ./scripts/test-input-controller.sh
+sh ./scripts/test-shared-settings.sh
+sh ./scripts/test-input-method-bundle.sh
 
 sh ./scripts/test-globe.sh
 
