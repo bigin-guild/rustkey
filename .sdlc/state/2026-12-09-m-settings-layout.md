@@ -1,5 +1,5 @@
 # 2026-12-09-m-settings-layout
-Status: active
+Status: done
 Process: 3
 Change: docs/sdlc/changes/2026-12-09-m-settings-layout.md   (this feature's record for people)
 Track: M   (sized up because: —; footprint: 9 files)
@@ -8,9 +8,9 @@ Top model: opus   (fable only if the user chose it)
 Commands: test: (none recorded)
 Started: 2026-12-09
 Base: 969f189
-Owner: tam.mai@bigin.vn
+Owner: tammai.it@gmail.com
 Tool: claude-code
-Verified: 969f189 tree 6766d0161b33e4ca776d4d318d63ce2c26abc16d
+Verified: 4145977 tree 424e2ddd69c8d84aac14a5e65d74afceaabfb973
 Current: Stage 4 – Ship
 
 ## Stages
@@ -52,6 +52,11 @@ inline: this session builds it, one part
 - 2026-12-09 Stage 4: pass — user asked to move the footer text to each related item
 - 2026-12-09 Stage 2: pass
 - 2026-12-09 Stage 3: pass — per-item captions as the user asked; verify PASS
+- 2026-12-09 Stage 2: pass — handover: verify PASS on the Mac mini with Xcode's toolchain
+- 2026-12-09 review: ran code, ui (308 added code lines > 300; diff touches areas.ui), not asked: low risk; the earlier ui r1 predates the handover edits
+- 2026-12-09 Stage 2: pass — CR-1 docs fixed; UI-1..UI-7 fixed; verify PASS
+- 2026-12-09 Stage 2: pass — CR-2, CR-4 fixed; verify PASS; AC-005 checked by rendering every tab in EN and VI
+- 2026-12-09 Stage 3: pass — code r2 PASS, ui r1 PASS; fixes verified; AC-005 rendered
 
 ## Deviations
 - 2026-12-09 test-change macos/Tests/LoginItemReviewTests.swift What: theWindowRefitsAndRefreshes reads the General tab by its index, not the first tab Why: General is no longer the first tab (AC-001); the test measured Typing's pane
@@ -62,6 +67,14 @@ inline: this session builds it, one part
 - 2026-12-09 test-change macos/Tests/SettingsWindowTests.swift What: the VNI refit case now names the Telex-only lines Why: the user asked for each text beside its item
 - 2026-12-09 AC-003 What: reworded for the per-item lines Why: the user's request after seeing the footer Effect: no shared footer in Input method
 - 2026-12-09 handover What: committed every change in the working tree for the Mac mini to build and release, including edits made outside this session after the last passing verify (Learned Words tab renamed Text with a TextPane, Updates moved from About to General, matching test and doc edits) Why: the user asked to commit everything for the handover Effect: the tree is unverified; UpdateCheckTests fails at this commit (the window did not grow for the result); AC-005 not yet tried by hand; ship.py not run
+- 2026-12-09 handover What: Owner tam.mai@bigin.vn -> tammai.it@gmail.com (the Mac mini) Why: the user moved the fix, verify and Ship to the Mac mini and chose to take over Effect: none on scope
+- 2026-12-09 test-change macos/Tests/SettingsWindowTests.swift What: tab labels Typing, Shortcuts, Text, General, About; the window width 420; an Escape-restore refit case on Shortcuts Why: the user's edits outside the session (the Text tab, Escape restore on Shortcuts, a wider window), kept at the handover
+- 2026-12-09 test-change macos/Tests/LocalizationTests.swift What: the Text tab title, the learned words count, the Escape footer, the abbreviations footer with the privacy line, the badge toggle label Why: the user's edits outside the session, kept at the handover
+- 2026-12-09 test-change macos/Tests/LoginItemReviewTests.swift What: General is read by its index after the tab order changed again (Text before General) Why: the user's edits outside the session, kept at the handover
+- 2026-12-09 task 1 What: adds macos/Tests/UpdateCheckTests.swift (AC-006: Updates in General make no request on opening and the window grows for a result) Why: the user moved Updates from About to General outside the session Effect: AC-006 added; AC-001, AC-003, AC-004, AC-005 reworded for the Text tab, Escape on Shortcuts and the 420 pt window
+- 2026-12-09 toolchain What: Swift steps on the Mac mini run with DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer Why: the active Command Line Tools lack the SwiftUIMacros plugin that @State (added by #95) needs, so every Settings build fails there Effect: none on the code; the user may run xcode-select -s to make it permanent
+- 2026-12-09 review round 1 fixes What: files site/index.html and SECURITY.md (Update in Terminal and Check for Updates are in Settings → General) Why: code review r1 CR-1, the docs sent users to About Effect: none on scope
+- 2026-12-09 review round 2 fixes What: files docs/sdlc/constitution.md (§III wording, v1.5.1, the rule unchanged), docs/sdlc/prd.md and macos/Sources/App/UpdateCheck.swift (comments): the update check is in Settings → General Why: code review r2 CR-2, CR-4 Effect: none on scope
 
 ## Open questions
 - Handover to the Mac mini: run verify, fix UpdateCheckTests (and check the change file's ACs against the Text tab and Updates in General), try AC-005 by hand, then ship

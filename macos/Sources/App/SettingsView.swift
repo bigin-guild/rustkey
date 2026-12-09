@@ -109,12 +109,10 @@ struct GeneralPane: View {
             get: { updates.checksDaily },
             set: { updates.setChecksDaily($0) }
         ))
-        LabeledContent("Updates") {
-            Button("Check for Updates…") {
-                updates.check()
-            }
-            .disabled(!updates.canCheck)
+        Button("Check for Updates…") {
+            updates.check()
         }
+        .disabled(!updates.canCheck)
         if updates.status != .idle {
             Text(updates.status.message)
                 .foregroundStyle(.secondary)
@@ -1156,7 +1154,7 @@ struct LearnedWordsSheet: View {
                     confirmClear()
                 }
                 .disabled(state.learnedWords.isEmpty)
-                .accessibilityLabel("Clear learned words")
+                .accessibilityLabel("Clear all learned words")
                 Spacer()
                 Button("Done") { done() }
                     .keyboardShortcut(draft.word.isEmpty ? .defaultAction : nil)
@@ -1243,7 +1241,7 @@ enum LearnedWordsCopy {
     static let notSaved = NSLocalizedString("Rustkey couldn't save the learned words. The list is unchanged.", comment: "")
     static let marked = NSLocalizedString("“Add” takes keys without marks, like rows; use “Keep as” to keep a word with its marks.", comment: "")
     static let noMarks = NSLocalizedString("These keys show no marks; Add keeps them as typed.", comment: "")
-    static let escapeToggle = NSLocalizedString("Escape gives back the typed keys", comment: "Learned Words switch")
+    static let escapeToggle = NSLocalizedString("Escape gives back the typed keys", comment: "Shortcuts switch")
 
     static func escapeFooter(escapeRestores: Bool) -> String {
         escapeRestores
@@ -1336,7 +1334,7 @@ struct AboutPane: View {
     }
 }
 
-/// About's footer when a newer version exists: the Homebrew command, a button that copies
+/// General's Updates footer when a newer version exists: the Homebrew command, a button that copies
 /// it and one that runs it in Terminal.
 private struct HomebrewUpdateFooter: View {
     @State private var copied = false
@@ -1500,7 +1498,7 @@ final class SettingsWindowController: NSWindowController {
             object: window,
             queue: .main
         ) { _ in state.refreshLoginItem() }
-        // A result adds lines to About; the window grows once SwiftUI has laid them out.
+        // A result adds lines to General; the window grows once SwiftUI has laid them out.
         // VoiceOver stays on the button, so the result of a click is announced; a daily check is
         // silent, since it can finish while the user is in another pane.
         statusObserver = updates.$status.dropFirst().sink { [weak self, unowned updates] status in

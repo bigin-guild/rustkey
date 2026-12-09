@@ -47,6 +47,15 @@ its own.
   language", then a `LabeledContent` row "Remembered apps" whose value is the count, "None",
   "1 app" or "N apps", in `.secondary`, beside a system `Button` "Edit…",
   disabled at none, accessibility label "Edit remembered apps".
+  Remembered apps' Edit… opens an AppKit sheet on the Settings window, 420 × 320 pt:
+  the title "Remembered apps" (`.headline`), a `List` with one row per app (its
+  name, or its bundle ID when it isn't installed, truncated in the middle; a
+  segmented `VI` / `EN` picker, accessibility label "Language for <app>"; a `Button`
+  "Forget", accessibility label "Forget <app>"), sorted by name, or "No app has a
+  remembered language." in `.secondary` when empty; then a divider and "Forget All"
+  (disabled when empty) and "Done" (the default button, Return). Escape closes the
+  sheet too; a change in it applies at once. The row's tooltip is the app's bundle
+  ID.
 - General's sections: "App" ("Ứng dụng"), "Backup" ("Sao lưu"), and "Updates"
   ("Cập nhật"). "App" holds the `Toggle` "Open at login" (below), the `Toggle`
   "Show language badge in menu bar" ("Hiện biểu tượng ngôn ngữ trên thanh menu",
@@ -56,15 +65,7 @@ its own.
   running now, adds a `Button` "Restart Now". Its footer shows only when the
   user has something to do: the login item's problem (awaiting approval, refused
   to add or remove, a copy outside Applications) and "Restart Rustkey to change
-  its language.", joined when both apply. Remembered apps' Edit… opens an AppKit sheet on the Settings window, 420 × 320 pt: the
-  title "Remembered apps" (`.headline`), a `List` with one row per app (its
-  name, or its bundle ID when it isn't installed, truncated in the middle; a
-  segmented `VI` / `EN` picker, accessibility label "Language for <app>"; a
-  `Button` "Forget", accessibility label "Forget <app>"), sorted by name, or
-  "No app has a remembered language." in `.secondary` when empty; then a
-  divider and "Forget All" (disabled when empty) and "Done" (the default
-  button, Return). Escape closes the sheet too; a change in it applies at once.
-  The row's tooltip is the app's bundle ID. "Open at login" is on only while
+  its language.", joined when both apply. "Open at login" is on only while
   macOS reports the login item enabled, disabled for a copy outside
   Applications; a plain `Button` ("Open Login Items Settings…") follows it only
   while macOS reports it switched off or awaiting approval. A change to these rows refits
@@ -158,8 +159,8 @@ its own.
   warning `NSAlert` with a short title ("This file isn't a Rustkey backup") and a detail
   line that says nothing was changed. Below Backup, the "Updates" ("Cập nhật")
   section holds the `Toggle` "Check for updates daily" ("Tự động kiểm tra cập
-  nhật mỗi ngày", off by default) and the row Updates with a system `Button`
-  "Check for Updates…" (disabled while checking), then the result as `.secondary`
+  nhật mỗi ngày", off by default) and a system `Button` "Check for Updates…"
+  (disabled while checking), then the result as `.secondary`
   text ("Checking…", "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is
   available.", "Couldn't check for updates. Try again later."). When a newer
   version exists, a `Link` "Download" opens its release page, and the footer

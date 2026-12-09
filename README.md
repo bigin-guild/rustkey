@@ -156,7 +156,7 @@ setting as it is.
 
 Rustkey never logs typed characters, never uses the clipboard and opens no
 network connection on its own. The one exception is the update check: when you
-click Settings → About → "Check for Updates…", or at most once a day if you turn
+click Settings → General → "Check for Updates…", or at most once a day if you turn
 on "Check for updates daily" there (it is off unless you do), Rustkey sends one HTTPS `GET` to
 `api.github.com` for the latest release's version, and compares the answer with
 the installed version on the Mac. The request's headers are fixed:
@@ -238,7 +238,7 @@ A shortcut expands when the word ends: `vn` becomes `Việt Nam`, `ny` becomes
 alone, an exact shortcut wins over auto-restore, and matching is by the exact
 keys typed (`VN` is not `vn`).
 
-Settings → Typing → Abbreviations → Edit… changes the list. It starts as the
+Settings → Text → Abbreviations → Edit… changes the list. It starts as the
 built-in shortcuts (`rust/engine/data/abbreviations.tsv`). Add a shortcut (1–32
 letters or digits) and what it becomes (up to 500 characters on one line, no tabs or
 control characters; Settings says so when a pasted one has a line break). Adding one that exists changes it, selecting a row fills the
@@ -256,7 +256,7 @@ backup is there).
 
 ## Capital letters at a sentence start
 
-Settings → Typing → Capitalize sentences (off by default) puts the first letter
+Settings → Text → Capitalize sentences (off by default) puts the first letter
 of a word in capitals after `.`, `!` or `?` and a space, or after Return:
 `ddi. banj` gives `đi. Bạn`. `3.5`, `e.g.x`, a digit or comma first, a deleted
 character, an arrow key or a click elsewhere don't count, since Rustkey can't see

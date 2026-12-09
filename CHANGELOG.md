@@ -6,7 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Changed
 
-- Settings opens on Typing (Language and Input method with inline Quick Telex/consonant examples), Shortcuts adds "Escape gives back the typed keys", a new Text tab groups Abbreviations, Learned words (moving Clear All… with confirmation inside its sheet) and Capitalize sentences, General adds App header and Updates, About stays static info, and the window widens to 420 pt ([record](docs/sdlc/changes/2026-12-09-m-settings-layout.md)).
+- Settings opens on Typing, which holds the default language, remembered apps and the input method, with a short example under each option. "Escape gives back the typed keys" is now on Shortcuts. A new Text tab holds abbreviations, learned words (Clear All… is in its Edit sheet and asks first) and Capitalize sentences. Update checks moved from About to General, and the window is a little wider ([record](docs/sdlc/changes/2026-12-09-m-settings-layout.md)).
 
 ### Added
 

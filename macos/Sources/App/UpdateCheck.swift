@@ -39,11 +39,11 @@ enum UpdateStatus: Equatable {
     }
 }
 
-/// The Homebrew way to update: the command About shows and copies, and the script its
+/// The Homebrew way to update: the command General shows and copies, and the script its
 /// "Update in Terminal" button opens. `brew update` comes first because `brew upgrade`
 /// refreshes taps only once its auto-update interval has passed.
 enum HomebrewUpdate {
-    static let prompt = NSLocalizedString("Installed with Homebrew?", comment: "Settings → About, above the update command")
+    static let prompt = NSLocalizedString("Installed with Homebrew?", comment: "Settings → General, above the update command")
     static let command = "brew update && brew upgrade --cask rustkey"
     static let scriptName = "Rustkey Update.command"
 
@@ -69,7 +69,7 @@ enum HomebrewUpdate {
     }
 }
 
-/// The menu's offer of a newer version, the same link About shows.
+/// The menu's offer of a newer version, the same link General shows.
 struct UpdateNotice: Equatable {
     let title: String
     let url: URL
