@@ -87,6 +87,15 @@ final class MenuBar: NSObject, NSMenuDelegate {
             menu.addItem(shortcut)
         }
 
+        menu.addItem(.separator())
+        for entry in InputMethodMenu.entries {
+            let item = NSMenuItem(title: entry.title, action: #selector(useInputMethod(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = entry.method.rawValue
+            item.state = InputMethodMenu.isChecked(entry.method, in: state) ? .on : .off
+            menu.addItem(item)
+        }
+
         if let notice = SecureInputNotice.forSecureInput(IsSecureEventInputEnabled()) {
             menu.addItem(.separator())
             let lock = NSMenuItem(title: notice.title, action: nil, keyEquivalent: "")
@@ -136,6 +145,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc private func useEnglish() {
         state.setMode(.english)
+    }
+
+    @objc private func useInputMethod(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let method = InputMethod(rawValue: raw) {
+            InputMethodMenu.choose(method, in: state)
+        }
     }
 
     @objc private func openAccessibilitySettings() {

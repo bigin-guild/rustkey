@@ -65,6 +65,20 @@ struct InputMethodNotice: Equatable {
     }
 }
 
+/// The menu's input method items, under the language items.
+enum InputMethodMenu {
+    // Method names, the same in every language; Settings shows them with examples.
+    static let entries: [(method: InputMethod, title: String)] = [(.telex, "Telex"), (.vni, "VNI")]
+
+    static func isChecked(_ method: InputMethod, in state: AppState) -> Bool {
+        state.inputMethod == method
+    }
+
+    static func choose(_ method: InputMethod, in state: AppState) {
+        state.setInputMethod(method)
+    }
+}
+
 enum ShortcutHint {
     /// `key` gives the character the current layout prints on a keycode.
     static func title(for shortcuts: ShortcutSettings, key: (UInt16) -> String? = SwitchShortcut.usKey) -> String? {
