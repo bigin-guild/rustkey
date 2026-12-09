@@ -71,6 +71,10 @@ struct State {
     // The word follows a domain, path or email character with no space
     // (`google.vn`): a shortcut there is part of a name, not a word.
     joined: bool,
+    // A shortcut ended by a joining character (`vn.`), as its expansion with
+    // that character and the characters it replaces: Space or Return next
+    // expands it, any other key leaves the name (`vn.com`).
+    waiting: Option<(String, usize)>,
     // "Escape gives back the typed keys": off, Escape only ends the word.
     escape_restores: bool,
     // The keys the last restoring Escape gave back, NUL-terminated: learned
@@ -101,6 +105,7 @@ impl State {
             quick_consonants: false,
             capital_word: false,
             joined: false,
+            waiting: None,
             escape_restores: true,
             escaped: Vec::new(),
             shown: String::new(),
@@ -121,6 +126,7 @@ impl State {
         self.text.clear();
         self.capital_word = false;
         self.joined = false;
+        self.waiting = None;
     }
 
     /// The word `keys` type in `style` with the current method and Quick settings.
@@ -557,11 +563,11 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     let shifted = flags & SHIFT != 0;
     let mark = keycode::is_sentence_mark(keycode, 0, shifted);
-    let joins = keycode::joins_name(keycode, 0, shifted);
+    let joins = keycode::joining_char(keycode, 0, shifted);
     process(keycode::input_for(keycode, shifted), mark, joins, flags, secure_input)
 }
 
-fn process(input: keycode::Input, mark: bool, joins: bool, flags: u64, secure_input: i32) -> VietkeyResult {
+fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -574,6 +580,7 @@ fn process(input: keycode::Input, mark: bool, joins: bool, flags: u64, secure_in
     state.text.shrink_to(KEPT_BYTES);
     state.escaped.clear();
     state.escaped.shrink_to(KEPT_BYTES);
+    let waiting = state.waiting.take();
 
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
@@ -595,15 +602,15 @@ fn process(input: keycode::Input, mark: bool, joins: bool, flags: u64, secure_in
         keycode::Input::Key(key) => key,
         keycode::Input::Digit(digit) if state.method == InputMethod::Vni => Key::Char(digit),
         keycode::Input::Digit(_) | keycode::Input::EndsWord => {
-            let result = finish_word(state);
+            let result = finish_word(state, joins);
             state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
-            state.joined = joins;
+            state.joined = joins.is_some();
             return result;
         }
         keycode::Input::Other => {
             state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
             state.end_word();
-            state.joined = joins;
+            state.joined = joins.is_some();
             return pass_through();
         }
     };
@@ -679,7 +686,10 @@ fn process(input: keycode::Input, mark: bool, joins: bool, flags: u64, secure_in
             replace_with(state, &raw, backspaces, kept)
         }
         Key::Space | Key::Enter => {
-            let result = finish_word(state);
+            let result = match waiting {
+                Some((text, backspaces)) => replace_and_pass(state, &text, backspaces, 0),
+                None => finish_word(state, None),
+            };
             state.sentence.observe(if key == Key::Enter { Boundary::Enter } else { Boundary::Space });
             result
         }
@@ -693,14 +703,15 @@ pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure
     guarded(pass_through(), || {
         let shifted = flags & SHIFT != 0;
         let mark = keycode::is_sentence_mark(keycode, ch, shifted);
-        let joins = keycode::joins_name(keycode, ch, shifted);
+        let joins = keycode::joining_char(keycode, ch, shifted);
         process(keycode::input_for_char(keycode, ch, shifted), mark, joins, flags, secure_input)
     })
 }
 
 // Ends the word on a key that still reaches the app: a learned word, then an
-// abbreviation or English restore, replaces the rendering first.
-fn finish_word(state: &mut State) -> VietkeyResult {
+// abbreviation or English restore, replaces the rendering first. A shortcut
+// ended by `joiner` waits instead (`State::waiting`).
+fn finish_word(state: &mut State, joiner: Option<char>) -> VietkeyResult {
     let backspaces = state.shown.chars().count();
     // The raw keys are only copied out when there are learned words to match.
     let raw = (!state.learned.is_empty()).then(|| state.engine.raw());
@@ -713,14 +724,25 @@ fn finish_word(state: &mut State) -> VietkeyResult {
         && raw
             .as_deref()
             .is_some_and(|raw| abbreviations.expand(raw).is_none() && state.keeps(raw));
+    let waiting = match joiner {
+        Some(joiner) if !learned && !kept => abbreviations.expand(&state.engine.raw()).map(|expansion| {
+            let mut text = state.with_capital(expansion.to_owned());
+            text.push(joiner);
+            text
+        }),
+        _ => None,
+    };
     let restored = match raw {
         Some(raw) if learned => Some(raw),
         _ if kept => None,
+        _ if waiting.is_some() => state.engine.end_word_with(&no_shortcuts),
         _ => state.engine.end_word_with(abbreviations),
     };
     let restored = restored.map(|text| state.with_capital(text));
+    let shown = restored.as_deref().unwrap_or(&state.shown).chars().count();
     let kept = restored.as_deref().map_or(0, |raw| kept_chars(&state.shown, raw));
     state.end_word();
+    state.waiting = waiting.map(|text| (text, shown + 1));
     match restored {
         Some(raw) if backspaces > 0 => replace_and_pass(state, &raw, backspaces, kept),
         _ => pass_through(),
