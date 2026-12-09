@@ -61,7 +61,7 @@
 "Holds your settings, abbreviations, learned words and remembered apps." = "Gồm cài đặt, gõ tắt, từ đã học và ứng dụng đã nhớ của bạn.";
 "Import…" = "Nhập…";
 "Input method" = "Kiểu gõ";
-"Installed with Homebrew? Run brew upgrade --cask rustkey." = "Cài bằng Homebrew? Hãy chạy brew upgrade --cask rustkey.";
+"Installed with Homebrew? Run brew update && brew upgrade --cask rustkey." = "Cài bằng Homebrew? Hãy chạy brew update && brew upgrade --cask rustkey.";
 "Interface language" = "Ngôn ngữ giao diện";
 "Keys pass through. Switch to ABC to type Vietnamese." = "Rustkey tạm không gõ dấu. Hãy chuyển sang ABC để gõ tiếng Việt.";
 "Keys pass through. Turn it off in the app that enabled it." = "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong ứng dụng đã bật nó.";

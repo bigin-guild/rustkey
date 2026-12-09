@@ -68,7 +68,7 @@ struct UpdateCheckTests {
         expect(checker.status.message == "Rustkey 0.2.0 is available.", "available message: \(checker.status.message)")
         expect(checker.status.download?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
                "download link: \(String(describing: checker.status.download))")
-        expect(UpdateStatus.homebrewHint == "Installed with Homebrew? Run brew upgrade --cask rustkey.",
+        expect(UpdateStatus.homebrewHint == "Installed with Homebrew? Run brew update && brew upgrade --cask rustkey.",
                "Homebrew line: \(UpdateStatus.homebrewHint)")
         expect(checker.canCheck, "the button stays disabled after a result")
 

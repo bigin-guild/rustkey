@@ -7,7 +7,7 @@ enum UpdateStatus: Equatable {
     case available(String)
     case failed
 
-    static let homebrewHint = NSLocalizedString("Installed with Homebrew? Run brew upgrade --cask rustkey.", comment: "")
+    static let homebrewHint = NSLocalizedString("Installed with Homebrew? Run brew update && brew upgrade --cask rustkey.", comment: "")
     static let dailyToggle = NSLocalizedString("Check for updates daily", comment: "Settings toggle")
 
     var message: String {
