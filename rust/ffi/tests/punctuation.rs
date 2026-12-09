@@ -112,7 +112,9 @@ fn ac_002_learned_word_restores_on_punctuation() {
 #[test]
 fn ac_003_abbreviation_expands_on_punctuation() {
     let _guard = lock();
-    assert_eq!(ended(&[(V, 'v'), (N, 'n')], (PERIOD, 0, '.')), "Việt Nam.");
+    assert_eq!(ended(&[(V, 'v'), (N, 'n')], (COMMA, 0, ',')), "Việt Nam,");
+    // `.` joins a name (`vn.com`): the shortcut waits for Space or Return.
+    assert_eq!(ended(&[(V, 'v'), (N, 'n')], (PERIOD, 0, '.')), "vn.");
 }
 
 #[test]
