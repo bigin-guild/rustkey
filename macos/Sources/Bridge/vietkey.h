@@ -37,6 +37,8 @@ void vietkey_set_quick_consonants(int on);
 /* The keys the last restoring Escape gave back, as typed (the word to learn); valid until the next key, NULL before any Escape. */
 const char *vietkey_escaped_keys(void);
 void vietkey_add_learned_word(const char *word);
+/* The word the keys type with the current settings; valid until the next call, NULL for NULL or invalid UTF-8. */
+const char *vietkey_render_keys(const char *keys);
 void vietkey_clear_learned_words(void);
 int32_t vietkey_set_abbreviations(const char *tsv);
 // The returned text lives until the next call: copy it, and call from the main thread only.

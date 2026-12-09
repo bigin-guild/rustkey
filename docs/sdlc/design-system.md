@@ -83,7 +83,9 @@ its own.
 - `NSStatusItem` with the badge (the text `VI` / `EN` when the badge is off or
   missing), and an accessibility label naming the
   language ("Rustkey: Vietnamese" / "Rustkey: English").
-- `NSMenu` items: a check mark on the active language, a disabled Secure Input
+- `NSMenu` items: a check mark on the active language, the shortcut hint, then a separator and
+  "Telex" and "VNI" (the names in every language, a check mark on the current
+  method; choosing one is Settings' input method choice), a disabled Secure Input
   lock item plus its hint, "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
   has found a newer version, across relaunches and failed automatic checks; a failed
   click on "Check for Updates…" hides it until the next launch; it opens the release page), Settings, Quit. The Secure Input item is present only
@@ -167,13 +169,22 @@ its own.
   is: the title "Learned words" (`.headline`), a `List` of the words sorted
   (each with `Button` "Remove", accessibility label "Remove <word>"), or "No
   learned words." in `.secondary` when empty; then `TextField` "Word" with
-  `Button` "Add" and the caption "Type a word by its keys, like rows. A learned
-  word stays as typed when it ends." in `.callout` `.secondary`; then "Done".
-  Return adds a typed word and is Done when the field is empty. A refused word
-  (a space inside, or a letter with a Vietnamese mark) or a change that can't be
+  `Button` "Add", then `Button` "Keep as <word>" / "Giữ dạng <word>" (the word
+  the field shows when it has marks, else the word the typed keys show, from
+  the engine; "Keep as shown" / "Giữ dạng hiện ra" when there is none; one
+  line, the tail truncated, its full title as help; the field keeps
+  `LearnedWordsLayout.fieldMinWidth`, 140 pt),
+  and the caption "“Add” keeps the keys you typed, like rows. “Keep as” keeps
+  the word with its marks, like ể." in `.callout` `.secondary`; then "Done".
+  Return keeps a word with marks (also when Rustkey's own word end turned the
+  word the field showed back into its keys), adds other keys, and is Done when
+  the field is empty. A refused word
+  (a space inside, a letter with a Vietnamese mark for Add, keys that show no
+  marks for Keep as) or a change that can't be
   saved beeps and takes the caption's place with its reason ("A learned word is
-  one word, with no spaces.", "Type the word's keys, without marks: rows, not
-  rớ.", "Rustkey couldn't save the learned words. The list is unchanged."), as
+  one word, with no spaces.", "“Add” takes keys without marks, like rows; use
+  “Keep as” to keep a word with its marks.", "These keys show no marks; Add keeps them as typed.", "Rustkey
+  couldn't save the learned words. The list is unchanged."), as
   the Abbreviations sheet shows its problem; typing clears it. VoiceOver hears
   each refusal as an announcement of that line, every time.
   Escape closes the sheet. Below the count row, a `Toggle` "Escape gives back the typed keys"

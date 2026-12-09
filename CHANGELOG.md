@@ -2,6 +2,13 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Added
+
+- The menu bar menu switches between Telex and VNI, with a check mark on the current method ([record](docs/sdlc/changes/2026-12-09-s-menu-input-method.md)).
+- Learned words can keep a Vietnamese word as shown: in Settings → Learned Words → Edit…, type the keys (`eer`) or paste the word and press "Keep as ể", and Rustkey no longer turns it back into keys when it ends ([record](docs/sdlc/changes/2026-12-09-m-keep-vietnamese-words.md)).
+
 ## 0.5.0 — 2026-12-09
 
 ### Added
