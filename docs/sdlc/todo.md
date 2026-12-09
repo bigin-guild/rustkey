@@ -14,7 +14,7 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Learned words across settings: Add and Keep as drop the other entry for a word only when the keys render it in the current tone style and input method, so keys learned under Telex can stay beside a word kept under VNI and still win; render in both styles and methods through the FFI. Why it waits: rare, review CR-7/CR-10 of 2026-12-09-m-keep-vietnamese-words (2026-12-09)
 - [ ] Learned Words sheet: Keep as stays enabled for keys that show no marks (UI-5), and is reachable only by Tab when Return adds (UI-7); performance.rs doesn't time a list holding a marked word (CR-8). Why it waits: not bugs, review of 2026-12-09-m-keep-vietnamese-words (2026-12-09)
 - [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
-- [ ] Release Rustkey 0.5.1 so the About pane's "Copy Command" and "Update in Terminal" buttons (#95) ship, which the website FAQ already mentions; then push the cask to the tap and bump the website's `softwareVersion`, `nav__ver` and OG images, as in #94. Why it waits: signing and notarizing need the Developer ID certificate on the Mac mini (knowledge/runbooks/release.md) (2026-12-09)
+- [x] Release Rustkey 0.5.1 so the About pane's "Copy Command" and "Update in Terminal" buttons (#95) ship, which the website FAQ already mentions; then push the cask to the tap and bump the website's `softwareVersion`, `nav__ver` and OG images, as in #94. Why it waits: signing and notarizing need the Developer ID certificate on the Mac mini (knowledge/runbooks/release.md) (2026-12-09)
 
 ## Done
 
