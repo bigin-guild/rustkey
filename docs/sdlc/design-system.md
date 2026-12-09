@@ -195,7 +195,13 @@ its own.
   "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is available.",
   "Couldn't check for updates. Try again later."). When a newer version exists,
   a `Link` "Download" opens its release page, and the footer reads "Installed
-  with Homebrew? Run brew update && brew upgrade --cask rustkey." Last comes a system `Toggle`
+  with Homebrew?" over the command `brew update && brew upgrade --cask rustkey`
+  (monospaced, selectable) and two system buttons: "Copy Command" ("Sao chép
+  lệnh"; reads "Copied" once clicked, announced to VoiceOver) and "Update in
+  Terminal" ("Cập nhật trong Terminal"), which opens a `.command` script in
+  Terminal that runs the command and reopens Rustkey. If Terminal can't open it,
+  "Couldn't open Terminal. Copy the command and run it yourself." appears below
+  and is announced. Last comes a system `Toggle`
   "Check for updates daily" ("Tự động kiểm tra cập nhật mỗi ngày", off by
   default). VoiceOver announces the result of a click only; a daily check is silent.
 - A launch failure (the keyboard tap refused while Accessibility is allowed) is

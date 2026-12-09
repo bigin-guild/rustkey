@@ -1193,12 +1193,66 @@ struct AboutPane: View {
                 ))
             } footer: {
                 if updates.status.download != nil {
-                    Text(UpdateStatus.homebrewHint)
-                        .textSelection(.enabled)
+                    HomebrewUpdateFooter()
                 }
             }
         }
         .settingsPane()
+    }
+}
+
+/// About's footer when a newer version exists: the Homebrew command, a button that copies
+/// it and one that runs it in Terminal.
+private struct HomebrewUpdateFooter: View {
+    @State private var copied = false
+    @State private var terminalFailed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(HomebrewUpdate.prompt)
+            Text(verbatim: HomebrewUpdate.command)
+                .font(.system(.callout, design: .monospaced))
+                .textSelection(.enabled)
+            HStack {
+                Button(copied ? NSLocalizedString("Copied", comment: "") : NSLocalizedString("Copy Command", comment: "")) {
+                    copy()
+                }
+                Button("Update in Terminal") {
+                    openTerminal()
+                }
+            }
+            if terminalFailed {
+                Text("Couldn't open Terminal. Copy the command and run it yourself.")
+            }
+        }
+    }
+
+    private func copy() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(HomebrewUpdate.command, forType: .string)
+        copied = true
+        Announcement.post(NSLocalizedString("Copied", comment: ""))
+    }
+
+    private func openTerminal() {
+        let workspace = NSWorkspace.shared
+        guard let terminal = workspace.urlForApplication(withBundleIdentifier: "com.apple.Terminal"),
+              let script = try? HomebrewUpdate.writeScript(in: FileManager.default.temporaryDirectory) else {
+            showTerminalFailure()
+            return
+        }
+        terminalFailed = false
+        workspace.open([script], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            if error != nil {
+                DispatchQueue.main.async { showTerminalFailure() }
+            }
+        }
+    }
+
+    private func showTerminalFailure() {
+        terminalFailed = true
+        Announcement.post(NSLocalizedString("Couldn't open Terminal. Copy the command and run it yourself.", comment: ""))
     }
 }
 
