@@ -977,9 +977,19 @@ enum Announcement {
 
 final class LearnedWordDraft: ObservableObject {
     @Published var word = "" {
-        didSet { problem = nil }
+        didSet {
+            problem = nil
+            if LearnedWords.hasMarks(word) {
+                lastShown = word
+            } else if word.isEmpty {
+                lastShown = nil
+            }
+        }
     }
     @Published var problem: String?
+    /// The last word with marks the field showed, which Return's own word end may have
+    /// turned back into keys before the sheet sees Return.
+    private(set) var lastShown: String?
 }
 
 struct LearnedWordsSheet: View {
@@ -1043,11 +1053,23 @@ struct LearnedWordsSheet: View {
             VStack(alignment: .leading) {
                 HStack {
                     TextField("Word", text: $draft.word)
-                        .onSubmit { Self.add(draft, to: state) }
-                    // Return adds a typed word and is Done when the field is empty.
+                        .frame(minWidth: LearnedWordsLayout.fieldMinWidth)
+                        .onSubmit { Self.submit(draft, to: state) }
+                    // Return adds typed keys, keeps a word with marks (only Keep as
+                    // takes one), and is Done when the field is empty.
                     Button("Add") { Self.add(draft, to: state) }
                         .disabled(draft.word.isEmpty)
-                        .keyboardShortcut(draft.word.isEmpty ? nil : .defaultAction)
+                        .keyboardShortcut(draft.word.isEmpty || state.returnKeeps(draft.word, lastShown: draft.lastShown) ? nil : .defaultAction)
+                    // Rustkey's own word end turns some words back into keys in this
+                    // field too (ể into eer), so the keys are typed and the shown word kept.
+                    Button(LearnedWordsCopy.keepShown(state.shownForm(of: draft.word))) {
+                        Self.keepShown(draft, in: state)
+                    }
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .help(LearnedWordsCopy.keepShown(state.shownForm(of: draft.word)))
+                    .disabled(draft.word.isEmpty)
+                    .keyboardShortcut(state.returnKeeps(draft.word, lastShown: draft.lastShown) ? .defaultAction : nil)
                 }
                 Text(draft.problem ?? LearnedWordsCopy.caption)
                     .font(.callout)
@@ -1080,6 +1102,27 @@ struct LearnedWordsSheet: View {
         }
     }
 
+    static func submit(_ draft: LearnedWordDraft, to state: AppState) {
+        if state.returnKeeps(draft.word, lastShown: draft.lastShown) {
+            keepShown(draft, in: state)
+        } else {
+            add(draft, to: state)
+        }
+    }
+
+    static func keepShown(_ draft: LearnedWordDraft, in state: AppState) {
+        guard !draft.word.isEmpty else {
+            return
+        }
+        if state.keepShown(draft.word) {
+            draft.word = ""
+            draft.problem = nil
+        } else {
+            NSSound.beep()
+            refuse(LearnedWordsCopy.keepShownRefusal(for: draft.word, shown: state.shownForm(of: draft.word)), draft: draft)
+        }
+    }
+
     static func remove(_ word: String, draft: LearnedWordDraft, from state: AppState) {
         if state.removeLearnedWord(word) {
             draft.problem = nil
@@ -1095,11 +1138,17 @@ struct LearnedWordsSheet: View {
     }
 }
 
+enum LearnedWordsLayout {
+    /// The Keep as title grows with the word, so the field keeps room to type.
+    static let fieldMinWidth: CGFloat = 140
+}
+
 enum LearnedWordsCopy {
-    static let caption = NSLocalizedString("Type a word by its keys, like rows. A learned word stays as typed when it ends.", comment: "")
+    static let caption = NSLocalizedString("“Add” keeps the keys you typed, like rows. “Keep as” keeps the word with its marks, like ể.", comment: "")
     static let notOneWord = NSLocalizedString("A learned word is one word, with no spaces.", comment: "")
     static let notSaved = NSLocalizedString("Rustkey couldn't save the learned words. The list is unchanged.", comment: "")
-    static let marked = NSLocalizedString("Type the word's keys, without marks: rows, not rớ.", comment: "")
+    static let marked = NSLocalizedString("“Add” takes keys without marks, like rows; use “Keep as” to keep a word with its marks.", comment: "")
+    static let noMarks = NSLocalizedString("These keys show no marks; Add keeps them as typed.", comment: "")
     static let escapeToggle = NSLocalizedString("Escape gives back the typed keys", comment: "Learned Words switch")
 
     static func footer(escapeRestores: Bool) -> String {
@@ -1114,6 +1163,22 @@ enum LearnedWordsCopy {
             return notOneWord
         }
         return LearnedWords.hasMarks(word) ? marked : notSaved
+    }
+
+    /// Why Keep as refused `word`, given the word it would keep.
+    static func keepShownRefusal(for word: String, shown: String?) -> String {
+        if !LearnedWords.isOneWord(word) {
+            return notOneWord
+        }
+        return shown == nil ? noMarks : notSaved
+    }
+
+    /// The button that learns the word the typed keys show.
+    static func keepShown(_ shown: String?) -> String {
+        guard let shown else {
+            return NSLocalizedString("Keep as shown", comment: "Learned words button")
+        }
+        return String(format: NSLocalizedString("Keep as %@", comment: "Learned words button: the word the keys show"), shown)
     }
 
     static func count(_ count: Int) -> String {
