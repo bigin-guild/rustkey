@@ -9,6 +9,7 @@ struct MenuTests {
         failures += inputMethodNoticeFailures()
         failures += persistenceFailures()
         failures += permissionNoticeFailures()
+        failures += inputMethodMenuFailures()
         if failures > 0 {
             exit(1)
         }
@@ -94,6 +95,38 @@ struct MenuTests {
             print("FAIL input method notice hint: \(notice.hint)")
             failures += 1
         }
+        return failures
+    }
+
+    // The menu lists Telex and VNI with the current one checked, and choosing one
+    // switches the method as Settings does: saved, and typed with at once.
+    static func inputMethodMenuFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+        let defaults = freshDefaults()
+        let state = AppState(defaults: defaults)
+        expect(InputMethodMenu.entries.map(\.title) == ["Telex", "VNI"], "the menu lists \(InputMethodMenu.entries.map(\.title))")
+        expect(InputMethodMenu.isChecked(.telex, in: state) && !InputMethodMenu.isChecked(.vni, in: state), "Telex is not the only checked method on a new install")
+
+        InputMethodMenu.choose(.vni, in: state)
+        expect(state.inputMethod == .vni, "choosing VNI left \(state.inputMethod)")
+        expect(InputMethodMenu.isChecked(.vni, in: state) && !InputMethodMenu.isChecked(.telex, in: state), "VNI is not the only checked method after choosing it")
+        expect(defaults.string(forKey: "rustkey.inputMethod") == "vni", "choosing VNI was not saved")
+        var last: vietkey_result?
+        for keycode in [UInt16(0), 18] { // a1
+            last = vietkey_process_key(keycode, 0, 0)
+        }
+        expect(last?.text.map { String(cString: $0) } == "á", "a1 does not type á after choosing VNI")
+        _ = vietkey_process_key(49, 0, 0)
+
+        InputMethodMenu.choose(.telex, in: state)
+        expect(state.inputMethod == .telex && defaults.string(forKey: "rustkey.inputMethod") == "telex", "choosing Telex back was not applied")
         return failures
     }
 

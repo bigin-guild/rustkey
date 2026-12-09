@@ -100,7 +100,8 @@ menu remembers it for that app, and the switch shortcut or a tap of the Globe
 (fn) key toggles the current app. The shortcut is a tap of Control+Shift on a
 new install and Option+Z on an install that ran an earlier version, unless you
 choose another. A Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer
-than half a second never toggles. The menu also holds Settings
+than half a second never toggles. The menu also switches the input method
+(Telex or VNI, the current one checked, as in Settings → Typing), holds Settings
 and Quit, and shows a lock with a hint while Secure Input is on, and the
 input method's name with a hint while a Chinese, Japanese or Korean one is active. Opening Rustkey
 again while it runs shows its Settings. A second copy (say a build beside the

@@ -83,7 +83,9 @@ its own.
 - `NSStatusItem` with the badge (the text `VI` / `EN` when the badge is off or
   missing), and an accessibility label naming the
   language ("Rustkey: Vietnamese" / "Rustkey: English").
-- `NSMenu` items: a check mark on the active language, a disabled Secure Input
+- `NSMenu` items: a check mark on the active language, the shortcut hint, then a separator and
+  "Telex" and "VNI" (the names in every language, a check mark on the current
+  method; choosing one is Settings' input method choice), a disabled Secure Input
   lock item plus its hint, "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
   has found a newer version, across relaunches and failed automatic checks; a failed
   click on "Check for Updates…" hides it until the next launch; it opens the release page), Settings, Quit. The Secure Input item is present only
