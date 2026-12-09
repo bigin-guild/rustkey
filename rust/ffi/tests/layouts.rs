@@ -142,3 +142,16 @@ fn characters_stay_within_the_key_budget() {
     vietkey_init(OLD_STYLE);
     assert_eq!(type_chars(&keys).0, "việt");
 }
+
+#[test]
+fn a_shortcut_after_a_layout_period_does_not_expand() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+    // AZERTY prints `;` on the US `,` key and `.` with Shift: the US key would be `<`.
+    vietkey_process_char(43, '.' as u32, 1 << 17, 0);
+    let (_, actions) = type_chars(&[(azerty('v'), 'v'), (azerty('n'), 'n'), (SPACE, ' ')]);
+    assert_eq!(actions.last(), Some(&VietkeyAction::PassThrough), "vn after . stays vn");
+    vietkey_process_char(43, ';' as u32, 0, 0);
+    let (_, actions) = type_chars(&[(azerty('v'), 'v'), (azerty('n'), 'n'), (SPACE, ' ')]);
+    assert_ne!(actions.last(), Some(&VietkeyAction::PassThrough), "vn after ; expands");
+}

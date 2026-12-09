@@ -67,3 +67,68 @@ fn ac_003_set_and_builtin() {
     vietkey_init(0);
     assert_eq!(word_end(&[V, N]).as_deref(), Some("Việt Nam"), "init starts from the built-ins");
 }
+
+const G: u16 = 5;
+const O: u16 = 31;
+const L: u16 = 37;
+const E: u16 = 14;
+const ENTER: u16 = 36;
+const PERIOD: u16 = 47;
+const KEYPAD_PERIOD: u16 = 65;
+const SLASH: u16 = 44;
+const BACKSLASH: u16 = 42;
+const MINUS: u16 = 27;
+const SEMICOLON: u16 = 41;
+const TWO: u16 = 19;
+const NINE: u16 = 25;
+const COMMA: u16 = 43;
+const SHIFT: u64 = 1 << 17;
+
+/// The text the key ending the word injects, after `keys` typed with their flags.
+fn ends_with(keys: &[(u16, u64)], end: u16) -> Option<String> {
+    for &(key, flags) in keys {
+        vietkey_process_key(key, flags, 0);
+    }
+    let result = vietkey_process_key(end, 0, 0);
+    if result.action == VietkeyAction::PassThrough {
+        return None;
+    }
+    let text = unsafe { CStr::from_ptr(result.text) };
+    Some(text.to_str().expect("UTF-8").to_owned())
+}
+
+#[test]
+fn ac_001_no_shortcut_after_a_domain_path_or_email_character() {
+    let _guard = lock();
+    vietkey_init(0);
+    let google: Vec<(u16, u64)> = [G, O, O, G, L, E].iter().map(|&key| (key, 0)).collect();
+    let typed = [&google[..], &[(PERIOD, 0), (V, 0), (N, 0)]].concat();
+    assert_eq!(ends_with(&typed, ENTER), None, "google.vn + Return in an address bar");
+    assert_eq!(ends_with(&typed, SPACE), None, "google.vn + Space");
+    for (glue, name) in [
+        ((PERIOD, 0), "."),
+        ((KEYPAD_PERIOD, 0), "keypad ."),
+        ((SLASH, 0), "/"),
+        ((BACKSLASH, 0), "\\"),
+        ((MINUS, 0), "-"),
+        ((MINUS, SHIFT), "_"),
+        ((SEMICOLON, SHIFT), ":"),
+        ((TWO, SHIFT), "@"),
+    ] {
+        assert_eq!(ends_with(&[glue, (V, 0), (N, 0)], SPACE), None, "after {name}");
+    }
+}
+
+#[test]
+fn a_shortcut_on_its_own_still_expands() {
+    let _guard = lock();
+    vietkey_init(0);
+    assert_eq!(ends_with(&[(V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "first word");
+    assert_eq!(ends_with(&[(V, 0), (N, 0)], ENTER).as_deref(), Some("Việt Nam"), "after a word and Space");
+    assert_eq!(ends_with(&[(PERIOD, 0), (SPACE, 0), (V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "after `. `");
+    assert_eq!(ends_with(&[(NINE, SHIFT), (V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "after (");
+    assert_eq!(ends_with(&[(COMMA, 0), (V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "after ,");
+    vietkey_process_key(PERIOD, 0, 0);
+    vietkey_process_key(51, 0, 0);
+    assert_eq!(ends_with(&[(V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "the . deleted");
+}
