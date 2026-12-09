@@ -30,6 +30,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/urlsession-implicit-headers.md](gotchas/urlsession-implicit-headers.md) — URLSession sends Accept-Language; test privacy on the wire
 - [gotchas/swift-text-across-the-ffi.md](gotchas/swift-text-across-the-ffi.md) — CRLF is one Swift Character; C strings stop at NUL
 - [gotchas/input-method-bundle-id.md](gotchas/input-method-bundle-id.md) — ID needs text after .inputmethod.; enabling in code doesn't take
+- [gotchas/input-method-word-ends.md](gotchas/input-method-word-ends.md) — the input method never sees clicks; words end by caret continuity, and a reset clears the sentence capital
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap

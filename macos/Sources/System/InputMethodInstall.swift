@@ -42,10 +42,11 @@ enum InputMethodInstall {
                 break
             }
         }
+        // Copied beside the old one, then swapped in: a failure leaves the old bundle whole and
+        // removes the partial copy.
+        let staged = folder.appendingPathComponent(".\(bundleName).\(UUID().uuidString)")
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // Copied beside the old one, then swapped in, so a failure never leaves half a bundle.
-            let staged = folder.appendingPathComponent(".\(bundleName).\(UUID().uuidString)")
             try FileManager.default.copyItem(at: bundled, to: staged)
             if FileManager.default.fileExists(atPath: target.path) {
                 _ = try FileManager.default.replaceItemAt(target, withItemAt: staged)
@@ -54,6 +55,7 @@ enum InputMethodInstall {
             }
             return .copied
         } catch {
+            try? FileManager.default.removeItem(at: staged)
             return .failed
         }
     }
@@ -87,7 +89,7 @@ enum InputMethodInstall {
         // Read from disk: `Bundle(url:)` caches, and the file may just have been replaced.
         guard let plist = NSDictionary(contentsOf: bundle.appendingPathComponent("Contents/Info.plist")),
               let id = plist["CFBundleIdentifier"] as? String,
-              let version = plist["CFBundleVersion"] as? String else {
+              let version = plist[InputRoute.versionKey] as? String else {
             return nil
         }
         return (id, version)

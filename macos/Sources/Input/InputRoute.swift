@@ -6,6 +6,8 @@ enum InputRoute: Equatable {
     case inputMethod
 
     static let inputMethodBundleID = "dev.rustkey.inputmethod.Rustkey"
+    /// The versions compared: the release version, which `make release` checks is new; the build number may repeat.
+    static let versionKey = "CFBundleShortVersionString"
 
     /// Apps where the input method types better than the tap: Chromium browsers replace a
     /// range atomically through `insertText`. Electron apps don't (their terminals ignore the

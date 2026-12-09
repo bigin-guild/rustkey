@@ -12,6 +12,7 @@ struct KeyProcessorTests {
         ok = escapeOffKeepsTheSentenceCapital() && ok
         ok = browserKeysGoToTheInputMethod() && ok
         ok = anotherSourceTypesAsBefore() && ok
+        ok = oneSourceReadPerKey() && ok
         if !ok {
             exit(1)
         }
@@ -162,13 +163,6 @@ struct KeyProcessorTests {
         return true
     }
 
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.processor-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     /// Whether the engine still holds `vie` from keys the processor saw: a second e makes ê.
     static func engineHoldsTheWord() -> Bool {
         let next = press(14, "e")
@@ -229,5 +223,25 @@ struct KeyProcessorTests {
             }
         }
         return ok
+    }
+
+    // The key path asks macOS for the current source once per key (Constitution §IV).
+    static func oneSourceReadPerKey() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        var reads = 0
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { reads += 1; return abc }, isRustkey: { _ in false }),
+            keyFocus: KeyFocus(focusedPid: { nil })
+        )
+        vietkey_init(0)
+        _ = processor.process(keycode: 9, flags: 0, secure: false, bundleID: "com.google.Chrome", pid: 0)
+        if reads != 1 {
+            print("FAIL one key read the current source \(reads) times")
+            return false
+        }
+        return true
     }
 }

@@ -6,7 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Added
 
-- An optional Rustkey input source: with it selected, typing in Chrome, Cốc Cốc and Edge replaces letters in one step, so the selection no longer flashes. Add it in System Settings → Keyboard → Input Sources; everything else works as before ([record](docs/sdlc/changes/2026-12-08-l-chromium-input-method.md)).
+- An optional Rustkey input source: with it selected, typing in Chrome, Cốc Cốc and Edge replaces letters in one step, so the selection no longer flashes. Add it in System Settings → Keyboard → Text Input → Edit…; everything else works as before ([record](docs/sdlc/changes/2026-12-08-l-chromium-input-method.md)).
 
 ### Changed
 

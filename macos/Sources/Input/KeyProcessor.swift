@@ -12,23 +12,21 @@ final class KeyProcessor {
     /// Whether the user's language is Vietnamese; English keys pass on either path.
     var vietnamese: () -> Bool = { true }
 
-    init(
-        inputMethod: CurrentInputMethod = CurrentInputMethod(),
-        keyFocus: KeyFocus = KeyFocus()
-    ) {
+    init(inputMethod: CurrentInputMethod = CurrentInputMethod(), keyFocus: KeyFocus = KeyFocus()) {
         self.inputMethod = inputMethod
         self.keyFocus = keyFocus
     }
 
     /// True when the shell must swallow the original key; a REPLACE_AND_PASS injects but lets it through.
     func process(keycode: UInt16, flags: UInt64, secure: Bool, bundleID: String?, pid: pid_t) -> Bool {
-        if inputMethod.passesThrough() {
+        let source = inputMethod.current()
+        if source.passesThrough {
             // The input method composes from these keys; a word begun before it is over.
             vietkey_reset()
             return false
         }
         let route = InputRoute.decide(
-            rustkeySelected: inputMethod.rustkeySelected(),
+            rustkeySelected: source.rustkeySelected,
             vietnamese: vietnamese(),
             secure: secure,
             bundleID: bundleID

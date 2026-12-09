@@ -22,7 +22,7 @@ struct InputControllerTests {
         }
     }
 
-    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7, "p": 35]
+    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7, "p": 35, "t": 17]
 
     static func main() {
         var failures = 0
@@ -32,6 +32,9 @@ struct InputControllerTests {
         failures += readsNoTextFailures()
         failures += oneLetterBufferFailures()
         failures += olderRustkeyFailures()
+        failures += caretMovedFailures()
+        failures += sentenceCapitalFailures()
+        failures += clickToLastCaretFailures()
         if failures > 0 {
             exit(1)
         }
@@ -196,6 +199,81 @@ struct InputControllerTests {
             failures += 1
         }
         return failures
+    }
+
+    // A caret that moved by anything but the word's own keys (a click, a paste) ends the word,
+    // so the next key never replaces letters at the new place; Backspace keeps it.
+    static func caretMovedFailures() -> Int {
+        var failures = 0
+        let handler = InputKeyHandler(secure: { false })
+        let s = "s".unicodeScalars.first!.value
+
+        vietkey_init(0)
+        let clicked = FakeClient(bundleID: "com.google.Chrome", caret: 10)
+        _ = type("nha", into: clicked, handler: handler)
+        clicked.caret = 50
+        if handler.handle(keycode: 1, character: s, flags: 0, client: clicked) || !clicked.inserts.isEmpty {
+            print("FAIL a click mid-word: the next key replaced \(clicked.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let pasted = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("nha", into: pasted, handler: handler)
+        let command: UInt64 = 0x100000
+        if !handler.handle(keycode: 9, character: "v".unicodeScalars.first!.value, flags: command, client: pasted) {
+            pasted.caret += 3
+        }
+        if handler.handle(keycode: 1, character: s, flags: 0, client: pasted) || !pasted.inserts.isEmpty {
+            print("FAIL a paste mid-word: the next key replaced \(pasted.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let erased = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("viet", into: erased, handler: handler)
+        if !handler.handle(keycode: 51, character: 0x7f, flags: 0, client: erased) {
+            erased.caret -= 1
+        }
+        _ = handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: erased)
+        if !same(erased.inserts, [("ê", NSRange(location: 2, length: 1))]) {
+            print("FAIL Backspace ended the word: \(erased.inserts)")
+            failures += 1
+        }
+        return failures
+    }
+
+    // A click back to where the last key was typed is still a moved caret.
+    static func clickToLastCaretFailures() -> Int {
+        vietkey_init(0)
+        let handler = InputKeyHandler(secure: { false })
+        let client = FakeClient(bundleID: "com.google.Chrome", caret: 10)
+        _ = type("nha", into: client, handler: handler)
+        client.caret = 12
+        if handler.handle(keycode: 1, character: "s".unicodeScalars.first!.value, flags: 0, client: client)
+            || !client.inserts.isEmpty {
+            print("FAIL a click between h and a: the next key replaced \(client.inserts)")
+            return 1
+        }
+        return 0
+    }
+
+    // Return ends the word but keeps the capital the next sentence starts with.
+    static func sentenceCapitalFailures() -> Int {
+        vietkey_init(0)
+        vietkey_set_capitalize_sentences(1)
+        defer { vietkey_set_capitalize_sentences(0) }
+        let handler = InputKeyHandler(secure: { false })
+        let client = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("a", into: client, handler: handler)
+        _ = handler.handle(keycode: 36, character: 0x0d, flags: 0, client: client)
+        client.caret += 1
+        _ = handler.handle(keycode: 11, character: "b".unicodeScalars.first!.value, flags: 0, client: client)
+        if !client.inserts.contains(where: { $0.0 == "B" }) {
+            print("FAIL Return lost the sentence capital: \(client.inserts)")
+            return 1
+        }
+        return 0
     }
 
     static func same(_ a: [(String, NSRange)], _ b: [(String, NSRange)]) -> Bool {

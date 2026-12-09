@@ -160,10 +160,11 @@ final class CurrentInputMethod {
         return Unmanaged<AnyObject>.fromOpaque(raw).takeUnretainedValue() as? String == InputRoute.inputMethodBundleID
     }
 
-    /// Whether Rustkey's own input source is the selected one.
-    func rustkeySelected() -> Bool {
+    /// Whether keys pass to another input method, and whether Rustkey's own source is the
+    /// selected one, from one read of the current source.
+    func current() -> (passesThrough: Bool, rustkeySelected: Bool) {
         refresh()
-        return rustkey
+        return (passes, rustkey)
     }
 
     /// The input method's name while keys pass through, else nil.

@@ -14,9 +14,7 @@ final class InputMethodState {
     private var rolledBackOnce: [String] = []
 
     private init() {
-        var compatible: () -> Bool = { true }
-        handler = InputKeyHandler(allowed: { compatible() })
-        compatible = { [unowned self] in self.rustkeyCompatible }
+        handler = InputKeyHandler(allowed: { InputMethodState.shared.rustkeyCompatible })
         handler.onEscape = { [weak self] keys in self?.escapeRolledBack(keys) }
     }
 
@@ -36,9 +34,9 @@ final class InputMethodState {
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: SharedSettings.domain).map { app in
             // From disk, as the installer reads it: Bundle(url:) caches by path.
             let info = app.bundleURL.flatMap { NSDictionary(contentsOf: $0.appendingPathComponent("Contents/Info.plist")) }
-            return info?["CFBundleVersion"] as? String ?? ""
+            return info?[InputRoute.versionKey] as? String ?? ""
         }
-        let ours = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        let ours = Bundle.main.object(forInfoDictionaryKey: InputRoute.versionKey) as? String
         rustkeyCompatible = InputRoute.rustkeyCompatible(ownVersion: ours, runningVersions: running)
     }
 

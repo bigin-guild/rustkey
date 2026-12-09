@@ -13,6 +13,12 @@ protocol TextClient: AnyObject {
 final class InputKeyHandler {
     private let secure: () -> Bool
     private let allowed: () -> Bool
+    /// Where the caret is after the word's own keys; another place means a click, a paste or a
+    /// drag moved it, which this process never sees as a key.
+    private var expectedCaret: Int?
+    /// Google Docs reports the same caret at every key: a caret that hasn't moved since the word
+    /// began continues it, until the word's keys move it.
+    private var pinnedCaret: Int?
     var onEscape: ((String) -> Void)?
 
     init(secure: @escaping () -> Bool = { IsSecureEventInputEnabled() }, allowed: @escaping () -> Bool = { true }) {
@@ -25,11 +31,25 @@ final class InputKeyHandler {
         guard allowed(), InputRoute.isBrowser(client.bundleID) else {
             // Rustkey's tap types in every other app, and an older Rustkey's tap types here too;
             // a word held here would be stale.
-            vietkey_reset()
+            reset()
             return false
+        }
+        let range = client.selectedRange()
+        let caret = range.location
+        let continues = expectedCaret.map { caret == $0 || caret == pinnedCaret } ?? false
+        if expectedCaret != nil, !continues {
+            vietkey_reset()
+        }
+        if !continues {
+            pinnedCaret = caret
+        } else if caret != pinnedCaret {
+            pinnedCaret = nil
         }
         let result = vietkey_process_char(keycode, character, flags, secure() ? 1 : 0)
         guard result.action != VIETKEY_PASS_THROUGH else {
+            // A key that moves the caret somewhere unknown (Return, an arrow, a shortcut) has
+            // already ended the word in the engine, which keeps the next sentence's capital.
+            expectedCaret = Self.caret(after: keycode, character: character, flags: flags, at: range)
             return false
         }
         let text = result.text.map { String(cString: $0) } ?? ""
@@ -44,17 +64,43 @@ final class InputKeyHandler {
         let span = backspaces - kept
         let tail = String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(kept)))
         // The start of a selection: a suggestion the address bar selected after the caret stays the browser's.
-        let caret = client.selectedRange().location
         guard caret != NSNotFound, caret >= span else {
             // A field that can't hold the word (a hidden textarea) would get a wrong range.
-            vietkey_reset()
+            reset()
             return false
         }
         client.insert(tail, replacing: NSRange(location: caret - span, length: span))
-        return result.action == VIETKEY_REPLACE
+        let inserted = caret - span + tail.utf16.count
+        guard result.action == VIETKEY_REPLACE else {
+            // The ending key reaches the app too, after the insert.
+            expectedCaret = Self.caret(after: keycode, character: character, flags: flags,
+                                       at: NSRange(location: inserted, length: 0))
+            return false
+        }
+        expectedCaret = inserted
+        return true
     }
 
     func reset() {
         vietkey_reset()
+        expectedCaret = nil
+        pinnedCaret = nil
+    }
+
+    /// Where a key the app receives leaves the caret: one past a typed character, one back for
+    /// Backspace; nil for anything else (arrows, shortcuts, Return).
+    private static func caret(after keycode: UInt16, character: UInt32, flags: UInt64, at range: NSRange) -> Int? {
+        let shortcut: UInt64 = 0x100000 | 0x40000 // Command, Control
+        guard flags & shortcut == 0, range.location != NSNotFound else {
+            return nil
+        }
+        if keycode == UInt16(kVK_Delete) {
+            return range.length > 0 ? range.location : max(range.location - 1, 0)
+        }
+        // Arrows and function keys type nothing: AppKit gives them characters at U+F700 and up.
+        guard character >= 0x20, character != 0x7f, !(0xF700...0xF8FF).contains(character) else {
+            return nil
+        }
+        return range.location + 1
     }
 }

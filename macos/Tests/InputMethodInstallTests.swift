@@ -6,23 +6,60 @@ struct InputMethodInstallTests {
         var failures = 0
         failures += installFailures()
         failures += sameVersionFailures()
+        failures += releaseVersionFailures()
+        failures += failedCopyFailures()
         if failures > 0 {
             exit(1)
         }
         print("input method install tests: all cases pass")
     }
 
-    static func bundle(in folder: URL, id: String, version: String) -> URL {
+    /// `version` is the release version (`CFBundleShortVersionString`); the build number stays the same,
+    /// as it may across releases.
+    static func bundle(in folder: URL, id: String, version: String, build: String = "11") -> URL {
         let url = folder.appendingPathComponent(InputMethodInstall.bundleName)
         try? FileManager.default.createDirectory(at: url.appendingPathComponent("Contents"), withIntermediateDirectories: true)
-        let info: NSDictionary = ["CFBundleIdentifier": id, "CFBundleVersion": version]
+        let info: NSDictionary = ["CFBundleIdentifier": id, "CFBundleShortVersionString": version, "CFBundleVersion": build]
         info.write(to: url.appendingPathComponent("Contents/Info.plist"), atomically: true)
         return url
     }
 
     static func installedVersion(in folder: URL) -> String? {
         let info = NSDictionary(contentsOf: folder.appendingPathComponent(InputMethodInstall.bundleName + "/Contents/Info.plist"))
-        return info?["CFBundleVersion"] as? String
+        return info?["CFBundleShortVersionString"] as? String
+    }
+
+    // Release raises CFBundleShortVersionString and checks it; the build number may stay the same.
+    static func releaseVersionFailures() -> Int {
+        let source = freshFolder()
+        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let bundled = bundle(in: source, id: InputMethodInstall.bundleID, version: "0.4.8", build: "11")
+        try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+        _ = bundle(in: target, id: InputMethodInstall.bundleID, version: "0.4.7", build: "11")
+        let action = InputMethodInstall.install(bundled: bundled, into: target)
+        if action != .copied || installedVersion(in: target) != "0.4.8" {
+            print("FAIL 0.4.7 with the same build number was not replaced by 0.4.8: \(action)")
+            return 1
+        }
+        return 0
+    }
+
+    // A copy that fails part-way leaves nothing behind in the folder macOS scans.
+    static func failedCopyFailures() -> Int {
+        let source = freshFolder()
+        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let bundled = bundle(in: source, id: InputMethodInstall.bundleID, version: "0.4.8")
+        let unreadable = bundled.appendingPathComponent("Contents/program")
+        try? "x".write(to: unreadable, atomically: true, encoding: .utf8)
+        try? FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: unreadable.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: unreadable.path) }
+        let action = InputMethodInstall.install(bundled: bundled, into: target)
+        let left = (try? FileManager.default.contentsOfDirectory(atPath: target.path)) ?? []
+        if action != .failed || !left.isEmpty {
+            print("FAIL a failed copy: \(action), left \(left)")
+            return 1
+        }
+        return 0
     }
 
     static func freshFolder() -> URL {

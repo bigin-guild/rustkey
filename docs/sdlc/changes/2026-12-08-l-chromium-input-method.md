@@ -88,9 +88,9 @@ The rest:
 
 ## Definition of Done
 
-- [ ] README and docs updated where behaviour or the privacy claims changed
-- [ ] The change's record links the PRD section it implements
-- [ ] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists)
+- [x] README and docs updated where behaviour or the privacy claims changed — README (the Rustkey input source, Uninstall, a missing source), CHANGELOG, knowledge/decisions/input-method-for-chromium.md, two gotchas, docs/sdlc/design-system.md
+- [x] The change's record links the PRD section it implements — prd.md §2.2 in ## Decisions, amended by knowledge/decisions/input-method-for-chromium.md
+- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — the B1 gate recordings by hand (Zalo web, the address bar) and the install checks on the Intel Mac (2026-12-08); the shipped build's AC-001, AC-018 and the RK icon are checked by the user after the release, at their choice
 
 ## Must never break
 
@@ -123,3 +123,48 @@ The rest:
 - Moving Rustkey's menu into the input menu, and dropping the English mode: withdrawn by the user ("keep the v0.4.7 as-is").
 - Marked-text composition (underlined pre-edit).
 - Removing the flash on the tap path: any two-event replacement can paint in between; B4 only narrows it to the changed letters.
+
+## Review
+
+- **Recommended and chosen:** code review, because the track is L and the diff is large (21 source files, 1,148 added lines); UI review, because the diff touches `areas.ui` (`macos/Sources/**`). Chosen from the trigger list (L, self-chosen). Security didn't fire: risk is low, no `areas.sensitive` are set, and no untrusted input reaches a shell, file path or database.
+- **Verdicts:**
+  - Code review: `.sdlc/.work/findings/2026-12-08-l-chromium-input-method/code-reviewer-r1.md` → FAIL — H1, M1; `code-reviewer-r2.md` → PASS.
+  - UI review: `ui-reviewer-r1.md` → FAIL — UI-H1; `ui-reviewer-r2.md` → PASS.
+- **Fixed:**
+  - **H1:** the input method never saw clicks, pastes or drags, so a word held across one replaced letters at the new caret. `InputKeyHandler` now ends a word whenever the caret isn't where the word's own keys left it. Test: `caretMovedFailures`. Round 2 found two bugs this fix added, both fixed with tests:
+    - **R2-M1:** an unknown key reset the engine and lost the sentence capital. Unknown keys now only forget the caret. Test: `sentenceCapitalFailures`.
+    - **R2-M2:** a click back to the previous key's caret position continued the word. The unmoved-caret allowance for Docs now lasts only while the caret hasn't moved since the word began. Test: `clickToLastCaretFailures`.
+  - **M1:** a failed install left its staged bundle in `~/Library/Input Methods`. The staged copy is now removed on failure. Test: `failedCopyFailures`.
+  - **M2:** the downgrade guard and the install compared `CFBundleVersion`, which a release may leave unchanged, so 0.4.8 beside 0.4.7 would type twice. Both now compare `CFBundleShortVersionString` (`InputRoute.versionKey`), which `make release` checks. Test: `releaseVersionFailures`, with the bundles' fixed build number.
+  - **L1:** each key read the current input source twice. It now reads it once (`CurrentInputMethod.current()`). Test: `oneSourceReadPerKey`.
+  - **F1–F4:** done: the dead test helper, the reflowed init, the self-capturing closure and the install comment.
+  - **UI-H1:** the input source and its icon are now in `docs/sdlc/design-system.md`, as the user approved.
+  - **UI-M1:** icon build errors are no longer hidden, and `test-input-method-bundle.sh` checks the icon key, the file and the template flag.
+  - **UI-M2, UI-R2-L1:** README, CHANGELOG, the gotcha and the todo now give the "Keyboard → Text Input → Edit…" path.
+  - **UI-M3, UI-L2, UI-L3, UI-R2-L3:** README wording fixed (a missing source, "the tap (see Injection strategies)", "an RK icon").
+- **Tickets:**
+  - **M3 (unconfirmed):** after an app switch, the input method may lag Rustkey's per-app mode for the first key. Fix: compute the mode from `AppModes` in the input method.
+  - **L2 (unconfirmed):** a learned word may be lost when both processes save at once. Fix: re-read the file before saving.
+  - **L3:** install and register failures are silent (covered in part by the todo for a Settings button).
+  - **R2-M3 (unconfirmed):** Chrome may report a stale caret on very fast typing. Probe: type fast with key rollover in Zalo web.
+  - A crash between the copy and the swap leaves a staged bundle; clean up `.RustkeyInputMethod.app.*` at launch.
+  - **UI-L1:** the input source icon's 14 % corner radius against the badges' 30 %.
+  - Test gaps: the caret after a replace-and-pass ending, and Backspace over the address bar's selected suggestion.
+- **Drift and manual checks:**
+  - **Deviations:** every line is in the state file's `## Deviations`.
+    - B1's proof was a separate throwaway bundle.
+    - Orca and Electron were cut after B1.
+    - The bundle rename was withdrawn for a separate `dev.rustkey.inputmethod.Rustkey` bundle.
+    - The menu move and the Vietnamese-only change were withdrawn ("keep the v0.4.7 as-is").
+    - B4 changed the tap's selection to the changed letters; B5 added the same-version reinstall and the downgrade guard.
+    - The Docs hand-over was withdrawn.
+    - The icon is the RK mark.
+    - The owner was handed over to the Mac mini, where the red runs were recorded again: by running the tests against Base's code, and with `red --at` for each changed locked test.
+    - This review's own `test-change` and file lines.
+  - **Manual checks:**
+    - AC-001 (Zalo web, no flash) and AC-002 (address bar) passed at the B1 gate with the proof bundle.
+    - Still to do on the shipped build, by the user after the release at their choice: AC-001 in Zalo with the Rustkey source, AC-018 (address bar under ABC, `vieejt` → `việt`), the RK icon after logout, and M4 (Spotlight over Chrome with the Rustkey source selected, `vieejt` → `việt`).
+    - AC-001, AC-002 and AC-018 were also read against the code by the code review: consistent.
+- **Lessons filed:**
+  - [knowledge/gotchas/input-method-word-ends.md](../../../knowledge/gotchas/input-method-word-ends.md)
+  - a recurring defect in `docs/sdlc/recurring-defects.md` (a second engine misses what ends a word for the first)

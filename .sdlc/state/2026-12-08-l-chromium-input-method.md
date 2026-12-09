@@ -1,5 +1,5 @@
 # 2026-12-08-l-chromium-input-method
-Status: active
+Status: done
 Process: 3
 Change: docs/sdlc/changes/2026-12-08-l-chromium-input-method.md   (this feature's record for people)
 Track: L   (sized up because: approach still unclear: a new InputMethodKit path, proven by a gate part first; footprint: 12 files)
@@ -8,16 +8,16 @@ Top model: opus   (fable only if the user chose it)
 Commands: test: (none recorded)
 Started: 2026-12-08
 Base: da3a5d1
-Owner: tam.mai@bigin.vn
+Owner: tammai.it@gmail.com
 Tool: claude-code
-Verified: 139f494 tree fc24a980909fc558112ff82b6ef2a242b99be335
+Verified: 09f36c0 tree 1f3e6ce68ff717e6de5414714e4d52792599192b
 Slice: B5   Slice base: 139f494   Slice gates: none
-Current: Stage 2 – Build
+Current: Stage 4 – Ship
 
 ## Stages
 - [x] 1 Define   — the change file, the plan sections below
-- [ ] 2 Build
-- [ ] 3 Review   — the change file's ## Review
+- [x] 2 Build
+- [x] 3 Review   — the change file's ## Review
 - [ ] 4 Ship     — PR: (Learn: knowledge, recurring-defects.md)
 
 ## How the build runs
@@ -65,6 +65,11 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 - 2026-12-08 Reduced scope approved by the user (Approve plan): Rustkey stays as 0.4.7, the Rustkey source only routes the listed browsers
 - 2026-12-08 Scope What: part B4, the tap in Chrome, Cốc Cốc and Edge selects only the changed letters (the parked select-tail branch); AC-006 reworded, AC-017 and AC-018 added Why: the user, after B3: 'include the fix for not replace all word' Effect: under ABC a flash covers the changed letters, not the word; Spotlight keeps whole word
 - 2026-12-08 Scope What: part B5, install replaces a same-version copy with other contents, and the input method passes keys through while an older Rustkey runs (AC-019–021); a Settings button that opens Input Sources is a todo Why: the user approved the recommended set after the install checks Effect: a downgrade to 0.4.7 no longer types twice in Chrome
+- 2026-12-09 Stage 2: pass — Feature close: B1–B5 done; verify PASS on the Mac mini
+- 2026-12-09 review: ran code, ui (L; diff touches areas.ui macos/Sources/**), self-chosen: L; security not fired (risk low, no areas.sensitive, no untrusted input to shell/path/db)
+- 2026-12-09 Stage 2: pass — round 1 fixes: H1 caret continuity, M1 staged cleanup, M2 short version, L1 one source read, F1/F2/F3/F4, UI-H1 design system, UI-M1 icon check, UI-M2/M3/L2/L3 docs
+- 2026-12-09 Stage 2: pass — round 2 mediums fixed (R2-M1, R2-M2) and UI lows; verify PASS
+- 2026-12-09 Stage 3: pass — code r2 PASS, ui r2 PASS; round-2 mediums fixed, verify PASS
 
 ## Deviations
 - 2026-12-08 task 1 What: B1's proof is a separate throwaway bundle (dev.rustkey.inputmethod.proof, its own engine instance) built outside the repo, not InputController.swift in Rustkey.app Why: macOS registers an input method only when its bundle ID contains 'inputmethod'; Rustkey.app is dev.rustkey.app, and changing it moves every user's settings domain and Accessibility grant, a decision for the user after the gate Effect: B1 changes no product file; the one-process decision and the bundle ID go to the user with B1's result
@@ -102,6 +107,14 @@ parts in fresh sessions: B1 the proof (gate), B2 the routing, controller and fal
 - 2026-12-08 test-change macos/Tests/InputMethodInstallTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
 - 2026-12-08 test-change macos/Tests/InputRouteTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
 - 2026-12-08 test-change macos/Tests/InputControllerTests.swift What: cases added for B5 (same-version reinstall, the version check, passing keys beside an older Rustkey); no existing case changed Why: B5, approved by the user after the install checks Effect: AC-019–021 have tests
+- 2026-12-09 handover What: Owner tam.mai@bigin.vn -> tammai.it@gmail.com (the Mac mini) Why: the user moved Review and Ship to the Mac mini for the hands-on checks and chose to take over Effect: none on scope; red runs re-recorded here with red --at Base, since .sdlc/.work stayed on the other machine
+- 2026-12-09 test-change macos/Tests/InputControllerTests.swift What: adds a caret-moved case (a click or paste mid-word ends the word; Backspace keeps it) and the t keycode Why: review round 1 H1, the input method never saw clicks and replaced letters at the new caret
+- 2026-12-09 test-change macos/Tests/InputMethodInstallTests.swift What: bundles carry CFBundleShortVersionString as the compared version with a fixed build number; adds a release-version case and a failed-copy case Why: review round 1 M2 (release checks only the short version, so 0.4.8 with build 11 beside 0.4.7 typed twice) and M1 (a failed copy left its staged bundle)
+- 2026-12-09 test-change scripts/test-input-method-bundle.sh What: checks both version keys and that the input menu icon exists and is a template Why: UI review round 1 UI-M1, a failed icon build was silent
+- 2026-12-09 review round 1 fixes What: files docs/sdlc/design-system.md (the input source and its icon, approved by the user), macos/Sources/Input/KeyLayout.swift (CurrentInputMethod.current, one source read per key), scripts/build.sh (icon errors no longer hidden) Why: review round 1 UI-H1, L1, UI-M1 Effect: none on scope
+- 2026-12-09 test-change macos/Tests/InputControllerTests.swift What: adds a click-back-to-the-last-caret case and a Return-keeps-the-sentence-capital case Why: review round 2 R2-M1 and R2-M2, bugs the H1 fix introduced
+- 2026-12-09 test-change scripts/test-input-method-bundle.sh What: the icon check requires tsInputMethodIconFileKey to be icon.tiff and the file to exist Why: UI review round 2 UI-R2-L2, a missing key passed the check
+- 2026-12-09 review round 2 fixes What: files knowledge/gotchas/input-method-bundle-id.md (the Text Input path) Why: UI review round 2 UI-R2-L1 Effect: none on scope
 
 ## Open questions
 -

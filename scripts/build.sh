@@ -88,7 +88,7 @@ for size in 16 32; do
   sips -s format png -z $size $size macos/Assets/rustkey-input-source.svg --out "$slices/icon-$size.png" >/dev/null
   sips -s format tiff "$slices/icon-$size.png" --out "$slices/icon-$size.tiff" >/dev/null
 done
-tiffutil -cathidpicheck "$slices/icon-16.tiff" "$slices/icon-32.tiff" -out "$im/Contents/Resources/icon.tiff" >/dev/null 2>&1
+tiffutil -cathidpicheck "$slices/icon-16.tiff" "$slices/icon-32.tiff" -out "$im/Contents/Resources/icon.tiff" >/dev/null
 lipo -create "$slices/RustkeyInputMethod-arm64" "$slices/RustkeyInputMethod-x86_64" -o "$im/Contents/MacOS/RustkeyInputMethod"
 rm -rf "$slices"
 

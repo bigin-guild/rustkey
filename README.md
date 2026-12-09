@@ -31,7 +31,7 @@ delete:
 - `~/Library/Application Support/Rustkey` (learned words and your abbreviations)
 - `~/Library/Preferences/dev.rustkey.app.plist` (settings)
 - `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey input source;
-  remove it from System Settings → Keyboard → Input Sources first if you added it)
+  remove it from System Settings → Keyboard → Text Input → Edit… first if you added it)
 
 Going back to Rustkey 0.4.7 or older leaves the Rustkey input source installed; it
 then passes every key through, and the older Rustkey types as it always did.
@@ -263,16 +263,19 @@ Rustkey types in those three browsers through macOS's input-method interface,
 which replaces the letters in one step, with no selection and no underline.
 
 Rustkey installs it the first time it runs. To use it, open System Settings →
-Keyboard → Input Sources → Edit…, click +, choose Vietnamese, then Rustkey, and
-select Rustkey in the input menu. If Rustkey is not in the list, log out and in
-again. Keep Rustkey selected: there is no need to switch back to ABC, since
+Keyboard → Text Input → Edit…, click + at the bottom left, choose Vietnamese, then
+Rustkey, click Add, and select Rustkey in the input menu. If Rustkey is not in the
+list, log out and in again. If it is still missing, look in `~/Library/Input
+Methods`: if `RustkeyInputMethod.app` is not there, quit and reopen Rustkey; if
+another app has that name, Rustkey won't replace it, so move it away and reopen
+Rustkey. Keep Rustkey selected: there is no need to switch back to ABC, since
 Rustkey's VI/EN switch and shortcut type English as before, and every other app
 types the same under any input source. The menu bar item and the per-app
 languages work as before. English, a Secure Input field, or another selected
-input source sends the browsers back to the way below, where a flash, when Chrome
-shows one, covers only the letters that change.
-The input menu shows the source as RK, whichever language Rustkey is in; macOS
-updates that icon only after you log out.
+input source sends the browsers back to the tap (see Injection strategies), where a
+flash, when Chrome shows one, covers only the letters that change.
+The input menu shows the source with an RK icon, whichever language Rustkey is in;
+macOS updates that icon only after you log out.
 
 Google Docs reports only the last letter it has, so a change to more than one
 letter there passes the key through unchanged and ends the word; Docs did not
