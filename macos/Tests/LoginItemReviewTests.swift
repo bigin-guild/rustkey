@@ -64,6 +64,7 @@ struct LoginItemReviewTests {
         aRefusedFirstRegistrationSaysWhy()
         theFooterNamesWhatTheUserAskedFor()
         anUninstalledCopyCannotTurnItOn()
+        theFooterShowsOnlyWhenTheUserMustAct()
         if failures > 0 {
             exit(1)
         }
@@ -144,7 +145,8 @@ struct LoginItemReviewTests {
         let controller = SettingsWindowController(state: state)
         guard let window = controller.window,
               let tabs = window.contentViewController as? NSTabViewController,
-              let pane = tabs.tabViewItems.first?.viewController?.view else {
+              let general = SettingsTab.allCases.firstIndex(of: .general),
+              let pane = tabs.tabViewItems[general].viewController?.view else {
             expect(false, "no Settings window")
             return
         }
@@ -193,6 +195,16 @@ struct LoginItemReviewTests {
         expect(LoginItemCopy.canToggle(status: .needsApproval, installed: true), "an installed copy cannot turn it on")
         let copy = LoginItemCopy.footer(status: .needsApproval, failure: nil, installed: false)
         expect(copy.contains("Applications"), "an uninstalled copy awaiting approval does not say to move it: \(copy)")
+    }
+
+    // General is short: the startup line shows only when the user has something to do.
+    static func theFooterShowsOnlyWhenTheUserMustAct() {
+        expect(!LoginItemCopy.needsAction(status: .enabled, failure: nil, installed: true), "an enabled item shows a footer")
+        expect(!LoginItemCopy.needsAction(status: .off, failure: nil, installed: true), "an installed copy that is off shows a footer")
+        expect(LoginItemCopy.needsAction(status: .needsApproval, failure: nil, installed: true), "an item awaiting approval shows no footer")
+        expect(LoginItemCopy.needsAction(status: .off, failure: .add, installed: true), "a refused registration shows no footer")
+        expect(LoginItemCopy.needsAction(status: .enabled, failure: .remove, installed: true), "a refused removal shows no footer")
+        expect(LoginItemCopy.needsAction(status: .off, failure: nil, installed: false), "an uninstalled copy shows no footer")
     }
 
     static func settle() {

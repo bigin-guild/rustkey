@@ -419,7 +419,7 @@ cảm. Đây là lý do nhiều người bỏ EVKey (đóng mã nguồn) để c
 Nguyên tắc bắt buộc ngay từ đầu:
 - KHÔNG ghi log phím, KHÔNG lưu văn bản, KHÔNG dùng clipboard
 - KHÔNG kết nối mạng, trừ một ngoại lệ do người dùng chủ động: nút "Check for
-  Updates…" trong Settings → About gửi đúng một yêu cầu HTTPS tới api.github.com
+  Updates…" trong Settings → General gửi đúng một yêu cầu HTTPS tới api.github.com
   để lấy phiên bản mới nhất, với các header cố định (User-Agent: Rustkey,
   Accept: application/vnd.github+json, Accept-Language: en), không cookie, không kèm dữ liệu gì về người dùng hay
   máy; GitHub vẫn thấy địa chỉ IP như với mọi máy chủ

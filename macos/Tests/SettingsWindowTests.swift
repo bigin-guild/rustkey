@@ -31,9 +31,11 @@ struct SettingsWindowTests {
         expect(tabs.tabStyle == .toolbar, "tabs are not toolbar tabs")
         expect(window.toolbarStyle == .preference, "the toolbar is not in the preference style")
         let labels = tabs.tabViewItems.map(\.label)
-        expect(labels == ["General", "Typing", "Shortcuts", "Learned Words", "About"], "tab labels: \(labels)")
+        expect(labels == ["Typing", "Shortcuts", "Text", "General", "About"], "tab labels: \(labels)")
         let symbols = SettingsTab.allCases.map(\.symbol)
-        expect(symbols == ["gearshape", "keyboard", "command", "book", "info.circle"], "tab symbols: \(symbols)")
+        expect(symbols == ["keyboard", "command", "book", "gearshape", "info.circle"], "tab symbols: \(symbols)")
+        expect(controller.selectedTab == .typing, "Settings opens on \(controller.selectedTab.title), not Typing")
+        expect(SettingsLayout.windowWidth == 420, "Settings width: \(SettingsLayout.windowWidth)")
 
         let full = AboutInfo.versionLine(["CFBundleShortVersionString": "0.1.0", "CFBundleVersion": "1"])
         expect(full == "Version 0.1.0 (1)", "version with a build: \(full)")
@@ -64,6 +66,37 @@ struct SettingsWindowTests {
             heights.insert(Int(rect.height.rounded()))
         }
         expect(heights.count > 1, "every tab has the same height: \(heights)")
+
+        // Choosing VNI swaps the Quick toggles' subtitles to "Telex only", keeping window height fitted.
+        controller.select(.typing)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let telexHeight = window.contentLayoutRect.height
+        state.setInputMethod(.vni)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        let typingPane = tabs.tabViewItems[0].viewController?.view
+        typingPane?.layoutSubtreeIfNeeded()
+        let vniHeight = window.contentLayoutRect.height
+        expect(abs(vniHeight - (typingPane?.fittingSize.height ?? 0)) < 1, "window \(vniHeight) vs Typing pane \(typingPane?.fittingSize.height ?? 0) under VNI")
+        state.setInputMethod(.telex)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        typingPane?.layoutSubtreeIfNeeded()
+        expect(abs(window.contentLayoutRect.height - telexHeight) < 1, "Typing height changed after returning to Telex: \(telexHeight) → \(window.contentLayoutRect.height)")
+
+        // Toggling Escape restore on Shortcuts changes the footer line count and refits the window.
+        controller.select(.shortcuts)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let shortcutsIndex = SettingsTab.allCases.firstIndex(of: .shortcuts) ?? 1
+        let shortcutsPane = tabs.tabViewItems[shortcutsIndex].viewController?.view
+        let escapeOnHeight = window.contentLayoutRect.height
+        state.setEscapeRestores(false)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        shortcutsPane?.layoutSubtreeIfNeeded()
+        let escapeOffHeight = window.contentLayoutRect.height
+        expect(abs(escapeOffHeight - (shortcutsPane?.fittingSize.height ?? 0)) < 1, "window \(escapeOffHeight) vs Shortcuts pane \(shortcutsPane?.fittingSize.height ?? 0) with Escape off")
+        state.setEscapeRestores(true)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        shortcutsPane?.layoutSubtreeIfNeeded()
+        expect(abs(window.contentLayoutRect.height - escapeOnHeight) < 1, "Shortcuts height changed after restoring Escape: \(escapeOnHeight) → \(window.contentLayoutRect.height)")
 
         // Objects made outside a pool would stay alive and hide a leak.
         let presenter = SettingsPresenter(state: state)

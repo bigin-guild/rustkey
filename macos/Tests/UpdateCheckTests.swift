@@ -32,16 +32,16 @@ struct UpdateCheckTests {
             first(result)
         }
 
-        // AC-001: building Settings and showing About makes no request.
+        // AC-001: building Settings and showing General makes no request.
         let name = "dev.rustkey.update-tests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
         defaults.removePersistentDomain(forName: name)
         let state = AppState(defaults: defaults)
         let checker = UpdateChecker(installed: "0.1.0", fetch: fetch)
         let controller = SettingsWindowController(state: state, updates: checker)
-        controller.select(.about)
+        controller.select(.general)
         controller.window?.contentView?.layoutSubtreeIfNeeded()
-        expect(requests.isEmpty, "opening About made \(requests.count) request(s)")
+        expect(requests.isEmpty, "opening General made \(requests.count) request(s)")
         expect(checker.status == .idle, "a new checker is not idle: \(checker.status)")
 
         // AC-002, AC-005: one click, one plain GET; a second click while checking does nothing.
@@ -139,16 +139,17 @@ struct UpdateCheckTests {
         do {
             let fresh = UpdateChecker(installed: "0.1.0", fetch: fetch)
             let grown = SettingsWindowController(state: state, updates: fresh)
-            grown.select(.about)
+            grown.select(.general)
             grown.window?.contentView?.layoutSubtreeIfNeeded()
             let before = grown.window?.contentLayoutRect.height ?? 0
             fresh.check()
             answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
             RunLoop.main.run(until: Date().addingTimeInterval(0.3))
             let after = grown.window?.contentLayoutRect.height ?? 0
+            let generalIndex = SettingsTab.allCases.firstIndex(of: .general) ?? 3
             let pane = grown.window?.contentViewController
                 .flatMap { $0 as? NSTabViewController }
-                .flatMap { $0.tabViewItems.last?.viewController?.view.fittingSize.height } ?? 0
+                .flatMap { $0.tabViewItems[generalIndex].viewController?.view.fittingSize.height } ?? 0
             expect(after > before + 20, "the window did not grow for the result: \(before) → \(after)")
             expect(abs(after - pane) < 1, "window \(after) pt for a \(pane) pt pane")
         }

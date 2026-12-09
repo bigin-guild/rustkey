@@ -108,18 +108,18 @@ again while it runs shows its Settings. A second copy (say a build beside the
 installed app) quits at once, and the copy already running shows its Settings,
 so only one copy ever reads the keyboard.
 
-Settings has five tabs. General holds the default language (for apps without
+Settings has five tabs and opens on Typing. Typing holds the default language (for apps without
 a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
-goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
-default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
-`hoà`); Shortcuts which keys switch the language (a shortcut you choose, on a new
-install a Control+Shift tap at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one, add one by its keys, or type the keys and press Keep as to keep the word they show, such as `ể` for `eer`), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
-the open-source notices, a link to the source code, the update check and "Check for
+goes back to its default), the input method (Telex or VNI, Quick Telex and Quick consonants, with short examples under each toggle and full rules on hover) and the tone style (Old `hòa` / New
+`hoà`); Shortcuts holds which keys switch the language (a shortcut you choose, on a new
+install a Control+Shift tap at first, and Globe, both on by default) and whether Escape gives back the typed keys (on by default); Text holds the abbreviations, the learned words (Edit… shows each word, lets you remove one, add one by its keys, type the keys and press Keep as to keep the word they show, such as `ể` for `eer`, or Clear All… with confirmation) and Capitalize sentences; General holds whether Rustkey opens at login, whether the menu bar shows the language badge (on by
+default; off leaves `VI` / `EN`), the interface language, a backup of all settings, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
 a check you start fails; "a
-day" is 24 hours by the Mac's clock). The
+day" is 24 hours by the Mac's clock); About holds the version, the license,
+the open-source notices and a link to the source code. The
 license and the notices open in TextEdit (or your default text app). All settings are remembered across launches.
 macOS gives the Globe key its own action too, so set System Settings → Keyboard
 → "Press 🌐 key to" → Do Nothing to have Globe only switch Rustkey.
@@ -156,7 +156,7 @@ setting as it is.
 
 Rustkey never logs typed characters, never uses the clipboard and opens no
 network connection on its own. The one exception is the update check: when you
-click Settings → About → "Check for Updates…", or at most once a day if you turn
+click Settings → General → "Check for Updates…", or at most once a day if you turn
 on "Check for updates daily" there (it is off unless you do), Rustkey sends one HTTPS `GET` to
 `api.github.com` for the latest release's version, and compares the answer with
 the installed version on the Mac. The request's headers are fixed:
@@ -217,12 +217,12 @@ and that is not on the built-in list still needs Escape, which gives back the ke
 you typed. Roll the same word back a second time and it is remembered and stays
 English from then on; one Escape alone, such as the one that closes Spotlight or a
 dialog, learns nothing, and a word rolled back once is forgotten when Rustkey quits.
-Settings → Learned Words → "Escape gives back the typed keys" (on by default) turns
+Settings → Shortcuts → "Escape gives back the typed keys" (on by default) turns
 this off: Escape then ends the word and reaches the app, and nothing is rolled back or learned.
 
 A word Rustkey gives back as keys that you want as Vietnamese, such as `ể`
 (typed `eer`, which is an English word), goes in the same list with its marks:
-in Settings → Learned Words → Edit…, type its keys (or paste the word) and
+in Settings → Text → Learned words → Edit…, type its keys (or paste the word) and
 press "Keep as ể". The latest choice wins: keeping `ể` replaces the keys `eer`
 if they were learned before, and learning `eer` again replaces `ể`. A kept
 word still matches after you switch the tone style, and a shortcut on the same
@@ -238,7 +238,7 @@ A shortcut expands when the word ends: `vn` becomes `Việt Nam`, `ny` becomes
 alone, an exact shortcut wins over auto-restore, and matching is by the exact
 keys typed (`VN` is not `vn`).
 
-Settings → Typing → Abbreviations → Edit… changes the list. It starts as the
+Settings → Text → Abbreviations → Edit… changes the list. It starts as the
 built-in shortcuts (`rust/engine/data/abbreviations.tsv`). Add a shortcut (1–32
 letters or digits) and what it becomes (up to 500 characters on one line, no tabs or
 control characters; Settings says so when a pasted one has a line break). Adding one that exists changes it, selecting a row fills the
@@ -256,7 +256,7 @@ backup is there).
 
 ## Capital letters at a sentence start
 
-Settings → Typing → Capitalize sentences (off by default) puts the first letter
+Settings → Text → Capitalize sentences (off by default) puts the first letter
 of a word in capitals after `.`, `!` or `?` and a space, or after Return:
 `ddi. banj` gives `đi. Bạn`. `3.5`, `e.g.x`, a digit or comma first, a deleted
 character, an arrow key or a click elsewhere don't count, since Rustkey can't see
