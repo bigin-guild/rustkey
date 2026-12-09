@@ -236,7 +236,9 @@ still matches.
 A shortcut expands when the word ends: `vn` becomes `Việt Nam`, `ny` becomes
 `người yêu`, `mn` becomes `mọi người`. Words that are not shortcuts are left
 alone, an exact shortcut wins over auto-restore, and matching is by the exact
-keys typed (`VN` is not `vn`).
+keys typed (`VN` is not `vn`). A word typed straight after `.`, `@`, `/`, `\`,
+`:`, `-` or `_` is part of a domain, path or email address and never expands:
+`google.vn` stays `google.vn`.
 
 Settings → Text → Abbreviations → Edit… changes the list. It starts as the
 built-in shortcuts (`rust/engine/data/abbreviations.tsv`). Add a shortcut (1–32

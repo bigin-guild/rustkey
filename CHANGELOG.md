@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- A shortcut no longer expands inside a domain, path or email address: `google.vn` typed in an address bar stays `google.vn` instead of `google.Việt Nam` ([record](docs/sdlc/changes/2026-12-09-s-no-shortcut-in-names.md)).
+
 ## 0.5.1 — 2026-12-09
 
 ### Changed

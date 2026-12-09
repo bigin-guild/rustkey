@@ -68,6 +68,9 @@ struct State {
     quick_telex: bool,
     quick_consonants: bool,
     capital_word: bool,
+    // The word follows a domain, path or email character with no space
+    // (`google.vn`): a shortcut there is part of a name, not a word.
+    joined: bool,
     // "Escape gives back the typed keys": off, Escape only ends the word.
     escape_restores: bool,
     // The keys the last restoring Escape gave back, NUL-terminated: learned
@@ -97,6 +100,7 @@ impl State {
             quick_telex: false,
             quick_consonants: false,
             capital_word: false,
+            joined: false,
             escape_restores: true,
             escaped: Vec::new(),
             shown: String::new(),
@@ -116,6 +120,7 @@ impl State {
         self.capped.shrink_to(KEPT_BYTES);
         self.text.clear();
         self.capital_word = false;
+        self.joined = false;
     }
 
     /// The word `keys` type in `style` with the current method and Quick settings.
@@ -552,10 +557,11 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     let shifted = flags & SHIFT != 0;
     let mark = keycode::is_sentence_mark(keycode, 0, shifted);
-    process(keycode::input_for(keycode, shifted), mark, flags, secure_input)
+    let joins = keycode::joins_name(keycode, 0, shifted);
+    process(keycode::input_for(keycode, shifted), mark, joins, flags, secure_input)
 }
 
-fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> VietkeyResult {
+fn process(input: keycode::Input, mark: bool, joins: bool, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -591,11 +597,13 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
         keycode::Input::Digit(_) | keycode::Input::EndsWord => {
             let result = finish_word(state);
             state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
+            state.joined = joins;
             return result;
         }
         keycode::Input::Other => {
             state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
             state.end_word();
+            state.joined = joins;
             return pass_through();
         }
     };
@@ -632,6 +640,7 @@ fn process(input: keycode::Input, mark: bool, flags: u64, secure_input: i32) -> 
             if state.shown.is_empty() {
                 // Deleting text before the caret: what precedes it is unknown.
                 state.sentence.observe(Boundary::Other);
+                state.joined = false;
             }
             let word = state.engine.press(Key::Backspace);
             if word.is_empty() && state.capital_word {
@@ -684,7 +693,8 @@ pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure
     guarded(pass_through(), || {
         let shifted = flags & SHIFT != 0;
         let mark = keycode::is_sentence_mark(keycode, ch, shifted);
-        process(keycode::input_for_char(keycode, ch, shifted), mark, flags, secure_input)
+        let joins = keycode::joins_name(keycode, ch, shifted);
+        process(keycode::input_for_char(keycode, ch, shifted), mark, joins, flags, secure_input)
     })
 }
 
@@ -695,16 +705,18 @@ fn finish_word(state: &mut State) -> VietkeyResult {
     // The raw keys are only copied out when there are learned words to match.
     let raw = (!state.learned.is_empty()).then(|| state.engine.raw());
     let learned = raw.as_ref().is_some_and(|raw| state.learned.iter().any(|word| word == raw));
+    let no_shortcuts = Abbreviations::default();
+    let abbreviations = if state.joined { &no_shortcuts } else { &state.abbreviations };
     // A learned word with marks is what the user wants shown, never keys; a
     // shortcut on the same keys still expands.
     let kept = !learned
         && raw
             .as_deref()
-            .is_some_and(|raw| state.abbreviations.expand(raw).is_none() && state.keeps(raw));
+            .is_some_and(|raw| abbreviations.expand(raw).is_none() && state.keeps(raw));
     let restored = match raw {
         Some(raw) if learned => Some(raw),
         _ if kept => None,
-        _ => state.engine.end_word_with(&state.abbreviations),
+        _ => state.engine.end_word_with(abbreviations),
     };
     let restored = restored.map(|text| state.with_capital(text));
     let kept = restored.as_deref().map_or(0, |raw| kept_chars(&state.shown, raw));
