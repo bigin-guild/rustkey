@@ -22,8 +22,8 @@ its own.
 
 - SF Symbols only, sized by the system: `lock.fill` for Secure Input;
   `keyboard` for an active Chinese, Japanese or Korean input method; the
-  Settings tabs `gearshape` (General), `keyboard` (Typing), `command`
-  (Shortcuts), `book` (Learned Words) and `info.circle` (About).
+  Settings tabs `keyboard` (Typing), `command`
+  (Shortcuts), `book` (Text), `gearshape` (General) and `info.circle` (About).
 - Three exceptions: the status item's language badges (`StatusBadge-*.svg`), the app's
   own icon (`NSApp.applicationIconImage`, 64 pt) at the top of Settings' About
   tab, and the Rustkey input source's icon in the input menu
@@ -36,21 +36,27 @@ its own.
 
 - The Settings window is toolbar tabs: an `NSTabViewController` with the
   toolbar tab style in a window with the preference toolbar style, five tabs in
-  the order General, Typing, Shortcuts, Learned Words, About, and the selected tab's
-  name as the window title. Each tab is a SwiftUI `Form` with the grouped style
-  and its own margins (no extra padding), 380 pt wide
+  the order Typing, Shortcuts, Text, General, About (a new window opens
+  on Typing), and the selected tab's name as the window title. Each tab is a SwiftUI `Form` with the grouped style
+  and its own margins (no extra padding), 420 pt wide
   (`SettingsLayout.windowWidth`), never scrolling: the window takes the selected
   pane's fitting height and keeps its top edge in place.
 - Spacing follows the Form's standard row spacing; no custom spacing tokens
   beyond that value.
-- General's sections, in order: Default language (the segmented picker, then a
-  `LabeledContent` row "Remembered apps" whose value is the count, "None",
+- Typing's first section, "Language" ("Ngôn ngữ"): the segmented picker "Default
+  language", then a `LabeledContent` row "Remembered apps" whose value is the count, "None",
   "1 app" or "N apps", in `.secondary`, beside a system `Button` "Edit…",
-  disabled at none, accessibility label "Edit remembered apps"), Startup, Menu
-  bar, Backup (below), Language: the menu-style picker "Interface language" (Follow macOS, Tiếng
-  Việt, English; the language names through `Text(verbatim:)`), which, while the
-  choice differs from the language running now, adds a `Button` "Restart Now"
-  and the footer "Restart Rustkey to change its language." Edit… opens an AppKit sheet on the Settings window, 380 × 320 pt: the
+  disabled at none, accessibility label "Edit remembered apps".
+- General's sections: "App" ("Ứng dụng"), "Backup" ("Sao lưu"), and "Updates"
+  ("Cập nhật"). "App" holds the `Toggle` "Open at login" (below), the `Toggle`
+  "Show language badge in menu bar" ("Hiện biểu tượng ngôn ngữ trên thanh menu",
+  on by default) and the menu-style picker
+  "Interface language" (Follow macOS, Tiếng Việt, English; the language names
+  through `Text(verbatim:)`), which, while the choice differs from the language
+  running now, adds a `Button` "Restart Now". Its footer shows only when the
+  user has something to do: the login item's problem (awaiting approval, refused
+  to add or remove, a copy outside Applications) and "Restart Rustkey to change
+  its language.", joined when both apply. Remembered apps' Edit… opens an AppKit sheet on the Settings window, 420 × 320 pt: the
   title "Remembered apps" (`.headline`), a `List` with one row per app (its
   name, or its bundle ID when it isn't installed, truncated in the middle; a
   segmented `VI` / `EN` picker, accessibility label "Language for <app>"; a
@@ -58,19 +64,17 @@ its own.
   "No app has a remembered language." in `.secondary` when empty; then a
   divider and "Forget All" (disabled when empty) and "Done" (the default
   button, Return). Escape closes the sheet too; a change in it applies at once.
-  The row's tooltip is the app's bundle ID. Startup is
-  one `Toggle` ("Open at login"), on only while macOS reports the login item
-  enabled; a plain `Button` ("Open Login Items Settings…") only while macOS
-  reports it switched off or awaiting approval; and a footer for the state
-  (ready, awaiting approval, refused to add or remove, or a copy outside
-  Applications, where the toggle is disabled). A change to these rows refits
-  the window, as About's update result does.
+  The row's tooltip is the app's bundle ID. "Open at login" is on only while
+  macOS reports the login item enabled, disabled for a copy outside
+  Applications; a plain `Button` ("Open Login Items Settings…") follows it only
+  while macOS reports it switched off or awaiting approval. A change to these rows refits
+  the window, as General's update result and Shortcuts' Escape switch do.
 - The menu bar item is one template image, 12 pt high (about 37 pt wide): the
   RK mark beside a rounded box with the frontmost app's language, `EN` or `VI`
   (`macos/Assets/rustkey-badge-en.svg` and `-vi.svg`, bundled as
   `StatusBadge-en.svg` and `StatusBadge-vi.svg`). The letters are holes in the
   box, so the menu bar tints it for light, dark and the highlighted item.
-  Without the badge (Settings' "Show the language badge" off, or the file
+  Without the badge (Settings' "Show language badge in menu bar" off, or the file
   missing) the title is the text `VI` / `EN`.
 
 ## Components and states
@@ -97,47 +101,54 @@ its own.
   (`PermissionNotice.menuHints`; a menu item never wraps), then
   "Open Accessibility Settings…" (opens the Accessibility pane) and a separator.
   No icon. The items go away once the permission is on.
-- SwiftUI `Picker` with the segmented style for the default language, and the
-  radio-group style for the input method and the tone style. Settings' Typing
-  tab: an "Input method" section first (Telex "Telex (aa → â, s → á)", VNI
-  "VNI (a6 → â, a1 → á)", Telex by default, then the `Toggle`s "Quick Telex"
-  ("Telex nhanh") and "Quick consonants" ("Phụ âm nhanh"), both off by default
-  and disabled while VNI is chosen, and the footer "Quick Telex: cc → ch, gg →
-  gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Quick consonants: at the
-  start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch.
-  Telex only."), then "Tone". Both radio pickers hide
-  their label (the section header names them), so each choice is its own row
-  with the radio on the right. Next, "Capitals" ("Chữ hoa"), with the `Toggle`
-  "Capitalize sentences" (off by default) and the footer "Capitalizes the first
-  letter after . ! or ? and a space, or after Return. Not at the start of a
-  field." Last comes a section with the `LabeledContent` row
-  "Abbreviations": the count ("1 shortcut" / "N shortcuts") in `.secondary` beside
-  `Button` "Edit…" (accessibility label "Edit abbreviations"). Its footer is the
-  hint "A shortcut expands when the word ends: vn → Việt Nam.", or a lasting
-  problem with the file (not saved, unreadable, or both); a refused entry or import
-  shows in the sheet and goes when it closes. Edit… opens a 380 × 440 pt
-  AppKit sheet, built the way Remembered apps is: the title "Abbreviations", a
-  `List` of rows (the shortcut, then the expansion in `.secondary` truncated at
-  the tail, then `Button` "Remove"; selecting a row fills the fields), the
-  `TextField`s "Shortcut" and "Expansion" with `Button` "Add", the shortcut
-  column and field sharing one 80 pt width, the problem in `.callout`
-  `.secondary`, then a borderless `Menu` (`ellipsis.circle`, accessibility label
-  "More": Import…, Export…, Restore Defaults, which asks first in a warning alert
-  whose Restore Defaults is the destructive action) and "Done". Return adds while
-  both fields hold text, does nothing while only one does, and is Done when both
-  are empty. Changing the Shortcut field away from the selected row clears the
-  selection. VoiceOver hears each refused Add, Remove, Import or Restore Defaults
-  as an announcement of the problem line, every time.
+- SwiftUI `Picker` with the segmented style for the default language, the
+  input method and the tone style, each one row with its label. Settings' Typing
+  tab, after "Language": an "Input method" section ("Method": `Telex` | `VNI`,
+  the names through `Text(verbatim:)`, Telex by default, with the selected
+  method's example as the label's second line, "aa → â, s → á" or "a6 → â,
+  a1 → á"; "Tone": "Old (hòa)" |
+  "New (hoà)"; then the `Toggle`s "Quick Telex" ("Telex nhanh") and "Quick
+  consonants" ("Phụ âm nhanh"), both off by default and disabled while VNI is
+  chosen, whose help gives their rules: "cc → ch, gg → gi, kk → kh, nn → ng,
+  pp → ph, qq → qu, tt → th. Telex only." and "At the start of a word f → ph,
+  j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only." Each Quick
+  toggle shows a short example subtitle ("cc → ch, gg → gi, …" / "f → ph, j → gi,
+  w → qu, …") while Telex is chosen, or "Telex only" ("Chỉ dùng với Telex") while
+  VNI is chosen (a disabled toggle may show no tooltip). No section footer. The
+  "Method" row reads "Cách gõ" in Vietnamese, apart from the header "Kiểu gõ".
+- Settings' Text tab (`book`, "Văn bản") holds two sections. First, "Dictionary"
+  ("Từ điển"): the `LabeledContent` row "Abbreviations" ("None" / "1 entry" /
+  "N entries" in `.secondary` beside `Button` "Edit…", accessibility label
+  "Edit abbreviations") and the `LabeledContent` row "Learned words" ("None" /
+  "1 word" / "N words" in `.secondary` beside `Button` "Edit…", accessibility
+  label "Edit learned words"). Its footer is "Abbreviations expand when a word
+  ends (vn → Việt Nam). Learned words stay on this Mac and are never sent.", or a
+  lasting problem with `abbreviations.tsv` (not saved, unreadable, or both); a
+  refused entry or import shows in the sheet and goes when it closes.
+  Abbreviations' Edit… opens a 420 × 440 pt AppKit sheet, built the way
+  Remembered apps is: the title "Abbreviations", a `List` of rows (the shortcut,
+  then the expansion in `.secondary` truncated at the tail, then `Button`
+  "Remove"; selecting a row fills the fields), the `TextField`s "Shortcut" and
+  "Expansion" with `Button` "Add", the shortcut column and field sharing one 80 pt
+  width, the problem in `.callout` `.secondary`, then a borderless `Menu`
+  (`ellipsis.circle`, accessibility label "More": Import…, Export…, Restore
+  Defaults, which asks first in a warning alert whose Restore Defaults is the
+  destructive action) and "Done". Return adds while both fields hold text, does
+  nothing while only one does, and is Done when both are empty. Changing the
+  Shortcut field away from the selected row clears the selection. VoiceOver
+  hears each refused Add, Remove, Import or Restore Defaults as an announcement
+  of the problem line, every time. Second, "Formatting" ("Định dạng"): the
+  `Toggle` "Capitalize sentences" (off by default), with its rule in the section
+  footer: "Capitalizes the first letter after . ! or ? and a space, or after
+  Return. Not at the start of a field."
 - The status item's badge or title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is
-  forgotten in General → Remembered apps.
-- Settings' General tab: "Default language" is the fallback for apps without a remembered
+  forgotten in Typing → Remembered apps.
+- Settings' Typing tab: "Default language" is the fallback for apps without a remembered
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Control+Shift or Globe (fn) switches the
   language"), absent when both are off.
-- Settings' General tab: the "Menu bar" section holds one system `Toggle`, "Show the language
-  badge" ("Hiện biểu tượng ngôn ngữ"), on by default.
 - Settings' General tab: the "Backup" ("Sao lưu") section holds a `LabeledContent` row
   "Settings file" ("Tệp cài đặt") with two system `Button`s, "Back Up…" ("Sao lưu…") and
   "Restore…" ("Khôi phục…"), accessibility labels "Back up settings" and "Restore
@@ -145,8 +156,22 @@ its own.
   remembered apps." Restore asks first in a warning `NSAlert` ("Restore settings from this
   backup?", the Restore button destructive, Escape on Cancel), and a refused file gets a
   warning `NSAlert` with a short title ("This file isn't a Rustkey backup") and a detail
-  line that says nothing was changed.
-- Settings' Shortcuts tab: the "Switch language with" section holds a system `Toggle` per shortcut,
+  line that says nothing was changed. Below Backup, the "Updates" ("Cập nhật")
+  section holds the `Toggle` "Check for updates daily" ("Tự động kiểm tra cập
+  nhật mỗi ngày", off by default) and the row Updates with a system `Button`
+  "Check for Updates…" (disabled while checking), then the result as `.secondary`
+  text ("Checking…", "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is
+  available.", "Couldn't check for updates. Try again later."). When a newer
+  version exists, a `Link` "Download" opens its release page, and the footer
+  reads "Installed with Homebrew?" over the command
+  `brew update && brew upgrade --cask rustkey` (monospaced, selectable) and two
+  system buttons: "Copy Command" ("Sao chép lệnh"; reads "Copied" once clicked,
+  announced to VoiceOver) and "Update in Terminal" ("Cập nhật trong Terminal"),
+  which opens a `.command` script in Terminal that runs the command and reopens
+  Rustkey. If Terminal can't open it, "Couldn't open Terminal. Copy the command
+  and run it yourself." appears below and is announced. VoiceOver announces the
+  result of a click only; a daily check is silent.
+- Settings' Shortcuts tab: the "Switch language" section holds a system `Toggle` per shortcut,
   both on by default: the chosen shortcut, labelled with its name ("Option+Z",
   "Control+Shift": modifiers in the order Control, Option, Shift, Command, then
   the key as the current layout prints it) beside `Button` "Change…"
@@ -161,37 +186,35 @@ its own.
   the toggle's label. Recording a shortcut turns it on. A long name wraps,
   so the window refits when the shortcut changes and when recording starts or
   ends. A footer tells the user to set "Press 🌐 key to" to Do Nothing
-  (the quoted macOS label is the only place the glyph appears).
-- Settings' Learned Words tab shows "1 word learned" or "N words learned",
-  `Button` "Edit…" (accessibility label "Edit learned words") and a
-  system `Button` ("Clear", disabled at zero, accessibility label "Clear learned
-  words"). Edit… opens a 380 × 360 pt AppKit sheet built the way Remembered apps
-  is: the title "Learned words" (`.headline`), a `List` of the words sorted
-  (each with `Button` "Remove", accessibility label "Remove <word>"), or "No
-  learned words." in `.secondary` when empty; then `TextField` "Word" with
-  `Button` "Add", then `Button` "Keep as <word>" / "Giữ dạng <word>" (the word
-  the field shows when it has marks, else the word the typed keys show, from
-  the engine; "Keep as shown" / "Giữ dạng hiện ra" when there is none; one
-  line, the tail truncated, its full title as help; the field keeps
-  `LearnedWordsLayout.fieldMinWidth`, 140 pt),
-  and the caption "“Add” keeps the keys you typed, like rows. “Keep as” keeps
-  the word with its marks, like ể." in `.callout` `.secondary`; then "Done".
-  Return keeps a word with marks (also when Rustkey's own word end turned the
-  word the field showed back into its keys), adds other keys, and is Done when
-  the field is empty. A refused word
-  (a space inside, a letter with a Vietnamese mark for Add, keys that show no
-  marks for Keep as) or a change that can't be
-  saved beeps and takes the caption's place with its reason ("A learned word is
-  one word, with no spaces.", "“Add” takes keys without marks, like rows; use
-  “Keep as” to keep a word with its marks.", "These keys show no marks; Add keeps them as typed.", "Rustkey
-  couldn't save the learned words. The list is unchanged."), as
-  the Abbreviations sheet shows its problem; typing clears it. VoiceOver hears
-  each refusal as an announcement of that line, every time.
-  Escape closes the sheet. Below the count row, a `Toggle` "Escape gives back the typed keys"
-  (on by default). The `Section` footer follows the switch: on, it says that Escape right after
-  a word gives back the typed keys and that rolling the same word back twice learns it; off,
-  that Escape ends the word and reaches the app. Both say that the words are stored on this
-  Mac and never sent, and that Clear removes them.
+  (the quoted macOS label is the only place the glyph appears). Below that, a
+  "Restore keys" ("Khôi phục phím") section holds the `Toggle` "Escape gives back
+  the typed keys" (on by default), whose footer explains that Escape after a
+  word restores the typed keys and rolling the same word back twice adds it to
+  Learned words (or, when off, that Escape ends the word and reaches the app).
+- Learned words' Edit… (from Text → Dictionary) opens a 420 × 360 pt AppKit sheet
+  built the way Remembered apps is: the title "Learned words" (`.headline`), a
+  `List` of the words sorted (each with `Button` "Remove", accessibility label
+  "Remove <word>"), or "No learned words." in `.secondary` when empty; then
+  `TextField` "Word" with `Button` "Add", then `Button` "Keep as <word>" /
+  "Giữ dạng <word>" (the word the field shows when it has marks, else the word
+  the typed keys show, from the engine; "Keep as shown" / "Giữ dạng hiện ra"
+  when there is none; one line, the tail truncated, its full title as help; the
+  field keeps `LearnedWordsLayout.fieldMinWidth`, 140 pt), and the caption
+  "“Add” keeps the keys you typed, like rows. “Keep as” keeps the word with its
+  marks, like ể." in `.callout` `.secondary`; then "Clear All…" (disabled when
+  empty, accessibility label "Clear learned words"; opens a warning `NSAlert`
+  "Clear all learned words?" with destructive "Clear All" and Cancel on Escape)
+  and "Done". Return keeps a word with marks (also when Rustkey's own word end
+  turned the word the field showed back into its keys), adds other keys, and is
+  Done when the field is empty. A refused word (a space inside, a letter with a
+  Vietnamese mark for Add, keys that show no marks for Keep as) or a change that
+  can't be saved beeps and takes the caption's place with its reason ("A learned
+  word is one word, with no spaces.", "“Add” takes keys without marks, like
+  rows; use “Keep as” to keep a word with its marks.", "These keys show no marks;
+  Add keeps them as typed.", "Rustkey couldn't save the learned words. The list
+  is unchanged."), as the Abbreviations sheet shows its problem; typing clears
+  it. VoiceOver hears each refusal as an announcement of that line, every time.
+  Escape closes the sheet.
 - Settings' About tab: a first `Section` holds, centred, the app icon (64 pt),
   "Rustkey" (`.headline`), the version ("Version 0.1.0 (1)") and the line
   "Vietnamese Telex and VNI input for macOS" (both `.secondary`). A second `Section`
@@ -200,21 +223,7 @@ its own.
   TextEdit") that opens the bundled, read-only `LICENSE` or `ATTRIBUTION.md` in
   TextEdit, or the default app without it (plain text when the file is not in
   the bundle), and Source code, a SwiftUI `Link` to the repository that opens
-  in the default browser. A third
-  `Section` holds the row Updates with a system `Button` "Check for Updates…"
-  (disabled while checking), then the result as `.secondary` text ("Checking…",
-  "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is available.",
-  "Couldn't check for updates. Try again later."). When a newer version exists,
-  a `Link` "Download" opens its release page, and the footer reads "Installed
-  with Homebrew?" over the command `brew update && brew upgrade --cask rustkey`
-  (monospaced, selectable) and two system buttons: "Copy Command" ("Sao chép
-  lệnh"; reads "Copied" once clicked, announced to VoiceOver) and "Update in
-  Terminal" ("Cập nhật trong Terminal"), which opens a `.command` script in
-  Terminal that runs the command and reopens Rustkey. If Terminal can't open it,
-  "Couldn't open Terminal. Copy the command and run it yourself." appears below
-  and is announced. Last comes a system `Toggle`
-  "Check for updates daily" ("Tự động kiểm tra cập nhật mỗi ngày", off by
-  default). VoiceOver announces the result of a click only; a daily check is silent.
+  in the default browser.
 - A launch failure (the keyboard tap refused while Accessibility is allowed) is
   a system `NSAlert`, warning style, with the title and message from
   `PermissionNotice` and two buttons: **Open System Settings** (the default;
@@ -245,8 +254,8 @@ its own.
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
   words), Gõ tắt (abbreviations), Telex nhanh (Quick Telex, never Gõ tắt), Phụ âm nhanh (quick consonants), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
-  "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), and Chung
-  for the General tab (short, so the five toolbar tabs fit at 380 pt).
+  "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), Văn bản (Text),
+  and Chung for the General tab (short, so the five toolbar tabs fit at 420 pt).
 
 ## Motion and effects
 

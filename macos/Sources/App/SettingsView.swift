@@ -3,11 +3,12 @@ import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
+// The tab order; a new Settings window opens on the first.
 enum SettingsTab: CaseIterable {
-    case general
     case typing
     case shortcuts
-    case learnedWords
+    case text
+    case general
     case about
 
     var title: String {
@@ -15,7 +16,7 @@ enum SettingsTab: CaseIterable {
         case .general: return NSLocalizedString("General", comment: "Settings tab")
         case .typing: return NSLocalizedString("Typing", comment: "Settings tab")
         case .shortcuts: return NSLocalizedString("Shortcuts", comment: "Settings tab")
-        case .learnedWords: return NSLocalizedString("Learned Words", comment: "Settings tab")
+        case .text: return NSLocalizedString("Text", comment: "Settings tab")
         case .about: return NSLocalizedString("About", comment: "Settings tab")
         }
     }
@@ -25,7 +26,7 @@ enum SettingsTab: CaseIterable {
         case .general: return "gearshape"
         case .typing: return "keyboard"
         case .shortcuts: return "command"
-        case .learnedWords: return "book"
+        case .text: return "book"
         case .about: return "info.circle"
         }
     }
@@ -33,68 +34,36 @@ enum SettingsTab: CaseIterable {
     @MainActor
     func pane(state: AppState, updates: UpdateChecker) -> AnyView {
         switch self {
-        case .general: return AnyView(GeneralPane(state: state))
+        case .general: return AnyView(GeneralPane(state: state, updates: updates))
         case .typing: return AnyView(TypingPane(state: state))
         case .shortcuts: return AnyView(ShortcutsPane(state: state, recording: ShortcutRecording(state: state)))
-        case .learnedWords: return AnyView(LearnedWordsPane(state: state))
-        case .about: return AnyView(AboutPane(updates: updates))
+        case .text: return AnyView(TextPane(state: state))
+        case .about: return AnyView(AboutPane())
         }
     }
 }
 
 struct GeneralPane: View {
     @ObservedObject var state: AppState
+    @ObservedObject var updates: UpdateChecker
 
     var body: some View {
         Form {
-            Section {
-                Picker("Default language", selection: Binding(
-                    get: { state.defaultMode },
-                    set: { state.setDefaultMode($0) }
-                )) {
-                    Text("Vietnamese").tag(InputMode.vietnamese)
-                    Text("English").tag(InputMode.english)
+            // A footer only when there is something to do: an empty footer still takes space in a grouped Form.
+            if let footer = footer {
+                Section {
+                    appRows
+                } header: {
+                    Text("App")
+                } footer: {
+                    Text(footer)
                 }
-                .pickerStyle(.segmented)
-                LabeledContent("Remembered apps") {
-                    HStack {
-                        Text(RememberedAppsCopy.summary(count: state.rememberedApps.count))
-                            .foregroundStyle(.secondary)
-                        Button("Edit…") {
-                            RememberedAppsSheet.present(state: state)
-                        }
-                        .disabled(!RememberedAppsCopy.canEdit(count: state.rememberedApps.count))
-                        .accessibilityLabel("Edit remembered apps")
-                    }
+            } else {
+                Section {
+                    appRows
+                } header: {
+                    Text("App")
                 }
-            } footer: {
-                Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
-            }
-            Section {
-                Toggle("Open at login", isOn: Binding(
-                    get: { LoginItemCopy.isOn(state.launchAtLogin) },
-                    set: { state.setLaunchAtLogin($0) }
-                ))
-                .disabled(!LoginItemCopy.canToggle(status: state.launchAtLogin, installed: state.loginItemInstalled))
-                if state.launchAtLogin == .needsApproval {
-                    Button("Open Login Items Settings…") {
-                        LoginItem.openSystemSettings()
-                    }
-                }
-            } header: {
-                Text("Startup")
-            } footer: {
-                Text(LoginItemCopy.footer(
-                    status: state.launchAtLogin,
-                    failure: state.loginItemFailure,
-                    installed: state.loginItemInstalled
-                ))
-            }
-            Section("Menu bar") {
-                Toggle(MenuBarCopy.showBadge, isOn: Binding(
-                    get: { state.showMark },
-                    set: { state.setShowMark($0) }
-                ))
             }
             Section {
                 LabeledContent(SettingsBackupCopy.row) {
@@ -114,21 +83,19 @@ struct GeneralPane: View {
             } footer: {
                 Text(SettingsBackupCopy.footer)
             }
-            // A footer only with the restart row: an empty footer still takes space in a grouped Form.
-            if state.interfaceRestartNeeded() {
+            if updates.status.download != nil {
                 Section {
-                    languagePicker
-                    Button(RestartCopy.button) {
-                        Relaunch.restartNow()
-                    }
+                    updateRows
                 } header: {
-                    Text("Language")
+                    Text("Updates")
                 } footer: {
-                    Text(RestartCopy.footer)
+                    HomebrewUpdateFooter()
                 }
             } else {
-                Section("Language") {
-                    languagePicker
+                Section {
+                    updateRows
+                } header: {
+                    Text("Updates")
                 }
             }
         }
@@ -136,7 +103,44 @@ struct GeneralPane: View {
         .onAppear { state.refreshLoginItem() }
     }
 
-    private var languagePicker: some View {
+    @ViewBuilder
+    private var updateRows: some View {
+        Toggle(UpdateStatus.dailyToggle, isOn: Binding(
+            get: { updates.checksDaily },
+            set: { updates.setChecksDaily($0) }
+        ))
+        LabeledContent("Updates") {
+            Button("Check for Updates…") {
+                updates.check()
+            }
+            .disabled(!updates.canCheck)
+        }
+        if updates.status != .idle {
+            Text(updates.status.message)
+                .foregroundStyle(.secondary)
+        }
+        if let download = updates.status.download {
+            Link("Download", destination: download)
+                .accessibilityLabel(updates.status.downloadLabel ?? NSLocalizedString("Download", comment: ""))
+        }
+    }
+
+    @ViewBuilder
+    private var appRows: some View {
+        Toggle("Open at login", isOn: Binding(
+            get: { LoginItemCopy.isOn(state.launchAtLogin) },
+            set: { state.setLaunchAtLogin($0) }
+        ))
+        .disabled(!LoginItemCopy.canToggle(status: state.launchAtLogin, installed: state.loginItemInstalled))
+        if state.launchAtLogin == .needsApproval {
+            Button("Open Login Items Settings…") {
+                LoginItem.openSystemSettings()
+            }
+        }
+        Toggle(MenuBarCopy.showBadge, isOn: Binding(
+            get: { state.showMark },
+            set: { state.setShowMark($0) }
+        ))
         Picker("Interface language", selection: Binding(
             get: { state.interfaceLanguage },
             set: { state.setInterfaceLanguage($0) }
@@ -146,11 +150,27 @@ struct GeneralPane: View {
             }
         }
         .pickerStyle(.menu)
+        if state.interfaceRestartNeeded() {
+            Button(RestartCopy.button) {
+                Relaunch.restartNow()
+            }
+        }
+    }
+
+    private var footer: String? {
+        var lines: [String] = []
+        if LoginItemCopy.needsAction(status: state.launchAtLogin, failure: state.loginItemFailure, installed: state.loginItemInstalled) {
+            lines.append(LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: state.loginItemInstalled))
+        }
+        if state.interfaceRestartNeeded() {
+            lines.append(RestartCopy.footer)
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 }
 
 enum MenuBarCopy {
-    static let showBadge = NSLocalizedString("Show the language badge", comment: "Settings toggle for the menu bar item")
+    static let showBadge = NSLocalizedString("Show language badge in menu bar", comment: "Settings toggle for the menu bar item")
 }
 
 enum RestartCopy {
@@ -357,6 +377,11 @@ enum LoginItemCopy {
         installed || isOn(status)
     }
 
+    /// Whether the footer asks the user to do something, rather than repeating what the toggle does.
+    static func needsAction(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> Bool {
+        failure != nil || !canToggle(status: status, installed: installed) || status == .needsApproval
+    }
+
     static func footer(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> String {
         switch failure {
         case .add:
@@ -382,76 +407,99 @@ struct TypingPane: View {
     var body: some View {
         Form {
             Section {
-                Picker("Method", selection: Binding(
+                Picker("Default language", selection: Binding(
+                    get: { state.defaultMode },
+                    set: { state.setDefaultMode($0) }
+                )) {
+                    Text("Vietnamese").tag(InputMode.vietnamese)
+                    Text("English").tag(InputMode.english)
+                }
+                .pickerStyle(.segmented)
+                LabeledContent("Remembered apps") {
+                    HStack {
+                        Text(RememberedAppsCopy.summary(count: state.rememberedApps.count))
+                            .foregroundStyle(.secondary)
+                        Button("Edit…") {
+                            RememberedAppsSheet.present(state: state)
+                        }
+                        .disabled(!RememberedAppsCopy.canEdit(count: state.rememberedApps.count))
+                        .accessibilityLabel("Edit remembered apps")
+                    }
+                }
+            } header: {
+                Text("Language")
+            } footer: {
+                Text("Used for apps without a remembered language. Terminals, IDEs and Adobe apps start in English.")
+            }
+            Section {
+                Picker(selection: Binding(
                     get: { state.inputMethod },
                     set: { state.setInputMethod($0) }
                 )) {
-                    Text(verbatim: "Telex (aa → â, s → á)").tag(InputMethod.telex)
-                    Text(verbatim: "VNI (a6 → â, a1 → á)").tag(InputMethod.vni)
+                    Text(verbatim: "Telex").tag(InputMethod.telex)
+                    Text(verbatim: "VNI").tag(InputMethod.vni)
+                } label: {
+                    Text("Method")
+                    Text(TypingCopy.example(for: state.inputMethod))
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
-                Toggle("Quick Telex", isOn: Binding(
-                    get: { state.quickTelex },
-                    set: { state.setQuickTelex($0) }
-                ))
-                .disabled(!state.telexOptionsAvailable)
-                Toggle("Quick consonants", isOn: Binding(
-                    get: { state.quickConsonants },
-                    set: { state.setQuickConsonants($0) }
-                ))
-                .disabled(!state.telexOptionsAvailable)
-            } header: {
-                Text("Input method")
-            } footer: {
-                Text("Quick Telex: cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Quick consonants: at the start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only.")
-            }
-            Section("Tone") {
-                Picker("Style", selection: Binding(
+                .pickerStyle(.segmented)
+                Picker("Tone", selection: Binding(
                     get: { state.toneStyle },
                     set: { state.setToneStyle($0) }
                 )) {
                     Text("Old (hòa)").tag(ToneStyle.old)
                     Text("New (hoà)").tag(ToneStyle.new)
                 }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
-            }
-            Section {
-                Toggle("Capitalize sentences", isOn: Binding(
-                    get: { state.capitalizeSentences },
-                    set: { state.setCapitalizeSentences($0) }
-                ))
-            } header: {
-                Text("Capitals")
-            } footer: {
-                Text("Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field.")
-            }
-            Section {
-                LabeledContent("Abbreviations") {
-                    HStack {
-                        Text(AbbreviationsCopy.summary(count: state.abbreviations.count))
-                            .foregroundStyle(.secondary)
-                        Button("Edit…") {
-                            AbbreviationsSheet.present(state: state)
-                        }
-                        .accessibilityLabel("Edit abbreviations")
-                    }
+                .pickerStyle(.segmented)
+                // A disabled toggle may show no tooltip, so the reason sits under it.
+                Toggle(isOn: Binding(
+                    get: { state.quickTelex },
+                    set: { state.setQuickTelex($0) }
+                )) {
+                    Text("Quick Telex")
+                    Text(state.telexOptionsAvailable ? TypingCopy.quickTelexExample : TypingCopy.telexOnly)
                 }
-            } footer: {
-                Text(AbbreviationsCopy.footer(state.abbreviationProblem))
+                .disabled(!state.telexOptionsAvailable)
+                .help(TypingCopy.quickTelexHelp)
+                Toggle(isOn: Binding(
+                    get: { state.quickConsonants },
+                    set: { state.setQuickConsonants($0) }
+                )) {
+                    Text("Quick consonants")
+                    Text(state.telexOptionsAvailable ? TypingCopy.quickConsonantsExample : TypingCopy.telexOnly)
+                }
+                .disabled(!state.telexOptionsAvailable)
+                .help(TypingCopy.quickConsonantsHelp)
+            } header: {
+                Text("Input method")
             }
         }
         .settingsPane()
     }
 }
 
+enum TypingCopy {
+    /// The selected method's example, under the Method picker; key sequences, the same in every language.
+    static func example(for method: InputMethod) -> String {
+        switch method {
+        case .telex: return "aa → â, s → á"
+        case .vni: return "a6 → â, a1 → á"
+        }
+    }
+
+    static let quickTelexExample = "cc → ch, gg → gi, …"
+    static let quickConsonantsExample = "f → ph, j → gi, w → qu, …"
+    static let telexOnly = NSLocalizedString("Telex only", comment: "Under a Quick toggle while VNI is chosen")
+    static let quickTelexHelp = NSLocalizedString("cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Telex only.", comment: "Quick Telex help")
+    static let quickConsonantsHelp = NSLocalizedString("At the start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only.", comment: "Quick consonants help")
+}
+
 enum AbbreviationsCopy {
     static func summary(count: Int) -> String {
         switch count {
         case 0: return NSLocalizedString("None", comment: "No abbreviations")
-        case 1: return NSLocalizedString("1 shortcut", comment: "")
-        default: return String(format: NSLocalizedString("%lld shortcuts", comment: ""), count)
+        case 1: return NSLocalizedString("1 entry", comment: "")
+        default: return String(format: NSLocalizedString("%lld entries", comment: ""), count)
         }
     }
 
@@ -461,7 +509,7 @@ enum AbbreviationsCopy {
         case .some(let lasting) where isLasting(lasting):
             return message(lasting)
         default:
-            return NSLocalizedString("A shortcut expands when the word ends: vn → Việt Nam.", comment: "")
+            return NSLocalizedString("Abbreviations expand when a word ends (vn → Việt Nam). Learned words stay on this Mac and are never sent.", comment: "")
         }
     }
 
@@ -760,9 +808,19 @@ struct ShortcutsPane: View {
                     }
                 ))
             } header: {
-                Text("Switch language with")
+                Text("Switch language")
             } footer: {
                 Text(ShortcutHint.globeNote)
+            }
+            Section {
+                Toggle(LearnedWordsCopy.escapeToggle, isOn: Binding(
+                    get: { state.escapeRestores },
+                    set: { state.setEscapeRestores($0) }
+                ))
+            } header: {
+                Text("Restore keys")
+            } footer: {
+                Text(LearnedWordsCopy.escapeFooter(escapeRestores: state.escapeRestores))
             }
         }
         // Another tab or a closed window ends recording; the window stays key across tabs.
@@ -929,31 +987,46 @@ enum SettingsBackupPanel {
     }
 }
 
-struct LearnedWordsPane: View {
+struct TextPane: View {
     @ObservedObject var state: AppState
 
     var body: some View {
         Form {
             Section {
-                HStack {
-                    Text(LearnedWordsCopy.count(state.learnedCount))
-                    Spacer()
-                    Button("Edit…") {
-                        LearnedWordsSheet.present(state: state)
+                LabeledContent("Abbreviations") {
+                    HStack {
+                        Text(AbbreviationsCopy.summary(count: state.abbreviations.count))
+                            .foregroundStyle(.secondary)
+                        Button("Edit…") {
+                            AbbreviationsSheet.present(state: state)
+                        }
+                        .accessibilityLabel("Edit abbreviations")
                     }
-                    .accessibilityLabel("Edit learned words")
-                    Button("Clear") {
-                        state.clearLearnedWords()
-                    }
-                    .disabled(state.learnedCount == 0)
-                    .accessibilityLabel("Clear learned words")
                 }
-                Toggle(LearnedWordsCopy.escapeToggle, isOn: Binding(
-                    get: { state.escapeRestores },
-                    set: { state.setEscapeRestores($0) }
-                ))
+                LabeledContent("Learned words") {
+                    HStack {
+                        Text(LearnedWordsCopy.summary(count: state.learnedCount))
+                            .foregroundStyle(.secondary)
+                        Button("Edit…") {
+                            LearnedWordsSheet.present(state: state)
+                        }
+                        .accessibilityLabel("Edit learned words")
+                    }
+                }
+            } header: {
+                Text("Dictionary")
             } footer: {
-                Text(LearnedWordsCopy.footer(escapeRestores: state.escapeRestores))
+                Text(AbbreviationsCopy.footer(state.abbreviationProblem))
+            }
+            Section {
+                Toggle("Capitalize sentences", isOn: Binding(
+                    get: { state.capitalizeSentences },
+                    set: { state.setCapitalizeSentences($0) }
+                ))
+            } header: {
+                Text("Formatting")
+            } footer: {
+                Text("Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field.")
             }
         }
         .settingsPane()
@@ -1079,6 +1152,11 @@ struct LearnedWordsSheet: View {
             .padding()
             Divider()
             HStack {
+                Button("Clear All…") {
+                    confirmClear()
+                }
+                .disabled(state.learnedWords.isEmpty)
+                .accessibilityLabel("Clear learned words")
                 Spacer()
                 Button("Done") { done() }
                     .keyboardShortcut(draft.word.isEmpty ? .defaultAction : nil)
@@ -1086,6 +1164,22 @@ struct LearnedWordsSheet: View {
             .padding()
         }
         .frame(width: SettingsLayout.windowWidth, height: 360)
+    }
+
+    private func confirmClear() {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = NSLocalizedString("Clear all learned words?", comment: "")
+        alert.informativeText = NSLocalizedString("All words Rustkey has learned are removed.", comment: "")
+        alert.addButton(withTitle: NSLocalizedString("Clear All", comment: "Confirm button"))
+            .hasDestructiveAction = true
+        // NSAlert binds Escape only to a button titled "Cancel", not to "Hủy".
+        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+            .keyEquivalent = "\u{1b}"
+        if alert.runModal() == .alertFirstButtonReturn {
+            state.clearLearnedWords()
+            draft.problem = nil
+        }
     }
 
     // A refusal changes only the line under the field, where focus isn't, so
@@ -1151,10 +1245,10 @@ enum LearnedWordsCopy {
     static let noMarks = NSLocalizedString("These keys show no marks; Add keeps them as typed.", comment: "")
     static let escapeToggle = NSLocalizedString("Escape gives back the typed keys", comment: "Learned Words switch")
 
-    static func footer(escapeRestores: Bool) -> String {
+    static func escapeFooter(escapeRestores: Bool) -> String {
         escapeRestores
-            ? NSLocalizedString("Press Escape right after a word to get back the keys you typed; roll the same word back twice and Rustkey learns it. Learned words are stored on this Mac and never sent. Clear removes them.", comment: "")
-            : NSLocalizedString("Escape ends the word and reaches the app as usual; no keys are given back and no word is learned. Learned words are stored on this Mac and never sent. Clear removes them.", comment: "")
+            ? NSLocalizedString("Press Escape right after a word to get back the keys you typed. Rolling the same word back twice adds it to Learned words.", comment: "")
+            : NSLocalizedString("Escape ends the word and reaches the app as usual. No keys are given back and no word is learned.", comment: "")
     }
 
     /// Why Add refused `word`; the save failed when the word itself is acceptable.
@@ -1181,10 +1275,12 @@ enum LearnedWordsCopy {
         return String(format: NSLocalizedString("Keep as %@", comment: "Learned words button: the word the keys show"), shown)
     }
 
-    static func count(_ count: Int) -> String {
-        count == 1
-            ? NSLocalizedString("1 word learned", comment: "")
-            : String(format: NSLocalizedString("%lld words learned", comment: ""), count)
+    static func summary(count: Int) -> String {
+        switch count {
+        case 0: return NSLocalizedString("None", comment: "No learned words")
+        case 1: return NSLocalizedString("1 word", comment: "")
+        default: return String(format: NSLocalizedString("%lld words", comment: ""), count)
+        }
     }
 }
 
@@ -1207,8 +1303,6 @@ enum AboutInfo {
 }
 
 struct AboutPane: View {
-    @ObservedObject var updates: UpdateChecker
-
     var body: some View {
         Form {
             Section {
@@ -1235,30 +1329,6 @@ struct AboutPane: View {
                 }
                 LabeledContent("Source code") {
                     Link(AboutInfo.sourceTitle, destination: AboutInfo.sourceURL)
-                }
-            }
-            Section {
-                LabeledContent("Updates") {
-                    Button("Check for Updates…") {
-                        updates.check()
-                    }
-                    .disabled(!updates.canCheck)
-                }
-                if updates.status != .idle {
-                    Text(updates.status.message)
-                        .foregroundStyle(.secondary)
-                }
-                if let download = updates.status.download {
-                    Link("Download", destination: download)
-                        .accessibilityLabel(updates.status.downloadLabel ?? NSLocalizedString("Download", comment: ""))
-                }
-                Toggle(UpdateStatus.dailyToggle, isOn: Binding(
-                    get: { updates.checksDaily },
-                    set: { updates.setChecksDaily($0) }
-                ))
-            } footer: {
-                if updates.status.download != nil {
-                    HomebrewUpdateFooter()
                 }
             }
         }
@@ -1356,7 +1426,7 @@ private extension View {
 }
 
 enum SettingsLayout {
-    static let windowWidth: CGFloat = 380
+    static let windowWidth: CGFloat = 420
 }
 
 final class SettingsTabController: NSTabViewController {
@@ -1406,7 +1476,7 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         super.init(window: window)
         tabs.fitWindow()
-        // The Startup section gains or loses a row and footer lines.
+        // General's first section gains or loses a row and footer lines.
         loginItemObservers = [
             state.$launchAtLogin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
@@ -1416,8 +1486,12 @@ final class SettingsWindowController: NSWindowController {
             // the shortcut and when recording swaps it for the one-line prompt.
             state.$shortcuts.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             state.$recordingShortcut.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            // Typing adds a Telex-only line under each Quick toggle while VNI is chosen.
+            state.$inputMethod.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // The restart row and footer come and go with the interface language.
             state.$interfaceLanguage.dropFirst().sink { [weak self] _ in self?.refit() },
+            // Shortcuts' Escape footer changes height when toggled.
+            state.$escapeRestores.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
         ]
         // Approving or removing Rustkey happens in System Settings, so the
         // status is re-read whenever the user comes back to this window.
@@ -1453,7 +1527,7 @@ final class SettingsWindowController: NSWindowController {
     }
 
     var selectedTab: SettingsTab {
-        SettingsTab.allCases[safe: tabs.selectedTabViewItemIndex] ?? .general
+        SettingsTab.allCases[safe: tabs.selectedTabViewItemIndex] ?? .typing
     }
 
     func select(_ tab: SettingsTab) {
