@@ -152,6 +152,11 @@ fn typed(text: &str) -> String {
             '.' => (PERIOD, 0),
             '/' => (SLASH, 0),
             '@' => (TWO, SHIFT),
+            '=' => (24, 0),
+            '&' => (26, SHIFT),
+            '?' => (SLASH, SHIFT),
+            '#' => (20, SHIFT),
+            'k' => (40, 0),
             ' ' => (SPACE, 0),
             '\n' => (ENTER, 0),
             _ => panic!("no key for {ch:?}"),
@@ -191,6 +196,8 @@ fn a_shortcut_ending_a_sentence_expands_on_space_or_return() {
     assert_eq!(typed("bc vn.\n"), "bc Việt Nam.\n", "Return after the .");
     vietkey_init(0);
     assert_eq!(typed("vn/ "), "Việt Nam/ ");
+    vietkey_init(0);
+    assert_eq!(typed("ko? "), "không? ", "a question");
 }
 
 #[test]
@@ -201,4 +208,15 @@ fn a_reset_drops_the_waiting_shortcut() {
     // The caret moved (a click, or the input method saw it jump): the text before it is unknown.
     vietkey_reset();
     assert_eq!(vietkey_process_key(SPACE, 0, 0).action, VietkeyAction::PassThrough);
+}
+
+#[test]
+fn a_shortcut_in_a_query_string_or_hashtag_stays() {
+    let _guard = lock();
+    vietkey_init(0);
+    assert_eq!(typed("?lang=vn&lang=ko "), "?lang=vn&lang=ko ", "after = and before &");
+    vietkey_init(0);
+    assert_eq!(typed("vn?lang=ko#vn\n"), "vn?lang=ko#vn\n", "before ? and after #");
+    vietkey_init(0);
+    assert_eq!(typed("#vn "), "#vn ", "a hashtag");
 }

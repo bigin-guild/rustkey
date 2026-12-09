@@ -237,7 +237,7 @@ A shortcut expands when the word ends: `vn` becomes `Việt Nam`, `ny` becomes
 `người yêu`, `mn` becomes `mọi người`. Words that are not shortcuts are left
 alone, an exact shortcut wins over auto-restore, and matching is by the exact
 keys typed (`VN` is not `vn`). A word typed straight after `.`, `@`, `/`, `\`,
-`:`, `-` or `_` is part of a domain, path or email address and never expands:
+`:`, `-`, `_`, `=`, `&`, `?` or `#` is part of a domain, path or email address and never expands:
 `google.vn` stays `google.vn`. A shortcut followed by one of them waits for the
 next key: Space or Return expands it (`vn.` then Space gives `Việt Nam.`), any
 other key leaves it (`vn.com` stays `vn.com`).
