@@ -113,7 +113,7 @@ chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), a backup of all settings, and the interface language; Typing the input method (Telex or VNI, Quick Telex and Quick consonants) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts which keys switch the language (a shortcut you choose, on a new
-install a Control+Shift tap at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one or add one by its keys, without marks), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
+install a Control+Shift tap at first, and Globe, both on by default); Learned Words the count, Edit… (see each word, remove one, add one by its keys, or type the keys and press Keep as to keep the word they show, such as `ể` for `eer`), Clear and whether Escape gives back the typed keys (on by default); About the version, the license,
 the open-source notices, a link to the source code, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
@@ -169,7 +169,7 @@ connection to `api.github.com` too. Only the word currently being typed, the wor
 have learned and the last 100 words you rolled back once with Escape are held in
 memory. It stores the words you roll back twice with Escape, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
-is sent anywhere, and Settings lists the words, removes one, adds one or clears the list. The other
+is sent anywhere, and Settings lists the words, removes one, adds one (by its keys, or as the word with marks it shows) or clears the list. The other
 preferences are the language per app (by bundle ID), the default language,
 the input method (Telex or VNI) and the tone style. A backup goes only to the file
 you choose in Settings → General → Backup. When Secure Input is enabled, every key passes through
@@ -218,6 +218,17 @@ English from then on; one Escape alone, such as the one that closes Spotlight or
 dialog, learns nothing, and a word rolled back once is forgotten when Rustkey quits.
 Settings → Learned Words → "Escape gives back the typed keys" (on by default) turns
 this off: Escape then ends the word and reaches the app, and nothing is rolled back or learned.
+
+A word Rustkey gives back as keys that you want as Vietnamese, such as `ể`
+(typed `eer`, which is an English word), goes in the same list with its marks:
+in Settings → Learned Words → Edit…, type its keys (or paste the word) and
+press "Keep as ể". The latest choice wins: keeping `ể` replaces the keys `eer`
+if they were learned before, and learning `eer` again replaces `ể`. A kept
+word still matches after you switch the tone style, and a shortcut on the same
+keys still expands. A learned word with marks stays as shown when
+it ends; one without marks stays as the keys typed. Matching is exact: `Ể`
+typed with Shift is another word, though the capital at a sentence start
+still matches.
 
 ## Abbreviations
 

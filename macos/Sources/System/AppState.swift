@@ -41,24 +41,58 @@ final class LearnedWords {
         return base.appendingPathComponent("Rustkey", isDirectory: true)
     }
 
-    /// False when the word is not one word or could not be persisted, so nothing changes.
+    /// Learns a word by its keys, so it stays as typed at word end; false when the word is
+    /// not one word, has marks, or could not be persisted, so nothing changes. The word
+    /// those keys show, if kept before, gives way: the latest choice wins.
     @discardableResult
     func add(_ word: String) -> Bool {
-        let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = LearnedWords.normalized(word)
         guard LearnedWords.isOneWord(trimmed), !LearnedWords.hasMarks(trimmed) else {
             return false
         }
-        if words.contains(trimmed) {
+        let shown = vietkey_render_keys(trimmed).map { String(cString: $0) }
+        return insert(trimmed, replacing: Set([shown].compactMap { $0 }.filter(LearnedWords.hasMarks)))
+    }
+
+    /// Keeps a word with marks as shown at word end; false when it is not one word, has no
+    /// marks, or could not be persisted. Every learned key sequence that types it gives way.
+    @discardableResult
+    func keep(_ shown: String) -> Bool {
+        let trimmed = LearnedWords.normalized(shown)
+        guard LearnedWords.isOneWord(trimmed), LearnedWords.hasMarks(trimmed) else {
+            return false
+        }
+        let keys = words.filter { word in
+            !LearnedWords.hasMarks(word) && vietkey_render_keys(word).map { String(cString: $0) } == trimmed
+        }
+        return insert(trimmed, replacing: keys)
+    }
+
+    private func insert(_ word: String, replacing others: Set<String>) -> Bool {
+        let replaced = words.intersection(others)
+        if words.contains(word) && replaced.isEmpty {
             return true
         }
         var updated = words
-        updated.insert(trimmed)
+        updated.insert(word)
+        updated.subtract(replaced)
+        let replaces = !replaced.isEmpty
         guard save(updated) else {
             return false
         }
         words = updated
-        vietkey_add_learned_word(trimmed)
+        if replaces {
+            vietkey_clear_learned_words()
+            applyToEngine()
+        } else {
+            vietkey_add_learned_word(word)
+        }
         return true
+    }
+
+    /// The engine renders precomposed letters, so a pasted decomposed word is stored composed.
+    static func normalized(_ word: String) -> String {
+        word.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
     }
 
     /// A learned word matches one word's keys, so a space inside could never match.
@@ -68,7 +102,7 @@ final class LearnedWords {
             && !trimmed.unicodeScalars.contains { CharacterSet.whitespacesAndNewlines.contains($0) || $0.value < 0x20 }
     }
 
-    /// Telex and VNI make these marks from plain keys, so a word carrying one is never the keys typed.
+    /// Telex and VNI make these marks from plain keys, so a word carrying one is a rendering, never keys.
     static func hasMarks(_ word: String) -> Bool {
         let marks: Set<UInt32> = [0x300, 0x301, 0x302, 0x303, 0x306, 0x309, 0x31B, 0x323]
         return word.decomposedStringWithCanonicalMapping.unicodeScalars.contains {
@@ -100,7 +134,7 @@ final class LearnedWords {
         guard list.allSatisfy(LearnedWords.isOneWord) else {
             return false
         }
-        let updated = Set(list.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) })
+        let updated = Set(list.map(LearnedWords.normalized))
         guard save(updated) else {
             return false
         }
@@ -183,7 +217,7 @@ final class LearnedWords {
         }
         var words: Set<String> = []
         for line in text.split(separator: "\n") {
-            let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmed = LearnedWords.normalized(String(line))
             if trimmed.isEmpty || trimmed.unicodeScalars.contains(where: { $0.value < 0x20 }) {
                 continue
             }
@@ -949,6 +983,52 @@ final class AppState: ObservableObject {
         learnedWords = learned.sortedWords
         settingsChanged()
         return added
+    }
+
+    /// The word `keys` show with the current settings, when it carries marks; the text
+    /// itself when it already has marks; nil when it is not one word or shows no marks.
+    func shownForm(of keys: String) -> String? {
+        let trimmed = LearnedWords.normalized(keys)
+        guard LearnedWords.isOneWord(trimmed) else {
+            return nil
+        }
+        // Rustkey types Vietnamese in its own Settings field too, so the field often
+        // already shows the word.
+        if LearnedWords.hasMarks(trimmed) {
+            return trimmed
+        }
+        guard let rendered = vietkey_render_keys(trimmed) else {
+            return nil
+        }
+        let shown = String(cString: rendered)
+        return LearnedWords.hasMarks(shown) ? shown : nil
+    }
+
+    /// Whether Return keeps `text` as shown rather than adding it as keys: it has marks, or
+    /// it is the keys of `lastShown`, the marked word the field showed before Rustkey's own
+    /// word end on Return turned it back into keys.
+    func returnKeeps(_ text: String, lastShown: String?) -> Bool {
+        let trimmed = LearnedWords.normalized(text)
+        if LearnedWords.hasMarks(trimmed) {
+            return true
+        }
+        guard let lastShown else {
+            return false
+        }
+        return shownForm(of: trimmed) == LearnedWords.normalized(lastShown)
+    }
+
+    /// Keeps the word `text` shows (the text itself when it has marks), so it stays as
+    /// shown; false when there is none or it could not be saved.
+    @discardableResult
+    func keepShown(_ text: String) -> Bool {
+        guard let shown = shownForm(of: text) else {
+            return false
+        }
+        let kept = learned.keep(shown)
+        learnedWords = learned.sortedWords
+        settingsChanged()
+        return kept
     }
 
     /// True when `keys` were rolled back before and are now learned. One Escape can

@@ -10,6 +10,8 @@ struct LearnedWordsTests {
         failures += defaultDirectoryFailures()
         failures += removalFailures()
         failures += manualAddFailures()
+        failures += markedWordFailures()
+        failures += keepShownFailures()
         failures += escapeTwiceFailures()
         failures += escapeSettingFailures()
         failures += escapeSwitchReachesTheEngineFailures()
@@ -299,6 +301,89 @@ struct LearnedWordsTests {
         }
         expect(state.learnedWords == ["rows"], "a refused word changed the list to \(state.learnedWords)")
         expect(savedWords(directory) == ["rows"], "a refused word changed the file")
+        return failures
+    }
+
+    // eer, by keycode: it shows ể, and the English dictionary holds eer.
+    static let eer: [UInt16] = [14, 14, 15]
+
+    static func markedWordFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+
+        let directory = freshDirectory()
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        expect(restores(eer), "eer is kept before ể is learned")
+        expect(!state.learn("ể"), "Add learned a word with marks, which reads like rows typed as rớ")
+        expect(state.keepShown("ể"), "Keep as refused the shown ể")
+        expect(state.learnedWords == ["ể"], "after adding ể the list is \(state.learnedWords)")
+        expect(savedWords(directory) == ["ể"], "after adding ể the file holds \(savedWords(directory))")
+        expect(!restores(eer), "a learned ể still ends as eer")
+
+        let decomposed = "e\u{0302}\u{0309}"
+        let other = freshDirectory()
+        let pasted = AppState(defaults: freshDefaults(), learnedDirectory: other)
+        expect(pasted.keepShown(decomposed), "a decomposed ể was refused")
+        expect(pasted.learnedWords == ["ể"], "a decomposed ể is listed as \(pasted.learnedWords.map { Array($0.unicodeScalars) })")
+        expect(savedWords(other) == ["ể"], "a decomposed ể is saved as \(savedWords(other).map { Array($0.unicodeScalars) })")
+        expect(!restores(eer), "a decomposed ể does not keep eer's rendering")
+        return failures
+    }
+
+    static func keepShownFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+
+        let directory = freshDirectory()
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        expect(state.shownForm(of: "eer") == "ể", "eer shows \(String(describing: state.shownForm(of: "eer")))")
+        expect(state.shownForm(of: "abc") == nil, "abc shows marks: \(String(describing: state.shownForm(of: "abc")))")
+        expect(state.shownForm(of: "ể") == "ể", "a shown ể is not its own shown form")
+        expect(state.shownForm(of: "e\u{0302}\u{0309}") == "ể", "a decomposed ể is not shown composed")
+        expect(state.shownForm(of: "two words") == nil, "two words have a shown form")
+        expect(!state.keepShown("abc"), "keys with no marks were kept as shown")
+        expect(state.learnedWords.isEmpty && savedWords(directory).isEmpty, "a refused Keep as changed the list")
+        expect(state.keepShown(" eer "), "Keep as refused eer")
+        expect(state.learnedWords == ["ể"], "Keep as eer listed \(state.learnedWords)")
+        expect(savedWords(directory) == ["ể"], "Keep as eer saved \(savedWords(directory))")
+        expect(!restores(eer), "Keep as eer does not keep ể")
+
+        // The latest choice wins: keys learned before give way to Keep as, and back.
+        let conflict = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(conflict.learn("eer"), "learning the keys eer was refused")
+        expect(conflict.keepShown("eer"), "Keep as after learning eer was refused")
+        expect(conflict.learnedWords == ["ể"], "Keep as left the keys beside it: \(conflict.learnedWords)")
+        expect(!restores(eer), "the learned keys still win over Keep as")
+        expect(conflict.learn("eer"), "learning eer again was refused")
+        expect(conflict.learnedWords == ["eer"], "learning the keys left the kept word beside them: \(conflict.learnedWords)")
+        expect(restores(eer), "the kept word still wins over the keys learned after it")
+
+        // Keep as on the word the field already shows drops every key sequence that types it.
+        let shownConflict = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(shownConflict.learn("eer") && shownConflict.learn("rows"), "learning eer and rows was refused")
+        expect(shownConflict.keepShown("ể"), "Keep as on a shown ể was refused")
+        expect(shownConflict.learnedWords == ["ể", "rows"], "Keep as ể left other keys for it: \(shownConflict.learnedWords)")
+        expect(!restores(eer), "keys learned before still win over a kept shown ể")
+
+        // Return ends the word first, so ể shown while typing reaches the sheet as eer.
+        let onReturn = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(onReturn.returnKeeps("eer", lastShown: "ể"), "Return on eer after ể was shown does not keep ể")
+        expect(onReturn.returnKeeps("ể", lastShown: nil), "Return on a shown or pasted ể does not keep it")
+        expect(!onReturn.returnKeeps("rows", lastShown: nil), "Return on rows keeps a shown form")
+        expect(!onReturn.returnKeeps("eer", lastShown: nil), "Return on eer never shown as ể keeps it")
+        expect(!onReturn.returnKeeps("rows", lastShown: "ể"), "Return on other keys keeps an older shown word")
         return failures
     }
 

@@ -54,8 +54,9 @@ struct State {
     method: InputMethod,
     english: bool,
     engine: Engine,
-    // Learned words (rolled back twice with Escape, or added in Settings);
-    // restored at word end (prd.md § 6.1).
+    // Learned words (rolled back twice with Escape, or added in Settings):
+    // keys are restored at word end (prd.md § 6.1), a word with marks keeps
+    // its rendering.
     learned: Vec<String>,
     // The user's shortcuts; the built-in list until the shell sets its own.
     abbreviations: Abbreviations,
@@ -78,6 +79,8 @@ struct State {
     capped: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
     text: Vec<u8>,
+    // NUL-terminated UTF-8 for `vietkey_render_keys`.
+    rendered: Vec<u8>,
 }
 
 impl State {
@@ -99,6 +102,7 @@ impl State {
             shown: String::new(),
             capped: String::new(),
             text: Vec::new(),
+            rendered: Vec::new(),
         }
     }
 
@@ -112,6 +116,33 @@ impl State {
         self.capped.shrink_to(KEPT_BYTES);
         self.text.clear();
         self.capital_word = false;
+    }
+
+    /// The word `keys` type in `style` with the current method and Quick settings.
+    fn render(&self, style: ToneStyle, keys: &str) -> String {
+        let mut engine = Engine::with_method(style, self.method);
+        engine.set_quick_telex(self.quick_telex);
+        engine.set_quick_consonants(self.quick_consonants);
+        for key in keys.chars() {
+            engine.press(Key::Char(key));
+        }
+        engine.word().to_owned()
+    }
+
+    /// Whether a learned word with marks is this word, in either tone style, so
+    /// switching the style keeps it.
+    fn keeps(&self, raw: &str) -> bool {
+        let mut marked = self.learned.iter().filter(|word| !word.is_ascii()).peekable();
+        if marked.peek().is_none() {
+            return false;
+        }
+        let other = match self.style {
+            ToneStyle::Old => ToneStyle::New,
+            ToneStyle::New => ToneStyle::Old,
+        };
+        let shown = self.engine.word();
+        let mut other_shown = None;
+        marked.any(|word| word == shown || word == other_shown.get_or_insert_with(|| self.render(other, raw)))
     }
 
     /// The word's output, with its first letter in capitals when it starts a sentence.
@@ -376,6 +407,37 @@ pub extern "C" fn vietkey_escaped_keys() -> *const c_char {
     })
 }
 
+/// The word `keys` type with the current method, tone style and Quick
+/// settings, for Settings to learn as shown. Valid until the next call; null
+/// for null or invalid UTF-8.
+///
+/// # Safety
+/// `keys` must be a valid NUL-terminated string or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vietkey_render_keys(keys: *const c_char) -> *const c_char {
+    if keys.is_null() {
+        return std::ptr::null();
+    }
+    let Ok(keys) = unsafe { CStr::from_ptr(keys) }.to_str() else {
+        return std::ptr::null();
+    };
+    guarded(std::ptr::null(), || render_keys(keys))
+}
+
+fn render_keys(keys: &str) -> *const c_char {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let Some(state) = guard.as_mut() else {
+        return std::ptr::null();
+    };
+    let word = state.render(state.style, keys);
+    state.rendered.clear();
+    state.rendered.extend_from_slice(word.as_bytes());
+    state.rendered.push(0);
+    state.rendered.as_ptr().cast()
+}
+
 /// Forgets every learned word.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_clear_learned_words() {
@@ -631,12 +693,18 @@ pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure
 fn finish_word(state: &mut State) -> VietkeyResult {
     let backspaces = state.shown.chars().count();
     // The raw keys are only copied out when there are learned words to match.
-    let learned = (!state.learned.is_empty())
-        .then(|| state.engine.raw())
-        .filter(|raw| state.learned.iter().any(|word| word == raw));
-    let restored = match learned {
-        Some(raw) => Some(raw),
-        None => state.engine.end_word_with(&state.abbreviations),
+    let raw = (!state.learned.is_empty()).then(|| state.engine.raw());
+    let learned = raw.as_ref().is_some_and(|raw| state.learned.iter().any(|word| word == raw));
+    // A learned word with marks is what the user wants shown, never keys; a
+    // shortcut on the same keys still expands.
+    let kept = !learned
+        && raw
+            .as_deref()
+            .is_some_and(|raw| state.abbreviations.expand(raw).is_none() && state.keeps(raw));
+    let restored = match raw {
+        Some(raw) if learned => Some(raw),
+        _ if kept => None,
+        _ => state.engine.end_word_with(&state.abbreviations),
     };
     let restored = restored.map(|text| state.with_capital(text));
     let kept = restored.as_deref().map_or(0, |raw| kept_chars(&state.shown, raw));

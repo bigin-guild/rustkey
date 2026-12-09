@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Added
+
+- Learned words can keep a Vietnamese word as shown: in Settings → Learned Words → Edit…, type the keys (`eer`) or paste the word and press "Keep as ể", and Rustkey no longer turns it back into keys when it ends ([record](docs/sdlc/changes/2026-12-09-m-keep-vietnamese-words.md)).
+
 ## 0.5.0 — 2026-12-09
 
 ### Added
