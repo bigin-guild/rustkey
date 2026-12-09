@@ -10,7 +10,7 @@ We aim to acknowledge a report within a week, and we credit reporters in the rel
 
 ## Supported versions
 
-Only the latest release gets security fixes. `brew upgrade --cask rustkey`, or Settings → About → Check for Updates, tells you whether you have it.
+Only the latest release gets security fixes. `brew update && brew upgrade --cask rustkey`, or Settings → About → Check for Updates, tells you whether you have it.
 
 ## What Rustkey does with your keys
 

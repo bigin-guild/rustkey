@@ -7,7 +7,6 @@ enum UpdateStatus: Equatable {
     case available(String)
     case failed
 
-    static let homebrewHint = NSLocalizedString("Installed with Homebrew? Run brew upgrade --cask rustkey.", comment: "")
     static let dailyToggle = NSLocalizedString("Check for updates daily", comment: "Settings toggle")
 
     var message: String {
@@ -37,6 +36,36 @@ enum UpdateStatus: Equatable {
             return nil
         }
         return URL(string: "https://github.com/bigin-guild/rustkey/releases/tag/v\(version)")
+    }
+}
+
+/// The Homebrew way to update: the command About shows and copies, and the script its
+/// "Update in Terminal" button opens. `brew update` comes first because `brew upgrade`
+/// refreshes taps only once its auto-update interval has passed.
+enum HomebrewUpdate {
+    static let prompt = NSLocalizedString("Installed with Homebrew?", comment: "Settings → About, above the update command")
+    static let command = "brew update && brew upgrade --cask rustkey"
+    static let scriptName = "Rustkey Update.command"
+
+    /// The cask quits Rustkey while it upgrades, so the script opens it again. The PATH covers
+    /// both Homebrew prefixes in case the user's shell profile doesn't set it.
+    static var script: String {
+        """
+        #!/bin/sh
+        PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+        echo '$ \(command)'
+        \(command) && open -b dev.rustkey.app
+
+        """
+    }
+
+    /// Terminal runs a `.command` file it is asked to open, so no Automation permission is
+    /// needed. Each call replaces the file from the last one.
+    static func writeScript(in folder: URL) throws -> URL {
+        let file = folder.appendingPathComponent(scriptName)
+        try Data(script.utf8).write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
+        return file
     }
 }
 

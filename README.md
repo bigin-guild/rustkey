@@ -14,7 +14,7 @@ With Homebrew, on macOS 13 or newer:
 brew install --cask bigin-guild/tap/rustkey
 ```
 
-`brew upgrade --cask rustkey` updates it. The app is notarized; open it once
+`brew update && brew upgrade --cask rustkey` updates it. The app is notarized; open it once
 and grant Accessibility access (below). The first time it runs from `/Applications` (or
 `~/Applications`), Rustkey adds itself to System Settings → General → Login
 Items so typing is ready after every restart; Settings → General → Open at login

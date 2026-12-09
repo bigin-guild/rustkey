@@ -22,7 +22,7 @@ for line in \
   "sha256 \"$sum\"" \
   'url "https://github.com/bigin-guild/rustkey/releases/download/v#{version}/Rustkey.dmg"' \
   'homepage "https://github.com/bigin-guild/rustkey"' \
-  'depends_on macos: ">= :ventura"' \
+  'depends_on macos: :ventura' \
   'app "Rustkey.app"' \
   'uninstall quit: "dev.rustkey.app"' \
   '"~/Library/Application Support/Rustkey",' \

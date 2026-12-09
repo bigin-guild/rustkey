@@ -1,6 +1,6 @@
 # Rustkey
 
-> Rustkey is a free, open-source (GPL-3.0) Vietnamese input method for macOS 13 and later: Telex and VNI in a pure-Rust engine with a Swift menu-bar app. It replaces the finished word directly instead of holding it in an underlined pre-edit, so typing stays clean in apps that mishandle the built-in method, such as Microsoft Teams and Chrome. One universal build runs natively on Apple Silicon and Intel; it is notarized by Apple and installs with `brew install --cask bigin-guild/tap/rustkey`.
+> Rustkey is a free, open-source (GPL-3.0) Vietnamese input method for macOS 13 and later: Telex and VNI in a pure-Rust engine with a Swift menu-bar app. It replaces the finished word directly instead of holding it in an underlined pre-edit, so typing stays clean in apps that mishandle the built-in method, such as Microsoft Teams and Chrome. One universal build runs natively on Apple Silicon and Intel; it is notarized by Apple and installs with `brew install --cask bigin-guild/tap/rustkey` and updates with `brew update && brew upgrade --cask rustkey`.
 
 Bộ gõ tiếng Việt Telex và VNI cho macOS, miễn phí, mã nguồn mở, không gạch chân, chạy native trên Apple Silicon và Intel.
 

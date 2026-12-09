@@ -68,8 +68,31 @@ struct UpdateCheckTests {
         expect(checker.status.message == "Rustkey 0.2.0 is available.", "available message: \(checker.status.message)")
         expect(checker.status.download?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
                "download link: \(String(describing: checker.status.download))")
-        expect(UpdateStatus.homebrewHint == "Installed with Homebrew? Run brew upgrade --cask rustkey.",
-               "Homebrew line: \(UpdateStatus.homebrewHint)")
+        expect(HomebrewUpdate.prompt == "Installed with Homebrew?", "Homebrew prompt: \(HomebrewUpdate.prompt)")
+        expect(HomebrewUpdate.command == "brew update && brew upgrade --cask rustkey",
+               "Homebrew command: \(HomebrewUpdate.command)")
+
+        // The Terminal script runs the same command, then reopens Rustkey, which the cask quits.
+        let script = HomebrewUpdate.script
+        expect(script.hasPrefix("#!/bin/sh\n"), "script shebang: \(script)")
+        expect(script.contains("PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\""), "script PATH: \(script)")
+        expect(script.contains("\nbrew update && brew upgrade --cask rustkey && open -b dev.rustkey.app\n"),
+               "script command: \(script)")
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("rustkey-homebrew-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for round in ["first", "again"] {
+            do {
+                let file = try HomebrewUpdate.writeScript(in: folder)
+                expect(file.lastPathComponent == "Rustkey Update.command", "\(round) script name: \(file.lastPathComponent)")
+                expect((try? String(contentsOf: file, encoding: .utf8)) == script, "\(round) script contents")
+                let mode = (try? FileManager.default.attributesOfItem(atPath: file.path)[.posixPermissions] as? Int) ?? 0
+                expect(mode == 0o700, "\(round) script mode: \(String(mode, radix: 8))")
+            } catch {
+                expect(false, "\(round) script write: \(error)")
+            }
+        }
         expect(checker.canCheck, "the button stays disabled after a result")
 
         for (tag, label) in [("v0.1.0", "same"), ("v0.0.9", "older"), ("v0.1.0", "same again")] {
