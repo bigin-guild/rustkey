@@ -4,7 +4,7 @@ use std::ffi::{CStr, CString};
 use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{
-    VietkeyAction, vietkey_builtin_abbreviations, vietkey_init, vietkey_process_key,
+    VietkeyAction, vietkey_builtin_abbreviations, vietkey_init, vietkey_process_key, vietkey_reset,
     vietkey_set_abbreviations,
 };
 
@@ -131,4 +131,74 @@ fn a_shortcut_on_its_own_still_expands() {
     vietkey_process_key(PERIOD, 0, 0);
     vietkey_process_key(51, 0, 0);
     assert_eq!(ends_with(&[(V, 0), (N, 0)], SPACE).as_deref(), Some("Việt Nam"), "the . deleted");
+}
+
+/// The field's text after typing `text` on the US layout into an empty field.
+fn typed(text: &str) -> String {
+    let mut field = String::new();
+    for ch in text.chars() {
+        let (key, flags) = match ch {
+            'v' => (V, 0),
+            'n' => (N, 0),
+            'c' => (C, 0),
+            'b' => (B, 0),
+            'o' => (O, 0),
+            'm' => (46, 0),
+            'g' => (G, 0),
+            'l' => (L, 0),
+            'e' => (E, 0),
+            'a' => (0, 0),
+            'i' => (34, 0),
+            '.' => (PERIOD, 0),
+            '/' => (SLASH, 0),
+            '@' => (TWO, SHIFT),
+            ' ' => (SPACE, 0),
+            '\n' => (ENTER, 0),
+            _ => panic!("no key for {ch:?}"),
+        };
+        let result = vietkey_process_key(key, flags, 0);
+        if result.action != VietkeyAction::PassThrough {
+            let keep = field.chars().count() - result.backspaces;
+            field = field.chars().take(keep).collect();
+            field.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().expect("UTF-8"));
+        }
+        if result.action != VietkeyAction::Replace {
+            field.push(ch);
+        }
+    }
+    field
+}
+
+#[test]
+fn a_shortcut_before_a_joining_character_waits_for_the_next_key() {
+    let _guard = lock();
+    vietkey_init(0);
+    assert_eq!(typed("vn.com\n"), "vn.com\n", "vn.com in an address bar");
+    vietkey_init(0);
+    assert_eq!(typed("vn."), "vn.", "nothing changes at the .");
+    vietkey_init(0);
+    assert_eq!(typed("vn/b "), "vn/b ");
+    vietkey_init(0);
+    assert_eq!(typed("vn@gmail.com "), "vn@gmail.com ");
+}
+
+#[test]
+fn a_shortcut_ending_a_sentence_expands_on_space_or_return() {
+    let _guard = lock();
+    vietkey_init(0);
+    assert_eq!(typed("vn. "), "Việt Nam. ");
+    vietkey_init(0);
+    assert_eq!(typed("bc vn.\n"), "bc Việt Nam.\n", "Return after the .");
+    vietkey_init(0);
+    assert_eq!(typed("vn/ "), "Việt Nam/ ");
+}
+
+#[test]
+fn a_reset_drops_the_waiting_shortcut() {
+    let _guard = lock();
+    vietkey_init(0);
+    assert_eq!(typed("vn."), "vn.");
+    // The caret moved (a click, or the input method saw it jump): the text before it is unknown.
+    vietkey_reset();
+    assert_eq!(vietkey_process_key(SPACE, 0, 0).action, VietkeyAction::PassThrough);
 }
