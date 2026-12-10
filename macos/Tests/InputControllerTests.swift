@@ -36,6 +36,7 @@ struct InputControllerTests {
         failures += caretMovedFailures()
         failures += sentenceCapitalFailures()
         failures += clickToLastCaretFailures()
+        failures += selectAllFailures()
         if failures > 0 {
             exit(1)
         }
@@ -291,6 +292,33 @@ struct InputControllerTests {
             return 1
         }
         return 0
+    }
+
+    // After Select All, Chrome keeps reporting the caret from before it until a key is typed, so
+    // the word typed over the selection still transforms: `dd` and VNI `d9` make đ.
+    static func selectAllFailures() -> Int {
+        var failures = 0
+        let command: UInt64 = 0x100000
+        for (method, keys) in [(Int32(0), [(UInt16(2), "d"), (2, "d")]), (1, [(2, "d"), (25, "9")])] {
+            vietkey_init(0)
+            vietkey_set_input_method(method)
+            let handler = InputKeyHandler(secure: { false })
+            let client = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+            _ = type("vat", into: client, handler: handler)
+            _ = handler.handle(keycode: 0, character: "a".unicodeScalars.first!.value, flags: command, client: client)
+            // The selection (0, 3) is replaced by the first key; Chrome still says (3, 0).
+            if !handler.handle(keycode: keys[0].0, character: keys[0].1.unicodeScalars.first!.value, flags: 0, client: client) {
+                client.caret = 1
+            }
+            let consumed = handler.handle(keycode: keys[1].0, character: keys[1].1.unicodeScalars.first!.value,
+                                          flags: 0, client: client)
+            if !consumed || !same(client.inserts, [("đ", NSRange(location: 0, length: 1))]) {
+                print("FAIL select all then \(keys.map { $0.1 }.joined()): consumed \(consumed), \(client.inserts)")
+                failures += 1
+            }
+        }
+        vietkey_set_input_method(0)
+        return failures
     }
 
     static func same(_ a: [(String, NSRange)], _ b: [(String, NSRange)]) -> Bool {
