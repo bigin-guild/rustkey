@@ -19,6 +19,9 @@ final class InputKeyHandler {
     /// Google Docs reports the same caret at every key: a caret that hasn't moved since the word
     /// began continues it, until the word's keys move it.
     private var pinnedCaret: Int?
+    /// Chrome keeps reporting the caret from before Select All until a key is typed over the
+    /// selection, so after a move this process can't follow, the word's second key starts the check.
+    private var caretSettling = false
     var onEscape: ((String) -> Void)?
 
     init(secure: @escaping () -> Bool = { IsSecureEventInputEnabled() }, allowed: @escaping () -> Bool = { true }) {
@@ -49,9 +52,13 @@ final class InputKeyHandler {
         guard result.action != VIETKEY_PASS_THROUGH else {
             // A key that moves the caret somewhere unknown (Return, an arrow, a shortcut) has
             // already ended the word in the engine, which keeps the next sentence's capital.
-            expectedCaret = Self.caret(after: keycode, character: character, flags: flags, at: range)
+            let next = Self.caret(after: keycode, character: character, flags: flags, at: range)
+            let settling = expectedCaret == nil && !caretSettling && next != nil
+            expectedCaret = settling ? nil : next
+            caretSettling = settling
             return false
         }
+        caretSettling = false
         let text = result.text.map { String(cString: $0) } ?? ""
         if Learning.shouldLearn(keycode: keycode, action: result.action),
            let keys = vietkey_escaped_keys().map({ String(cString: $0) }), !keys.isEmpty {
@@ -86,6 +93,7 @@ final class InputKeyHandler {
         vietkey_reset()
         expectedCaret = nil
         pinnedCaret = nil
+        caretSettling = false
     }
 
     /// Where a key the app receives leaves the caret: one past a typed character, one back for
