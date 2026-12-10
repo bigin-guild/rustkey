@@ -34,6 +34,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/sudo-from-claude-code.md](gotchas/sudo-from-claude-code.md) — sudo can't read a password from Claude Code; use osascript's admin dialog
 - [gotchas/foundation-private-var-paths.md](gotchas/foundation-private-var-paths.md) — resolvingSymlinksInPath drops /private; use realpath against kernel paths
 - [gotchas/input-method-word-ends.md](gotchas/input-method-word-ends.md) — the input method never sees clicks; words end by caret continuity, and a reset clears the sentence capital
+- [gotchas/open-save-panels.md](gotchas/open-save-panels.md) — panels run in their own process; their elements report the app's pid
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap

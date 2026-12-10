@@ -99,7 +99,7 @@ final class KeyFocus {
 
     init(
         lookup: @escaping () -> Lookup = KeyFocus.accessibilityLookup,
-        openPanel: @escaping (_ frontmostPid: pid_t) -> pid_t? = KeyFocus.accessibilityOpenPanel
+        openPanel: @escaping (_ frontmostPid: pid_t) -> pid_t? = { OpenPanels.shared.panel(for: $0) }
     ) {
         self.lookup = lookup
         self.openPanel = openPanel
@@ -115,6 +115,11 @@ final class KeyFocus {
             lastAnswer = nil
             focused = nil
         case .busy:
+            // An open panel fails the lookup too (TextEdit's); what its notifications
+            // said is newer than the last answer, which may be Spotlight's.
+            if let panel = openPanel(frontmostPid) {
+                return (NSRunningApplication(processIdentifier: panel)?.bundleIdentifier, panel)
+            }
             focused = lastAnswer?.frontmostPid == frontmostPid ? lastAnswer?.pid : nil
         }
         guard let pid = focused, pid > 0, pid != frontmostPid else {
@@ -149,25 +154,117 @@ final class KeyFocus {
         return .app(pid)
     }
 
-    private static let panelServiceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
+}
 
-    /// The process of an open or save panel whose field has the keys. The panel draws in
-    /// the frontmost app's window, and keys posted to that app never reach it. A panel
-    /// process can outlive its panel, and another app's panel can stay open behind.
-    static func accessibilityOpenPanel(frontmostPid: pid_t) -> pid_t? {
-        for service in NSWorkspace.shared.runningApplications where service.bundleIdentifier == panelServiceBundleID {
-            let panel = AXUIElementCreateApplication(service.processIdentifier)
-            AXUIElementSetMessagingTimeout(panel, 0.05)
-            var value: CFTypeRef?
-            var owner: pid_t = 0
-            guard AXUIElementCopyAttributeValue(panel, kAXFocusedUIElementAttribute as CFString, &value) == .success,
-                  let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
-                  AXUIElementGetPid(value as! AXUIElement, &owner) == .success,
-                  owner == frontmostPid else {
+/// The open and save panels whose field has the keys. A panel runs in its own process
+/// and draws in an app's window, so keys posted to that app never reach it. What each
+/// panel holds is kept from its own Accessibility notifications, so an ordinary
+/// replacement asks no process; the tap and the notifications share the main run loop.
+final class OpenPanels {
+    static let shared: OpenPanels = {
+        let panels = OpenPanels()
+        panels.startWatching()
+        return panels
+    }()
+    private static let serviceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
+
+    private let focusedOwner: (_ panel: pid_t) -> KeyFocus.Lookup
+    // The app whose field each panel process holds.
+    private var owners: [pid_t: pid_t] = [:]
+    private var observers: [pid_t: AXObserver] = [:]
+    private var launches: NSKeyValueObservation?
+
+    init(focusedOwner: @escaping (_ panel: pid_t) -> KeyFocus.Lookup = OpenPanels.accessibilityFocusedOwner) {
+        self.focusedOwner = focusedOwner
+    }
+
+    private func startWatching() {
+        // A panel process starts when an app first opens a panel, and outlives it.
+        launches = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.watchPanels() }
+        }
+        watchPanels()
+    }
+
+    /// The panel process with the keys for the frontmost app. Asked once more, since a
+    /// word sent to a panel that closed unnoticed would be lost; a panel busy with the
+    /// last key keeps what its notifications said.
+    func panel(for frontmostPid: pid_t) -> pid_t? {
+        guard let panel = owners.first(where: { $0.value == frontmostPid })?.key else {
+            return nil
+        }
+        switch focusedOwner(panel) {
+        case .app(frontmostPid), .busy:
+            return panel
+        case .app, .none:
+            owners[panel] = nil
+            return nil
+        }
+    }
+
+    func refresh(panel: pid_t) {
+        switch focusedOwner(panel) {
+        case .app(let owner):
+            owners[panel] = owner
+        case .none:
+            owners[panel] = nil
+        case .busy:
+            // Between the notifications of an opening or closing panel; the last one decides.
+            break
+        }
+    }
+
+    private func watchPanels() {
+        let running = Set(NSWorkspace.shared.runningApplications
+            .filter { $0.bundleIdentifier == Self.serviceBundleID }
+            .map(\.processIdentifier))
+        for (pid, observer) in observers where !running.contains(pid) {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+            observers[pid] = nil
+            owners[pid] = nil
+        }
+        for pid in running where observers[pid] == nil {
+            var observer: AXObserver?
+            guard AXObserverCreate(pid, Self.notified, &observer) == .success, let observer else {
                 continue
             }
-            return service.processIdentifier
+            let element = AXUIElementCreateApplication(pid)
+            let refcon = Unmanaged.passUnretained(self).toOpaque()
+            for notification in [kAXFocusedUIElementChangedNotification, kAXWindowCreatedNotification] {
+                AXObserverAddNotification(observer, element, notification as CFString, refcon)
+            }
+            CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(observer), .commonModes)
+            observers[pid] = observer
+            refresh(panel: pid)
         }
-        return nil
+    }
+
+    // A panel's elements report the pid of the app it draws in, so the panel process
+    // is the one its observer was made for.
+    private static let notified: AXObserverCallback = { observer, _, _, refcon in
+        guard let refcon else {
+            return
+        }
+        let panels = Unmanaged<OpenPanels>.fromOpaque(refcon).takeUnretainedValue()
+        guard let panel = panels.observers.first(where: { $0.value == observer })?.key else {
+            return
+        }
+        panels.refresh(panel: panel)
+    }
+
+    static func accessibilityFocusedOwner(panel: pid_t) -> KeyFocus.Lookup {
+        let element = AXUIElementCreateApplication(panel)
+        AXUIElementSetMessagingTimeout(element, 0.05)
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(element, kAXFocusedUIElementAttribute as CFString, &value)
+        if error == .cannotComplete {
+            return .busy
+        }
+        var owner: pid_t = 0
+        guard error == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
+              AXUIElementGetPid(value as! AXUIElement, &owner) == .success else {
+            return .none
+        }
+        return .app(owner)
     }
 }

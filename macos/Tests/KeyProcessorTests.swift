@@ -13,6 +13,12 @@ struct KeyProcessorTests {
         ok = anOpenPanelOfTheFrontmostAppGetsTheText() && ok
         ok = aPanelBehindTheFrontmostAnswerGetsTheText() && ok
         ok = anotherAppWithTheKeysAsksNoPanel() && ok
+        ok = aKnownPanelOfTheFrontmostAppIsCheckedOnce() && ok
+        ok = withNoPanelOfTheFrontmostAppNoPanelIsAsked() && ok
+        ok = aPanelClosedUnnoticedGetsNoText() && ok
+        ok = aBusyPanelNotificationKeepsWhatWasKnown() && ok
+        ok = aPanelBusyWhileTypingKeepsTheText() && ok
+        ok = aPanelAfterSpotlightGetsTheText() && ok
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
         ok = escapeOffKeepsTheSentenceCapital() && ok
         ok = browserKeysGoToTheInputMethod() && ok
@@ -167,6 +173,109 @@ struct KeyProcessorTests {
         let target = focus.target(frontmostBundleID: "com.google.antigravity", frontmostPid: 4242)
         guard target.pid == dock.processIdentifier else {
             print("FAIL the panel's text went to \(target)")
+            return false
+        }
+        return true
+    }
+
+    // A panel's notification says whose field it holds; typing there asks that panel
+    // once more, so a missed close can't send the word into a closed panel.
+    static func aKnownPanelOfTheFrontmostAppIsCheckedOnce() -> Bool {
+        var asked: [pid_t] = []
+        let panels = OpenPanels(focusedOwner: { panel in
+            asked.append(panel)
+            return .app(4242)
+        })
+        panels.refresh(panel: 700)
+        asked = []
+        let panel = panels.panel(for: 4242)
+        guard panel == 700, asked == [700] else {
+            print("FAIL the frontmost app's panel gave \(String(describing: panel)) after asking \(asked)")
+            return false
+        }
+        return true
+    }
+
+    // The point of keeping what the notifications said: an ordinary replacement asks no process.
+    static func withNoPanelOfTheFrontmostAppNoPanelIsAsked() -> Bool {
+        var asked = 0
+        let panels = OpenPanels(focusedOwner: { _ in
+            asked += 1
+            return .app(4242)
+        })
+        panels.refresh(panel: 700)
+        asked = 0
+        let panel = panels.panel(for: 5151)
+        guard panel == nil, asked == 0 else {
+            print("FAIL another app's replacement gave \(String(describing: panel)) after asking \(asked) panels")
+            return false
+        }
+        return true
+    }
+
+    static func aPanelClosedUnnoticedGetsNoText() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .none
+        let first = panels.panel(for: 4242)
+        answer = .app(4242)
+        let second = panels.panel(for: 4242)
+        guard first == nil, second == nil else {
+            print("FAIL a closed panel got the text: \(String(describing: first)), then \(String(describing: second))")
+            return false
+        }
+        return true
+    }
+
+    // Opening and closing, a panel can fail a lookup between notifications; the
+    // last one it answers decides.
+    static func aBusyPanelNotificationKeepsWhatWasKnown() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .busy
+        panels.refresh(panel: 700)
+        answer = .app(4242)
+        guard panels.panel(for: 4242) == 700 else {
+            print("FAIL a busy notification forgot the panel")
+            return false
+        }
+        return true
+    }
+
+    // An open panel fails a lookup now and then while it's typed in (four in a row,
+    // 50 ms each, measured); the app behind it beeps at a word sent there.
+    static func aPanelBusyWhileTypingKeepsTheText() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .busy
+        let first = panels.panel(for: 4242)
+        let second = panels.panel(for: 4242)
+        guard first == 700, second == 700 else {
+            print("FAIL a busy panel lost the text: \(String(describing: first)), then \(String(describing: second))")
+            return false
+        }
+        return true
+    }
+
+    // TextEdit's open panel fails the system-wide lookup; Spotlight, used over TextEdit
+    // before, last answered it, but the panel the notifications know has the keys now.
+    static func aPanelAfterSpotlightGetsTheText() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var answer = KeyFocus.Lookup.app(dock.processIdentifier)
+        var panelOpen = false
+        let focus = KeyFocus(lookup: { answer }, openPanel: { _ in panelOpen ? 700 : nil })
+        _ = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 4242)
+        answer = .busy
+        panelOpen = true
+        let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 4242)
+        guard target.pid == 700 else {
+            print("FAIL the panel's text went to \(target), which last answered")
             return false
         }
         return true
