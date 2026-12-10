@@ -12,6 +12,33 @@
         ],
         "createdAt": "2026-12-06T03:34:53.950Z",
         "reason": "agent triaged: L90 .win__bar is an intentional 44px macOS titlebar per DESIGN.md with 13px centered text, not cramped"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "site/index.html"
+        ],
+        "createdAt": "2026-12-10T16:29:50.488Z",
+        "reason": "agent triaged: L600 .dmg-win__drum renders Dong Son watermark at intentional 0.075 opacity over #E8EAEE matching user-confirmed DMG Concept 3C and visually verified visible"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "docs/site/og-card.html"
+        ],
+        "createdAt": "2026-12-10T16:29:50.502Z",
+        "reason": "agent triaged: L54 .drum is an intentional 0.055 opacity Dong Son watermark on the 1200x630 share card, visually verified visible in og.png and og-en.png"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "mono\",monospace",
+        "files": [
+          "docs/site/og-card.html"
+        ],
+        "createdAt": "2026-12-10T16:29:50.516Z",
+        "reason": "agent triaged: pre-existing L36 uses documented JetBrains Mono from DESIGN.md; detector parsed quote fragment"
       }
     ]
   }

@@ -2,6 +2,13 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## 0.5.5 — 2026-12-10
+
+### Changed
+
+- The DMG installer opens in a styled Finder window (`660×400` Retina `@2x`) with a minimalist Đông Sơn bronze drum motif, vermilion drag indicator, custom volume icon, and fixed `Rustkey.app` → `Applications` layout.
+- Updated the landing page and social share cards (`og.png`, `og-en.png`) with the matching Đông Sơn motif and an interactive-style DMG installer preview in the setup section.
+
 ## 0.5.4 — 2026-12-10
 
 ### Added
