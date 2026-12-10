@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- With the Rustkey input source, a word Rustkey changes in Chrome's, Cốc Cốc's or Edge's address bar no longer keeps the browser's suggestion as text: `rus` + `t` no longer becomes `rútstkey.bigin.vn`, and Return opens what is shown ([record](docs/sdlc/changes/2026-12-10-s-replace-browser-suggestion.md)).
+
 ## 0.5.2 — 2026-12-09
 
 ### Fixed

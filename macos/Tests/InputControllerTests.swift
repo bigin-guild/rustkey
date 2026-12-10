@@ -27,6 +27,7 @@ struct InputControllerTests {
     static func main() {
         var failures = 0
         failures += oneInsertFailures()
+        failures += suggestionFailures()
         failures += passThroughFailures()
         failures += noCaretFailures()
         failures += readsNoTextFailures()
@@ -71,15 +72,31 @@ struct InputControllerTests {
             print("FAIL viêj: \(client.inserts)")
             failures += 1
         }
+        return failures
+    }
 
-        // A selected suggestion after the caret (the address bar) is left to the browser.
-        vietkey_reset()
+    // A selected suggestion after the caret (the address bar's inline autocomplete) goes with
+    // the replaced letters, as a typed key replaces a selection: Chrome keeps it as text otherwise.
+    static func suggestionFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let handler = InputKeyHandler(secure: { false })
         let bar = FakeClient(bundleID: "com.microsoft.edgemac", caret: 0)
         _ = type("vie", into: bar, handler: handler)
         bar.selection = 5
         _ = handler.handle(keycode: 14, character: "e".unicodeScalars.first!.value, flags: 0, client: bar)
-        if !same(bar.inserts, [("ê", NSRange(location: 2, length: 1))]) {
-            print("FAIL suggestion: \(bar.inserts)")
+        if !same(bar.inserts, [("ê", NSRange(location: 2, length: 6))]) {
+            print("FAIL suggestion while typing: \(bar.inserts)")
+            failures += 1
+        }
+
+        vietkey_init(0)
+        let ended = FakeClient(bundleID: "com.google.Chrome", caret: 0)
+        _ = type("vn", into: ended, handler: handler)
+        ended.selection = 11
+        _ = handler.handle(keycode: 49, character: 32, flags: 0, client: ended)
+        if !same(ended.inserts, [("Việt Nam", NSRange(location: 0, length: 13))]) {
+            print("FAIL suggestion at the word end: \(ended.inserts)")
             failures += 1
         }
         return failures

@@ -63,13 +63,14 @@ final class InputKeyHandler {
         // precomposed, so their count in scalars is their length in UTF-16.
         let span = backspaces - kept
         let tail = String(String.UnicodeScalarView(text.unicodeScalars.dropFirst(kept)))
-        // The start of a selection: a suggestion the address bar selected after the caret stays the browser's.
+        // The start of a selection: the address bar's suggestion selected after the caret goes with
+        // the letters, as a typed key replaces a selection; Chrome keeps it as text otherwise.
         guard caret != NSNotFound, caret >= span else {
             // A field that can't hold the word (a hidden textarea) would get a wrong range.
             reset()
             return false
         }
-        client.insert(tail, replacing: NSRange(location: caret - span, length: span))
+        client.insert(tail, replacing: NSRange(location: caret - span, length: span + range.length))
         let inserted = caret - span + tail.utf16.count
         guard result.action == VIETKEY_REPLACE else {
             // The ending key reaches the app too, after the insert.
