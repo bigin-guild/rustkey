@@ -30,7 +30,7 @@ Shipped in 0.5.5 by #122; this record and the packaging test fakes came after.
 ## Definition of Done
 
 - [x] README and docs updated where behaviour changed: CHANGELOG 0.5.5
-- [ ] A user-visible change tried by hand: open a DMG built by `scripts/package.sh` and check the layout, background and volume icon
+- [x] A user-visible change tried by hand: the released v0.5.5 DMG opened in Finder and checked by the user (layout, background, volume icon), 2026-12-10
 - [x] The released v0.5.5 `Rustkey.dmg` checked: notarized and stapled (`spctl`: Notarized Developer ID), UDZO; holds `.background/background.tiff` identical to the repo's, `.VolumeIcon.icns` with the custom-icon flag set, and a `.DS_Store` carrying the window and icon positions; the app inside is 0.5.5 (17), notarized and stapled
 
 ## Must never break
@@ -41,4 +41,4 @@ Shipped in 0.5.5 by #122; this record and the packaging test fakes came after.
 ## Notes
 
 - Packaging now needs a logged-in desktop session, with Automation permission for the terminal to control Finder. `scripts/release.sh` can't run over SSH or headless.
-- The drum motif in `macos/Assets/dmg-background.tiff` and `site/assets/dong-son.png` is from Wikimedia Commons (CC0 / public domain, per #122); the source file's URL is not yet recorded.
+- The drum motif in `macos/Assets/dmg-background.tiff` and `site/assets/dong-son.png` is [File:Trống đồng Đông Sơn.svg](https://commons.wikimedia.org/wiki/File:Tr%E1%BB%91ng_%C4%91%E1%BB%93ng_%C4%90%C3%B4ng_S%C6%A1n.svg) on Wikimedia Commons, by User:Baokhang48812002, released into the public domain (no attribution required).
