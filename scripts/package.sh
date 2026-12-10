@@ -37,8 +37,8 @@ if [ "$notarize" = "1" ]; then
   ./scripts/notarize.sh Rustkey.app
 fi
 
-# macos/Assets/dmg-background.tiff is 660x400 pt (@1x/@2x, Dong Son bronze
-# drum motif from Wikimedia Commons, CC0 / Public Domain).
+# macos/Assets/dmg-background.tiff is 660x400 pt (@1x/@2x). Its Dong Son drum
+# motif is public domain: https://commons.wikimedia.org/wiki/File:Tr%E1%BB%91ng_%C4%91%E1%BB%93ng_%C4%90%C3%B4ng_S%C6%A1n.svg
 tmp_dmg="build/Rustkey.dmg"
 rw_dmg="build/Rustkey-rw.dmg"
 mount_dir=""
