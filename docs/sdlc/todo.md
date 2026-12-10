@@ -17,6 +17,8 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Input method in Chrome: a first key that is itself replaced right after Select All (a sentence capital, Quick consonants' `f` → `ph`) inserts at the caret Chrome reported before Select All, not over the selection; try `replacementRange` (NSNotFound, 0) for that key and check it in Chrome. Why it waits: out of scope of 2026-12-10-s-select-all-word, not yet seen by a user (2026-12-10)
 - [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 - [x] Release Rustkey 0.5.1 so the About pane's "Copy Command" and "Update in Terminal" buttons (#95) ship, which the website FAQ already mentions; then push the cask to the tap and bump the website's `softwareVersion`, `nav__ver` and OG images, as in #94. Why it waits: signing and notarizing need the Developer ID certificate on the Mac mini (knowledge/runbooks/release.md) (2026-12-09)
+- [ ] Open the released 0.5.5 `Rustkey.dmg` in Finder and check the window by eye (background, arrow, where the two icons sit, the volume icon), then tick that Definition of Done item in the record. Why it waits: the file checks passed, but the window has only been checked through files, never opened; docs/sdlc/changes/2026-12-10-s-styled-dmg.md, #123 (2026-12-10)
+- [ ] Record the Wikimedia Commons source URL and licence of the Đông Sơn drum image in `macos/Assets/dmg-background.tiff` and `site/assets/dong-son.png`. Why it waits: #122 says CC0 / public domain but names no file, and the source can't be guessed; docs/sdlc/changes/2026-12-10-s-styled-dmg.md (2026-12-10)
 
 ## Done
 
