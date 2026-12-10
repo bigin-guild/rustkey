@@ -11,6 +11,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 ### Fixed
 
 - Vietnamese works in open and save panels, such as the New Folder field of a folder chooser: a key that adds a tone mark no longer beeps and leaves the letters as typed. A word typed right after switching apps no longer lands in the app used before ([record](docs/sdlc/changes/2026-12-10-s-open-panel-vietnamese.md)).
+- A third vowel that undoes a circumflex no longer comes back at the end of an English word: `beeep` shows `beep` and stays `beep` after Space, instead of becoming `beeep` ([record](docs/sdlc/changes/2026-12-10-s-triple-vowel-restore.md)).
 
 ## 0.5.3 — 2026-12-10
 

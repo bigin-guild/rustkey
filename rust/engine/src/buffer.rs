@@ -165,7 +165,8 @@ impl Engine {
                 // are an English word, then the spelling without the undo keys
                 // (`toolbarr` → `toolbar`), and the screen text otherwise
                 // (`minissforum` → `minisforum`). The middle key of a run of three always goes
-                // (`passs` → `pass`).
+                // (`passs` → `pass`). A vowel undoes its circumflex as the last of three;
+                // that key goes only for an English word (`beeep` → `beep`, `aaa` stays).
                 let cancel = self.word.cancel_keys();
                 let typed: String = self
                     .raw
@@ -191,7 +192,25 @@ impl Engine {
                     })
                     .map(|(_, &ch)| ch)
                     .collect();
-                let chosen = if undone != typed
+                let trimmed: String = self
+                    .raw
+                    .iter()
+                    .enumerate()
+                    .filter(|&(index, &ch)| {
+                        let last_of_three =
+                            index > 1 && self.raw[index - 1] == ch && self.raw[index - 2] == ch;
+                        !(cancel.contains(&index)
+                            && last_of_three
+                            && matches!(ch.to_ascii_lowercase(), 'a' | 'e' | 'o'))
+                    })
+                    .map(|(_, &ch)| ch)
+                    .collect();
+                let chosen = if trimmed.chars().count() != self.raw.len()
+                    && auto_restore::is_dictionary_english(&trimmed)
+                    && !auto_restore::is_dictionary_english(&typed)
+                {
+                    trimmed
+                } else if undone != typed
                     && auto_restore::is_common_english(&undone)
                     && !auto_restore::is_common_english(&typed)
                 {

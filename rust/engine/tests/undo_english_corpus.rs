@@ -58,6 +58,13 @@ fn real_double_letters_are_kept() {
     check("KEEP");
 }
 
+// A third vowel undoes the circumflex the second made: the word ends as the English
+// word the screen showed, and keeps the keys typed when there is none.
+#[test]
+fn a_third_vowel_undoing_the_circumflex_ends_as_the_english_word() {
+    check("TRIPLE");
+}
+
 #[test]
 fn ac_002_undo_restore_within_budget() {
     assert_eq!(finish("worrk"), "work", "the timed path must be the undo restore");
