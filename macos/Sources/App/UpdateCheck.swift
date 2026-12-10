@@ -1,11 +1,22 @@
 import Foundation
 
+/// How this copy gets a newer version: it replaces itself, Homebrew upgrades it, or the user downloads it.
+enum UpdateRoute: Equatable {
+    case install
+    case homebrew
+    case download
+}
+
 enum UpdateStatus: Equatable {
     case idle
     case checking
     case upToDate(String)
     case available(String)
     case failed
+    case downloading(String)
+    case installing(String)
+    case installFailed(String)
+    case installed(String)
 
     static let dailyToggle = NSLocalizedString("Check for updates daily", comment: "Settings toggle")
 
@@ -16,6 +27,20 @@ enum UpdateStatus: Equatable {
         case .upToDate(let version): return String(format: NSLocalizedString("Rustkey %@ is the latest version.", comment: ""), version)
         case .available(let version): return String(format: NSLocalizedString("Rustkey %@ is available.", comment: ""), version)
         case .failed: return NSLocalizedString("Couldn't check for updates. Try again later.", comment: "")
+        case .downloading(let version): return String(format: NSLocalizedString("Downloading Rustkey %@…", comment: ""), version)
+        case .installing(let version): return String(format: NSLocalizedString("Installing Rustkey %@…", comment: ""), version)
+        case .installFailed: return NSLocalizedString("Couldn't install the update. Download it instead.", comment: "")
+        case .installed(let version): return String(format: NSLocalizedString("Rustkey %@ is installed. Restart Rustkey to finish.", comment: ""), version)
+        }
+    }
+
+    static let updateNow = NSLocalizedString("Update Now", comment: "Settings → General, installs the newer version")
+
+    /// The version on offer while nothing is running: found by a check, or left after a failed install.
+    var offered: String? {
+        switch self {
+        case .available(let version), .installFailed(let version): return version
+        default: return nil
         }
     }
 
@@ -24,7 +49,7 @@ enum UpdateStatus: Equatable {
     }
 
     var downloadLabel: String? {
-        guard case .available(let version) = self else {
+        guard let version = offered else {
             return nil
         }
         return String(format: NSLocalizedString("Download Rustkey %@", comment: ""), version)
@@ -32,7 +57,7 @@ enum UpdateStatus: Equatable {
 
     // Built from the parsed version, so nothing from the reply becomes a URL as-is.
     var download: URL? {
-        guard case .available(let version) = self else {
+        guard let version = offered else {
             return nil
         }
         return URL(string: "https://github.com/bigin-guild/rustkey/releases/tag/v\(version)")
@@ -73,10 +98,16 @@ enum HomebrewUpdate {
 struct UpdateNotice: Equatable {
     let title: String
     let url: URL
+    /// Whether the item starts the update instead of opening the release page.
+    var installs = false
 
-    static func menuItem(for status: UpdateStatus) -> UpdateNotice? {
-        guard let title = status.downloadLabel, let url = status.download else {
+    static func menuItem(for status: UpdateStatus, installs: Bool = false) -> UpdateNotice? {
+        guard let title = status.downloadLabel, let url = status.download, let version = status.offered else {
             return nil
+        }
+        if installs {
+            return UpdateNotice(title: String(format: NSLocalizedString("Update to Rustkey %@", comment: "Menu item"), version),
+                                url: url, installs: true)
         }
         return UpdateNotice(title: title, url: url)
     }
@@ -86,6 +117,8 @@ struct UpdateNotice: Equatable {
 /// has turned the daily check on: constitution §III allows this one request.
 final class UpdateChecker: ObservableObject {
     typealias Fetch = (URLRequest, @escaping (Data?, URLResponse?, Error?) -> Void) -> Void
+    /// Installs a version: calls the first closure once the download is done, the second with the result (on the main queue).
+    typealias Install = (String, @escaping () -> Void, @escaping (Bool) -> Void) -> Void
 
     static let latestRelease = URL(string: "https://api.github.com/repos/bigin-guild/rustkey/releases/latest")!
     static let dailyInterval: TimeInterval = 24 * 60 * 60
@@ -98,15 +131,23 @@ final class UpdateChecker: ObservableObject {
     private let defaults: UserDefaults?
     private let now: () -> Date
     private let fetch: Fetch
+    private let routeOf: () -> UpdateRoute
+    // Worked out only once a newer version is on offer: it checks the app's signature.
+    private(set) lazy var route: UpdateRoute = routeOf()
+    private let install: Install?
 
     init(
         installed: String?,
         endpoint: URL = UpdateChecker.latestRelease,
         defaults: UserDefaults? = nil,
         now: @escaping () -> Date = Date.init,
+        route: @autoclosure @escaping () -> UpdateRoute = .download,
+        install: Install? = nil,
         fetch: @escaping Fetch
     ) {
         self.installed = installed
+        routeOf = route
+        self.install = install
         self.endpoint = endpoint
         self.defaults = defaults
         self.now = now
@@ -161,9 +202,11 @@ final class UpdateChecker: ObservableObject {
     static func live(
         installed: String? = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
         endpoint: URL = UpdateChecker.latestRelease,
-        defaults: UserDefaults? = .standard
+        defaults: UserDefaults? = .standard,
+        route: @autoclosure @escaping () -> UpdateRoute = .download,
+        install: Install? = nil
     ) -> UpdateChecker {
-        UpdateChecker(installed: installed, endpoint: endpoint, defaults: defaults) { request, done in
+        UpdateChecker(installed: installed, endpoint: endpoint, defaults: defaults, route: route(), install: install) { request, done in
             let session = URLSession(configuration: .ephemeral)
             session.dataTask(with: request, completionHandler: done).resume()
             session.finishTasksAndInvalidate()
@@ -171,7 +214,51 @@ final class UpdateChecker: ObservableObject {
     }
 
     var canCheck: Bool {
-        status != .checking
+        switch status {
+        case .checking, .downloading, .installing, .installed: return false
+        default: return true
+        }
+    }
+
+    /// Only a fresh offer: after a failed install the user downloads instead.
+    var canUpdate: Bool {
+        guard case .available = status, install != nil, route == .install else {
+            return false
+        }
+        return true
+    }
+
+    /// Shown, disabled, while the update it started runs, so focus stays where the user clicked.
+    var showsUpdateNow: Bool {
+        switch status {
+        case .available, .downloading, .installing: return install != nil && route == .install
+        default: return false
+        }
+    }
+
+    /// Installed, but the relaunch didn't happen.
+    var needsRestart: Bool {
+        if case .installed = status {
+            return true
+        }
+        return false
+    }
+
+    var showsHomebrewFooter: Bool {
+        route != .install
+    }
+
+    func update() {
+        guard canUpdate, let install, case .available(let version) = status else {
+            return
+        }
+        announcesResult = true
+        status = .downloading(version)
+        install(version, { [weak self] in
+            self?.status = .installing(version)
+        }, { [weak self] installed in
+            self?.status = installed ? .installed(version) : .installFailed(version)
+        })
     }
 
     func check() {
@@ -216,7 +303,7 @@ final class UpdateChecker: ObservableObject {
             defaults?.removeObject(forKey: "rustkey.latestKnownVersion")
         default:
             // A failed automatic check keeps the offer it can't confirm or deny.
-            if !announced, case .available = before {
+            if !announced, before.offered != nil {
                 status = before
                 return
             }

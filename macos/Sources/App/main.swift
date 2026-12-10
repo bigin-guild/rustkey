@@ -76,11 +76,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         tap = manager
 
-        let updates = UpdateChecker.live()
+        let bundle = Bundle.main.bundleURL
+        // Both read the signature, so they wait until a newer version is on offer, off the launch path.
+        let updates = UpdateChecker.live(
+            route: UpdateInstall.route(bundle: bundle, team: UpdateInstall.signedTeam),
+            install: { version, installing, done in
+                guard let team = UpdateInstall.signedTeam else {
+                    done(false)
+                    return
+                }
+                UpdateInstaller.live(installed: bundle, team: team, relaunch: { Relaunch.restartNow() })
+                    .install(version: version, progress: { phase in
+                        if phase == .installing {
+                            installing()
+                        }
+                    }, done: done)
+            }
+        )
         self.updates = updates
         let settings = SettingsPresenter(state: state, updates: updates)
         self.settings = settings
-        menuBar = MenuBar(state: state, updates: updates, openSettings: { settings.present() })
+        menuBar = MenuBar(state: state, updates: updates, openSettings: { settings.present() },
+                          showUpdates: { settings.present(.general) })
         // Only while the user has turned the daily check on; each call sends at most one
         // request a day. A menu-bar app may run for weeks, so launch alone isn't enough.
         updates.checkIfDue()

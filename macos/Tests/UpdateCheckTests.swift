@@ -201,6 +201,97 @@ struct UpdateCheckTests {
         }
         expect(background.status == .available("0.3.0"), "a background reply: \(background.status)")
 
+        // AC-001: a copy that can update itself offers Update Now, in Settings and in the menu.
+        var installs: [String] = []
+        var installing: (() -> Void)?
+        var finishInstall: ((Bool) -> Void)?
+        let install: UpdateChecker.Install = { version, started, done in
+            installs.append(version)
+            installing = started
+            finishInstall = done
+        }
+        let updater = UpdateChecker(installed: "0.1.0", route: .install, install: install, fetch: fetch)
+        expect(!updater.canUpdate, "Update Now before any check")
+        updater.check()
+        answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
+        expect(updater.canUpdate, "no Update Now for a newer version: \(updater.status)")
+        expect(!updater.showsHomebrewFooter, "the Homebrew footer shows beside Update Now")
+        let offer = UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)
+        expect(offer?.title == "Update to Rustkey 0.2.0", "menu title: \(String(describing: offer?.title))")
+        expect(offer?.installs == true, "the menu item only opens the release page")
+        expect(UpdateNotice.menuItem(for: updater.status) == UpdateNotice(title: "Download Rustkey 0.2.0",
+               url: URL(string: "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0")!),
+               "the download item changed: \(String(describing: UpdateNotice.menuItem(for: updater.status)))")
+        do {
+            let general = SettingsWindowController(state: state, updates: updater)
+            general.select(.general)
+            general.window?.contentView?.layoutSubtreeIfNeeded()
+            expect(general.window != nil, "Settings did not build with Update Now")
+        }
+
+        // AC-003: while it runs the buttons are off, and a second click or the menu starts nothing.
+        let sentBefore = requests.count
+        updater.update()
+        expect(installs == ["0.2.0"], "installs after one click: \(installs)")
+        expect(updater.status == .downloading("0.2.0"), "status while downloading: \(updater.status)")
+        expect(updater.status.message == "Downloading Rustkey 0.2.0…", "downloading message: \(updater.status.message)")
+        expect(!updater.canUpdate && !updater.canCheck, "a button is enabled while downloading")
+        expect(updater.showsUpdateNow, "Update Now disappeared while downloading, taking the focus with it")
+        updater.update()
+        updater.check()
+        expect(installs.count == 1 && requests.count == sentBefore, "a second click started something: \(installs), \(requests.count - sentBefore) checks")
+        expect(UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate) == nil, "a menu item while updating")
+        installing?()
+        expect(updater.status == .installing("0.2.0"), "status while installing: \(updater.status)")
+        expect(updater.status.message == "Installing Rustkey 0.2.0…", "installing message: \(updater.status.message)")
+        expect(!updater.canUpdate && !updater.canCheck, "a button is enabled while installing")
+        expect(updater.showsUpdateNow, "Update Now disappeared while installing")
+
+        // AC-006: a failure says so, offers the download instead, and the check works again.
+        finishInstall?(false)
+        expect(updater.status == .installFailed("0.2.0"), "status after a failed install: \(updater.status)")
+        expect(updater.status.message == "Couldn't install the update. Download it instead.",
+               "failed install message: \(updater.status.message)")
+        expect(updater.status.download?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
+               "no download link after a failed install: \(String(describing: updater.status.download))")
+        expect(updater.canCheck, "Check for Updates stays disabled after a failed install")
+        expect(!updater.canUpdate, "Update Now offered again right after it failed")
+        expect(!updater.showsUpdateNow, "Update Now still shows after it failed")
+        expect(UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)?.title == "Download Rustkey 0.2.0",
+               "menu after a failed install: \(String(describing: UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)))")
+        expect(updater.status.announcement == updater.status.message, "the failure isn't announced")
+
+        // Installed, but the relaunch didn't happen: the user can restart to finish.
+        do {
+            var finish: ((Bool) -> Void)?
+            let installedOne = UpdateChecker(installed: "0.1.0", route: .install, install: { _, _, done in finish = done }, fetch: fetch)
+            installedOne.check()
+            answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
+            installedOne.update()
+            finish?(true)
+            expect(installedOne.status == .installed("0.2.0"), "status after the install: \(installedOne.status)")
+            expect(installedOne.status.message == "Rustkey 0.2.0 is installed. Restart Rustkey to finish.",
+                   "installed message: \(installedOne.status.message)")
+            expect(installedOne.needsRestart, "no Restart Now after the install")
+            expect(!installedOne.canCheck && !installedOne.showsUpdateNow, "a check or Update Now after the install")
+            expect(UpdateNotice.menuItem(for: installedOne.status, installs: installedOne.canUpdate) == nil,
+                   "a menu offer after the install")
+        }
+        expect(!updater.needsRestart, "Restart Now after a failed install")
+
+        // AC-007, AC-008: Homebrew and copies that can't replace themselves keep the download.
+        for route in [UpdateRoute.homebrew, .download] {
+            let other = UpdateChecker(installed: "0.1.0", route: route, install: install, fetch: fetch)
+            other.check()
+            answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
+            expect(!other.canUpdate && !other.showsUpdateNow, "\(route) offers Update Now")
+            expect(other.showsHomebrewFooter, "\(route) hides the Homebrew footer")
+            other.update()
+            expect(installs.count == 1, "\(route) installed")
+            expect(UpdateNotice.menuItem(for: other.status, installs: other.canUpdate)?.title == "Download Rustkey 0.2.0",
+                   "\(route) menu title")
+        }
+
         if failures > 0 {
             exit(1)
         }

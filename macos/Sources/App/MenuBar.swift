@@ -8,14 +8,16 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private let state: AppState
     private let updates: UpdateChecker
     private let openSettings: () -> Void
+    private let showUpdates: () -> Void
     private var modeObserver: AnyCancellable?
     private var badges: [StatusMark.Badge: NSImage] = [:]
     private let inputMethod = CurrentInputMethod()
 
-    init(state: AppState, updates: UpdateChecker, openSettings: @escaping () -> Void) {
+    init(state: AppState, updates: UpdateChecker, openSettings: @escaping () -> Void, showUpdates: @escaping () -> Void) {
         self.state = state
         self.updates = updates
         self.openSettings = openSettings
+        self.showUpdates = showUpdates
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
         for badge in StatusMark.Badge.allCases {
@@ -119,8 +121,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        if let notice = UpdateNotice.menuItem(for: updates.status) {
-            let download = NSMenuItem(title: notice.title, action: #selector(openDownload(_:)), keyEquivalent: "")
+        if let notice = UpdateNotice.menuItem(for: updates.status, installs: updates.canUpdate) {
+            let action = notice.installs ? #selector(installUpdate) : #selector(openDownload(_:))
+            let download = NSMenuItem(title: notice.title, action: action, keyEquivalent: "")
             download.target = self
             download.representedObject = notice.url
             menu.addItem(download)
@@ -161,6 +164,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
         if let url = sender.representedObject as? URL {
             NSWorkspace.shared.open(url)
         }
+    }
+
+    // General shows the progress and any failure.
+    @objc private func installUpdate() {
+        updates.update()
+        showUpdates()
     }
 
     @objc private func openSettingsAction() {

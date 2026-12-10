@@ -32,6 +32,7 @@ for triple in $triples; do
     macos/Sources/System/SettingsBackup.swift \
     macos/Sources/App/StatusMark.swift \
     macos/Sources/App/UpdateCheck.swift \
+    macos/Sources/App/UpdateInstall.swift \
     macos/Sources/Input/EventTapManager.swift \
     macos/Sources/Input/InjectionStrategy.swift \
     macos/Sources/Input/InputRoute.swift \
@@ -45,7 +46,7 @@ for triple in $triples; do
     macos/Sources/System/SharedSettings.swift \
     macos/Sources/System/SingleInstance.swift \
     -L "rust/target/$triple/release" -lrustkey_ffi \
-    -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework SwiftUI \
+    -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework Security -framework SwiftUI \
     -o "$slices/Rustkey-$arch"
   swiftc -O -target "$arch-apple-macos$minos" \
     -import-objc-header macos/Sources/Bridge/vietkey.h \

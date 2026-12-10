@@ -83,7 +83,7 @@ struct GeneralPane: View {
             } footer: {
                 Text(SettingsBackupCopy.footer)
             }
-            if updates.status.download != nil {
+            if updates.status.download != nil && updates.showsHomebrewFooter {
                 Section {
                     updateRows
                 } header: {
@@ -116,6 +116,17 @@ struct GeneralPane: View {
         if updates.status != .idle {
             Text(updates.status.message)
                 .foregroundStyle(.secondary)
+        }
+        if updates.showsUpdateNow {
+            Button(UpdateStatus.updateNow) {
+                updates.update()
+            }
+            .disabled(!updates.canUpdate)
+        }
+        if updates.needsRestart {
+            Button(RestartCopy.button) {
+                Relaunch.restartNow()
+            }
         }
         if let download = updates.status.download {
             Link("Download", destination: download)
@@ -1554,7 +1565,7 @@ final class SettingsPresenter {
         self.updates = updates
     }
 
-    func present() {
+    func present(_ tab: SettingsTab? = nil) {
         if controller == nil {
             let controller = SettingsWindowController(state: state, updates: updates)
             if let lastTab {
@@ -1572,6 +1583,9 @@ final class SettingsPresenter {
                 // AppKit still messages the window while it closes.
                 DispatchQueue.main.async { self?.release() }
             }
+        }
+        if let tab {
+            controller?.select(tab)
         }
         controller?.present()
     }

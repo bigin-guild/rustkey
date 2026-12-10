@@ -14,7 +14,10 @@ With Homebrew, on macOS 13 or newer:
 brew install --cask bigin-guild/tap/rustkey
 ```
 
-`brew update && brew upgrade --cask rustkey` updates it. The app is notarized; open it once
+`brew update && brew upgrade --cask rustkey` updates it. Installed from the DMG instead,
+Rustkey updates itself: when Settings → General finds a newer version, click "Update Now"
+(or "Update to Rustkey <version>" in the menu) and it downloads, checks and installs it,
+then reopens. The app is notarized; open it once
 and grant Accessibility access (below). The first time it runs from `/Applications` (or
 `~/Applications`), Rustkey adds itself to System Settings → General → Login
 Items so typing is ready after every restart; Settings → General → Open at login
@@ -166,7 +169,13 @@ request (the host and path, `Accept-Encoding`, and connection details that
 differ between HTTP/1.1 and HTTP/2). There are no cookies and nothing about
 you, your Mac or its settings, though GitHub, like any server, sees the IP
 address the request comes from. If the Mac uses a proxy, the proxy sees the
-connection to `api.github.com` too. Only the word currently being typed, the words you
+connection to `api.github.com` too. Clicking "Update Now" (or its menu item) sends one more
+HTTPS `GET`, for that release's `Rustkey.dmg` on `github.com` (which redirects to GitHub's
+release-asset host), with the same kind of fixed headers (`User-Agent: Rustkey`,
+`Accept: application/octet-stream`, `Accept-Language: en`) and no cookies. Rustkey installs
+it only if macOS confirms the disk image and the app in it are notarized and signed by the
+same developer as the running copy; otherwise nothing changes and it offers the download
+link. Only the word currently being typed, the words you
 have learned and the last 100 words you rolled back once with Escape are held in
 memory. It stores the words you roll back twice with Escape, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
