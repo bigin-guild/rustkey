@@ -53,6 +53,26 @@ fi
 SCRIPT
 chmod +x "$fakes/xcrun"
 
+# Packaging builds the DMG with hdiutil and lays out its window with Finder:
+# fake both so a test run neither mounts a disk image nor drives Finder.
+export RUSTKEY_TEST_TMP="$tmp"
+cat > "$fakes/hdiutil" <<'SCRIPT'
+#!/bin/sh
+for last; do :; done
+case "$1" in
+  create|convert) : > "$last" ;;
+  attach)
+    mnt="$RUSTKEY_TEST_TMP/Volumes/Rustkey"
+    mkdir -p "$mnt"
+    : > "$mnt/.DS_Store"
+    printf '/dev/disk99\tApple_HFS\t%s\n' "$mnt"
+    ;;
+esac
+SCRIPT
+printf '#!/bin/sh\nexit 0\n' > "$fakes/osascript"
+printf '#!/bin/sh\nexit 0\n' > "$fakes/SetFile"
+chmod +x "$fakes/hdiutil" "$fakes/osascript" "$fakes/SetFile"
+
 failures=0
 fail() {
   printf 'FAIL %s\n' "$1"
