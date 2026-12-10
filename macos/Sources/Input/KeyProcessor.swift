@@ -82,11 +82,47 @@ final class KeyProcessor {
 
 /// The app that receives typed keys. Spotlight's panel takes them without
 /// becoming the frontmost app, so text posted to the frontmost app lands behind it.
-struct KeyFocus {
-    var focusedPid: () -> pid_t? = KeyFocus.accessibilityFocusedPid
+final class KeyFocus {
+    enum Lookup: Equatable {
+        case app(pid_t)
+        case none
+        /// The focused app did not answer in time.
+        case busy
+    }
+
+    private let lookup: () -> Lookup
+    private let openPanel: (_ frontmostPid: pid_t) -> pid_t?
+    // An app busy with the last key (Spotlight searching) can fail the lookup for a
+    // moment, and the app that last answered still has the keys; but only while the
+    // same app is frontmost, or the word lands in the app used before.
+    private var lastAnswer: (pid: pid_t, frontmostPid: pid_t)?
+
+    init(
+        lookup: @escaping () -> Lookup = KeyFocus.accessibilityLookup,
+        openPanel: @escaping (_ frontmostPid: pid_t) -> pid_t? = KeyFocus.accessibilityOpenPanel
+    ) {
+        self.lookup = lookup
+        self.openPanel = openPanel
+    }
 
     func target(frontmostBundleID: String?, frontmostPid: pid_t) -> (bundleID: String?, pid: pid_t) {
-        guard let pid = focusedPid(), pid > 0, pid != frontmostPid else {
+        let focused: pid_t?
+        switch lookup() {
+        case .app(let pid):
+            lastAnswer = (pid, frontmostPid)
+            focused = pid
+        case .none:
+            lastAnswer = nil
+            focused = nil
+        case .busy:
+            focused = lastAnswer?.frontmostPid == frontmostPid ? lastAnswer?.pid : nil
+        }
+        guard let pid = focused, pid > 0, pid != frontmostPid else {
+            // While an open or save panel has the keys, the lookup names the frontmost
+            // app or fails; only the panel's own process knows.
+            if let panel = openPanel(frontmostPid) {
+                return (NSRunningApplication(processIdentifier: panel)?.bundleIdentifier, panel)
+            }
             return (frontmostBundleID, frontmostPid)
         }
         return (NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, pid)
@@ -99,23 +135,39 @@ struct KeyFocus {
         return element
     }()
 
-    // An app busy with the last key (Spotlight searching) can fail the lookup
-    // for a moment; the app that last answered still has the keys.
-    private static var lastFocusedPid: pid_t?
-
-    static func accessibilityFocusedPid() -> pid_t? {
+    static func accessibilityLookup() -> Lookup {
         var value: CFTypeRef?
         let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedApplicationAttribute as CFString, &value)
         if error == .cannotComplete {
-            return lastFocusedPid
+            return .busy
         }
         var pid: pid_t = 0
         guard error == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
               AXUIElementGetPid(value as! AXUIElement, &pid) == .success else {
-            lastFocusedPid = nil
-            return nil
+            return .none
         }
-        lastFocusedPid = pid
-        return pid
+        return .app(pid)
+    }
+
+    private static let panelServiceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
+
+    /// The process of an open or save panel whose field has the keys. The panel draws in
+    /// the frontmost app's window, and keys posted to that app never reach it. A panel
+    /// process can outlive its panel, and another app's panel can stay open behind.
+    static func accessibilityOpenPanel(frontmostPid: pid_t) -> pid_t? {
+        for service in NSWorkspace.shared.runningApplications where service.bundleIdentifier == panelServiceBundleID {
+            let panel = AXUIElementCreateApplication(service.processIdentifier)
+            AXUIElementSetMessagingTimeout(panel, 0.05)
+            var value: CFTypeRef?
+            var owner: pid_t = 0
+            guard AXUIElementCopyAttributeValue(panel, kAXFocusedUIElementAttribute as CFString, &value) == .success,
+                  let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
+                  AXUIElementGetPid(value as! AXUIElement, &owner) == .success,
+                  owner == frontmostPid else {
+                continue
+            }
+            return service.processIdentifier
+        }
+        return nil
     }
 }

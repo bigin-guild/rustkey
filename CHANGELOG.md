@@ -8,6 +8,10 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 - A copy installed from the DMG updates itself: when a newer version is found, Settings → General → "Update Now" (or "Update to Rustkey <version>" in the menu) downloads it, checks that macOS confirms it is notarized and signed by the same developer, replaces the app and reopens it. Homebrew installs keep `brew upgrade` ([record](docs/sdlc/changes/2026-12-10-m-one-click-update.md)).
 
+### Fixed
+
+- Vietnamese works in open and save panels, such as the New Folder field of a folder chooser: a key that adds a tone mark no longer beeps and leaves the letters as typed. A word typed right after switching apps no longer lands in the app used before ([record](docs/sdlc/changes/2026-12-10-s-open-panel-vietnamese.md)).
+
 ## 0.5.3 — 2026-12-10
 
 ### Fixed
