@@ -7,6 +7,7 @@ enum StatusMark {
     enum Badge: String, CaseIterable {
         case english = "en"
         case vietnamese = "vi"
+        case blocked
 
         init(mode: InputMode) {
             switch mode {
@@ -34,11 +35,25 @@ enum StatusMark {
         case title(String)
     }
 
+    struct Shown {
+        let mode: InputMode
+        let block: TypingBlock?
+        let content: Content
+    }
+
+    // A block shows even with the language badge off: it is why typing stopped.
     static func content(
         for mode: InputMode,
         badges: [Badge: NSImage],
-        showBadge: Bool
+        showBadge: Bool,
+        block: TypingBlock? = nil
     ) -> Content {
+        if block != nil {
+            guard let image = badges[.blocked] else {
+                return .title("! " + title(for: mode))
+            }
+            return .image(image)
+        }
         guard showBadge, let badge = badges[Badge(mode: mode)] else {
             return .title(title(for: mode))
         }
@@ -49,16 +64,56 @@ enum StatusMark {
     // from the emitted values, never from the state's properties.
     static func contents(
         of state: AppState,
+        blocks: AnyPublisher<TypingBlock?, Never>,
         badges: [Badge: NSImage]
-    ) -> AnyPublisher<(InputMode, Content), Never> {
-        state.$mode.combineLatest(state.$showMark)
-            .map { mode, showBadge in
-                (mode, content(for: mode, badges: badges, showBadge: showBadge))
+    ) -> AnyPublisher<Shown, Never> {
+        state.$mode.combineLatest(state.$showMark, blocks)
+            .map { mode, showBadge, block in
+                Shown(mode: mode, block: block, content: content(for: mode, badges: badges, showBadge: showBadge, block: block))
             }
             .eraseToAnyPublisher()
     }
 
     static func title(for mode: InputMode) -> String {
         AppState.statusTitle(for: mode)
+    }
+
+    static func accessibilityLabel(for mode: InputMode, block: TypingBlock?) -> String {
+        block?.accessibilityLabel ?? AppState.statusAccessibilityLabel(for: mode)
+    }
+}
+
+/// Whether Rustkey can type, read again on each `refresh()`.
+final class TypingBlockMonitor {
+    @Published private(set) var block: TypingBlock?
+    private let trusted: () -> Bool
+    private let secure: () -> Bool
+    private let findHolder: () -> String?
+    private var sawSecure = false
+    private var holder: String?
+
+    init(trusted: @escaping () -> Bool, secure: @escaping () -> Bool, holder: @escaping () -> String?) {
+        self.trusted = trusted
+        self.secure = secure
+        findHolder = holder
+        refresh()
+    }
+
+    func refresh() {
+        sawSecure = secure()
+        holder = sawSecure ? findHolder() : nil
+        let now = TypingBlock.current(trusted: trusted(), secure: sawSecure)
+        if now != block {
+            block = now
+        }
+    }
+
+    // Opening Rustkey's menu takes focus from the app, and Terminal's Secure Keyboard Entry
+    // lets go while it isn't focused: the menu explains what the last refresh saw.
+    func secureNotice() -> SecureInputNotice? {
+        if secure() {
+            return SecureInputNotice.forSecureInput(true, holder: findHolder())
+        }
+        return SecureInputNotice.forSecureInput(sawSecure, holder: holder)
     }
 }

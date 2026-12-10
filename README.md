@@ -60,7 +60,7 @@ missing.
 
 macOS asks for Accessibility permission; grant it in System Settings → Privacy &
 Security → Accessibility. Until it is granted, Rustkey waits in the menu bar: its
-menu says what is missing and opens that pane, and typing starts within a second
+mark shows `!` in place of the language, its menu says what is missing and opens that pane, and typing starts within a second
 of the permission being turned on, without a relaunch. Type `vieejt` in TextEdit and it
 reads `việt`.
 
@@ -97,7 +97,9 @@ make notarize
 ## Menu bar and Settings
 
 Rustkey shows its RK mark beside a badge for the frontmost app's language,
-`EN` or `VI`. It takes the menu bar's colour.
+`EN` or `VI`. It takes the menu bar's colour. While Rustkey can't type (the
+Accessibility permission is missing, or another app holds Secure Input), the
+badge shows `!` instead, whichever language is on and even with the badge turned off.
 Terminals, IDEs and Adobe apps start in English; choosing a language in the
 menu remembers it for that app, and the switch shortcut or a tap of the Globe
 (fn) key toggles the current app. The shortcut is a tap of Control+Shift on a
@@ -105,7 +107,9 @@ new install and Option+Z on an install that ran an earlier version, unless you
 choose another. A Globe chord (fn+arrows, fn+F-keys, fn+click) or a hold longer
 than half a second never toggles. The menu also switches the input method
 (Telex or VNI, the current one checked, as in Settings → Typing), holds Settings
-and Quit, and shows a lock with a hint while Secure Input is on, and the
+and Quit, and shows a lock with a hint while Secure Input is on, naming the app
+that holds it (or, when the login window keeps it after an unlock, saying to lock
+and unlock the Mac), and the
 input method's name with a hint while a Chinese, Japanese or Korean one is active. Opening Rustkey
 again while it runs shows its Settings. A second copy (say a build beside the
 installed app) quits at once, and the copy already running shows its Settings,

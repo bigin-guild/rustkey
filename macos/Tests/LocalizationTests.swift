@@ -77,6 +77,18 @@ struct LocalizationTests {
         expect(PermissionNotice.accessibilityMissing.title, "Rustkey cần quyền Trợ năng")
         expect(PermissionNotice.openSettingsTitle, "Mở cài đặt Trợ năng…")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Nhập liệu bảo mật đang bật")
+        expect(SecureInputNotice.forSecureInput(true, holder: "iTerm2")?.title, "Nhập liệu bảo mật đang bật trong iTerm2")
+        expect(
+            SecureInputNotice.forSecureInput(true, holder: "iTerm2")?.hint,
+            "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong iTerm2 hoặc thoát iTerm2."
+        )
+        expect(SecureInputNotice.forSecureInput(true, holder: "loginwindow")?.title, "Nhập liệu bảo mật bị kẹt")
+        expect(
+            SecureInputNotice.forSecureInput(true, holder: "loginwindow")?.hint,
+            "Rustkey tạm không gõ dấu. Hãy khóa máy rồi mở khóa lại."
+        )
+        expect(TypingBlock.secureInput.accessibilityLabel, "Rustkey: Nhập liệu bảo mật đang bật")
+        expect(TypingBlock.accessibility.accessibilityLabel, "Rustkey: cần quyền Trợ năng")
         expect(UpdateStatus.dailyToggle, "Tự động kiểm tra cập nhật mỗi ngày")
         expect(SettingsBackupCopy.section, "Sao lưu")
         expect(SettingsBackupCopy.row, "Tệp cài đặt")
@@ -176,6 +188,9 @@ struct LocalizationTests {
         expect(UpdateStatus.available("1.1").downloadLabel, "Download Rustkey 1.1")
         expect(PermissionNotice.accessibilityMissing.title, "Rustkey needs Accessibility access")
         expect(SecureInputNotice.forSecureInput(true)?.title, "Secure Input is on")
+        expect(SecureInputNotice.forSecureInput(true, holder: "iTerm2")?.title, "Secure Input is on in iTerm2")
+        expect(SecureInputNotice.forSecureInput(true, holder: "loginwindow")?.hint, "Keys pass through. Lock your Mac, then unlock it.")
+        expect(TypingBlock.accessibility.accessibilityLabel, "Rustkey: needs Accessibility access")
         expect(UpdateStatus.dailyToggle, "Check for updates daily")
         expect(SettingsBackupCopy.section, "Backup")
         expect(SettingsBackupCopy.row, "Settings file")

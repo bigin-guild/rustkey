@@ -31,6 +31,7 @@ for triple in $triples; do
     macos/Sources/App/SettingsView.swift \
     macos/Sources/System/SettingsBackup.swift \
     macos/Sources/App/StatusMark.swift \
+    macos/Sources/System/SecureInputOwner.swift \
     macos/Sources/App/UpdateCheck.swift \
     macos/Sources/App/UpdateInstall.swift \
     macos/Sources/Input/EventTapManager.swift \
@@ -67,7 +68,7 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macos/Info.plist "$app/Contents/Info.plist"
 cp macos/Resources/Rustkey.icns "$app/Contents/Resources/Rustkey.icns"
-for badge in en vi; do
+for badge in en vi blocked; do
     cp "macos/Assets/rustkey-badge-$badge.svg" "$app/Contents/Resources/StatusBadge-$badge.svg"
 done
 cp LICENSE ATTRIBUTION.md "$app/Contents/Resources/"

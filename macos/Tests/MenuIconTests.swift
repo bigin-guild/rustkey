@@ -10,6 +10,8 @@ struct MenuIconTests {
         failures += settingFailures()
         failures += contentFailures()
         failures += observationFailures()
+        failures += blockedFailures()
+        failures += menuSnapshotFailures()
         if failures > 0 {
             exit(1)
         }
@@ -27,6 +29,7 @@ struct MenuIconTests {
     static let badgeFiles: [StatusMark.Badge: String] = [
         .english: "macos/Assets/rustkey-badge-en.svg",
         .vietnamese: "macos/Assets/rustkey-badge-vi.svg",
+        .blocked: "macos/Assets/rustkey-badge-blocked.svg",
     ]
 
     static func loadedBadges() -> [StatusMark.Badge: NSImage] {
@@ -47,7 +50,7 @@ struct MenuIconTests {
             )
         }
         failures += check(
-            StatusMark.Badge.allCases.map(\.resource) == ["StatusBadge-en", "StatusBadge-vi"],
+            StatusMark.Badge.allCases.map(\.resource) == ["StatusBadge-en", "StatusBadge-vi", "StatusBadge-blocked"],
             "the badges' bundle names are \(StatusMark.Badge.allCases.map(\.resource))"
         )
         failures += check(
@@ -92,6 +95,20 @@ struct MenuIconTests {
             AppState.statusAccessibilityLabel(for: .english) == "Rustkey: English"
                 && AppState.statusAccessibilityLabel(for: .vietnamese) == "Rustkey: Vietnamese",
             "the accessibility label lost the language"
+        )
+        // AC-009
+        failures += check(
+            StatusMark.accessibilityLabel(for: .vietnamese, block: .secureInput) == "Rustkey: Secure Input is on"
+                && StatusMark.accessibilityLabel(for: .english, block: .secureInput) == "Rustkey: Secure Input is on",
+            "the spoken label does not name Secure Input"
+        )
+        failures += check(
+            StatusMark.accessibilityLabel(for: .vietnamese, block: .accessibility) == "Rustkey: needs Accessibility access",
+            "the spoken label does not name the missing permission"
+        )
+        failures += check(
+            StatusMark.accessibilityLabel(for: .english, block: nil) == "Rustkey: English",
+            "the spoken label lost the language when nothing blocks typing"
         )
         return failures
     }
@@ -150,6 +167,7 @@ struct MenuIconTests {
         return failures
     }
 
+    // AC-008: the mark follows the block on each refresh, as the menu bar's timer drives it.
     static func observationFailures() -> Int {
         vietkey_init(0)
         var failures = 0
@@ -157,24 +175,111 @@ struct MenuIconTests {
         defer { UserDefaults().removePersistentDomain(forName: suite) }
         let state = AppState(defaults: UserDefaults(suiteName: suite)!)
         let badges = loadedBadges()
-        var last: (InputMode, StatusMark.Content)?
-        let observer = StatusMark.contents(of: state, badges: badges).sink { last = $0 }
+        var trusted = true
+        var secure = false
+        let monitor = TypingBlockMonitor(trusted: { trusted }, secure: { secure }, holder: { nil })
+        var last: StatusMark.Shown?
+        let observer = StatusMark.contents(of: state, blocks: monitor.$block.eraseToAnyPublisher(), badges: badges)
+            .sink { last = $0 }
         defer { observer.cancel() }
 
         func shows(_ badge: StatusMark.Badge) -> Bool {
-            if case .image(let image) = last?.1 { return image === badges[badge] }
+            if case .image(let image) = last?.content { return image === badges[badge] }
             return false
         }
 
         state.setMode(.vietnamese)
-        failures += check(shows(.vietnamese) && last?.0 == .vietnamese, "switching to Vietnamese did not show the VI badge")
+        failures += check(shows(.vietnamese) && last?.mode == .vietnamese, "switching to Vietnamese did not show the VI badge")
         state.setMode(.english)
-        failures += check(shows(.english) && last?.0 == .english, "switching to English did not show the EN badge")
+        failures += check(shows(.english) && last?.mode == .english, "switching to English did not show the EN badge")
         state.setShowMark(false)
-        if case .title("EN") = last?.1 {
+        if case .title("EN") = last?.content {
         } else {
             failures += check(false, "turning the badge off did not show the text EN")
         }
+        state.setShowMark(true)
+
+        secure = true
+        monitor.refresh()
+        failures += check(shows(.blocked) && last?.block == .secureInput, "Secure Input did not show the ! badge")
+        secure = false
+        monitor.refresh()
+        failures += check(shows(.english) && last?.block == nil, "releasing Secure Input did not bring back the EN badge")
+
+        trusted = false
+        monitor.refresh()
+        failures += check(shows(.blocked) && last?.block == .accessibility, "a missing permission did not show the ! badge")
+        secure = true
+        monitor.refresh()
+        failures += check(last?.block == .accessibility, "Secure Input hid the missing permission")
+        trusted = true
+        secure = false
+        monitor.refresh()
+        failures += check(shows(.english) && last?.block == nil, "granting the permission did not bring back the EN badge")
+
+        trusted = false
+        let fresh = TypingBlockMonitor(trusted: { trusted }, secure: { secure }, holder: { nil })
+        failures += check(fresh.block == .accessibility, "a new install without the permission did not start blocked")
+        return failures
+    }
+
+    // AC-012: Terminal lets go of Secure Input when Rustkey's menu takes focus, so the
+    // menu explains what the last refresh saw.
+    static func menuSnapshotFailures() -> Int {
+        var failures = 0
+        var secure = true
+        var holder: String? = "Terminal"
+        let monitor = TypingBlockMonitor(trusted: { true }, secure: { secure }, holder: { holder })
+        monitor.refresh()
+        secure = false
+        holder = nil
+        let notice = monitor.secureNotice()
+        failures += check(
+            notice?.title == "Secure Input is on in Terminal",
+            "the menu lost the holder the last refresh saw: \(notice?.title ?? "no notice")"
+        )
+        monitor.refresh()
+        failures += check(monitor.secureNotice() == nil, "a notice stayed after Secure Input ended")
+
+        secure = true
+        holder = "iTerm2"
+        let live = monitor.secureNotice()
+        failures += check(
+            live?.title == "Secure Input is on in iTerm2",
+            "the menu missed Secure Input still on when it opened: \(live?.title ?? "no notice")"
+        )
+        return failures
+    }
+
+    // AC-007
+    static func blockedFailures() -> Int {
+        var failures = 0
+        let badges = loadedBadges()
+        for mode in [InputMode.vietnamese, .english] {
+            for block in [TypingBlock.accessibility, .secureInput] {
+                for showBadge in [true, false] {
+                    if case .image(let image) = StatusMark.content(for: mode, badges: badges, showBadge: showBadge, block: block) {
+                        failures += check(image === badges[.blocked], "\(mode) \(block) shows another badge")
+                    } else {
+                        failures += check(false, "\(mode) \(block) with the badge \(showBadge ? "on" : "off") is not the ! badge")
+                    }
+                }
+            }
+        }
+        var missing = badges
+        missing[.blocked] = nil
+        if case .title("! VI") = StatusMark.content(for: .vietnamese, badges: missing, showBadge: true, block: .secureInput) {
+        } else {
+            failures += check(false, "a missing ! badge is not the text ! VI")
+        }
+        if case .title("! EN") = StatusMark.content(for: .english, badges: missing, showBadge: false, block: .accessibility) {
+        } else {
+            failures += check(false, "a missing ! badge is not the text ! EN")
+        }
+        failures += check(TypingBlock.current(trusted: false, secure: false) == .accessibility, "no permission is not a block")
+        failures += check(TypingBlock.current(trusted: false, secure: true) == .accessibility, "the permission does not come first")
+        failures += check(TypingBlock.current(trusted: true, secure: true) == .secureInput, "Secure Input is not a block")
+        failures += check(TypingBlock.current(trusted: true, secure: false) == nil, "nothing wrong is a block")
         return failures
     }
 }

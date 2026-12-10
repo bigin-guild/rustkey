@@ -6,6 +6,7 @@ struct MenuTests {
         var failures = 0
         failures += statusTitleFailures()
         failures += secureNoticeFailures()
+        failures += secureHolderFailures()
         failures += inputMethodNoticeFailures()
         failures += persistenceFailures()
         failures += permissionNoticeFailures()
@@ -72,6 +73,40 @@ struct MenuTests {
         }
         if notice.hint.isEmpty {
             print("FAIL the notice has no hint")
+            failures += 1
+        }
+        return failures
+    }
+
+    // AC-001 to AC-003
+    static func secureHolderFailures() -> Int {
+        var failures = 0
+        func expect(_ notice: SecureInputNotice?, _ title: String, _ hint: String, _ name: String) {
+            if notice?.title != title || notice?.hint != hint {
+                print("FAIL \(name): \(notice?.title ?? "nil") / \(notice?.hint ?? "nil")")
+                failures += 1
+            }
+        }
+        expect(
+            SecureInputNotice.forSecureInput(true, holder: "iTerm2"),
+            "Secure Input is on in iTerm2",
+            "Keys pass through. Turn it off in iTerm2, or quit iTerm2.",
+            "a named holder"
+        )
+        expect(
+            SecureInputNotice.forSecureInput(true, holder: "loginwindow"),
+            "Secure Input is stuck on",
+            "Keys pass through. Lock your Mac, then unlock it.",
+            "the login window"
+        )
+        expect(
+            SecureInputNotice.forSecureInput(true, holder: nil),
+            "Secure Input is on",
+            "Keys pass through. Turn it off in the app that enabled it.",
+            "an unknown holder"
+        )
+        if SecureInputNotice.forSecureInput(false, holder: "iTerm2") != nil {
+            print("FAIL a notice was offered while Secure Input is off, with a holder")
             failures += 1
         }
         return failures

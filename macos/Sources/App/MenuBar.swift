@@ -12,6 +12,12 @@ final class MenuBar: NSObject, NSMenuDelegate {
     private var modeObserver: AnyCancellable?
     private var badges: [StatusMark.Badge: NSImage] = [:]
     private let inputMethod = CurrentInputMethod()
+    private let typing = TypingBlockMonitor(
+        trusted: { AXIsProcessTrusted() },
+        secure: { IsSecureEventInputEnabled() },
+        holder: { SecureInputOwner.current() }
+    )
+    private var typingCheck: Timer?
 
     init(state: AppState, updates: UpdateChecker, openSettings: @escaping () -> Void, showUpdates: @escaping () -> Void) {
         self.state = state
@@ -26,13 +32,19 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         statusItem.menu = menu
-        modeObserver = StatusMark.contents(of: state, badges: badges).sink { [weak self] mode, content in
-            self?.apply(mode, content)
+        modeObserver = StatusMark.contents(of: state, blocks: typing.$block.eraseToAnyPublisher(), badges: badges)
+            .sink { [weak self] shown in
+                self?.apply(shown)
+            }
+        // macOS announces neither Secure Input nor the Accessibility grant, so the mark polls
+        // two cheap reads a second.
+        typingCheck = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.typing.refresh()
         }
     }
 
-    private func apply(_ mode: InputMode, _ content: StatusMark.Content) {
-        switch content {
+    private func apply(_ shown: StatusMark.Shown) {
+        switch shown.content {
         case .image(let image):
             statusItem.button?.title = ""
             statusItem.button?.image = image
@@ -40,7 +52,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
             statusItem.button?.image = nil
             statusItem.button?.title = title
         }
-        statusItem.button?.setAccessibilityLabel(AppState.statusAccessibilityLabel(for: mode))
+        statusItem.button?.setAccessibilityLabel(StatusMark.accessibilityLabel(for: shown.mode, block: shown.block))
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
@@ -98,7 +110,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
             menu.addItem(item)
         }
 
-        if let notice = SecureInputNotice.forSecureInput(IsSecureEventInputEnabled()) {
+        if let notice = typing.secureNotice() {
             menu.addItem(.separator())
             let lock = NSMenuItem(title: notice.title, action: nil, keyEquivalent: "")
             lock.image = NSImage(systemSymbolName: "lock.fill", accessibilityDescription: nil)

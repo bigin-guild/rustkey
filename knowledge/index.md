@@ -33,6 +33,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/swiftui-macros-need-xcode.md](gotchas/swiftui-macros-need-xcode.md) — @State needs Xcode's toolchain; the Command Line Tools lack the SwiftUIMacros plugin
 - [gotchas/sudo-from-claude-code.md](gotchas/sudo-from-claude-code.md) — sudo can't read a password from Claude Code; use osascript's admin dialog
 - [gotchas/foundation-private-var-paths.md](gotchas/foundation-private-var-paths.md) — resolvingSymlinksInPath drops /private; use realpath against kernel paths
+- [gotchas/secure-input-holder.md](gotchas/secure-input-holder.md) — holder PID is the responsible app; the key is absent when nobody holds it
 - [gotchas/input-method-word-ends.md](gotchas/input-method-word-ends.md) — the input method never sees clicks; words end by caret continuity, and a reset clears the sentence capital
 - [gotchas/open-save-panels.md](gotchas/open-save-panels.md) — panels run in their own process; their elements report the app's pid
 

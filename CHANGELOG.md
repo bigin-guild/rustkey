@@ -7,6 +7,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 ### Added
 
 - A copy installed from the DMG updates itself: when a newer version is found, Settings → General → "Update Now" (or "Update to Rustkey <version>" in the menu) downloads it, checks that macOS confirms it is notarized and signed by the same developer, replaces the app and reopens it. Homebrew installs keep `brew upgrade` ([record](docs/sdlc/changes/2026-12-10-m-one-click-update.md)).
+- The menu bar mark shows `!` in place of `VI`/`EN` while Rustkey can't type: the Accessibility permission is missing, or another app holds Secure Input. The menu's Secure Input notice names that app, and when the login window holds it after an unlock, says to lock and unlock the Mac ([record](docs/sdlc/changes/2026-12-10-m-typing-blocked-mark.md)).
 
 ### Fixed
 
