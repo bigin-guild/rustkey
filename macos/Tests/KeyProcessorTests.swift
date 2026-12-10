@@ -20,6 +20,8 @@ struct KeyProcessorTests {
         ok = aPanelBusyWhileTypingKeepsTheText() && ok
         ok = aPanelAfterSpotlightGetsTheText() && ok
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
+        ok = escapeInSpotlightClosesItAndTeachesNothing() && ok
+        ok = escapeClosesSpotlightAndPanels() && ok
         ok = escapeOffKeepsTheSentenceCapital() && ok
         ok = browserKeysGoToTheInputMethod() && ok
         ok = anotherSourceTypesAsBefore() && ok
@@ -334,6 +336,57 @@ struct KeyProcessorTests {
         let text = next.text.map { String(cString: $0) } ?? ""
         if text.contains("ê") || text.contains("vi") {
             print("FAIL the word before Escape carried over: \(text)")
+            ok = false
+        }
+        return ok
+    }
+
+    // Escape closes Spotlight: it must reach Spotlight, and neither give back the
+    // keys nor teach the word.
+    static func escapeInSpotlightClosesItAndTeachesNothing() -> Bool {
+        guard let abc = source("com.apple.keylayout.ABC") else {
+            print("FAIL ABC missing on this Mac")
+            return false
+        }
+        vietkey_init(0)
+        let processor = KeyProcessor(
+            inputMethod: CurrentInputMethod(currentSource: { abc }),
+            keyFocus: KeyFocus(lookup: { .none }, openPanel: { _ in nil })
+        )
+        var learned: String?
+        processor.onEscape = { learned = $0 }
+        var ok = true
+        _ = press(9, "v")
+        _ = press(34, "i")
+        _ = press(14, "e")
+        _ = press(14, "e")
+
+        if processor.process(keycode: 53, flags: 0, secure: false, bundleID: "com.apple.campo", pid: 0) {
+            print("FAIL Escape was swallowed in Spotlight")
+            ok = false
+        }
+        if let learned {
+            print("FAIL Escape in Spotlight handed \(learned) to learn")
+            ok = false
+        }
+        let next = press(14, "e")
+        let text = next.text.map { String(cString: $0) } ?? ""
+        if text.contains("ê") || text.contains("vi") {
+            print("FAIL the word before Escape carried over: \(text)")
+            ok = false
+        }
+        return ok
+    }
+
+    static func escapeClosesSpotlightAndPanels() -> Bool {
+        var ok = true
+        for id in ["com.apple.campo", "com.apple.Spotlight", "com.apple.appkit.xpc.openAndSavePanelService"]
+            where !KeyFocus.escapeCloses(id) {
+            print("FAIL Escape in \(id) would give back the keys")
+            ok = false
+        }
+        for id: String? in [nil, "com.apple.TextEdit", "com.google.Chrome"] where KeyFocus.escapeCloses(id) {
+            print("FAIL Escape in \(String(describing: id)) would not give back the keys")
             ok = false
         }
         return ok

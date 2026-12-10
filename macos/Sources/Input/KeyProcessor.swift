@@ -40,6 +40,12 @@ final class KeyProcessor {
             // A word begun on another layout is not this one's letters.
             vietkey_reset()
         }
+        if keycode == 53,
+           KeyFocus.escapeCloses(keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid).bundleID) {
+            // Escape there closes what has the keys; giving them back would teach the word.
+            vietkey_reset()
+            return false
+        }
         // The app receives the character for the held Shift and Caps Lock, so a
         // word end is judged by it; the engine takes a letter's case from the flags.
         let ch = layout.character(
@@ -103,6 +109,14 @@ final class KeyFocus {
     ) {
         self.lookup = lookup
         self.openPanel = openPanel
+    }
+
+    /// Spotlight and open and save panels, where Escape closes what has the keys.
+    static func escapeCloses(_ bundleID: String?) -> Bool {
+        guard let id = bundleID?.lowercased() else {
+            return false
+        }
+        return ["com.apple.campo", "com.apple.spotlight", "com.apple.appkit.xpc.openandsavepanelservice"].contains(id)
     }
 
     func target(frontmostBundleID: String?, frontmostPid: pid_t) -> (bundleID: String?, pid: pid_t) {
