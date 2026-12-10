@@ -422,7 +422,10 @@ Nguyên tắc bắt buộc ngay từ đầu:
   Updates…" trong Settings → General gửi đúng một yêu cầu HTTPS tới api.github.com
   để lấy phiên bản mới nhất, với các header cố định (User-Agent: Rustkey,
   Accept: application/vnd.github+json, Accept-Language: en), không cookie, không kèm dữ liệu gì về người dùng hay
-  máy; GitHub vẫn thấy địa chỉ IP như với mọi máy chủ
+  máy; GitHub vẫn thấy địa chỉ IP như với mọi máy chủ. Khi có bản mới và người dùng
+  bấm "Update Now" (hoặc mục "Update to Rustkey <version>" trên menu), Rustkey gửi thêm
+  đúng một yêu cầu HTTPS tải `Rustkey.dmg` của bản đó từ github.com, cũng với header cố
+  định; chỉ cài khi macOS xác nhận chữ ký và notarization cùng nhà phát triển
 - Chỉ giữ từ hiện tại trong RAM
 - Dữ liệu học từ lưu cục bộ trong ~/Library/Application Support/
 - Nói rõ các nguyên tắc này trong tài liệu và README — lấy đây làm điểm bán hàng

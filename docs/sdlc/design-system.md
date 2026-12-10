@@ -93,7 +93,10 @@ its own.
   method; choosing one is Settings' input method choice), a disabled Secure Input
   lock item plus its hint, "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
   has found a newer version, across relaunches and failed automatic checks; a failed
-  click on "Check for Updates…" hides it until the next launch; it opens the release page), Settings, Quit. The Secure Input item is present only
+  click on "Check for Updates…" hides it until the next launch; it opens the release page). A copy that can
+  replace itself (not Homebrew, a writable folder, signed by a team) shows "Update to Rustkey <version>"
+  ("Cập nhật lên Rustkey <version>") there instead, which starts the update and opens Settings → General; the
+  item is absent while the update runs. Then Settings, Quit. The Secure Input item is present only
   while `IsSecureEventInputEnabled()` is true. While a Chinese, Japanese or
   Korean input method is active, a disabled `keyboard` item names it ("Pinyin –
   Simplified is active") with a hint line, after the Secure Input item.
@@ -162,8 +165,16 @@ its own.
   nhật mỗi ngày", off by default) and a system `Button` "Check for Updates…"
   (disabled while checking), then the result as `.secondary`
   text ("Checking…", "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is
-  available.", "Couldn't check for updates. Try again later."). When a newer
-  version exists, a `Link` "Download" opens its release page, and the footer
+  available.", "Couldn't check for updates. Try again later.", "Downloading
+  Rustkey 0.2.0…", "Installing Rustkey 0.2.0…", "Couldn't install the update.
+  Download it instead."). When a newer version exists and the copy can replace
+  itself, a system `Button` "Update Now" ("Cập nhật ngay") comes before the
+  "Download" link; it stays, disabled, with "Check for Updates…" while the update
+  runs, and after a failure only the download remains. If the install finished but
+  Rustkey didn't reopen, the result reads "Rustkey 0.2.0 is installed. Restart
+  Rustkey to finish." with the "Restart Now" button, and "Check for Updates…" stays
+  disabled until the restart (the running copy would offer the same version again). A `Link` "Download" opens the release page, and for a
+  Homebrew install or a copy that can't replace itself the footer
   reads "Installed with Homebrew?" over the command
   `brew update && brew upgrade --cask rustkey` (monospaced, selectable) and two
   system buttons: "Copy Command" ("Sao chép lệnh"; reads "Copied" once clicked,
