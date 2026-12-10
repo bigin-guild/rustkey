@@ -20,7 +20,7 @@ swiftc -O \
 
 # The app falls back to text without a badge, so a missing one would fail silently.
 make app >/dev/null
-for badge in en vi; do
+for badge in en vi blocked; do
     cmp -s "macos/Assets/rustkey-badge-$badge.svg" "Rustkey.app/Contents/Resources/StatusBadge-$badge.svg" || {
         echo "the built bundle's StatusBadge-$badge.svg is missing or differs from macos/Assets"
         exit 1

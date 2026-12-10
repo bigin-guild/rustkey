@@ -24,7 +24,8 @@ abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
 capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
-trap 'rm -f "$strategy" "$injector" "$route" "$menu" "$settings" "$updates" "$daily" "$install" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings"' EXIT
+secureOwner="$(mktemp "${TMPDIR:-/tmp}/rustkey-secure-input-owner-tests.XXXXXX")"
+trap 'rm -f "$strategy" "$injector" "$route" "$menu" "$settings" "$updates" "$daily" "$install" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings" "$secureOwner"' EXIT
 
 swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
@@ -44,6 +45,10 @@ swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.sw
 
 swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o "$watchdog"
 "$watchdog"
+
+swiftc -O macos/Sources/System/SecureInputOwner.swift macos/Tests/SecureInputOwnerTests.swift \
+  -framework AppKit -framework IOKit -o "$secureOwner"
+"$secureOwner"
 
 cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \

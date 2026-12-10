@@ -38,14 +38,54 @@ struct SecureInputNotice: Equatable {
     let title: String
     let hint: String
 
-    static func forSecureInput(_ enabled: Bool) -> SecureInputNotice? {
+    /// `holder` is the name of the app holding Secure Input, `loginwindow` for the login window, nil when unknown.
+    static func forSecureInput(_ enabled: Bool, holder: String? = nil) -> SecureInputNotice? {
         guard enabled else {
             return nil
         }
-        return SecureInputNotice(
-            title: NSLocalizedString("Secure Input is on", comment: ""),
-            hint: NSLocalizedString("Keys pass through. Turn it off in the app that enabled it.", comment: "")
-        )
+        switch holder {
+        case nil:
+            return SecureInputNotice(
+                title: NSLocalizedString("Secure Input is on", comment: ""),
+                hint: NSLocalizedString("Keys pass through. Turn it off in the app that enabled it.", comment: "")
+            )
+        case "loginwindow":
+            return SecureInputNotice(
+                title: NSLocalizedString("Secure Input is stuck on", comment: "Menu item; the login window holds it"),
+                hint: NSLocalizedString("Keys pass through. Lock your Mac, then unlock it.", comment: "Menu line")
+            )
+        case let name?:
+            return SecureInputNotice(
+                title: String(format: NSLocalizedString("Secure Input is on in %@", comment: "Menu item; %@ is an app"), name),
+                hint: String(
+                    format: NSLocalizedString("Keys pass through. Turn it off in %1$@, or quit %1$@.", comment: "Menu line; %1$@ is an app"),
+                    name
+                )
+            )
+        }
+    }
+}
+
+/// Why Rustkey can't type at all, shown on the menu bar item.
+enum TypingBlock: Equatable {
+    case accessibility
+    case secureInput
+
+    // The permission comes first: without it nothing works, whatever Secure Input does.
+    static func current(trusted: Bool, secure: Bool) -> TypingBlock? {
+        if !trusted {
+            return .accessibility
+        }
+        return secure ? .secureInput : nil
+    }
+
+    var accessibilityLabel: String {
+        switch self {
+        case .accessibility:
+            return NSLocalizedString("Rustkey: needs Accessibility access", comment: "Menu-bar item, spoken")
+        case .secureInput:
+            return NSLocalizedString("Rustkey: Secure Input is on", comment: "Menu-bar item, spoken")
+        }
     }
 }
 

@@ -75,6 +75,8 @@
 "Installing Rustkey %@…" = "Đang cài Rustkey %@…";
 "Interface language" = "Ngôn ngữ giao diện";
 "Keys pass through. Switch to ABC to type Vietnamese." = "Rustkey tạm không gõ dấu. Hãy chuyển sang ABC để gõ tiếng Việt.";
+"Keys pass through. Lock your Mac, then unlock it." = "Rustkey tạm không gõ dấu. Hãy khóa máy rồi mở khóa lại.";
+"Keys pass through. Turn it off in %1$@, or quit %1$@." = "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong %1$@ hoặc thoát %1$@.";
 "Keys pass through. Turn it off in the app that enabled it." = "Rustkey tạm không gõ dấu. Hãy tắt Nhập liệu bảo mật trong ứng dụng đã bật nó.";
 "Language" = "Ngôn ngữ";
 "Language for %@" = "Ngôn ngữ cho %@";
@@ -151,9 +153,13 @@
 "Rustkey could not start" = "Không khởi động được Rustkey";
 "Rustkey is switched off or awaiting approval in System Settings → General → Login Items." = "Rustkey đang tắt hoặc chờ duyệt trong Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập.";
 "Rustkey needs Accessibility access" = "Rustkey cần quyền Trợ năng";
+"Rustkey: Secure Input is on" = "Rustkey: Nhập liệu bảo mật đang bật";
+"Rustkey: needs Accessibility access" = "Rustkey: cần quyền Trợ năng";
 "Rustkey: English" = "Rustkey: Tiếng Anh";
 "Rustkey: Vietnamese" = "Rustkey: Tiếng Việt";
 "Secure Input is on" = "Nhập liệu bảo mật đang bật";
+"Secure Input is on in %@" = "Nhập liệu bảo mật đang bật trong %@";
+"Secure Input is stuck on" = "Nhập liệu bảo mật bị kẹt";
 "Settings…" = "Cài đặt…";
 "Shortcuts" = "Phím tắt";
 "Show language badge in menu bar" = "Hiện biểu tượng ngôn ngữ trên thanh menu";

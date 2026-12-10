@@ -24,7 +24,7 @@ its own.
   `keyboard` for an active Chinese, Japanese or Korean input method; the
   Settings tabs `keyboard` (Typing), `command`
   (Shortcuts), `book` (Text), `gearshape` (General) and `info.circle` (About).
-- Three exceptions: the status item's language badges (`StatusBadge-*.svg`), the app's
+- Three exceptions: the status item's language and `!` badges (`StatusBadge-*.svg`), the app's
   own icon (`NSApp.applicationIconImage`, 64 pt) at the top of Settings' About
   tab, and the Rustkey input source's icon in the input menu
   (`macos/Assets/rustkey-input-source.svg`: the letters RK cut out of a square with
@@ -77,6 +77,13 @@ its own.
   box, so the menu bar tints it for light, dark and the highlighted item.
   Without the badge (Settings' "Show language badge in menu bar" off, or the file
   missing) the title is the text `VI` / `EN`.
+  While Rustkey can't type (Accessibility missing, or Secure Input on) the box
+  shows `!` instead (`macos/Assets/rustkey-badge-blocked.svg`, bundled as
+  `StatusBadge-blocked.svg`), even with the language badge off; without that file
+  the title is `! VI` / `! EN`. VoiceOver then reads "Rustkey: needs Accessibility
+  access" or "Rustkey: Secure Input is on". The Secure Input menu notice names the
+  app holding it ("Secure Input is on in <app>"), or, for the login window,
+  "Secure Input is stuck on" with "Lock your Mac, then unlock it.".
 
 ## Components and states
 
@@ -87,11 +94,17 @@ its own.
 
 - `NSStatusItem` with the badge (the text `VI` / `EN` when the badge is off or
   missing), and an accessibility label naming the
-  language ("Rustkey: Vietnamese" / "Rustkey: English").
+  language ("Rustkey: Vietnamese" / "Rustkey: English"), or, while typing is
+  blocked, the block ("Rustkey: needs Accessibility access" / "Rustkey: Secure
+  Input is on").
 - `NSMenu` items: a check mark on the active language, the shortcut hint, then a separator and
   "Telex" and "VNI" (the names in every language, a check mark on the current
   method; choosing one is Settings' input method choice), a disabled Secure Input
-  lock item plus its hint, "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
+  lock item plus its hint (three wordings: "Secure Input is on in <app>" / "Keys pass
+  through. Turn it off in <app>, or quit <app>." when the holder is known; "Secure
+  Input is stuck on" / "Keys pass through. Lock your Mac, then unlock it." for the
+  login window; "Secure Input is on" / "Keys pass through. Turn it off in the app that
+  enabled it." when it isn't), "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
   has found a newer version, across relaunches and failed automatic checks; a failed
   click on "Check for Updates…" hides it until the next launch; it opens the release page). A copy that can
   replace itself (not Homebrew, a writable folder, signed by a team) shows "Update to Rustkey <version>"
@@ -246,7 +259,7 @@ its own.
   while it runs, and launching a second copy, which shows nothing of its own and
   quits while the running copy brings its Settings forward on the last tab used.
 - Every interactive control has a visible label; the status item carries an
-  accessibility label naming the language.
+  accessibility label naming the language, or the block while typing is blocked.
 
 ## Language
 
