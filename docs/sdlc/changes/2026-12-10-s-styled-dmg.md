@@ -31,6 +31,7 @@ Shipped in 0.5.5 by #122; this record and the packaging test fakes came after.
 
 - [x] README and docs updated where behaviour changed: CHANGELOG 0.5.5
 - [ ] A user-visible change tried by hand: open a DMG built by `scripts/package.sh` and check the layout, background and volume icon
+- [x] The released v0.5.5 `Rustkey.dmg` checked: notarized and stapled (`spctl`: Notarized Developer ID), UDZO; holds `.background/background.tiff` identical to the repo's, `.VolumeIcon.icns` with the custom-icon flag set, and a `.DS_Store` carrying the window and icon positions; the app inside is 0.5.5 (17), notarized and stapled
 
 ## Must never break
 
