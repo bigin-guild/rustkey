@@ -8,6 +8,17 @@ struct KeyProcessorTests {
         var ok = keysPassThroughAnInputMethodAndEndTheWord()
         ok = aPanelWithTheKeysGetsTheText() && ok
         ok = withoutAnotherFocusedAppTheFrontmostGetsIt() && ok
+        ok = aBusySpotlightKeepsTheKeys() && ok
+        ok = aBusyLookupAfterAnAppSwitchTypesInTheFrontmostApp() && ok
+        ok = anOpenPanelOfTheFrontmostAppGetsTheText() && ok
+        ok = aPanelBehindTheFrontmostAnswerGetsTheText() && ok
+        ok = anotherAppWithTheKeysAsksNoPanel() && ok
+        ok = aKnownPanelOfTheFrontmostAppIsCheckedOnce() && ok
+        ok = withNoPanelOfTheFrontmostAppNoPanelIsAsked() && ok
+        ok = aPanelClosedUnnoticedGetsNoText() && ok
+        ok = aBusyPanelNotificationKeepsWhatWasKnown() && ok
+        ok = aPanelBusyWhileTypingKeepsTheText() && ok
+        ok = aPanelAfterSpotlightGetsTheText() && ok
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
         ok = escapeOffKeepsTheSentenceCapital() && ok
         ok = browserKeysGoToTheInputMethod() && ok
@@ -73,7 +84,7 @@ struct KeyProcessorTests {
             print("FAIL the Dock is not running")
             return false
         }
-        let focus = KeyFocus(focusedPid: { dock.processIdentifier })
+        let focus = KeyFocus(lookup: { .app(dock.processIdentifier) })
         let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 999_999)
         guard target.pid == dock.processIdentifier, target.bundleID == "com.apple.dock" else {
             print("FAIL the text went to \(target) instead of the app with the keys")
@@ -85,7 +96,7 @@ struct KeyProcessorTests {
     static func withoutAnotherFocusedAppTheFrontmostGetsIt() -> Bool {
         var ok = true
         for focused: pid_t? in [nil, 0, -1, 4242] {
-            let target = KeyFocus(focusedPid: { focused })
+            let target = KeyFocus(lookup: { focused.map { .app($0) } ?? .none })
                 .target(frontmostBundleID: "com.google.Chrome", frontmostPid: 4242)
             if target.pid != 4242 || target.bundleID != "com.google.Chrome" {
                 print("FAIL focused \(String(describing: focused)) moved the text to \(target)")
@@ -93,6 +104,200 @@ struct KeyProcessorTests {
             }
         }
         return ok
+    }
+
+    // Spotlight busy searching fails the lookup for a moment; its panel still has the keys.
+    static func aBusySpotlightKeepsTheKeys() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var answer = KeyFocus.Lookup.app(dock.processIdentifier)
+        let focus = KeyFocus(lookup: { answer }, openPanel: { _ in nil })
+        _ = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 999_999)
+        answer = .busy
+        let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 999_999)
+        guard target.pid == dock.processIdentifier else {
+            print("FAIL busy Spotlight lost the keys to \(target)")
+            return false
+        }
+        return true
+    }
+
+    // A word must not land in the app used before, which last answered.
+    static func aBusyLookupAfterAnAppSwitchTypesInTheFrontmostApp() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var answer = KeyFocus.Lookup.app(dock.processIdentifier)
+        let focus = KeyFocus(lookup: { answer }, openPanel: { _ in nil })
+        _ = focus.target(frontmostBundleID: "com.apple.dock", frontmostPid: dock.processIdentifier)
+        answer = .busy
+        let target = focus.target(frontmostBundleID: "com.google.antigravity", frontmostPid: 4242)
+        guard target.pid == 4242, target.bundleID == "com.google.antigravity" else {
+            print("FAIL after an app switch the text went to \(target), the app used before")
+            return false
+        }
+        return true
+    }
+
+    // An open or save panel runs in its own process; the frontmost app it belongs to
+    // never sees keys posted to it, and beeps. The Dock stands in for the panel's process.
+    static func anOpenPanelOfTheFrontmostAppGetsTheText() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var asked: [pid_t] = []
+        let focus = KeyFocus(lookup: { .busy }, openPanel: { frontmost in
+            asked.append(frontmost)
+            return dock.processIdentifier
+        })
+        let target = focus.target(frontmostBundleID: "com.google.antigravity", frontmostPid: 4242)
+        guard target.pid == dock.processIdentifier, asked == [4242] else {
+            print("FAIL the panel's text went to \(target); panels asked for \(asked)")
+            return false
+        }
+        return true
+    }
+
+    // Seen from the tap, the system-wide lookup names the frontmost app while its
+    // open or save panel has the keys.
+    static func aPanelBehindTheFrontmostAnswerGetsTheText() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        let focus = KeyFocus(lookup: { .app(4242) }, openPanel: { _ in dock.processIdentifier })
+        let target = focus.target(frontmostBundleID: "com.google.antigravity", frontmostPid: 4242)
+        guard target.pid == dock.processIdentifier else {
+            print("FAIL the panel's text went to \(target)")
+            return false
+        }
+        return true
+    }
+
+    // A panel's notification says whose field it holds; typing there asks that panel
+    // once more, so a missed close can't send the word into a closed panel.
+    static func aKnownPanelOfTheFrontmostAppIsCheckedOnce() -> Bool {
+        var asked: [pid_t] = []
+        let panels = OpenPanels(focusedOwner: { panel in
+            asked.append(panel)
+            return .app(4242)
+        })
+        panels.refresh(panel: 700)
+        asked = []
+        let panel = panels.panel(for: 4242)
+        guard panel == 700, asked == [700] else {
+            print("FAIL the frontmost app's panel gave \(String(describing: panel)) after asking \(asked)")
+            return false
+        }
+        return true
+    }
+
+    // The point of keeping what the notifications said: an ordinary replacement asks no process.
+    static func withNoPanelOfTheFrontmostAppNoPanelIsAsked() -> Bool {
+        var asked = 0
+        let panels = OpenPanels(focusedOwner: { _ in
+            asked += 1
+            return .app(4242)
+        })
+        panels.refresh(panel: 700)
+        asked = 0
+        let panel = panels.panel(for: 5151)
+        guard panel == nil, asked == 0 else {
+            print("FAIL another app's replacement gave \(String(describing: panel)) after asking \(asked) panels")
+            return false
+        }
+        return true
+    }
+
+    static func aPanelClosedUnnoticedGetsNoText() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .none
+        let first = panels.panel(for: 4242)
+        answer = .app(4242)
+        let second = panels.panel(for: 4242)
+        guard first == nil, second == nil else {
+            print("FAIL a closed panel got the text: \(String(describing: first)), then \(String(describing: second))")
+            return false
+        }
+        return true
+    }
+
+    // Opening and closing, a panel can fail a lookup between notifications; the
+    // last one it answers decides.
+    static func aBusyPanelNotificationKeepsWhatWasKnown() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .busy
+        panels.refresh(panel: 700)
+        answer = .app(4242)
+        guard panels.panel(for: 4242) == 700 else {
+            print("FAIL a busy notification forgot the panel")
+            return false
+        }
+        return true
+    }
+
+    // An open panel fails a lookup now and then while it's typed in (four in a row,
+    // 50 ms each, measured); the app behind it beeps at a word sent there.
+    static func aPanelBusyWhileTypingKeepsTheText() -> Bool {
+        var answer = KeyFocus.Lookup.app(4242)
+        let panels = OpenPanels(focusedOwner: { _ in answer })
+        panels.refresh(panel: 700)
+        answer = .busy
+        let first = panels.panel(for: 4242)
+        let second = panels.panel(for: 4242)
+        guard first == 700, second == 700 else {
+            print("FAIL a busy panel lost the text: \(String(describing: first)), then \(String(describing: second))")
+            return false
+        }
+        return true
+    }
+
+    // TextEdit's open panel fails the system-wide lookup; Spotlight, used over TextEdit
+    // before, last answered it, but the panel the notifications know has the keys now.
+    static func aPanelAfterSpotlightGetsTheText() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var answer = KeyFocus.Lookup.app(dock.processIdentifier)
+        var panelOpen = false
+        let focus = KeyFocus(lookup: { answer }, openPanel: { _ in panelOpen ? 700 : nil })
+        _ = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 4242)
+        answer = .busy
+        panelOpen = true
+        let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 4242)
+        guard target.pid == 700 else {
+            print("FAIL the panel's text went to \(target), which last answered")
+            return false
+        }
+        return true
+    }
+
+    // Spotlight answers the lookup itself; no panel is asked.
+    static func anotherAppWithTheKeysAsksNoPanel() -> Bool {
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            print("FAIL the Dock is not running")
+            return false
+        }
+        var asked = 0
+        let focus = KeyFocus(lookup: { .app(dock.processIdentifier) }, openPanel: { _ in
+            asked += 1
+            return 1
+        })
+        let target = focus.target(frontmostBundleID: "com.apple.TextEdit", frontmostPid: 4242)
+        guard target.pid == dock.processIdentifier, asked == 0 else {
+            print("FAIL Spotlight's text went to \(target) after asking \(asked) panels")
+            return false
+        }
+        return true
     }
 
     // With Escape restores off, Escape reaches the app and ends the word, and
@@ -105,7 +310,7 @@ struct KeyProcessorTests {
         vietkey_init(0)
         let processor = KeyProcessor(
             inputMethod: CurrentInputMethod(currentSource: { abc }),
-            keyFocus: KeyFocus(focusedPid: { nil })
+            keyFocus: KeyFocus(lookup: { .none })
         )
         vietkey_set_escape_restores(0)
         defer { vietkey_set_escape_restores(1) }
@@ -146,7 +351,7 @@ struct KeyProcessorTests {
         defer { vietkey_set_capitalize_sentences(0) }
         let processor = KeyProcessor(
             inputMethod: CurrentInputMethod(currentSource: { abc }),
-            keyFocus: KeyFocus(focusedPid: { nil })
+            keyFocus: KeyFocus(lookup: { .none })
         )
         vietkey_set_escape_restores(0)
         defer { vietkey_set_escape_restores(1) }
@@ -185,7 +390,7 @@ struct KeyProcessorTests {
         // ABC stands in for Rustkey's source.
         let processor = KeyProcessor(
             inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { CFEqual($0, abc) }),
-            keyFocus: KeyFocus(focusedPid: { nil })
+            keyFocus: KeyFocus(lookup: { .none })
         )
         var ok = true
         vietkey_init(0)
@@ -211,7 +416,7 @@ struct KeyProcessorTests {
         }
         let processor = KeyProcessor(
             inputMethod: CurrentInputMethod(currentSource: { abc }, isRustkey: { _ in false }),
-            keyFocus: KeyFocus(focusedPid: { nil })
+            keyFocus: KeyFocus(lookup: { .none })
         )
         var ok = true
         for app in ["com.apple.TextEdit", "com.google.Chrome"] {
@@ -234,7 +439,7 @@ struct KeyProcessorTests {
         var reads = 0
         let processor = KeyProcessor(
             inputMethod: CurrentInputMethod(currentSource: { reads += 1; return abc }, isRustkey: { _ in false }),
-            keyFocus: KeyFocus(focusedPid: { nil })
+            keyFocus: KeyFocus(lookup: { .none })
         )
         vietkey_init(0)
         _ = processor.process(keycode: 9, flags: 0, secure: false, bundleID: "com.google.Chrome", pid: 0)
