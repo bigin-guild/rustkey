@@ -56,14 +56,39 @@ SCRIPT
 cat > "$fakes/hdiutil" <<'SCRIPT'
 #!/bin/sh
 for last; do :; done
-if [ -f build/dmg/Rustkey.app/Contents/test-ticket ]; then
-  echo "hdiutil packed a stapled app" >> "$RUSTKEY_TEST_LOG"
-else
-  echo "hdiutil packed an unstapled app" >> "$RUSTKEY_TEST_LOG"
-fi
-: > "$last"
+case "$1" in
+  create)
+    if [ -f build/dmg/Rustkey.app/Contents/test-ticket ]; then
+      echo "hdiutil packed a stapled app" >> "$RUSTKEY_TEST_LOG"
+    else
+      echo "hdiutil packed an unstapled app" >> "$RUSTKEY_TEST_LOG"
+    fi
+    [ -f build/dmg/.background/background.tiff ] || { echo "missing dmg background" >&2; exit 1; }
+    : > "$last"
+    ;;
+  attach)
+    mnt="$RUSTKEY_TEST_TMP/Volumes/Rustkey"
+    mkdir -p "$mnt"
+    : > "$mnt/.DS_Store"
+    printf '/dev/disk99\tApple_HFS\t%s\n' "$mnt"
+    ;;
+  detach)
+    ;;
+  convert)
+    : > "$last"
+    ;;
+esac
 SCRIPT
-chmod +x "$fakes/security" "$fakes/codesign" "$fakes/xcrun" "$fakes/hdiutil"
+cat > "$fakes/SetFile" <<'SCRIPT'
+#!/bin/sh
+[ -f "$3/.VolumeIcon.icns" ] || { echo "missing dmg volume icon" >&2; exit 1; }
+exit 0
+SCRIPT
+cat > "$fakes/osascript" <<'SCRIPT'
+#!/bin/sh
+exit 0
+SCRIPT
+chmod +x "$fakes/security" "$fakes/codesign" "$fakes/xcrun" "$fakes/hdiutil" "$fakes/SetFile" "$fakes/osascript"
 
 failures=0
 fail() {
@@ -74,7 +99,7 @@ run() {
   [ -z "$only" ] || [ "$only" = "$1" ]
 }
 quiet() {
-  env -u RUSTKEY_SIGN_IDENTITY -u RUSTKEY_NOTARY_PROFILE PATH="$fakes:$PATH" RUSTKEY_TEST_LOG="$log" "$@"
+  env -u RUSTKEY_SIGN_IDENTITY -u RUSTKEY_NOTARY_PROFILE PATH="$fakes:$PATH" RUSTKEY_TEST_LOG="$log" RUSTKEY_TEST_TMP="$tmp" "$@"
 }
 # Line number of the first log line matching a fixed string, or 0.
 line_of() {
