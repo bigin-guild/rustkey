@@ -730,15 +730,30 @@ struct AbbreviationsSheet: View {
     }
 
     static func remove(_ shortcut: String, from state: AppState) {
-        announceRefusal(state.removeAbbreviation(shortcut), state)
+        refuseIfNotSaved(state.removeAbbreviation(shortcut), state)
     }
 
     static func restoreDefaults(to state: AppState) {
-        announceRefusal(state.restoreDefaultAbbreviations(), state)
+        refuseIfNotSaved(state.restoreDefaultAbbreviations(), state)
     }
 
     static func importFile(_ url: URL, to state: AppState) {
-        announceRefusal(state.importAbbreviations(contentsOf: url), state)
+        refuseIfNotSaved(state.importAbbreviations(contentsOf: url), state)
+    }
+
+    // A change that can't be saved beeps, as in Learned Words; a file refused for
+    // its content only says why.
+    private static func refuseIfNotSaved(_ accepted: Bool, _ state: AppState) {
+        guard !accepted else {
+            return
+        }
+        switch state.abbreviationProblem {
+        case .notSaved?, .notSavedUnreadable?:
+            beep()
+        default:
+            break
+        }
+        announceRefusal(false, state)
     }
 
     // A refusal changes only the line under the fields, where focus isn't, so

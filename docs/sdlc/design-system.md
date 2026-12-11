@@ -156,8 +156,10 @@ its own.
   Shortcut field away from the selected row clears the selection. VoiceOver
   hears each refused Add, Remove, Import or Restore Defaults as an announcement
   of the problem line, every time. A refused Add also beeps, as
-  Learned Words' Add and the shortcut recorder do; the other
-  refusals don't. Second, "Formatting" ("Định dạng"): the
+  Learned Words' Add and the shortcut recorder do, and so does a Remove,
+  Import or Restore Defaults that can't be saved, as in Learned Words; an
+  Import refused for its content (a bad line, a missing or non-text file) doesn't.
+  Second, "Formatting" ("Định dạng"): the
   `Toggle` "Capitalize sentences" (off by default), with its rule in the section
   footer: "Capitalizes the first letter after . ! or ? and a space, or after
   Return. Not at the start of a field."
