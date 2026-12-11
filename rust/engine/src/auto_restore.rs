@@ -125,6 +125,18 @@ pub(crate) fn is_dictionary_english(word: &str) -> bool {
     contains_lowercase(dictionary(), word)
 }
 
+// Short forms chat writes with marks (`đc`, `ể`): no syllable, or none the
+// list holds, yet meant as shown. A handful of lines, so a scan is enough.
+const CHAT_WORDS: &str = include_str!("../data/chat_words.txt");
+
+/// Whether `rendered` is a chat word, ignoring case (`Đc`).
+pub(crate) fn is_chat_word(rendered: &str) -> bool {
+    !rendered.is_ascii()
+        && CHAT_WORDS
+            .lines()
+            .any(|word| rendered.chars().flat_map(char::to_lowercase).eq(word.chars()))
+}
+
 const INITIALS: &[&str] = &[
     "", "b", "c", "ch", "d", "đ", "g", "gh", "gi", "h", "k", "kh", "l", "m", "n", "ng", "ngh",
     "nh", "p", "ph", "q", "qu", "r", "s", "t", "th", "tr", "v", "x",

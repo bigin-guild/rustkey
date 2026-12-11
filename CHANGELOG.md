@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Chat short forms keep what you typed at word end: `đc`, `đk`, `đt`, `đh`, `đg` and `ể`, in Telex (`ddc`, `eer`) and VNI (`d9c`, `e63`). Before, they came back as the keys typed ([#99](https://github.com/bigin-guild/rustkey/issues/99), [record](docs/sdlc/changes/2026-12-11-m-gh-99-chat-words.md)).
+
 ## 0.5.7 — 2026-12-11
 
 ### Removed

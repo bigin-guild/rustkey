@@ -307,6 +307,8 @@ struct LearnedWordsTests {
 
     // eer, by keycode: it shows ể, and the English dictionary holds eer.
     static let eer: [UInt16] = [14, 14, 15]
+    // aar, by keycode: it shows ẩ, which no list keeps, and the English dictionary holds aar.
+    static let aar: [UInt16] = [0, 0, 15]
 
     static func markedWordFailures() -> Int {
         vietkey_init(0)
@@ -320,20 +322,20 @@ struct LearnedWordsTests {
 
         let directory = freshDirectory()
         let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
-        expect(restores(eer), "eer is kept before ể is learned")
-        expect(!state.learn("ể"), "Add learned a word with marks, which reads like rows typed as rớ")
-        expect(state.keepShown("ể"), "Keep as refused the shown ể")
-        expect(state.learnedWords == ["ể"], "after adding ể the list is \(state.learnedWords)")
-        expect(savedWords(directory) == ["ể"], "after adding ể the file holds \(savedWords(directory))")
-        expect(!restores(eer), "a learned ể still ends as eer")
+        expect(restores(aar), "aar is kept before ẩ is learned")
+        expect(!state.learn("ẩ"), "Add learned a word with marks, which reads like rows typed as rớ")
+        expect(state.keepShown("ẩ"), "Keep as refused the shown ẩ")
+        expect(state.learnedWords == ["ẩ"], "after adding ẩ the list is \(state.learnedWords)")
+        expect(savedWords(directory) == ["ẩ"], "after adding ẩ the file holds \(savedWords(directory))")
+        expect(!restores(aar), "a learned ẩ still ends as aar")
 
-        let decomposed = "e\u{0302}\u{0309}"
+        let decomposed = "a\u{0302}\u{0309}"
         let other = freshDirectory()
         let pasted = AppState(defaults: freshDefaults(), learnedDirectory: other)
-        expect(pasted.keepShown(decomposed), "a decomposed ể was refused")
-        expect(pasted.learnedWords == ["ể"], "a decomposed ể is listed as \(pasted.learnedWords.map { Array($0.unicodeScalars) })")
-        expect(savedWords(other) == ["ể"], "a decomposed ể is saved as \(savedWords(other).map { Array($0.unicodeScalars) })")
-        expect(!restores(eer), "a decomposed ể does not keep eer's rendering")
+        expect(pasted.keepShown(decomposed), "a decomposed ẩ was refused")
+        expect(pasted.learnedWords == ["ẩ"], "a decomposed ẩ is listed as \(pasted.learnedWords.map { Array($0.unicodeScalars) })")
+        expect(savedWords(other) == ["ẩ"], "a decomposed ẩ is saved as \(savedWords(other).map { Array($0.unicodeScalars) })")
+        expect(!restores(aar), "a decomposed ẩ does not keep aar's rendering")
         return failures
     }
 

@@ -213,7 +213,9 @@ uses comes back too: `more` shows `mỏe` and becomes `more`. The syllables
 Vietnamese uses are listed in `rust/engine/data/vietnamese_syllables.txt`, drawn
 from Hồ Ngọc Đức's Viet74K word list plus a few it lacks and the other i/y
 spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
-`uwmf` still gives `ừm`. Doubled
+`uwmf` still gives `ừm`. A few chat short forms keep what you typed in Telex and VNI alike:
+`đc`, `đk`, `đt`, `đh`, `đg` and `ể` (`ddc`, `d9c`, `eer`), listed in
+`rust/engine/data/chat_words.txt`. Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, while `error` and
