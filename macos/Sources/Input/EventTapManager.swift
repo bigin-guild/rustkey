@@ -26,6 +26,8 @@ final class EventTapManager {
     var onAppChange: ((String?) -> Void)?
     var onModeToggle: (() -> Void)?
     var onEscapeWord: ((String) -> Void)?
+    /// Called once a second from the watchdog's timer.
+    var onTick: (() -> Void)?
     var shortcuts: () -> ShortcutSettings = { ShortcutSettings(custom: true, globe: true) }
     var recordingShortcut: () -> Bool = { false }
     var vietnamese: () -> Bool {
@@ -62,6 +64,7 @@ final class EventTapManager {
                 self?.modifierTap.reset()
             }
         )
+        watchdog.onTick = { [weak self] in self?.onTick?() }
         self.watchdog = watchdog
         guard TapWatchdog.startOutcome(trusted: AXIsProcessTrusted(), install: installTap) != .failed else {
             return false

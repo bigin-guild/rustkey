@@ -17,7 +17,6 @@ final class MenuBar: NSObject, NSMenuDelegate {
         secure: { IsSecureEventInputEnabled() },
         holder: { SecureInputOwner.current() }
     )
-    private var typingCheck: Timer?
 
     init(state: AppState, updates: UpdateChecker, openSettings: @escaping () -> Void, showUpdates: @escaping () -> Void) {
         self.state = state
@@ -36,11 +35,20 @@ final class MenuBar: NSObject, NSMenuDelegate {
             .sink { [weak self] shown in
                 self?.apply(shown)
             }
-        // macOS announces neither Secure Input nor the Accessibility grant, so the mark polls
-        // two cheap reads a second.
-        typingCheck = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            self?.typing.refresh()
-        }
+    }
+
+    /// macOS announces neither Secure Input nor the Accessibility grant, so the tap's watchdog
+    /// calls this about once a second: two cheap reads, skipped while the menu is open.
+    func refreshTypingBlock() {
+        typing.refresh()
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        typing.menuOpened()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        typing.menuClosed()
     }
 
     private func apply(_ shown: StatusMark.Shown) {

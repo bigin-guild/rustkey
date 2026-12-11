@@ -91,6 +91,7 @@ final class TypingBlockMonitor {
     private let findHolder: () -> String?
     private var sawSecure = false
     private var holder: String?
+    private var menuOpen = false
 
     init(trusted: @escaping () -> Bool, secure: @escaping () -> Bool, holder: @escaping () -> String?) {
         self.trusted = trusted
@@ -100,12 +101,26 @@ final class TypingBlockMonitor {
     }
 
     func refresh() {
+        // Terminal's Secure Keyboard Entry lets go while Rustkey's menu has focus, so a reading
+        // then would drop the `!` and the holder the open menu names.
+        guard !menuOpen else {
+            return
+        }
         sawSecure = secure()
         holder = sawSecure ? findHolder() : nil
         let now = TypingBlock.current(trusted: trusted(), secure: sawSecure)
         if now != block {
             block = now
         }
+    }
+
+    func menuOpened() {
+        menuOpen = true
+    }
+
+    func menuClosed() {
+        menuOpen = false
+        refresh()
     }
 
     // Opening Rustkey's menu takes focus from the app, and Terminal's Secure Keyboard Entry

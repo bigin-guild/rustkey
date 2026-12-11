@@ -43,10 +43,42 @@ struct TapWatchdogTests {
         failures += startFailures()
         failures += sessionResignFailures()
         failures += sessionReturnFailures()
+        failures += tickRefreshFailures()
+        failures += timerRefreshFailures()
         if failures > 0 {
             exit(1)
         }
         print("tap watchdog tests: all cases pass")
+    }
+
+    // AC-001: the menu bar mark refreshes on every tick, whatever state the tap is in.
+    static func tickRefreshFailures() -> Int {
+        var failures = 0
+        let fake = FakeTap()
+        let watchdog = fake.makeWatchdog()
+        var refreshes = 0
+        watchdog.onTick = { refreshes += 1 }
+        watchdog.tick()
+        failures += expect(refreshes == 1, "a healthy tick didn't refresh the mark: \(refreshes)")
+        fake.trusted = false
+        watchdog.tick()
+        failures += expect(refreshes == 2, "a tick without the permission didn't refresh the mark: \(refreshes)")
+        failures += expect(fake.tearDownCalls == 1, "a tick without the permission kept the tap")
+        watchdog.sessionResigned()
+        watchdog.tick()
+        failures += expect(refreshes == 3, "a tick while the session is inactive didn't refresh the mark: \(refreshes)")
+        return failures
+    }
+
+    // AC-002: the started watchdog's own timer drives the refresh; nothing else needs a timer.
+    static func timerRefreshFailures() -> Int {
+        let watchdog = FakeTap().makeWatchdog()
+        var refreshes = 0
+        watchdog.onTick = { refreshes += 1 }
+        watchdog.start()
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+        watchdog.stop()
+        return expect(refreshes >= 1, "the started watchdog didn't refresh the mark within 1.5 s: \(refreshes)")
     }
 
     static func expect(_ condition: Bool, _ message: String) -> Int {

@@ -97,8 +97,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.updates = updates
         let settings = SettingsPresenter(state: state, updates: updates)
         self.settings = settings
-        menuBar = MenuBar(state: state, updates: updates, openSettings: { settings.present() },
-                          showUpdates: { settings.present(.general) })
+        let menuBar = MenuBar(state: state, updates: updates, openSettings: { settings.present() },
+                              showUpdates: { settings.present(.general) })
+        self.menuBar = menuBar
+        manager.onTick = { [weak menuBar] in menuBar?.refreshTypingBlock() }
         // Only while the user has turned the daily check on; each call sends at most one
         // request a day. A menu-bar app may run for weeks, so launch alone isn't enough.
         updates.checkIfDue()

@@ -19,6 +19,8 @@ final class TapWatchdog {
 
     private var sessionActive = true
     private var timer: Timer?
+    /// Runs on every tick, whatever the tap's state, so other one-second checks share this timer's wakeup.
+    var onTick: (() -> Void)?
 
     init(
         isTrusted: @escaping () -> Bool,
@@ -54,6 +56,8 @@ final class TapWatchdog {
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
             self?.tick()
         }
+        // Lets macOS wake Rustkey together with other timers when idle.
+        timer.tolerance = 0.2
         // Common modes keep recovery running while a menu holds the main loop.
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
@@ -65,6 +69,7 @@ final class TapWatchdog {
     }
 
     func tick() {
+        onTick?()
         guard sessionActive else {
             return
         }
