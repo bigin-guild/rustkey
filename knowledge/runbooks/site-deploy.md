@@ -6,7 +6,7 @@ description: How the site builds and deploys, the one-time Cloudflare and DNS se
 
 # Website on Cloudflare Pages
 
-The site's source is `site/` (one bilingual page). Cloudflare Pages builds it on every push with `python3 scripts/build_site.py`, which copies `site/` to `build/site/` and derives the English page at `en/index.html`. Production is the `main` branch at `https://rustkey.bigin.vn/`; every other branch gets a preview at `<branch>.<project>.pages.dev`. GitHub Pages only forwards the old address `bigin-guild.github.io/rustkey/` there (`pages-redirect/`, `.github/workflows/pages.yml`).
+The site's source is `site/` (one bilingual page). Cloudflare Pages builds it on every push with `python3 scripts/build_site.py`, which copies `site/` to `build/site/` and derives the English page at `en/index.html`. Production is the `main` branch at `https://rustkey.bigin.vn/`; every other branch gets a preview at `<branch>.<project>.pages.dev`. GitHub Pages is switched off: the old address `bigin-guild.github.io/rustkey/` no longer forwards anywhere.
 
 Check a change locally: `python3 scripts/build_site.py`, then open `build/site/index.html` and `build/site/en/index.html`. The build fails if the page's `<title>` or description and `main.js`'s `TITLES`/`DESCRIPTIONS` differ (the in-page VI/EN switch sets them), or if a JSON-LD block doesn't parse. English `<head>` text lives in `EN` in the script.
 
