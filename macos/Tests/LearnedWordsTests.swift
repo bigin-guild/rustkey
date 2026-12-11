@@ -12,6 +12,7 @@ struct LearnedWordsTests {
         failures += manualAddFailures()
         failures += markedWordFailures()
         failures += keepShownFailures()
+        failures += acrossSettingsFailures()
         failures += escapeTwiceFailures()
         failures += escapeSettingFailures()
         failures += escapeSwitchReachesTheEngineFailures()
@@ -384,6 +385,44 @@ struct LearnedWordsTests {
         expect(!onReturn.returnKeeps("rows", lastShown: nil), "Return on rows keeps a shown form")
         expect(!onReturn.returnKeeps("eer", lastShown: nil), "Return on eer never shown as ể keeps it")
         expect(!onReturn.returnKeeps("rows", lastShown: "ể"), "Return on other keys keeps an older shown word")
+        return failures
+    }
+
+    // Learned keys match at word end whatever the settings, so the latest choice wins across them too.
+    static func acrossSettingsFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+
+        let keep = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(keep.learn("eer"), "learning eer under Telex was refused")
+        vietkey_set_input_method(1)
+        expect(keep.keepShown("ể"), "Keep as ể under VNI was refused")
+        expect(keep.learnedWords == ["ể"], "Keep as ể under VNI left the Telex keys: \(keep.learnedWords)")
+        vietkey_set_input_method(0)
+        expect(!restores(eer), "back in Telex the older keys still win over the kept ể")
+
+        vietkey_init(0)
+        let style = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(style.keepShown("hòa"), "Keep as hòa in the old style was refused")
+        vietkey_set_tone_style(1)
+        expect(style.learn("hoaf"), "learning hoaf in the new style was refused")
+        expect(style.learnedWords == ["hoaf"], "Add hoaf in the new style left the kept hòa: \(style.learnedWords)")
+
+        vietkey_init(0)
+        let method = AppState(defaults: freshDefaults(), learnedDirectory: freshDirectory())
+        expect(method.keepShown("ể"), "Keep as ể under Telex was refused")
+        vietkey_set_input_method(1)
+        expect(method.learn("eer"), "learning eer under VNI was refused")
+        expect(method.learnedWords == ["eer"], "Add eer under VNI left the kept ể: \(method.learnedWords)")
+        vietkey_set_input_method(0)
+        expect(method.keepShown("ể") && method.learn("rows"), "Keep as ể then Add rows was refused")
+        expect(method.learnedWords == ["ể", "rows"], "Add rows, which types no ể in any setting, dropped it: \(method.learnedWords)")
         return failures
     }
 
