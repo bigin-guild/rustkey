@@ -76,13 +76,33 @@ enum HomebrewUpdate {
     static let scriptName = "Rustkey Update.command"
 
     /// The cask quits Rustkey while it upgrades, so the script opens it again. The PATH covers
-    /// both Homebrew prefixes in case the user's shell profile doesn't set it.
+    /// both Homebrew prefixes in case the user's shell profile doesn't set it. An older Homebrew
+    /// ignores HOMEBREW_NO_ASK, where it would reject `--yes`. The window is found by its tty
+    /// because the user may have brought another to the front; `try` skips the closed windows
+    /// Terminal still lists. A window with other tabs stays open. The close waits in the background for the shell to exit, since
+    /// Terminal asks before closing a window whose processes still run.
     static var script: String {
         """
         #!/bin/sh
         PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+        export HOMEBREW_NO_ASK=1
         echo '$ \(command)'
-        \(command) && open -b dev.rustkey.app
+        \(command) && open -b dev.rustkey.app || exit
+        nohup osascript -e 'on run argv
+        delay 1
+        tell application "Terminal"
+        repeat with w in windows
+        try
+        repeat with t in tabs of w
+        if tty of t is item 1 of argv then
+        if (count of tabs of w) is 1 then close w
+        return
+        end if
+        end repeat
+        end try
+        end repeat
+        end tell
+        end run' "$(tty)" >/dev/null 2>&1 </dev/null &
 
         """
     }

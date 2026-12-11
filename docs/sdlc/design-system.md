@@ -197,7 +197,10 @@ its own.
   way offered: a copy that can replace itself installs in place, and it stays,
   disabled, with "Check for Updates…" while that runs, and after a failure only the
   "Download" link remains; the Homebrew copy opens a `.command` script in Terminal
-  that runs `brew update && brew upgrade --cask rustkey` and reopens Rustkey; the
+  that runs `brew update && brew upgrade --cask rustkey` without Homebrew's
+  confirmation prompt, reopens Rustkey and closes its own Terminal window (a failed
+  upgrade leaves the window open on its error, and a window holding other tabs
+  stays open); the
   button is disabled only while Terminal is being asked to open it, the offer line
   stays and nothing is announced once Terminal opens, and if Terminal can't open it
   the failure above shows, is announced, and the button stays enabled to try again. If the install finished but

@@ -17,7 +17,8 @@ brew install --cask bigin-guild/tap/rustkey
 When Settings → General finds a newer version, click "Update Now" (or "Update to
 Rustkey <version>" in the menu). Installed from the DMG, Rustkey downloads, checks and
 installs it, then reopens; installed with Homebrew, it opens Terminal, which runs
-`brew update && brew upgrade --cask rustkey` and reopens Rustkey. The app is notarized; open it once
+`brew update && brew upgrade --cask rustkey` without asking, reopens Rustkey and closes
+the window (it stays open if the upgrade fails or the window holds other tabs). The app is notarized; open it once
 and grant Accessibility access (below). The first time it runs from `/Applications` (or
 `~/Applications`), Rustkey adds itself to System Settings → General → Login
 Items so typing is ready after every restart; Settings → General → Open at login
