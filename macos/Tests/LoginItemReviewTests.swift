@@ -104,7 +104,7 @@ struct LoginItemReviewTests {
         expect(!state.loginItemInstalled, "a DMG copy reads as installed")
         state.setLaunchAtLogin(true)
         expect(fake.registers == 0, "the toggle registered a copy outside Applications")
-        let copy = LoginItemCopy.footer(status: .off, failure: nil, installed: false)
+        let copy = LoginItemCopy.footer(status: .off, failure: nil, installed: false) ?? ""
         expect(copy.contains("Applications"), "an uninstalled copy's footer does not say to move it: \(copy)")
         _ = AppState(defaults: defaults, loginItem: fake.item, appURL: installed)
         expect(fake.registers == 1, "the first launch from Applications did not register after a DMG run")
@@ -117,9 +117,9 @@ struct LoginItemReviewTests {
         state.setLaunchAtLogin(false)
         expect(state.launchAtLogin == .enabled, "a refused removal shows \(state.launchAtLogin)")
         expect(state.loginItemFailed, "a refused removal gave no reason")
-        let copy = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: true)
+        let copy = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: true) ?? ""
         expect(copy.contains("remove"), "a refused removal's footer: \(copy)")
-        let added = LoginItemCopy.footer(status: .off, failure: .add, installed: true)
+        let added = LoginItemCopy.footer(status: .off, failure: .add, installed: true) ?? ""
         expect(added.contains("didn't add"), "a refused registration's footer: \(added)")
     }
 
@@ -184,7 +184,7 @@ struct LoginItemReviewTests {
         let state = AppState(defaults: defaults, loginItem: fake.item, appURL: installed)
         fake.refuseRegister = true
         state.setLaunchAtLogin(true)
-        let copy = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: true)
+        let copy = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: true) ?? ""
         expect(copy.contains("didn't add"), "a refused turn-on awaiting approval says: \(copy)")
     }
 
@@ -193,18 +193,18 @@ struct LoginItemReviewTests {
         expect(!LoginItemCopy.canToggle(status: .off, installed: false), "an uninstalled copy can be turned on")
         expect(LoginItemCopy.canToggle(status: .enabled, installed: false), "an uninstalled copy cannot turn its item off")
         expect(LoginItemCopy.canToggle(status: .needsApproval, installed: true), "an installed copy cannot turn it on")
-        let copy = LoginItemCopy.footer(status: .needsApproval, failure: nil, installed: false)
+        let copy = LoginItemCopy.footer(status: .needsApproval, failure: nil, installed: false) ?? ""
         expect(copy.contains("Applications"), "an uninstalled copy awaiting approval does not say to move it: \(copy)")
     }
 
     // General is short: the startup line shows only when the user has something to do.
     static func theFooterShowsOnlyWhenTheUserMustAct() {
-        expect(!LoginItemCopy.needsAction(status: .enabled, failure: nil, installed: true), "an enabled item shows a footer")
-        expect(!LoginItemCopy.needsAction(status: .off, failure: nil, installed: true), "an installed copy that is off shows a footer")
-        expect(LoginItemCopy.needsAction(status: .needsApproval, failure: nil, installed: true), "an item awaiting approval shows no footer")
-        expect(LoginItemCopy.needsAction(status: .off, failure: .add, installed: true), "a refused registration shows no footer")
-        expect(LoginItemCopy.needsAction(status: .enabled, failure: .remove, installed: true), "a refused removal shows no footer")
-        expect(LoginItemCopy.needsAction(status: .off, failure: nil, installed: false), "an uninstalled copy shows no footer")
+        expect(LoginItemCopy.footer(status: .enabled, failure: nil, installed: true) == nil, "an enabled item shows a footer")
+        expect(LoginItemCopy.footer(status: .off, failure: nil, installed: true) == nil, "an installed copy that is off shows a footer")
+        expect(LoginItemCopy.footer(status: .needsApproval, failure: nil, installed: true) != nil, "an item awaiting approval shows no footer")
+        expect(LoginItemCopy.footer(status: .off, failure: .add, installed: true) != nil, "a refused registration shows no footer")
+        expect(LoginItemCopy.footer(status: .enabled, failure: .remove, installed: true) != nil, "a refused removal shows no footer")
+        expect(LoginItemCopy.footer(status: .off, failure: nil, installed: false) != nil, "an uninstalled copy shows no footer")
     }
 
     static func settle() {
