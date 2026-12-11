@@ -248,6 +248,25 @@ struct MenuIconTests {
             live?.title == "Secure Input is on in iTerm2",
             "the menu missed Secure Input still on when it opened: \(live?.title ?? "no notice")"
         )
+
+        // The once-a-second refresh keeps running while the menu is open, when Terminal has
+        // let go only because the menu took focus: it keeps the last reading until the menu closes.
+        secure = true
+        holder = "Terminal"
+        monitor.refresh()
+        monitor.menuOpened()
+        secure = false
+        holder = nil
+        monitor.refresh()
+        failures += check(monitor.block == .secureInput, "a refresh while the menu is open dropped the ! mark")
+        failures += check(
+            monitor.secureNotice()?.title == "Secure Input is on in Terminal",
+            "a refresh while the menu is open lost the holder: \(monitor.secureNotice()?.title ?? "no notice")"
+        )
+        monitor.menuClosed()
+        failures += check(monitor.block == nil, "closing the menu didn't read Secure Input again")
+        monitor.refresh()
+        failures += check(monitor.block == nil && monitor.secureNotice() == nil, "the refresh stopped after the menu closed")
         return failures
     }
 
