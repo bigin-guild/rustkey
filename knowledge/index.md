@@ -36,6 +36,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/secure-input-holder.md](gotchas/secure-input-holder.md) — holder PID is the responsible app; the key is absent when nobody holds it
 - [gotchas/input-method-word-ends.md](gotchas/input-method-word-ends.md) — the input method never sees clicks; words end by caret continuity, and a reset clears the sentence capital
 - [gotchas/open-save-panels.md](gotchas/open-save-panels.md) — panels run in their own process; their elements report the app's pid
+- [gotchas/replacement-latency.md](gotchas/replacement-latency.md) — latency tail is one event per changed letter; one event with backspaces fails
 
 ## Runbooks
 - [runbooks/release.md](runbooks/release.md) — make release, then push the cask to the Homebrew tap
