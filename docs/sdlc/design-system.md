@@ -107,9 +107,9 @@ its own.
   enabled it." when it isn't), "Download Rustkey <version>" ("Tải về Rustkey <version>"; only while a check
   has found a newer version, across relaunches and failed automatic checks; a failed
   click on "Check for Updates…" hides it until the next launch; it opens the release page). A copy that can
-  replace itself (not Homebrew, a writable folder, signed by a team) shows "Update to Rustkey <version>"
-  ("Cập nhật lên Rustkey <version>") there instead, which starts the update and opens Settings → General; the
-  item is absent while the update runs. Then Settings, Quit. The Secure Input item is present only
+  update itself (a Homebrew copy, or one that can replace itself: a writable folder, signed by a team) shows
+  "Update to Rustkey <version>" ("Cập nhật lên Rustkey <version>") there instead, which starts the update the
+  way "Update Now" does and opens Settings → General; the item is absent while an in-place update runs. Then Settings, Quit. The Secure Input item is present only
   while `IsSecureEventInputEnabled()` is true. While a Chinese, Japanese or
   Korean input method is active, a disabled `keyboard` item names it ("Pinyin –
   Simplified is active") with a hint line, after the Secure Input item.
@@ -180,21 +180,21 @@ its own.
   text ("Checking…", "Rustkey 0.1.0 is the latest version.", "Rustkey 0.2.0 is
   available.", "Couldn't check for updates. Try again later.", "Downloading
   Rustkey 0.2.0…", "Installing Rustkey 0.2.0…", "Couldn't install the update.
-  Download it instead."). When a newer version exists and the copy can replace
-  itself, a system `Button` "Update Now" ("Cập nhật ngay") comes before the
-  "Download" link; it stays, disabled, with "Check for Updates…" while the update
-  runs, and after a failure only the download remains. If the install finished but
+  Download it instead.", "Couldn't open Terminal. Run “brew update && brew upgrade
+  --cask rustkey” in Terminal yourself.", selectable). When a newer version exists and the copy
+  can update itself, a system `Button` "Update Now" ("Cập nhật ngay") is the only
+  way offered: a copy that can replace itself installs in place, and it stays,
+  disabled, with "Check for Updates…" while that runs, and after a failure only the
+  "Download" link remains; the Homebrew copy opens a `.command` script in Terminal
+  that runs `brew update && brew upgrade --cask rustkey` and reopens Rustkey; the
+  button is disabled only while Terminal is being asked to open it, the offer line
+  stays and nothing is announced once Terminal opens, and if Terminal can't open it
+  the failure above shows, is announced, and the button stays enabled to try again. If the install finished but
   Rustkey didn't reopen, the result reads "Rustkey 0.2.0 is installed. Restart
   Rustkey to finish." with the "Restart Now" button, and "Check for Updates…" stays
-  disabled until the restart (the running copy would offer the same version again). A `Link` "Download" opens the release page, and for a
-  Homebrew install or a copy that can't replace itself the footer
-  reads "Installed with Homebrew?" over the command
-  `brew update && brew upgrade --cask rustkey` (monospaced, selectable) and two
-  system buttons: "Copy Command" ("Sao chép lệnh"; reads "Copied" once clicked,
-  announced to VoiceOver) and "Update in Terminal" ("Cập nhật trong Terminal"),
-  which opens a `.command` script in Terminal that runs the command and reopens
-  Rustkey. If Terminal can't open it, "Couldn't open Terminal. Copy the command
-  and run it yourself." appears below and is announced. VoiceOver announces the
+  disabled until the restart (the running copy would offer the same version again). A `Link` "Download" opens the release page, only for a copy
+  that can't update itself (read-only, translocated, unsigned) or after a failed
+  install. VoiceOver announces the
   result of a click only; a daily check is silent.
 - Settings' Shortcuts tab: the "Switch language" section holds a system `Toggle` per shortcut,
   both on by default: the chosen shortcut, labelled with its name ("Option+Z",
