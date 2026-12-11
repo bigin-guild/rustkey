@@ -55,3 +55,27 @@ fn learned_words_stay_within_budget() {
     let per_word_ms = start.elapsed().as_secs_f64() * 1000.0 / count as f64;
     assert!(per_word_ms < 1.0, "learned scan: {per_word_ms:.4} ms per word");
 }
+
+// A list holding a word with marks renders the typed word at each word end to
+// match it, work an all-keys list skips.
+#[test]
+fn learned_words_with_marks_stay_within_budget() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+    for index in 0..1_000 {
+        let word = if index % 10 == 0 { format!("việt{index}\0") } else { format!("learned{index}\0") };
+        unsafe { vietkey_add_learned_word(word.as_ptr().cast()) };
+    }
+
+    let count = 50_000;
+    let start = Instant::now();
+    for _ in 0..count {
+        for keycode in [9u16, 34, 14, 14, 38] {
+            vietkey_process_key(keycode, 0, 0);
+        }
+        vietkey_process_key(SPACE, 0, 0);
+    }
+    let per_word_ms = start.elapsed().as_secs_f64() * 1000.0 / count as f64;
+    eprintln!("learned scan with marked words: {per_word_ms:.5} ms per word");
+    assert!(per_word_ms < 1.0, "learned scan with marked words: {per_word_ms:.4} ms per word");
+}
