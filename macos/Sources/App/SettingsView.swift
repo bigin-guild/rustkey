@@ -171,8 +171,8 @@ struct GeneralPane: View {
 
     private var footer: String? {
         var lines: [String] = []
-        if LoginItemCopy.needsAction(status: state.launchAtLogin, failure: state.loginItemFailure, installed: state.loginItemInstalled) {
-            lines.append(LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: state.loginItemInstalled))
+        if let line = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: state.loginItemInstalled) {
+            lines.append(line)
         }
         if state.interfaceRestartNeeded() {
             lines.append(RestartCopy.footer)
@@ -400,12 +400,8 @@ enum LoginItemCopy {
         installed || isOn(status)
     }
 
-    /// Whether the footer asks the user to do something, rather than repeating what the toggle does.
-    static func needsAction(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> Bool {
-        failure != nil || !canToggle(status: status, installed: installed) || status == .needsApproval
-    }
-
-    static func footer(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> String {
+    /// Only what the user has to do; nil when the toggle says it all.
+    static func footer(status: LoginItemStatus, failure: LoginItemRequest?, installed: Bool) -> String? {
         switch failure {
         case .add:
             return NSLocalizedString("macOS didn't add Rustkey to Login Items. Try again, or add it in System Settings → General → Login Items.", comment: "")
@@ -420,7 +416,7 @@ enum LoginItemCopy {
         if status == .needsApproval {
             return NSLocalizedString("Rustkey is switched off or awaiting approval in System Settings → General → Login Items.", comment: "")
         }
-        return NSLocalizedString("Starts Rustkey when you log in, so Vietnamese typing is ready.", comment: "")
+        return nil
     }
 }
 

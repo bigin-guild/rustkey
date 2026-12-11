@@ -62,10 +62,6 @@ struct LocalizationTests {
         expect(LearnedWordsCopy.escapeFooter(escapeRestores: true), "Nhấn Esc ngay sau một từ để trả về các phím đã gõ. Trả về cùng một từ hai lần sẽ thêm vào Từ đã học.")
         expect(LearnedWordsCopy.escapeFooter(escapeRestores: false), "Esc kết thúc từ và đến ứng dụng như bình thường. Không phím nào được trả về và không từ nào được học.")
         expect(
-            LoginItemCopy.footer(status: .enabled, failure: nil, installed: true),
-            "Mở Rustkey khi bạn đăng nhập để gõ tiếng Việt được ngay."
-        )
-        expect(
             LoginItemCopy.footer(status: .off, failure: nil, installed: false),
             "Chuyển Rustkey vào thư mục Ứng dụng để mở khi đăng nhập."
         )
@@ -178,10 +174,6 @@ struct LocalizationTests {
         expect(AbbreviationsCopy.message(.lineBreak), "An expansion is one line, with no line breaks.")
         expect(InterfaceLanguage.vietnamese.title, "Tiếng Việt")
         expect(InterfaceLanguage.english.title, "English")
-        expect(
-            LoginItemCopy.footer(status: .enabled, failure: nil, installed: true),
-            "Starts Rustkey when you log in, so Vietnamese typing is ready."
-        )
         expect(AboutInfo.summary, "Vietnamese Telex and VNI input for macOS")
         expect(AboutInfo.versionLine(["CFBundleShortVersionString": "1.0", "CFBundleVersion": "3"]), "Version 1.0 (3)")
         expect(UpdateStatus.upToDate("1.0").message, "Rustkey 1.0 is the latest version.")
