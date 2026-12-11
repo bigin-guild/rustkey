@@ -78,6 +78,24 @@ enum InputMethodInstall {
         defaults.set(true, forKey: "rustkey.inputSourceOffered")
     }
 
+    /// Whether there is nothing left for the user to add. Enabling it from code doesn't take
+    /// (knowledge/gotchas/input-method-bundle-id.md), so the flag shows what the user did.
+    static func isAdded() -> Bool {
+        let filter = [kTISPropertyBundleID as String: bundleID] as CFDictionary
+        let sources = TISCreateInputSourceList(filter, true)?.takeRetainedValue() as? [TISInputSource] ?? []
+        return isAdded(enabled: sources.map { source in
+            guard let value = TISGetInputSourceProperty(source, kTISPropertyInputSourceIsEnabled) else {
+                return false
+            }
+            return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(value).takeUnretainedValue())
+        })
+    }
+
+    /// With no source listed (a failed install, someone else's bundle) the steps can't work, so there is nothing to offer.
+    static func isAdded(enabled: [Bool]) -> Bool {
+        enabled.isEmpty || enabled.contains(true)
+    }
+
     /// An older copy may still be running; macOS starts the new one on the next key.
     static func stopRunningCopy() {
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {

@@ -56,8 +56,9 @@ its own.
   (disabled when empty) and "Done" (the default button, Return). Escape closes the
   sheet too; a change in it applies at once. The row's tooltip is the app's bundle
   ID.
-- General's sections: "App" ("Ứng dụng"), "Backup" ("Sao lưu"), and "Updates"
-  ("Cập nhật"). "App" holds the `Toggle` "Open at login" (below), the `Toggle`
+- General's sections: "App" ("Ứng dụng"), "Rustkey input source" ("Nguồn đầu
+  vào Rustkey", only until the source is added, below), "Backup" ("Sao lưu"), and
+  "Updates" ("Cập nhật"). "App" holds the `Toggle` "Open at login" (below), the `Toggle`
   "Show language badge in menu bar" ("Hiện biểu tượng ngôn ngữ trên thanh menu",
   on by default) and the menu-style picker
   "Interface language" (Follow macOS, Tiếng Việt, English; the language names
@@ -168,6 +169,16 @@ its own.
   mode; a one-line `Section` footer states that scope. The menu shows a disabled
   hint naming the shortcuts that are on ("Control+Shift or Globe (fn) switches the
   language"), absent when both are off.
+- Settings' General tab, after App: while the Rustkey input source isn't in the
+  input menu (TIS reports it disabled), the section "Rustkey input source"
+  ("Nguồn đầu vào Rustkey") with a system `Button` "Open Keyboard Settings…" ("Mở
+  cài đặt Bàn phím…", opens System Settings → Keyboard) and the footer "Types in
+  Chrome, Cốc Cốc and Edge without the selection flash. Under Text Input click
+  Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out
+  and in again." The source is read once when the Settings window is built,
+  before its first fit, and whenever the window becomes key; once added, the
+  section goes and the window refits. With no Rustkey source listed at all (a
+  failed install), there's nothing to add and the section doesn't show.
 - Settings' General tab: the "Backup" ("Sao lưu") section holds a `LabeledContent` row
   "Settings file" ("Tệp cài đặt") with two system `Button`s, "Back Up…" ("Sao lưu…") and
   "Restore…" ("Khôi phục…"), accessibility labels "Back up settings" and "Restore
@@ -280,7 +291,7 @@ its own.
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
 - Fixed terms: Kiểu gõ (input method), Dấu thanh (tone), Từ đã học (learned
-  words), Gõ tắt (abbreviations), Telex nhanh (Quick Telex, never Gõ tắt), Phụ âm nhanh (quick consonants), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input),
+  words), Gõ tắt (abbreviations), Telex nhanh (Quick Telex, never Gõ tắt), Phụ âm nhanh (quick consonants), Từ tắt (an abbreviation's shortcut), Phím tắt (a keyboard shortcut, never Từ tắt), Phím bổ trợ (a modifier key), Biểu tượng ngôn ngữ (the menu bar's language badge), Ứng dụng đã nhớ (remembered apps), Nhập liệu bảo mật (Secure Input), Nguồn đầu vào (an input source, as macOS names it),
   "Nhấn … để chuyển ngôn ngữ" for a shortcut line, Quên (forget), Văn bản (Text),
   and Chung for the General tab (short, so the five toolbar tabs fit at 420 pt).
 

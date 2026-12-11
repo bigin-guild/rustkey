@@ -182,3 +182,6 @@
 "Telex only" = "Chỉ dùng với Telex";
 "cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Telex only." = "cc → ch, gg → gi, kk → kh, nn → ng, pp → ph, qq → qu, tt → th. Chỉ dùng với Telex.";
 "At the start of a word f → ph, j → gi, w → qu; at the end g → ng, h → nh, k → ch. Telex only." = "Đầu từ f → ph, j → gi, w → qu; cuối từ g → ng, h → nh, k → ch. Chỉ dùng với Telex.";
+"Rustkey input source" = "Nguồn đầu vào Rustkey";
+"Open Keyboard Settings…" = "Mở cài đặt Bàn phím…";
+"Types in Chrome, Cốc Cốc and Edge without the selection flash. Under Text Input click Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out and in again." = "Dùng để gõ trong Chrome, Cốc Cốc và Edge mà không bị nháy vùng chọn. Ở mục Nhập văn bản, bấm Sửa…, rồi +, Tiếng Việt, Rustkey và Thêm. Nếu không thấy Rustkey, hãy đăng xuất rồi đăng nhập lại.";

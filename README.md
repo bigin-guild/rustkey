@@ -291,7 +291,8 @@ so the selection Rustkey makes flashes for a moment as you type. The optional
 Rustkey types in those three browsers through macOS's input-method interface,
 which replaces the letters in one step, with no selection and no underline.
 
-Rustkey installs it the first time it runs. To use it, open System Settings →
+Rustkey installs it the first time it runs. Until you add it, Settings → General
+shows "Open Keyboard Settings…" with these steps. To use it, open System Settings →
 Keyboard → Text Input → Edit…, click + at the bottom left, choose Vietnamese, then
 Rustkey, click Add, and select Rustkey in the input menu. If Rustkey is not in the
 list, log out and in again. If it is still missing, look in `~/Library/Input

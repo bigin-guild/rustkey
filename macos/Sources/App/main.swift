@@ -47,7 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let state = AppState(
             learnedDirectory: LearnedWords.defaultDirectory(),
             loginItem: .mainApp,
-            abbreviationsDirectory: LearnedWords.defaultDirectory()
+            abbreviationsDirectory: LearnedWords.defaultDirectory(),
+            inputSourceAdded: InputMethodInstall.isAdded
         )
         self.state = state
         manager.onAppChange = { state.frontmostChanged(bundleID: $0) }

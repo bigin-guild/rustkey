@@ -65,6 +65,17 @@ struct GeneralPane: View {
                     Text("App")
                 }
             }
+            if !state.inputSourceAdded {
+                Section {
+                    Button(InputSourceCopy.button) {
+                        NSWorkspace.shared.open(InputSourceCopy.keyboardSettings)
+                    }
+                } header: {
+                    Text(InputSourceCopy.section)
+                } footer: {
+                    Text(InputSourceCopy.footer)
+                }
+            }
             Section {
                 LabeledContent(SettingsBackupCopy.row) {
                     HStack {
@@ -364,6 +375,17 @@ struct RememberedAppsSheet: View {
         }
         .frame(width: SettingsLayout.windowWidth, height: 320)
     }
+}
+
+/// General's offer to add the Rustkey input source, shown until the user has added it.
+enum InputSourceCopy {
+    static let section = NSLocalizedString("Rustkey input source", comment: "Settings → General section")
+    static let button = NSLocalizedString("Open Keyboard Settings…", comment: "Settings → General, opens System Settings → Keyboard")
+    static let footer = NSLocalizedString(
+        "Types in Chrome, Cốc Cốc and Edge without the selection flash. Under Text Input click Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out and in again.",
+        comment: "Settings → General, the input source section's footer"
+    )
+    static let keyboardSettings = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!
 }
 
 enum LoginItemCopy {
@@ -1428,11 +1450,15 @@ final class SettingsWindowController: NSWindowController {
         window.toolbarStyle = .preference
         window.isReleasedWhenClosed = false
         super.init(window: window)
+        // Before the first fit, so a window that opens straight on General is sized for its section.
+        state.refreshInputSource()
         tabs.fitWindow()
         // General's first section gains or loses a row and footer lines.
         loginItemObservers = [
             state.$launchAtLogin.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             state.$loginItemFailure.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
+            // General's input source section goes once the user adds the source.
+            state.$inputSourceAdded.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // The Abbreviations footer swaps its line for a longer message.
             state.$abbreviationProblem.removeDuplicates().dropFirst().sink { [weak self] _ in self?.refit() },
             // A long shortcut name wraps, so the Shortcuts row changes height with
@@ -1452,7 +1478,10 @@ final class SettingsWindowController: NSWindowController {
             forName: NSWindow.didBecomeKeyNotification,
             object: window,
             queue: .main
-        ) { _ in state.refreshLoginItem() }
+        ) { _ in
+            state.refreshLoginItem()
+            state.refreshInputSource()
+        }
         // A result adds lines to General; the window grows once SwiftUI has laid them out.
         // VoiceOver stays on the button, so the result of a click is announced; a daily check is
         // silent, since it can finish while the user is in another pane.

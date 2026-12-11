@@ -588,6 +588,9 @@ final class AppState: ObservableObject {
     @Published private(set) var launchAtLogin: LoginItemStatus = .off
     /// The request macOS refused last, until it succeeds or the status moves.
     @Published private(set) var loginItemFailure: LoginItemRequest?
+    /// Whether the Rustkey input source is in the input menu; assumed until Settings reads it.
+    @Published private(set) var inputSourceAdded = true
+    private let readInputSourceAdded: () -> Bool
     @Published private(set) var interfaceLanguage: InterfaceLanguage
     @Published private(set) var abbreviations: [Abbreviation] = []
     /// The last thing that went wrong with the list, until an edit succeeds.
@@ -615,9 +618,11 @@ final class AppState: ObservableObject {
         appURL: URL = Bundle.main.bundleURL,
         languageDomain: String? = Bundle.main.bundleIdentifier,
         runningLanguage: String = Bundle.main.preferredLocalizations.first ?? "en",
-        abbreviationsDirectory: URL? = nil
+        abbreviationsDirectory: URL? = nil,
+        inputSourceAdded: @escaping () -> Bool = { true }
     ) {
         self.defaults = defaults
+        readInputSourceAdded = inputSourceAdded
         // Every version writes `rustkey.` settings once it has run, so none means a new install.
         let newInstall = !defaults.dictionaryRepresentation().keys.contains { $0.hasPrefix("rustkey.") }
         self.languageDomain = languageDomain
@@ -862,6 +867,14 @@ final class AppState: ObservableObject {
             loginItemFailure = nil
         }
         launchAtLogin = status
+    }
+
+    /// Settings re-reads it when its window is built and whenever it becomes key: the user adds the source in System Settings.
+    func refreshInputSource() {
+        let added = readInputSourceAdded()
+        if added != inputSourceAdded {
+            inputSourceAdded = added
+        }
     }
 
     var loginItemFailed: Bool {
