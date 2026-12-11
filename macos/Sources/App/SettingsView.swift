@@ -693,15 +693,22 @@ struct AbbreviationsSheet: View {
         .frame(width: SettingsLayout.windowWidth, height: 440)
     }
 
+    /// Settable so a test can count beeps; a sound leaves no state to read.
+    static var beep: () -> Void = { NSSound.beep() }
+
     static func add(_ draft: AbbreviationDraft, to state: AppState) {
         guard draft.canAdd else {
             return
         }
-        if announceRefusal(state.addAbbreviation(shortcut: draft.shortcut, expansion: draft.expansion), state) {
-            draft.shortcut = ""
-            draft.expansion = ""
-            draft.selected = nil
+        guard state.addAbbreviation(shortcut: draft.shortcut, expansion: draft.expansion) else {
+            // Add answers what was just typed, as Learned Words' Add and the shortcut recorder do.
+            beep()
+            announceRefusal(false, state)
+            return
         }
+        draft.shortcut = ""
+        draft.expansion = ""
+        draft.selected = nil
     }
 
     static func remove(_ shortcut: String, from state: AppState) {

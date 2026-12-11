@@ -154,7 +154,9 @@ its own.
   nothing while only one does, and is Done when both are empty. Changing the
   Shortcut field away from the selected row clears the selection. VoiceOver
   hears each refused Add, Remove, Import or Restore Defaults as an announcement
-  of the problem line, every time. Second, "Formatting" ("Định dạng"): the
+  of the problem line, every time. A refused Add also beeps, as
+  Learned Words' Add and the shortcut recorder do; the other
+  refusals don't. Second, "Formatting" ("Định dạng"): the
   `Toggle` "Capitalize sentences" (off by default), with its rule in the section
   footer: "Capitalizes the first letter after . ! or ? and a space, or after
   Return. Not at the start of a field."
