@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Changed
+
+- "Update Now" on a Homebrew copy no longer stops at Homebrew's confirmation prompt, and Terminal's window closes on its own (unless it holds other tabs) once Rustkey is updated and reopened; a failed upgrade leaves the window open on its error ([record](docs/sdlc/changes/2026-12-11-s-brew-update-no-prompt.md)).
+
 ## 0.5.6 — 2026-12-11
 
 ### Added

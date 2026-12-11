@@ -5,7 +5,8 @@
       "Bash(cargo test:*)",
       "Bash(cargo clippy --all-targets -- -D warnings:*)",
       "Bash(cargo check --all-targets:*)",
-      "Bash(cargo build --release:*)"
+      "Bash(cargo build --release:*)",
+      "Bash(cargo test --release --test engine_allocs:*)"
     ]
   },
   "extraKnownMarketplaces": {
@@ -14,11 +15,21 @@
         "source": "github",
         "repo": "tammai/sdlc"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "enabledPlugins": {
     "sdlc@sdlc": true,
     "sdlc-extras@sdlc": true,
-    "sdlc-stepper@sdlc": true
+    "sdlc-stepper@sdlc": true,
+    "security-guidance@claude-plugins-official": true
+  },
+  "env": {
+    "ENABLE_STOP_REVIEW": "0"
   }
 }
