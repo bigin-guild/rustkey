@@ -1,4 +1,4 @@
-# Managed by the sdlc plugin v3.26.1 (seeded: replaced on upgrade only while unedited).
+# Managed by the sdlc plugin v3.29.0 (seeded: replaced on upgrade only while unedited).
 # Generated from the commands in .sdlc/config.json: the same commands verify.py runs. Runs on pull
 # requests (and by hand); `ci.on_push` adds pushes to main, `ci.skip_paths` lists changes that run nothing.
 name: sdlc verify

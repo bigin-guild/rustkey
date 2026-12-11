@@ -1,52 +1,52 @@
 {
-  "scaffold_version": "3.26.1",
+  "scaffold_version": "3.29.0",
   "hosts": [
     "claude-code"
   ],
   "files": {
     ".github/workflows/sdlc-verify.yml": {
       "class": "seeded",
-      "sha256": "05fed3caa1b77e006ea339bc65512ba59ac2fbf903847b451d682698c086ce4c",
+      "sha256": "ff0ee8c0d174207f281ca310a38b0863a81033c3f2e99a97294abad5642b6bdd",
       "template": "builtin:ci"
     },
     ".sdlc/ci/invariants.py": {
       "class": "seeded",
-      "sha256": "bd2f2f4ad85fd61ee185b8876817bac2b871fc7d564e6f5802f0626b4b54192e",
+      "sha256": "a5d46ab8e6965d339983ee7b36813adc58acf48a6a30cb16ed038e0b84f66acb",
       "template": "templates/project/ci/invariants.py"
     },
     ".claude/rules/sdlc.md": {
       "class": "generated",
-      "sha256": "c33771f446177a7ab3c37125b0e7bcc34357eb7e8dad6069cff5c381d410f55b",
+      "sha256": "b89c1412fff462848e9ace706f8af8e9ad0831b5105c8ddc779745b7e0d4e3a0",
       "template": "templates/project/rules/sdlc.md"
     },
     ".claude/rules/sdlc-code-style.md": {
       "class": "generated",
-      "sha256": "9ff365706544902b4bee328c53b8be1772e367c6b7389e2c8383c13286d2f52a",
+      "sha256": "ed64376f031e357a3d63c491fe79388a06b0a297549c684196d375de68559031",
       "template": "templates/project/rules/code-style.md"
     },
     ".claude/rules/sdlc-tests.md": {
       "class": "generated",
-      "sha256": "1cd6d5f6d1051633b06ad54e12f45978118ea73a1fe168d8be6438acde9ea1e7",
+      "sha256": "1ee49c5ef8f171d352b123991444f67a5d2f41dff432f92ce45dde7f20e62f5d",
       "template": "templates/project/rules/tests.md"
     },
     ".claude/rules/sdlc-migrations.md": {
       "class": "generated",
-      "sha256": "4a6e17bb2ed83ca5d3eb8c44e6b7f380ea9bc9883e1eb2c7d4ea364af05dda36",
+      "sha256": "dabfbc07cc5ad0ab09f85d30c0af9cbe484911706b98ad3da62cc57c6d16d993",
       "template": "templates/project/rules/migrations.md"
     },
     ".claude/rules/sdlc-sensitive.md": {
       "class": "generated",
-      "sha256": "69fa86217566da9d58f04c372411a4f32d5ab482faf0432e12a7712b12fe0d02",
+      "sha256": "e405bcb8d35518b368228478f4f5008d608b208512e4236d8c4765ac834e63ba",
       "template": "templates/project/rules/sensitive.md"
     },
     ".claude/rules/sdlc-ci.md": {
       "class": "generated",
-      "sha256": "61bb7bccd17de0a1ce4a8560cc0ecdfe8b8631b5fc01860bda39e1db7bcf2268",
+      "sha256": "d11994bf6e1f1923311eb8fcf652812f98461f7971bfdee88c6627de0ac0cbd3",
       "template": "templates/project/rules/ci.md"
     },
     ".claude/rules/sdlc-ui.md": {
       "class": "generated",
-      "sha256": "e8f14f2d48e54720682202e6e14a11854adcb2cf2f4c1e1895704d98ac35bd4d",
+      "sha256": "c7f13d8f11a31854f5f8b9bc66b26472c3891be83f6a0203d748bcaaa4033c3b",
       "template": "templates/project/rules/ui.md"
     },
     ".claude/hookify/sdlc-console-log.md": {
@@ -131,13 +131,17 @@
       "Bash(cargo test:*)",
       "Bash(cargo clippy --all-targets -- -D warnings:*)",
       "Bash(cargo check --all-targets:*)",
-      "Bash(cargo build --release:*)"
+      "Bash(cargo build --release:*)",
+      "Bash(cargo test --release --test engine_allocs:*)"
     ],
     ".claude/settings.json#plugin": [
       "extraKnownMarketplaces.sdlc",
       "enabledPlugins.sdlc@sdlc",
       "enabledPlugins.sdlc-extras@sdlc",
-      "enabledPlugins.sdlc-stepper@sdlc"
+      "enabledPlugins.sdlc-stepper@sdlc",
+      "extraKnownMarketplaces.claude-plugins-official",
+      "enabledPlugins.security-guidance@claude-plugins-official",
+      "env.ENABLE_STOP_REVIEW"
     ],
     ".claude/settings.local.json#plugin": [],
     ".gitignore": [
@@ -149,7 +153,9 @@
     ]
   },
   "migrations": {
-    "applied": [],
+    "applied": [
+      "3.29.0-security-guidance-companion"
+    ],
     "skipped": {}
   },
   "setup": {
@@ -187,31 +193,83 @@
         "command": "cargo fetch",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T13:37:19Z"
+        "at": "2026-12-11T05:41:56Z"
       },
       "lint": {
         "command": "cargo clippy --all-targets -- -D warnings",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T13:37:19Z"
+        "at": "2026-12-11T05:41:56Z"
       },
       "typecheck": {
         "command": "cargo check --all-targets",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T13:37:19Z"
+        "at": "2026-12-11T05:41:57Z"
       },
       "build": {
         "command": "cargo build --release",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T13:37:19Z"
+        "at": "2026-12-11T05:41:57Z"
       },
       "test": {
         "command": "cargo test",
         "ran": true,
         "exit": 0,
-        "at": "2026-12-03T13:37:20Z"
+        "at": "2026-12-11T05:41:57Z"
+      }
+    },
+    "ffi": {
+      "install": {
+        "command": "cargo fetch",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:41:56Z"
+      },
+      "lint": {
+        "command": "cargo clippy --all-targets -- -D warnings",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:06Z"
+      },
+      "typecheck": {
+        "command": "cargo check --all-targets",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:07Z"
+      },
+      "build": {
+        "command": "cargo build --release",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:07Z"
+      },
+      "test": {
+        "command": "cargo test",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:07Z"
+      }
+    },
+    "bench": {
+      "install": {
+        "command": "cargo fetch",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:41:56Z"
+      },
+      "lint": {
+        "command": "cargo clippy --all-targets -- -D warnings",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:16Z"
+      },
+      "test": {
+        "command": "cargo test --release --test engine_allocs",
+        "ran": true,
+        "exit": 0,
+        "at": "2026-12-11T05:42:16Z"
       }
     }
   }

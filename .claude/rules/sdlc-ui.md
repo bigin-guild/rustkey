@@ -2,7 +2,7 @@
 paths:
   - "macos/Sources/**"
 ---
-<!-- Managed by the sdlc plugin v3.26.1; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.29.0; regenerated on upgrade. Change paths via "areas.ui" in .sdlc/config.json. -->
 # UI (sdlc policy)
 
 Design system
