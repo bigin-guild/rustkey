@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// How this copy gets a newer version: it replaces itself, Homebrew upgrades it, or the user downloads it.
 enum UpdateRoute: Equatable {
@@ -17,6 +17,8 @@ enum UpdateStatus: Equatable {
     case installing(String)
     case installFailed(String)
     case installed(String)
+    /// A Homebrew copy whose brew script Terminal couldn't open.
+    case terminalFailed(String)
 
     static let dailyToggle = NSLocalizedString("Check for updates daily", comment: "Settings toggle")
 
@@ -31,6 +33,8 @@ enum UpdateStatus: Equatable {
         case .installing(let version): return String(format: NSLocalizedString("Installing Rustkey %@…", comment: ""), version)
         case .installFailed: return NSLocalizedString("Couldn't install the update. Download it instead.", comment: "")
         case .installed(let version): return String(format: NSLocalizedString("Rustkey %@ is installed. Restart Rustkey to finish.", comment: ""), version)
+        case .terminalFailed: return String(format: NSLocalizedString("Couldn't open Terminal. Run “%@” in Terminal yourself.", comment: ""),
+                                            HomebrewUpdate.command)
         }
     }
 
@@ -39,7 +43,7 @@ enum UpdateStatus: Equatable {
     /// The version on offer while nothing is running: found by a check, or left after a failed install.
     var offered: String? {
         switch self {
-        case .available(let version), .installFailed(let version): return version
+        case .available(let version), .installFailed(let version), .terminalFailed(let version): return version
         default: return nil
         }
     }
@@ -64,11 +68,10 @@ enum UpdateStatus: Equatable {
     }
 }
 
-/// The Homebrew way to update: the command General shows and copies, and the script its
-/// "Update in Terminal" button opens. `brew update` comes first because `brew upgrade`
-/// refreshes taps only once its auto-update interval has passed.
+/// The Homebrew way to update: the script "Update Now" opens in Terminal for the cask's copy.
+/// `brew update` comes first because `brew upgrade` refreshes taps only once its auto-update
+/// interval has passed.
 enum HomebrewUpdate {
-    static let prompt = NSLocalizedString("Installed with Homebrew?", comment: "Settings → General, above the update command")
     static let command = "brew update && brew upgrade --cask rustkey"
     static let scriptName = "Rustkey Update.command"
 
@@ -91,6 +94,19 @@ enum HomebrewUpdate {
         try Data(script.utf8).write(to: file, options: .atomic)
         try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
         return file
+    }
+
+    /// Writes the script and has Terminal open it; `done` gets whether Terminal took it, on the main queue.
+    static func runInTerminal(done: @escaping (Bool) -> Void) {
+        let workspace = NSWorkspace.shared
+        guard let terminal = workspace.urlForApplication(withBundleIdentifier: "com.apple.Terminal"),
+              let script = try? writeScript(in: FileManager.default.temporaryDirectory) else {
+            done(false)
+            return
+        }
+        workspace.open([script], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            DispatchQueue.main.async { done(error == nil) }
+        }
     }
 }
 
@@ -119,12 +135,16 @@ final class UpdateChecker: ObservableObject {
     typealias Fetch = (URLRequest, @escaping (Data?, URLResponse?, Error?) -> Void) -> Void
     /// Installs a version: calls the first closure once the download is done, the second with the result (on the main queue).
     typealias Install = (String, @escaping () -> Void, @escaping (Bool) -> Void) -> Void
+    /// Runs the brew upgrade for the cask's copy; calls back with whether it started (on the main queue).
+    typealias Homebrew = (@escaping (Bool) -> Void) -> Void
 
     static let latestRelease = URL(string: "https://api.github.com/repos/bigin-guild/rustkey/releases/latest")!
     static let dailyInterval: TimeInterval = 24 * 60 * 60
 
     @Published private(set) var status: UpdateStatus = .idle
     @Published private(set) var checksDaily: Bool
+    /// Terminal is being asked to open the brew script; a second click then would run brew twice.
+    @Published private(set) var openingTerminal = false
     private let installed: String?
     private let endpoint: URL
     // nil keeps the setting and the last check in memory only.
@@ -135,6 +155,7 @@ final class UpdateChecker: ObservableObject {
     // Worked out only once a newer version is on offer: it checks the app's signature.
     private(set) lazy var route: UpdateRoute = routeOf()
     private let install: Install?
+    private let homebrew: Homebrew?
 
     init(
         installed: String?,
@@ -143,11 +164,13 @@ final class UpdateChecker: ObservableObject {
         now: @escaping () -> Date = Date.init,
         route: @autoclosure @escaping () -> UpdateRoute = .download,
         install: Install? = nil,
+        homebrew: Homebrew? = nil,
         fetch: @escaping Fetch
     ) {
         self.installed = installed
         routeOf = route
         self.install = install
+        self.homebrew = homebrew
         self.endpoint = endpoint
         self.defaults = defaults
         self.now = now
@@ -204,9 +227,11 @@ final class UpdateChecker: ObservableObject {
         endpoint: URL = UpdateChecker.latestRelease,
         defaults: UserDefaults? = .standard,
         route: @autoclosure @escaping () -> UpdateRoute = .download,
-        install: Install? = nil
+        install: Install? = nil,
+        homebrew: Homebrew? = nil
     ) -> UpdateChecker {
-        UpdateChecker(installed: installed, endpoint: endpoint, defaults: defaults, route: route(), install: install) { request, done in
+        UpdateChecker(installed: installed, endpoint: endpoint, defaults: defaults, route: route(), install: install,
+                      homebrew: homebrew) { request, done in
             let session = URLSession(configuration: .ephemeral)
             session.dataTask(with: request, completionHandler: done).resume()
             session.finishTasksAndInvalidate()
@@ -222,18 +247,45 @@ final class UpdateChecker: ObservableObject {
 
     /// Only a fresh offer: after a failed install the user downloads instead.
     var canUpdate: Bool {
-        guard case .available = status, install != nil, route == .install else {
+        guard !openingTerminal else {
             return false
         }
-        return true
+        switch status {
+        case .available: return updates
+        // Opening Terminal can fail for a moment (an app quitting); another click tries again.
+        case .terminalFailed: return updates && route == .homebrew
+        default: return false
+        }
+    }
+
+    /// Whether this copy has a way to update itself: in place, or brew in Terminal.
+    private var updates: Bool {
+        switch route {
+        case .install: return install != nil
+        case .homebrew: return homebrew != nil
+        case .download: return false
+        }
     }
 
     /// Shown, disabled, while the update it started runs, so focus stays where the user clicked.
     var showsUpdateNow: Bool {
         switch status {
-        case .available, .downloading, .installing: return install != nil && route == .install
+        case .available, .downloading, .installing: return updates
+        case .terminalFailed: return updates && route == .homebrew
         default: return false
         }
+    }
+
+    /// The release page, only where Update Now can't help: a copy that can't update itself, or after a failed install.
+    var downloadLink: URL? {
+        // `status.download` first: the route reads the signature, so it waits for an offer.
+        guard let url = status.download else {
+            return nil
+        }
+        if case .installFailed = status {
+            return url
+        }
+        return updates ? nil : url
     }
 
     /// Installed, but the relaunch didn't happen.
@@ -244,15 +296,31 @@ final class UpdateChecker: ObservableObject {
         return false
     }
 
-    var showsHomebrewFooter: Bool {
-        route != .install
-    }
-
     func update() {
-        guard canUpdate, let install, case .available(let version) = status else {
+        guard canUpdate, let version = status.offered else {
             return
         }
         announcesResult = true
+        if route == .homebrew, let homebrew {
+            openingTerminal = true
+            homebrew { [weak self] started in
+                guard let self else {
+                    return
+                }
+                openingTerminal = false
+                if !started {
+                    status = .terminalFailed(version)
+                } else if status != .available(version) {
+                    // brew quits and reopens Rustkey, so a Terminal that opened isn't read aloud.
+                    announcesResult = false
+                    status = .available(version)
+                }
+            }
+            return
+        }
+        guard let install else {
+            return
+        }
         status = .downloading(version)
         install(version, { [weak self] in
             self?.status = .installing(version)

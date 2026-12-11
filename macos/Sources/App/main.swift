@@ -91,7 +91,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                             installing()
                         }
                     }, done: done)
-            }
+            },
+            homebrew: HomebrewUpdate.runInTerminal
         )
         self.updates = updates
         let settings = SettingsPresenter(state: state, updates: updates)

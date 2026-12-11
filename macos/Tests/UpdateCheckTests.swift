@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 
 @main
@@ -68,7 +69,6 @@ struct UpdateCheckTests {
         expect(checker.status.message == "Rustkey 0.2.0 is available.", "available message: \(checker.status.message)")
         expect(checker.status.download?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
                "download link: \(String(describing: checker.status.download))")
-        expect(HomebrewUpdate.prompt == "Installed with Homebrew?", "Homebrew prompt: \(HomebrewUpdate.prompt)")
         expect(HomebrewUpdate.command == "brew update && brew upgrade --cask rustkey",
                "Homebrew command: \(HomebrewUpdate.command)")
 
@@ -210,12 +210,15 @@ struct UpdateCheckTests {
             installing = started
             finishInstall = done
         }
-        let updater = UpdateChecker(installed: "0.1.0", route: .install, install: install, fetch: fetch)
+        var brewRuns = 0
+        let updater = UpdateChecker(installed: "0.1.0", route: .install, install: install,
+                                    homebrew: { _ in brewRuns += 1 }, fetch: fetch)
         expect(!updater.canUpdate, "Update Now before any check")
         updater.check()
         answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
         expect(updater.canUpdate, "no Update Now for a newer version: \(updater.status)")
-        expect(!updater.showsHomebrewFooter, "the Homebrew footer shows beside Update Now")
+        expect(updater.showsUpdateNow, "a DMG copy shows no Update Now: \(updater.status)")
+        expect(updater.downloadLink == nil, "a Download link beside Update Now")
         let offer = UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)
         expect(offer?.title == "Update to Rustkey 0.2.0", "menu title: \(String(describing: offer?.title))")
         expect(offer?.installs == true, "the menu item only opens the release page")
@@ -233,6 +236,7 @@ struct UpdateCheckTests {
         let sentBefore = requests.count
         updater.update()
         expect(installs == ["0.2.0"], "installs after one click: \(installs)")
+        expect(brewRuns == 0, "a DMG copy opened the brew script")
         expect(updater.status == .downloading("0.2.0"), "status while downloading: \(updater.status)")
         expect(updater.status.message == "Downloading Rustkey 0.2.0…", "downloading message: \(updater.status.message)")
         expect(!updater.canUpdate && !updater.canCheck, "a button is enabled while downloading")
@@ -257,6 +261,8 @@ struct UpdateCheckTests {
         expect(updater.canCheck, "Check for Updates stays disabled after a failed install")
         expect(!updater.canUpdate, "Update Now offered again right after it failed")
         expect(!updater.showsUpdateNow, "Update Now still shows after it failed")
+        expect(updater.downloadLink?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
+               "no Download link after a failed install: \(String(describing: updater.downloadLink))")
         expect(UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)?.title == "Download Rustkey 0.2.0",
                "menu after a failed install: \(String(describing: UpdateNotice.menuItem(for: updater.status, installs: updater.canUpdate)))")
         expect(updater.status.announcement == updater.status.message, "the failure isn't announced")
@@ -279,17 +285,75 @@ struct UpdateCheckTests {
         }
         expect(!updater.needsRestart, "Restart Now after a failed install")
 
-        // AC-007, AC-008: Homebrew and copies that can't replace themselves keep the download.
-        for route in [UpdateRoute.homebrew, .download] {
-            let other = UpdateChecker(installed: "0.1.0", route: route, install: install, fetch: fetch)
+        // AC-001: a Homebrew copy gets the same Update Now; it runs brew in Terminal, never the in-place install.
+        do {
+            var runs = 0
+            var finishRun: ((Bool) -> Void)?
+            let installsBefore = installs.count
+            let brew = UpdateChecker(installed: "0.1.0", route: .homebrew, install: install,
+                                     homebrew: { done in runs += 1; finishRun = done }, fetch: fetch)
+            expect(!brew.canUpdate && !brew.showsUpdateNow, "Homebrew: Update Now before any check")
+            brew.check()
+            answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
+            expect(brew.canUpdate && brew.showsUpdateNow, "Homebrew: no Update Now for a newer version: \(brew.status)")
+            expect(brew.downloadLink == nil, "Homebrew: a Download link beside Update Now")
+            let item = UpdateNotice.menuItem(for: brew.status, installs: brew.canUpdate)
+            expect(item?.title == "Update to Rustkey 0.2.0" && item?.installs == true,
+                   "Homebrew menu item: \(String(describing: item))")
+            do {
+                let general = SettingsWindowController(state: state, updates: brew)
+                general.select(.general)
+                general.window?.contentView?.layoutSubtreeIfNeeded()
+                expect(general.window != nil, "Settings did not build for a Homebrew copy")
+            }
+            var published = 0
+            let watch = brew.$status.dropFirst().sink { _ in published += 1 }
+            brew.update()
+            // A second click while Terminal is still opening would start brew twice.
+            expect(!brew.canUpdate && brew.showsUpdateNow, "Homebrew: Update Now enabled or gone while Terminal opens")
+            brew.update()
+            expect(runs == 1, "Homebrew: brew script runs after one click and a double click: \(runs)")
+            expect(installs.count == installsBefore, "Homebrew: the in-place install ran")
+            finishRun?(true)
+            expect(brew.status == .available("0.2.0"), "Homebrew: status after Terminal opened: \(brew.status)")
+            // Re-publishing the offer would have VoiceOver read "is available" as if the click did nothing.
+            expect(published == 0, "Homebrew: status published \(published) time(s) after Terminal opened")
+            watch.cancel()
+            expect(brew.canUpdate, "Homebrew: Update Now disabled after Terminal opened")
+
+            // AC-002: Terminal can't open the script: say so with the command, and let the user try again.
+            brew.update()
+            finishRun?(false)
+            expect(brew.status == .terminalFailed("0.2.0"), "Homebrew: status after Terminal failed: \(brew.status)")
+            expect(brew.status.message == "Couldn't open Terminal. Run “brew update && brew upgrade --cask rustkey” in Terminal yourself.",
+                   "Terminal failure message: \(brew.status.message)")
+            expect(brew.status.announcement == brew.status.message, "the Terminal failure isn't announced")
+            expect(brew.canUpdate && brew.showsUpdateNow, "Homebrew: no retry after Terminal failed")
+            expect(brew.downloadLink == nil, "Homebrew: a Download link after Terminal failed")
+            expect(UpdateNotice.menuItem(for: brew.status, installs: brew.canUpdate)?.title == "Update to Rustkey 0.2.0",
+                   "Homebrew menu after Terminal failed")
+            brew.update()
+            expect(runs == 3, "Homebrew: a second try didn't run the script: \(runs)")
+            finishRun?(true)
+            expect(brew.status == .available("0.2.0"), "Homebrew: status after a retry: \(brew.status)")
+            expect(installs.count == installsBefore, "Homebrew: the in-place install ran")
+        }
+
+        // AC-004: a copy that can't update itself keeps the Download link and runs nothing.
+        do {
+            var runs = 0
+            let installsBefore = installs.count
+            let other = UpdateChecker(installed: "0.1.0", route: .download, install: install,
+                                      homebrew: { _ in runs += 1 }, fetch: fetch)
             other.check()
             answer(reply(200, #"{"tag_name": "v0.2.0"}"#))
-            expect(!other.canUpdate && !other.showsUpdateNow, "\(route) offers Update Now")
-            expect(other.showsHomebrewFooter, "\(route) hides the Homebrew footer")
+            expect(!other.canUpdate && !other.showsUpdateNow, "a download-only copy offers Update Now")
+            expect(other.downloadLink?.absoluteString == "https://github.com/bigin-guild/rustkey/releases/tag/v0.2.0",
+                   "download-only link: \(String(describing: other.downloadLink))")
             other.update()
-            expect(installs.count == 1, "\(route) installed")
+            expect(installs.count == installsBefore && runs == 0, "a download-only copy installed or ran brew")
             expect(UpdateNotice.menuItem(for: other.status, installs: other.canUpdate)?.title == "Download Rustkey 0.2.0",
-                   "\(route) menu title")
+                   "download-only menu title")
         }
 
         if failures > 0 {

@@ -83,20 +83,10 @@ struct GeneralPane: View {
             } footer: {
                 Text(SettingsBackupCopy.footer)
             }
-            if updates.status.download != nil && updates.showsHomebrewFooter {
-                Section {
-                    updateRows
-                } header: {
-                    Text("Updates")
-                } footer: {
-                    HomebrewUpdateFooter()
-                }
-            } else {
-                Section {
-                    updateRows
-                } header: {
-                    Text("Updates")
-                }
+            Section {
+                updateRows
+            } header: {
+                Text("Updates")
             }
         }
         .settingsPane()
@@ -116,6 +106,8 @@ struct GeneralPane: View {
         if updates.status != .idle {
             Text(updates.status.message)
                 .foregroundStyle(.secondary)
+                // The Terminal failure holds the brew command to run by hand.
+                .textSelection(.enabled)
         }
         if updates.showsUpdateNow {
             Button(UpdateStatus.updateNow) {
@@ -128,7 +120,7 @@ struct GeneralPane: View {
                 Relaunch.restartNow()
             }
         }
-        if let download = updates.status.download {
+        if let download = updates.downloadLink {
             Link("Download", destination: download)
                 .accessibilityLabel(updates.status.downloadLabel ?? NSLocalizedString("Download", comment: ""))
         }
@@ -1342,61 +1334,6 @@ struct AboutPane: View {
             }
         }
         .settingsPane()
-    }
-}
-
-/// General's Updates footer when a newer version exists: the Homebrew command, a button that copies
-/// it and one that runs it in Terminal.
-private struct HomebrewUpdateFooter: View {
-    @State private var copied = false
-    @State private var terminalFailed = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(HomebrewUpdate.prompt)
-            Text(verbatim: HomebrewUpdate.command)
-                .font(.system(.callout, design: .monospaced))
-                .textSelection(.enabled)
-            HStack {
-                Button(copied ? NSLocalizedString("Copied", comment: "") : NSLocalizedString("Copy Command", comment: "")) {
-                    copy()
-                }
-                Button("Update in Terminal") {
-                    openTerminal()
-                }
-            }
-            if terminalFailed {
-                Text("Couldn't open Terminal. Copy the command and run it yourself.")
-            }
-        }
-    }
-
-    private func copy() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(HomebrewUpdate.command, forType: .string)
-        copied = true
-        Announcement.post(NSLocalizedString("Copied", comment: ""))
-    }
-
-    private func openTerminal() {
-        let workspace = NSWorkspace.shared
-        guard let terminal = workspace.urlForApplication(withBundleIdentifier: "com.apple.Terminal"),
-              let script = try? HomebrewUpdate.writeScript(in: FileManager.default.temporaryDirectory) else {
-            showTerminalFailure()
-            return
-        }
-        terminalFailed = false
-        workspace.open([script], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration()) { _, error in
-            if error != nil {
-                DispatchQueue.main.async { showTerminalFailure() }
-            }
-        }
-    }
-
-    private func showTerminalFailure() {
-        terminalFailed = true
-        Announcement.post(NSLocalizedString("Couldn't open Terminal. Copy the command and run it yourself.", comment: ""))
     }
 }
 

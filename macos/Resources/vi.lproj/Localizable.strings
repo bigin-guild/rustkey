@@ -39,11 +39,9 @@
 "Clear All…" = "Xóa tất cả…";
 "Clear all learned words?" = "Xóa tất cả từ đã học?";
 "Clear all learned words" = "Xóa tất cả từ đã học";
-"Copied" = "Đã sao chép";
-"Copy Command" = "Sao chép lệnh";
 "Couldn't check for updates. Try again later." = "Không kiểm tra được bản cập nhật. Hãy thử lại sau.";
 "Couldn't install the update. Download it instead." = "Không cài được bản cập nhật. Hãy tải về để cài.";
-"Couldn't open Terminal. Copy the command and run it yourself." = "Không mở được Terminal. Hãy sao chép lệnh rồi tự chạy.";
+"Couldn't open Terminal. Run “%@” in Terminal yourself." = "Không mở được Terminal. Hãy tự chạy “%@” trong Terminal.";
 "Default language" = "Ngôn ngữ mặc định";
 "Dictionary" = "Từ điển";
 "Done" = "Xong";
@@ -71,7 +69,6 @@
 "Holds your settings, abbreviations, learned words and remembered apps." = "Gồm cài đặt, gõ tắt, từ đã học và ứng dụng đã nhớ của bạn.";
 "Import…" = "Nhập…";
 "Input method" = "Kiểu gõ";
-"Installed with Homebrew?" = "Cài bằng Homebrew?";
 "Installing Rustkey %@…" = "Đang cài Rustkey %@…";
 "Interface language" = "Ngôn ngữ giao diện";
 "Keys pass through. Switch to ABC to type Vietnamese." = "Rustkey tạm không gõ dấu. Hãy chuyển sang ABC để gõ tiếng Việt.";
@@ -122,7 +119,6 @@
 "These keys show no marks; Add keeps them as typed." = "Các phím này không tạo dấu; nút Thêm giữ nguyên chúng.";
 "Keep as shown" = "Giữ dạng hiện ra";
 "Keep as %@" = "Giữ dạng %@";
-"Update in Terminal" = "Cập nhật trong Terminal";
 "Update Now" = "Cập nhật ngay";
 "Update to Rustkey %@" = "Cập nhật lên Rustkey %@";
 "Update Rustkey, then restore it. Nothing was changed." = "Hãy cập nhật Rustkey rồi khôi phục lại. Chưa có gì thay đổi.";

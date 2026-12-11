@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Changed
+
+- One "Update Now" button for every install. When a check finds a newer version, a copy installed from the DMG updates in place as before, and a Homebrew copy opens Terminal, which runs `brew update && brew upgrade --cask rustkey` and reopens Rustkey. The Homebrew footer ("Copy Command", "Update in Terminal") and the Download link beside the button are gone; Download stays only for a copy that can't update itself, or after a failed install ([record](docs/sdlc/changes/2026-12-11-m-one-update-button.md)).
+
 ## 0.5.5 — 2026-12-10
 
 ### Changed
