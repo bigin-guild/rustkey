@@ -131,13 +131,17 @@
       "Bash(cargo test:*)",
       "Bash(cargo clippy --all-targets -- -D warnings:*)",
       "Bash(cargo check --all-targets:*)",
-      "Bash(cargo build --release:*)"
+      "Bash(cargo build --release:*)",
+      "Bash(cargo test --release --test engine_allocs:*)"
     ],
     ".claude/settings.json#plugin": [
       "extraKnownMarketplaces.sdlc",
       "enabledPlugins.sdlc@sdlc",
       "enabledPlugins.sdlc-extras@sdlc",
-      "enabledPlugins.sdlc-stepper@sdlc"
+      "enabledPlugins.sdlc-stepper@sdlc",
+      "extraKnownMarketplaces.claude-plugins-official",
+      "enabledPlugins.security-guidance@claude-plugins-official",
+      "env.ENABLE_STOP_REVIEW"
     ],
     ".claude/settings.local.json#plugin": [],
     ".gitignore": [
