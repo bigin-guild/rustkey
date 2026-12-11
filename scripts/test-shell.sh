@@ -21,7 +21,7 @@ notices="$(mktemp "${TMPDIR:-/tmp}/rustkey-about-notices-tests.XXXXXX")"
 methods="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-method-tests.XXXXXX")"
 language="$(mktemp "${TMPDIR:-/tmp}/rustkey-interface-language-tests.XXXXXX")"
 abbreviations="$(mktemp "${TMPDIR:-/tmp}/rustkey-abbreviations-tests.XXXXXX")"
-capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-capitalize-tests.XXXXXX")"
+capitalize="$(mktemp "${TMPDIR:-/tmp}/rustkey-no-sentence-capital-tests.XXXXXX")"
 switch="$(mktemp "${TMPDIR:-/tmp}/rustkey-switch-shortcut-tests.XXXXXX")"
 shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXXXX")"
 secureOwner="$(mktemp "${TMPDIR:-/tmp}/rustkey-secure-input-owner-tests.XXXXXX")"
@@ -148,7 +148,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/AppState.swift \
   macos/Sources/System/ModeShortcut.swift \
-  macos/Tests/CapitalizeTests.swift \
+  macos/Tests/NoSentenceCapitalTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$capitalize"
 "$capitalize"

@@ -134,7 +134,7 @@ its own.
   w → qu, …") while Telex is chosen, or "Telex only" ("Chỉ dùng với Telex") while
   VNI is chosen (a disabled toggle may show no tooltip). No section footer. The
   "Method" row reads "Cách gõ" in Vietnamese, apart from the header "Kiểu gõ".
-- Settings' Text tab (`book`, "Văn bản") holds two sections. First, "Dictionary"
+- Settings' Text tab (`book`, "Văn bản") holds one section, "Dictionary"
   ("Từ điển"): the `LabeledContent` row "Abbreviations" ("None" / "1 entry" /
   "N entries" in `.secondary` beside `Button` "Edit…", accessibility label
   "Edit abbreviations") and the `LabeledContent` row "Learned words" ("None" /
@@ -159,10 +159,6 @@ its own.
   Learned Words' Add and the shortcut recorder do, and so does a Remove,
   Import or Restore Defaults that can't be saved, as in Learned Words; an
   Import refused for its content (a bad line, a missing or non-text file) doesn't.
-  Second, "Formatting" ("Định dạng"): the
-  `Toggle` "Capitalize sentences" (off by default), with its rule in the section
-  footer: "Capitalizes the first letter after . ! or ? and a space, or after
-  Return. Not at the start of a field."
 - The status item's badge or title, its accessibility label and the menu check marks
   follow the frontmost app's mode. Terminals, IDEs and Adobe apps start in
   English; a language chosen for an app is remembered and wins until it is

@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Removed
+
+- Settings → Text → Capitalize sentences. macOS does the same (System Settings → Keyboard → Text Input → Capitalize words automatically), and Rustkey's rule also capitalized after every Return. A settings backup with the setting still restores; the setting is ignored ([record](docs/sdlc/changes/2026-12-11-m-remove-sentence-capitals.md)).
+
 ## 0.5.6 — 2026-12-11
 
 ### Added

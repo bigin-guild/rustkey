@@ -79,7 +79,6 @@ struct SharedSettingsTests {
         let changes: [(String, () -> Void)] = [
             ("input method", { state.setInputMethod(.vni) }),
             ("tone style", { state.setToneStyle(.new) }),
-            ("capitalize", { state.setCapitalizeSentences(true) }),
             ("quick telex", { state.setQuickTelex(true) }),
             ("quick consonants", { state.setQuickConsonants(true) }),
             ("escape restores", { state.setEscapeRestores(false) }),

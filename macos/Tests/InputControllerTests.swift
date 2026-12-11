@@ -34,7 +34,6 @@ struct InputControllerTests {
         failures += oneLetterBufferFailures()
         failures += olderRustkeyFailures()
         failures += caretMovedFailures()
-        failures += sentenceCapitalFailures()
         failures += clickToLastCaretFailures()
         failures += selectAllFailures()
         if failures > 0 {
@@ -271,24 +270,6 @@ struct InputControllerTests {
         if handler.handle(keycode: 1, character: "s".unicodeScalars.first!.value, flags: 0, client: client)
             || !client.inserts.isEmpty {
             print("FAIL a click between h and a: the next key replaced \(client.inserts)")
-            return 1
-        }
-        return 0
-    }
-
-    // Return ends the word but keeps the capital the next sentence starts with.
-    static func sentenceCapitalFailures() -> Int {
-        vietkey_init(0)
-        vietkey_set_capitalize_sentences(1)
-        defer { vietkey_set_capitalize_sentences(0) }
-        let handler = InputKeyHandler(secure: { false })
-        let client = FakeClient(bundleID: "com.google.Chrome", caret: 0)
-        _ = type("a", into: client, handler: handler)
-        _ = handler.handle(keycode: 36, character: 0x0d, flags: 0, client: client)
-        client.caret += 1
-        _ = handler.handle(keycode: 11, character: "b".unicodeScalars.first!.value, flags: 0, client: client)
-        if !client.inserts.contains(where: { $0.0 == "B" }) {
-            print("FAIL Return lost the sentence capital: \(client.inserts)")
             return 1
         }
         return 0

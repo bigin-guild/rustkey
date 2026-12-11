@@ -22,7 +22,6 @@ struct KeyProcessorTests {
         ok = escapeOffPassesTheKeyAndEndsTheWord() && ok
         ok = escapeInSpotlightClosesItAndTeachesNothing() && ok
         ok = escapeClosesSpotlightAndPanels() && ok
-        ok = escapeOffKeepsTheSentenceCapital() && ok
         ok = browserKeysGoToTheInputMethod() && ok
         ok = anotherSourceTypesAsBefore() && ok
         ok = oneSourceReadPerKey() && ok
@@ -390,35 +389,6 @@ struct KeyProcessorTests {
             ok = false
         }
         return ok
-    }
-
-    // Escape with the switch on ends the word and keeps a pending sentence
-    // capital; with it off it must do the same.
-    static func escapeOffKeepsTheSentenceCapital() -> Bool {
-        guard let abc = source("com.apple.keylayout.ABC") else {
-            print("FAIL ABC missing on this Mac")
-            return false
-        }
-        vietkey_init(0)
-        vietkey_set_capitalize_sentences(1)
-        defer { vietkey_set_capitalize_sentences(0) }
-        let processor = KeyProcessor(
-            inputMethod: CurrentInputMethod(currentSource: { abc }),
-            keyFocus: KeyFocus(lookup: { .none })
-        )
-        vietkey_set_escape_restores(0)
-        defer { vietkey_set_escape_restores(1) }
-        _ = press(0, "a")
-        _ = press(47, ".")
-        _ = press(49, " ")
-        _ = processor.process(keycode: 53, flags: 0, secure: false, bundleID: nil, pid: 0)
-        let next = press(11, "b")
-        let text = next.text.map { String(cString: $0) } ?? ""
-        guard text == "B" else {
-            print("FAIL Escape with the switch off cancelled the sentence capital: \(text)")
-            return false
-        }
-        return true
     }
 
     /// Whether the engine still holds `vie` from keys the processor saw: a second e makes ê.

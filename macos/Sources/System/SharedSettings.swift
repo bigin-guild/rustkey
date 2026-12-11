@@ -23,7 +23,6 @@ enum SharedSettings {
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         let method = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
         vietkey_set_input_method(method == .vni ? 1 : 0)
-        vietkey_set_capitalize_sentences(defaults.bool(forKey: "rustkey.capitalizeSentences") ? 1 : 0)
         vietkey_set_escape_restores(defaults.object(forKey: "rustkey.escapeRestores") as? Bool ?? true ? 1 : 0)
         vietkey_set_quick_telex(defaults.bool(forKey: "rustkey.quickTelex") ? 1 : 0)
         vietkey_set_quick_consonants(defaults.bool(forKey: "rustkey.quickConsonants") ? 1 : 0)

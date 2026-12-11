@@ -13,7 +13,6 @@ use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Mutex, OnceLock};
 
-use rustkey_engine::sentence::{Boundary, SentenceStart, capitalize_first, capitalize_first_into};
 use rustkey_engine::{Abbreviations, BUILTIN_TSV, Engine, InputMethod, Key, ToneStyle};
 
 /// A chord's modifier bit, from `CGEventFlags`.
@@ -60,14 +59,9 @@ struct State {
     learned: Vec<String>,
     // The user's shortcuts; the built-in list until the shell sets its own.
     abbreviations: Abbreviations,
-    // The "Capitalize sentences" setting, where the next sentence starts, and
-    // whether the word being typed starts one.
-    capitalize: bool,
-    sentence: SentenceStart,
     // The "Quick Telex" and "Quick consonants" settings, given to each word's engine.
     quick_telex: bool,
     quick_consonants: bool,
-    capital_word: bool,
     // The word follows a domain, path or email character with no space
     // (`google.vn`): a shortcut there is part of a name, not a word.
     joined: bool,
@@ -77,13 +71,10 @@ struct State {
     waiting: Option<(String, usize)>,
     // "Escape gives back the typed keys": off, Escape only ends the word.
     escape_restores: bool,
-    // The keys the last restoring Escape gave back, NUL-terminated: learned
-    // words match the keys typed, not the sentence capital shown.
+    // The keys the last restoring Escape gave back, NUL-terminated: the word to learn.
     escaped: Vec<u8>,
     // What the focused field currently shows for this word.
     shown: String,
-    // The word with its sentence capital, kept so a letter key allocates nothing.
-    capped: String,
     // NUL-terminated UTF-8 for `VietkeyResult::text`.
     text: Vec<u8>,
     // NUL-terminated UTF-8 for `vietkey_render_keys`.
@@ -103,17 +94,13 @@ impl State {
             engine: Engine::new(style),
             learned: Vec::new(),
             abbreviations: Abbreviations::builtin(),
-            capitalize: false,
-            sentence: SentenceStart::default(),
             quick_telex: false,
             quick_consonants: false,
-            capital_word: false,
             joined: false,
             waiting: None,
             escape_restores: true,
             escaped: Vec::new(),
             shown: String::new(),
-            capped: String::new(),
             text: Vec::new(),
             rendered: Vec::new(),
             typed_by: None,
@@ -126,10 +113,7 @@ impl State {
         self.engine.set_quick_consonants(self.quick_consonants);
         self.shown.clear();
         self.shown.shrink_to(KEPT_BYTES);
-        self.capped.clear();
-        self.capped.shrink_to(KEPT_BYTES);
         self.text.clear();
-        self.capital_word = false;
         self.joined = false;
         self.waiting = None;
     }
@@ -163,15 +147,6 @@ impl State {
         let shown = self.engine.word();
         let mut other_shown = None;
         marked.any(|word| word == shown || word == other_shown.get_or_insert_with(|| self.render(other, raw)))
-    }
-
-    /// The word's output, with its first letter in capitals when it starts a sentence.
-    fn with_capital(&self, text: String) -> String {
-        if self.capital_word {
-            capitalize_first(&text)
-        } else {
-            text
-        }
     }
 }
 
@@ -268,8 +243,6 @@ fn reset() {
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(state) = guard.as_mut() {
-        // The caret moved or the app changed: what precedes it is unknown.
-        state.sentence = SentenceStart::default();
         state.end_word();
     }
 }
@@ -287,18 +260,6 @@ pub extern "C" fn vietkey_set_escape_restores(on: i32) {
     })
 }
 
-/// Turns the capital letter at a sentence start on (1) or off (0).
-#[unsafe(no_mangle)]
-pub extern "C" fn vietkey_set_capitalize_sentences(on: i32) {
-    guarded((), || {
-        let mut guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(state) = guard.as_mut() {
-            state.capitalize = on != 0;
-        }
-    })
-}
 
 /// Turns Quick Telex on (1) or off (0): `cc` → ch, `nn` → ng and the other pairs.
 #[unsafe(no_mangle)]
@@ -412,8 +373,8 @@ fn add_learned_word(text: &str) {
     }
 }
 
-/// The keys the last restoring Escape gave back, as typed: the word to learn,
-/// without a sentence capital. Valid until the next key; null before any Escape.
+/// The keys the last restoring Escape gave back, as typed: the word to learn.
+/// Valid until the next key; null before any Escape.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_escaped_keys() -> *const c_char {
     guarded(std::ptr::null(), || {
@@ -612,12 +573,11 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     let shifted = flags & SHIFT != 0;
-    let mark = keycode::is_sentence_mark(keycode, 0, shifted);
     let joins = keycode::joining_char(keycode, 0, shifted);
-    process(keycode::input_for(keycode, shifted), mark, joins, flags, secure_input)
+    process(keycode::input_for(keycode, shifted), joins, flags, secure_input)
 }
 
-fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, secure_input: i32) -> VietkeyResult {
+fn process(input: keycode::Input, joins: Option<char>, flags: u64, secure_input: i32) -> VietkeyResult {
     let mut guard = STATE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -635,7 +595,6 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
     // Secure Input must never be read: the key passes untouched and the word is
     // dropped, not kept for later (Constitution § III).
     if secure_input != 0 || flags & (CONTROL | OPTION | COMMAND) != 0 {
-        state.sentence.observe(Boundary::Other);
         state.end_word();
         return pass_through();
     }
@@ -643,7 +602,6 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
     // English mode is a pass-through like Secure Input, but it is a setting,
     // not a privacy rule: no key is transformed and no word is kept.
     if state.english {
-        state.sentence.observe(Boundary::Other);
         state.end_word();
         return pass_through();
     }
@@ -653,12 +611,10 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
         keycode::Input::Digit(digit) if state.method == InputMethod::Vni => Key::Char(digit),
         keycode::Input::Digit(_) | keycode::Input::EndsWord => {
             let result = finish_word(state, joins);
-            state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
             state.joined = joins.is_some();
             return result;
         }
         keycode::Input::Other => {
-            state.sentence.observe(if mark { Boundary::Mark } else { Boundary::Other });
             state.end_word();
             state.joined = joins.is_some();
             return pass_through();
@@ -671,17 +627,7 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
 
     match key {
         Key::Char(ch) => {
-            if state.shown.is_empty() {
-                state.capital_word = state.capitalize && state.sentence.pending() && ch.is_alphabetic();
-                state.sentence.observe(Boundary::Letter);
-            }
             let word = state.engine.press_char(ch);
-            let word = if state.capital_word {
-                capitalize_first_into(word, &mut state.capped);
-                state.capped.as_str()
-            } else {
-                word
-            };
             // The key passed when the word is what was shown plus `ch`.
             let passed = word.strip_suffix(ch) == Some(state.shown.as_str());
             let backspaces = if passed { 0 } else { state.shown.chars().count() };
@@ -696,15 +642,9 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
         Key::Backspace => {
             if state.shown.is_empty() {
                 // Deleting text before the caret: what precedes it is unknown.
-                state.sentence.observe(Boundary::Other);
                 state.joined = false;
             }
             let word = state.engine.press(Key::Backspace);
-            if word.is_empty() && state.capital_word {
-                state.sentence.resume();
-                state.capital_word = false;
-            }
-            let word = state.with_capital(word);
             // The key passed when the word is what was shown less its last char.
             let last = state.shown.char_indices().next_back().map_or(0, |(index, _)| index);
             let passed = word == state.shown[..last];
@@ -721,14 +661,13 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
             // Escape is an undo, not a key to own: with nothing transformed there
             // is nothing to restore, and with the switch off it only ends the word,
             // so either way it passes through to the app.
-            if !state.escape_restores || state.with_capital(state.engine.raw()) == state.shown {
+            if !state.escape_restores || state.engine.raw() == state.shown {
                 state.end_word();
                 return pass_through();
             }
-            let typed = state.engine.press(Key::Escape);
-            let raw = state.with_capital(typed.clone());
+            let raw = state.engine.press(Key::Escape);
             state.escaped.clear();
-            state.escaped.extend_from_slice(typed.as_bytes());
+            state.escaped.extend_from_slice(raw.as_bytes());
             state.escaped.push(0);
             let backspaces = state.shown.chars().count();
             let kept = kept_chars(&state.shown, &raw);
@@ -736,12 +675,10 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
             replace_with(state, &raw, backspaces, kept)
         }
         Key::Space | Key::Enter => {
-            let result = match waiting {
+            match waiting {
                 Some((text, backspaces)) => replace_and_pass(state, &text, backspaces, 0),
                 None => finish_word(state, None),
-            };
-            state.sentence.observe(if key == Key::Enter { Boundary::Enter } else { Boundary::Space });
-            result
+            }
         }
     }
 }
@@ -752,9 +689,8 @@ fn process(input: keycode::Input, mark: bool, joins: Option<char>, flags: u64, s
 pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure_input: i32) -> VietkeyResult {
     guarded(pass_through(), || {
         let shifted = flags & SHIFT != 0;
-        let mark = keycode::is_sentence_mark(keycode, ch, shifted);
         let joins = keycode::joining_char(keycode, ch, shifted);
-        process(keycode::input_for_char(keycode, ch, shifted), mark, joins, flags, secure_input)
+        process(keycode::input_for_char(keycode, ch, shifted), joins, flags, secure_input)
     })
 }
 
@@ -776,7 +712,7 @@ fn finish_word(state: &mut State, joiner: Option<char>) -> VietkeyResult {
             .is_some_and(|raw| abbreviations.expand(raw).is_none() && state.keeps(raw));
     let waiting = match joiner {
         Some(joiner) if !learned && !kept => abbreviations.expand(&state.engine.raw()).map(|expansion| {
-            let mut text = state.with_capital(expansion.to_owned());
+            let mut text = expansion.to_owned();
             text.push(joiner);
             text
         }),
@@ -788,7 +724,6 @@ fn finish_word(state: &mut State, joiner: Option<char>) -> VietkeyResult {
         _ if waiting.is_some() => state.engine.end_word_with(&no_shortcuts),
         _ => state.engine.end_word_with(abbreviations),
     };
-    let restored = restored.map(|text| state.with_capital(text));
     let shown = restored.as_deref().unwrap_or(&state.shown).chars().count();
     let kept = restored.as_deref().map_or(0, |raw| kept_chars(&state.shown, raw));
     state.end_word();
@@ -818,10 +753,6 @@ mod tests {
     fn a_very_long_word_gives_its_memory_back_when_it_ends() {
         let _guard = lock();
         vietkey_init(0);
-        vietkey_set_capitalize_sentences(1);
-        for keycode in [0u16, 47, 49] {
-            vietkey_process_key(keycode, 0, 0); // "a. ": the long word starts a sentence
-        }
         for _ in 0..10_000 {
             vietkey_process_key(11, 0, 0); // b
         }
@@ -829,19 +760,15 @@ mod tests {
         vietkey_process_key(0, 0, 0); // aa: the reply carries the whole word
         vietkey_process_key(49, 0, 0); // Space's reply restores the keys, and stays valid until the next key
         vietkey_process_key(49, 0, 0);
-        vietkey_set_capitalize_sentences(0);
         let guard = STATE
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let state = guard.as_ref().expect("initialized");
         assert!(
-            state.shown.capacity() <= KEPT_BYTES
-                && state.text.capacity() <= KEPT_BYTES
-                && state.capped.capacity() <= KEPT_BYTES,
-            "kept {} shown, {} text and {} capitalized bytes",
+            state.shown.capacity() <= KEPT_BYTES && state.text.capacity() <= KEPT_BYTES,
+            "kept {} shown and {} text bytes",
             state.shown.capacity(),
-            state.text.capacity(),
-            state.capped.capacity()
+            state.text.capacity()
         );
     }
 

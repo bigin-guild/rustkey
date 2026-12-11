@@ -5,7 +5,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{
     VietkeyAction, vietkey_add_learned_word, vietkey_clear_learned_words, vietkey_init, vietkey_process_key,
-    vietkey_render_keys, vietkey_set_capitalize_sentences, vietkey_set_input_method,
+    vietkey_render_keys, vietkey_set_input_method,
 };
 
 const E: u16 = 14;
@@ -100,17 +100,6 @@ fn a_learned_word_with_marks_changes_no_other_word() {
     assert_eq!(typed("rows "), "rows ");
     vietkey_clear_learned_words();
     assert_eq!(typed("eer "), "eer ");
-}
-
-#[test]
-fn a_learned_word_with_marks_keeps_the_sentence_capital() {
-    let _guard = lock();
-    vietkey_init(0);
-    vietkey_set_capitalize_sentences(1);
-    unsafe { vietkey_add_learned_word(c"ể".as_ptr()) };
-    let shown = typed("e. eer ");
-    vietkey_set_capitalize_sentences(0);
-    assert_eq!(shown, "e. Ể ");
 }
 
 #[test]

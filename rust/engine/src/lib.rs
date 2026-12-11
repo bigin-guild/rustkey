@@ -4,7 +4,6 @@
 mod abbreviations;
 mod auto_restore;
 mod buffer;
-pub mod sentence;
 mod telex;
 mod tone;
 
