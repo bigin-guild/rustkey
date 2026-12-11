@@ -338,6 +338,12 @@ a glide: `tienges` gives `tiếng`, `vietej` gives `việt`, `homo` gives `hôm`
 `data`, `piece`) come back as typed; a few that render a real word (`theme` →
 `thêm`) stay Vietnamese, and Escape restores them.
 
+A later mark replaces the other one on the same vowel, as in VNI: `a` turns `ă`
+into `â` and `w` turns it back (`tawsta` and `taastw` give `tất` and `tắt`), and
+`o` and `w` do the same for `ô` and `ơ` (`towo` gives `tô`, `coow` gives `cơ`).
+A few rare English words now render a word this way (`caraway` → `cẩy`,
+`macaws` → `mắc`); Escape restores them.
+
 A `d` typed later in the word strokes a leading `d`: `dadjm` gives `đạm`,
 `doand` gives `đoan` and `duongdfw` gives `đường`. It reaches back only over
 vowels and a final consonant, so `demand` and `dated` keep their letters, and

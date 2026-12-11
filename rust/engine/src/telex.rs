@@ -386,6 +386,7 @@ impl Word {
             }
             _ => match self
                 .circumflex_target(base)
+                .or_else(|| self.switch_target(base))
                 .or_else(|| self.stroke_target(base))
             {
                 Some(index) => {
@@ -421,6 +422,21 @@ impl Word {
         let target = start + offset;
         // An adjacent repeat is the ordinary doubling (or its escape).
         (target + 1 < self.letters.len()).then_some(target)
+    }
+
+    // A repeated a or o turns ă into â and ơ into ô (`tawsta` → tất), as `w`
+    // turns them back (`taastw` → tắt).
+    fn switch_target(&self, base: char) -> Option<usize> {
+        let (start, last_vowel) = self.vowel_group()?;
+        let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
+        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+            return None;
+        }
+        let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
+        match (base, group.as_str()) {
+            ('a', "ă") | ('o', "ơ" | "ơi") => Some(start),
+            _ => None,
+        }
     }
 
     // `đ` is only ever an initial, so a later `d` reaches back to a leading
@@ -485,7 +501,8 @@ impl Word {
         let open = last_vowel + 1 == self.letters.len();
         let horn = Modifier::Horn;
         Some(match group.as_str() {
-            "a" => (Keys::one(start), Modifier::Breve),
+            "a" | "â" => (Keys::one(start), Modifier::Breve),
+            "ô" | "ôi" => (Keys::one(start), horn),
             "o" | "u" | "oi" | "ui" | "uu" => (Keys::one(start), horn),
             "ua" if open => (Keys::one(start), horn),
             "oa" => (Keys::one(start + 1), Modifier::Breve),
