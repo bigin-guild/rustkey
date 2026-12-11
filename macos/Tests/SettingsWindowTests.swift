@@ -193,6 +193,9 @@ struct SettingsWindowTests {
         expect(heard == [LearnedWordsCopy.notSaved], "a learned word that couldn't be removed announced \(heard)")
 
         heard = []
+        // AC-001, AC-002: only a refused Add beeps, once per click.
+        var beeps = 0
+        AbbreviationsSheet.beep = { beeps += 1 }
         let entry = AbbreviationDraft()
         entry.shortcut = "a b"
         entry.expansion = "anh bạn"
@@ -202,10 +205,14 @@ struct SettingsWindowTests {
             heard == [AbbreviationsCopy.message(.invalidEntry), AbbreviationsCopy.message(.invalidEntry)],
             "a refused abbreviation, twice, announced \(heard)"
         )
+        expect(beeps == 2, "a refused abbreviation, twice, beeped \(beeps) time(s)")
+        expect(entry.shortcut == "a b" && entry.expansion == "anh bạn", "a refused abbreviation cleared the fields")
         heard = []
+        beeps = 0
         entry.shortcut = "ab"
         AbbreviationsSheet.add(entry, to: state)
         expect(heard.isEmpty, "an abbreviation that was added announced \(heard)")
+        expect(beeps == 0, "an abbreviation that was added beeped")
         AbbreviationsSheet.importFile(directory.appendingPathComponent("missing.tsv"), to: state)
         expect(heard == [AbbreviationsCopy.message(.invalidImport(line: 0))], "a refused import announced \(heard)")
         heard = []
@@ -215,6 +222,7 @@ struct SettingsWindowTests {
         heard = []
         AbbreviationsSheet.restoreDefaults(to: state)
         expect(heard == [AbbreviationsCopy.message(.notSaved)], "defaults that couldn't be restored announced \(heard)")
+        expect(beeps == 0, "a refused Import, Remove or Restore Defaults beeped \(beeps) time(s)")
         return failures
     }
 }
