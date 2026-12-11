@@ -101,6 +101,14 @@ jobs:
         working-directory: rust/bench
         run: |
           cargo clippy --all-targets -- -D warnings
+      - name: "bench · typecheck"
+        working-directory: rust/bench
+        run: |
+          cargo check --all-targets
+      - name: "bench · build"
+        working-directory: rust/bench
+        run: |
+          cargo build --release
       - name: "bench · test"
         working-directory: rust/bench
         run: |

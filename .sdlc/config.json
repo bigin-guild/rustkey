@@ -44,7 +44,9 @@
       "commands": {
         "install": "cargo fetch",
         "test": "cargo test --release --test engine_allocs",
-        "lint": "cargo clippy --all-targets -- -D warnings"
+        "lint": "cargo clippy --all-targets -- -D warnings",
+        "typecheck": "cargo check --all-targets",
+        "build": "cargo build --release"
       }
     }
   ],
