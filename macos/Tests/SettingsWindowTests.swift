@@ -98,6 +98,49 @@ struct SettingsWindowTests {
         shortcutsPane?.layoutSubtreeIfNeeded()
         expect(abs(window.contentLayoutRect.height - escapeOnHeight) < 1, "Shortcuts height changed after restoring Escape: \(escapeOnHeight) → \(window.contentLayoutRect.height)")
 
+        // AC-001..004: General offers the Rustkey input source only while it isn't added.
+        do {
+            var added = false
+            var reads = 0
+            let sourceName = "dev.rustkey.settings-tests.source.\(UUID().uuidString)"
+            let sourceDefaults = UserDefaults(suiteName: sourceName)!
+            defer { sourceDefaults.removePersistentDomain(forName: sourceName) }
+            let sourceState = AppState(defaults: sourceDefaults, inputSourceAdded: {
+                reads += 1
+                return added
+            })
+            expect(reads == 0, "AppState read the input source before Settings opened")
+            let sourceController = SettingsWindowController(state: sourceState)
+            // Read before the first fit, so a window opening straight on General is sized for the section.
+            expect(reads == 1 && !sourceState.inputSourceAdded, "opening Settings didn't read the input source: \(reads) read(s)")
+            sourceController.select(.general)
+            let generalIndex = SettingsTab.allCases.firstIndex(of: .general) ?? 3
+            let generalPane = sourceController.window?.contentViewController
+                .flatMap { $0 as? NSTabViewController }?.tabViewItems[generalIndex].viewController?.view
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            generalPane?.layoutSubtreeIfNeeded()
+            expect(reads >= 1 && !sourceState.inputSourceAdded, "General didn't read the input source: \(reads) read(s)")
+            let withRow = sourceController.window?.contentLayoutRect.height ?? 0
+            expect(abs(withRow - (generalPane?.fittingSize.height ?? 0)) < 1,
+                   "window \(withRow) vs General \(generalPane?.fittingSize.height ?? 0) with the input source row")
+            added = true
+            NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: sourceController.window)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+            generalPane?.layoutSubtreeIfNeeded()
+            let withoutRow = sourceController.window?.contentLayoutRect.height ?? 0
+            expect(sourceState.inputSourceAdded, "coming back to Settings didn't read the input source again")
+            expect(withoutRow < withRow - 20, "the input source row stayed after it was added: \(withRow) → \(withoutRow)")
+            expect(abs(withoutRow - (generalPane?.fittingSize.height ?? 0)) < 1,
+                   "window \(withoutRow) vs General \(generalPane?.fittingSize.height ?? 0) without the input source row")
+            expect(InputSourceCopy.keyboardSettings.absoluteString == "x-apple.systempreferences:com.apple.Keyboard-Settings.extension",
+                   "the button opens \(InputSourceCopy.keyboardSettings)")
+            let vietnamese = Bundle(path: "macos/Resources/vi.lproj")
+            for text in [InputSourceCopy.section, InputSourceCopy.button, InputSourceCopy.footer] {
+                let translated = vietnamese?.localizedString(forKey: text, value: nil, table: nil)
+                expect(translated != nil && translated != text, "no Vietnamese for \(text)")
+            }
+        }
+
         // Objects made outside a pool would stay alive and hide a leak.
         let presenter = SettingsPresenter(state: state)
         expect(presenter.controller == nil, "Settings was built before it was opened")

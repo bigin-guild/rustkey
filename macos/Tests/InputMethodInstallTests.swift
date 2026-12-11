@@ -8,10 +8,28 @@ struct InputMethodInstallTests {
         failures += sameVersionFailures()
         failures += releaseVersionFailures()
         failures += failedCopyFailures()
+        failures += addedFailures()
         if failures > 0 {
             exit(1)
         }
         print("input method install tests: all cases pass")
+    }
+
+    // AC-005: only a source macOS lists but keeps disabled is one the user still has to add;
+    // with none listed (a failed install, someone else's bundle) there is nothing to offer.
+    static func addedFailures() -> Int {
+        var failures = 0
+        func check(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+        check(!InputMethodInstall.isAdded(enabled: [false]), "a registered, disabled source read as added")
+        check(InputMethodInstall.isAdded(enabled: [true]), "an enabled source read as not added")
+        check(InputMethodInstall.isAdded(enabled: [false, true]), "one enabled source of two read as not added")
+        check(InputMethodInstall.isAdded(enabled: []), "no source listed was offered for adding")
+        return failures
     }
 
     /// `version` is the release version (`CFBundleShortVersionString`); the build number stays the same,

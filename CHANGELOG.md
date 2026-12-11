@@ -4,6 +4,10 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ## Unreleased
 
+### Added
+
+- Settings → General shows how to add the Rustkey input source (for Chrome, Cốc Cốc and Edge) until it is added: "Open Keyboard Settings…" and the steps ([record](docs/sdlc/changes/2026-12-11-m-input-source-button.md)).
+
 ### Changed
 
 - Rustkey wakes the Mac about half as often while idle: the tap's watchdog and the menu bar's Secure Input and Accessibility check share one timer a second, which macOS may group with other wakeups ([record](docs/sdlc/changes/2026-12-11-m-idle-wakeups.md)).
