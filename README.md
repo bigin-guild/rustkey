@@ -121,7 +121,7 @@ a remembered mode), the remembered apps (Edit… lists each app with a language
 chosen for it, where you can switch it between VI and EN or forget it, so it
 goes back to its default), the input method (Telex or VNI, Quick Telex and Quick consonants, with short examples under each toggle and full rules on hover) and the tone style (Old `hòa` / New
 `hoà`); Shortcuts holds which keys switch the language (a shortcut you choose, on a new
-install a Control+Shift tap at first, and Globe, both on by default) and whether Escape gives back the typed keys (on by default); Text holds the abbreviations, the learned words (Edit… shows each word, lets you remove one, add one by its keys, type the keys and press Keep as to keep the word they show, such as `ể` for `eer`, or Clear All… with confirmation) and Capitalize sentences; General holds whether Rustkey opens at login, whether the menu bar shows the language badge (on by
+install a Control+Shift tap at first, and Globe, both on by default) and whether Escape gives back the typed keys (on by default); Text holds the abbreviations, the learned words (Edit… shows each word, lets you remove one, add one by its keys, type the keys and press Keep as to keep the word they show, such as `ể` for `eer`, or Clear All… with confirmation); General holds whether Rustkey opens at login, whether the menu bar shows the language badge (on by
 default; off leaves `VI` / `EN`), the interface language, a backup of all settings, the update check and "Check for
 updates daily" (off by default; a newer version then shows as "Download Rustkey
 <version>" in the menu, until a check finds nothing newer or you update, or until the next launch after
@@ -242,8 +242,7 @@ if they were learned before, and learning `eer` again replaces `ể`. A kept
 word still matches after you switch the tone style, and a shortcut on the same
 keys still expands. A learned word with marks stays as shown when
 it ends; one without marks stays as the keys typed. Matching is exact: `Ể`
-typed with Shift is another word, though the capital at a sentence start
-still matches.
+typed with Shift is another word.
 
 ## Abbreviations
 
@@ -271,18 +270,6 @@ list, leaves the file as it is, and Settings names the bad line, even when a
 change then can't be saved; your next change
 first keeps that file as `abbreviations.tsv.bak` (`.bak-2` and so on when an older
 backup is there).
-
-## Capital letters at a sentence start
-
-Settings → Text → Capitalize sentences (off by default) puts the first letter
-of a word in capitals after `.`, `!` or `?` and a space, or after Return:
-`ddi. banj` gives `đi. Bạn`. `3.5`, `e.g.x`, a digit or comma first, a deleted
-character, an arrow key or a click elsewhere don't count, since Rustkey can't see
-the text before the caret. For the same reason a period that doesn't end a
-sentence (`...`, `TP. hcm`) and a Return that accepts a suggestion or runs a
-terminal command still capitalize the next word. The capital follows the word: an abbreviation
-(`vn` → `Việt Nam`), an English word Rustkey restores, and Escape all keep it.
-English mode leaves your typing as it is.
 
 ## The Rustkey input source (Chrome, Cốc Cốc, Edge)
 

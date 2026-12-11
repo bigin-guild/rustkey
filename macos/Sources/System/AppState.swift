@@ -576,7 +576,6 @@ final class AppState: ObservableObject {
     /// The character the current layout prints on a keycode, for shortcut names.
     var keyName: (UInt16) -> String? = SwitchShortcut.usKey
     @Published private(set) var showMark: Bool
-    @Published private(set) var capitalizeSentences: Bool
     @Published private(set) var quickTelex: Bool
     @Published private(set) var quickConsonants: Bool
     /// Whether Escape right after a converted word gives back the typed keys.
@@ -653,7 +652,6 @@ final class AppState: ObservableObject {
             shortcut: shortcut
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
-        capitalizeSentences = defaults.bool(forKey: "rustkey.capitalizeSentences")
         quickTelex = defaults.bool(forKey: "rustkey.quickTelex")
         quickConsonants = defaults.bool(forKey: "rustkey.quickConsonants")
         escapeRestores = defaults.object(forKey: "rustkey.escapeRestores") as? Bool ?? true
@@ -679,7 +677,6 @@ final class AppState: ObservableObject {
         defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
         vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
         vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
-        vietkey_set_capitalize_sentences(capitalizeSentences ? 1 : 0)
         vietkey_set_escape_restores(escapeRestores ? 1 : 0)
         vietkey_set_quick_telex(quickTelex ? 1 : 0)
         vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
@@ -791,12 +788,6 @@ final class AppState: ObservableObject {
         settingsChanged()
     }
 
-    func setCapitalizeSentences(_ on: Bool) {
-        capitalizeSentences = on
-        defaults.set(on, forKey: "rustkey.capitalizeSentences")
-        vietkey_set_capitalize_sentences(on ? 1 : 0)
-        settingsChanged()
-    }
 
     /// The Quick settings change Telex keys only, so VNI greys out their switches.
     var telexOptionsAvailable: Bool {

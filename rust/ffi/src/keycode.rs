@@ -26,15 +26,6 @@ pub(crate) fn input_for(keycode: u16, shifted: bool) -> Input {
     }
 }
 
-/// True for `.`, `!` and `?`, the marks that can end a sentence: the layout's
-/// character when known, else the US key (`!` and `?` with Shift).
-pub(crate) fn is_sentence_mark(keycode: u16, ch: u32, shifted: bool) -> bool {
-    if ch != 0 && !matches!(keycode, 36 | 49 | 51 | 53 | 66..=92) {
-        return matches!(char::from_u32(ch), Some('.' | '!' | '?'));
-    }
-    matches!((keycode, shifted), (47 | 65, false) | (18, true) | (44, true))
-}
-
 /// The key's character when it is `.`, `@`, `/`, `\`, `:`, `-`, `_`, `=`, `&`,
 /// `?` or `#`, which join the parts of a domain, path, URL or email address:
 /// the layout's character when known, else the US key's.

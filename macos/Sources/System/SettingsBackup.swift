@@ -25,7 +25,6 @@ struct SettingsBackup: Codable, Equatable {
     var apps: [String: String]?
     var inputMethod: String?
     var toneStyle: String?
-    var capitalizeSentences: Bool?
     var quickTelex: Bool?
     var quickConsonants: Bool?
     var escapeRestores: Bool?
@@ -84,7 +83,6 @@ struct SettingsBackup: Codable, Equatable {
         var apps: [String: InputMode]?
         var inputMethod: InputMethod?
         var toneStyle: ToneStyle?
-        var capitalizeSentences: Bool?
         var quickTelex: Bool?
         var quickConsonants: Bool?
         var escapeRestores: Bool?
@@ -142,7 +140,6 @@ struct SettingsBackup: Codable, Equatable {
             guard learnedWords.allSatisfy(LearnedWords.isOneWord) else { return nil }
             result.learnedWords = learnedWords
         }
-        result.capitalizeSentences = capitalizeSentences
         result.quickTelex = quickTelex
         result.quickConsonants = quickConsonants
         result.escapeRestores = escapeRestores
@@ -226,7 +223,6 @@ extension AppState {
             apps: Dictionary(uniqueKeysWithValues: rememberedApps.map { ($0.bundleID, $0.mode.rawValue) }),
             inputMethod: inputMethod.rawValue,
             toneStyle: toneStyle.rawValue,
-            capitalizeSentences: capitalizeSentences,
             quickTelex: quickTelex,
             quickConsonants: quickConsonants,
             escapeRestores: escapeRestores,
@@ -288,9 +284,6 @@ extension AppState {
         }
         if let style = checked.toneStyle {
             setToneStyle(style)
-        }
-        if let on = checked.capitalizeSentences {
-            setCapitalizeSentences(on)
         }
         if let on = checked.quickTelex {
             setQuickTelex(on)

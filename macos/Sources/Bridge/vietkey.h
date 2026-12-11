@@ -30,7 +30,6 @@ vietkey_result vietkey_process_char(uint16_t keycode, uint32_t ch, uint64_t flag
 void vietkey_reset(void);
 void vietkey_set_mode(int english);
 void vietkey_set_tone_style(int tone_style);
-void vietkey_set_capitalize_sentences(int on);
 void vietkey_set_escape_restores(int on);
 void vietkey_set_quick_telex(int on);
 void vietkey_set_quick_consonants(int on);

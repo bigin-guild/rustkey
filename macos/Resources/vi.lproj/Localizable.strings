@@ -29,8 +29,6 @@
 "Choose another folder and try again." = "Hãy chọn thư mục khác rồi thử lại.";
 "Control+Option is VoiceOver's key" = "Control+Option là phím của VoiceOver";
 "Cancel" = "Hủy";
-"Capitalize sentences" = "Viết hoa đầu câu";
-"Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field." = "Viết hoa chữ cái đầu sau dấu . ! hoặc ? và một khoảng trắng, hoặc sau Return. Không áp dụng ở đầu ô nhập.";
 "Change the shortcut" = "Đổi phím tắt";
 "Change…" = "Đổi…";
 "Check for Updates…" = "Kiểm tra cập nhật…";
@@ -58,7 +56,6 @@
 "Expansion" = "Thay bằng";
 "Export…" = "Xuất…";
 "Follow macOS" = "Theo macOS";
-"Formatting" = "Định dạng";
 "For Globe to only switch the language, set System Settings → Keyboard → \"Press 🌐 key to\" to Do Nothing." = "Để phím Globe chỉ chuyển ngôn ngữ, hãy đặt Cài đặt hệ thống → Bàn phím → \"Nhấn phím 🌐 để\" thành Không làm gì.";
 "Forget" = "Quên";
 "Forget %@" = "Quên %@";

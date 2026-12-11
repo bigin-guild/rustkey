@@ -51,7 +51,7 @@ final class InputKeyHandler {
         let result = vietkey_process_char(keycode, character, flags, secure() ? 1 : 0)
         guard result.action != VIETKEY_PASS_THROUGH else {
             // A key that moves the caret somewhere unknown (Return, an arrow, a shortcut) has
-            // already ended the word in the engine, which keeps the next sentence's capital.
+            // already ended the word in the engine.
             let next = Self.caret(after: keycode, character: character, flags: flags, at: range)
             let settling = expectedCaret == nil && !caretSettling && next != nil
             expectedCaret = settling ? nil : next

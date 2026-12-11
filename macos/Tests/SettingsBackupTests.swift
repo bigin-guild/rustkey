@@ -17,6 +17,7 @@ struct SettingsBackupTests {
         backupHoldsEverySetting()
         restoreReplacesEverything()
         missingAndUnknownKeys()
+        anOlderBackupWithCapitalsRestores()
         invalidFilesChangeNothing()
         savedFileIsPrivate()
         filesAreReadSafely()
@@ -78,7 +79,6 @@ struct SettingsBackupTests {
         state.setMode(.vietnamese, forApp: "com.apple.Terminal")
         state.setInputMethod(.vni)
         state.setToneStyle(.new)
-        state.setCapitalizeSentences(true)
         state.setQuickTelex(true)
         state.setQuickConsonants(true)
         state.setEscapeRestores(false)
@@ -105,7 +105,8 @@ struct SettingsBackupTests {
         expect(file["apps"] as? [String: String] == ["com.apple.TextEdit": "en", "com.apple.Terminal": "vi"], "apps: \(String(describing: file["apps"]))")
         expect(file["inputMethod"] as? String == "vni", "input method")
         expect(file["toneStyle"] as? String == "new", "tone style")
-        expect(file["capitalizeSentences"] as? Bool == true, "capitalize sentences")
+        // AC-002: the setting is gone, so a backup doesn't name it.
+        expect(file["capitalizeSentences"] == nil, "the backup still holds Capitalize sentences")
         expect(file["quickTelex"] as? Bool == true, "quick telex")
         expect(file["quickConsonants"] as? Bool == true, "quick consonants")
         expect(file["escapeRestores"] as? Bool == false, "escape restores")
@@ -198,7 +199,6 @@ struct SettingsBackupTests {
         expect(typed("hoaf ") == "hoà ", "\(when): the new tone style gives \(typed("hoaf "))")
         expect(typed("ccos ") == "chó ", "\(when): Quick Telex gives \(typed("ccos "))")
         expect(typed("fas ") == "phá ", "\(when): Quick consonants give \(typed("fas "))")
-        expect(screen("da. bas ").hasSuffix(". Bá "), "\(when): Capitalize sentences gives \(screen("da. bas "))")
     }
 
     static func check(_ state: AppState, _ when: String) {
@@ -206,7 +206,7 @@ struct SettingsBackupTests {
         expect(Set(state.rememberedApps.map(\.bundleID)) == ["com.apple.TextEdit", "com.apple.Terminal"], "\(when): apps \(state.rememberedApps.map(\.bundleID))")
         expect(state.inputMethod == .vni, "\(when): input method")
         expect(state.toneStyle == .new, "\(when): tone style")
-        expect(state.capitalizeSentences && state.quickTelex && state.quickConsonants, "\(when): toggles")
+        expect(state.quickTelex && state.quickConsonants, "\(when): toggles")
         expect(!state.escapeRestores, "\(when): escape restores")
         expect(state.shortcuts == ShortcutSettings(custom: false, globe: false, shortcut: shortcut), "\(when): shortcuts")
         expect(!state.showMark, "\(when): badge")
@@ -225,6 +225,17 @@ struct SettingsBackupTests {
         expect(fixture.state.inputMethod == .vni, "the file's setting was not restored")
         expect(fixture.state.toneStyle == .new, "a missing setting changed")
         expect(fixture.state.learnedWords == ["mass"], "missing learned words changed the list")
+    }
+
+    // AC-002: a backup from a version with Capitalize sentences restores the rest, and no capital follows.
+    static func anOlderBackupWithCapitalsRestores() {
+        let fixture = fixture()
+        let older = Data(#"{"format": "Rustkey settings", "version": 1, "toneStyle": "new", "capitalizeSentences": true}"#.utf8)
+        expect(fixture.state.restore(older) == nil, "a backup with capitalizeSentences was refused")
+        expect(fixture.state.toneStyle == .new, "the rest of a backup with capitalizeSentences wasn't restored")
+        vietkey_set_input_method(0)
+        let typed = screen("da. bas ")
+        expect(typed.hasSuffix(". bá "), "a backup with capitalizeSentences capitalizes: \(typed)")
     }
 
     static func invalidFilesChangeNothing() {

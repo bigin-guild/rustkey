@@ -1059,16 +1059,6 @@ struct TextPane: View {
             } footer: {
                 Text(AbbreviationsCopy.footer(state.abbreviationProblem))
             }
-            Section {
-                Toggle("Capitalize sentences", isOn: Binding(
-                    get: { state.capitalizeSentences },
-                    set: { state.setCapitalizeSentences($0) }
-                ))
-            } header: {
-                Text("Formatting")
-            } footer: {
-                Text("Capitalizes the first letter after . ! or ? and a space, or after Return. Not at the start of a field.")
-            }
         }
         .settingsPane()
     }

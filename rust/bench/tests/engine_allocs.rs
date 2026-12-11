@@ -8,7 +8,7 @@ use std::sync::Mutex;
 use std::cell::Cell;
 
 use rustkey_ffi::{
-    vietkey_init, vietkey_process_char, vietkey_process_key, vietkey_set_capitalize_sentences,
+    vietkey_init, vietkey_process_char, vietkey_process_key,
     vietkey_set_quick_consonants,
 };
 
@@ -146,28 +146,3 @@ fn a_letter_after_backspace_allocates_nothing() {
     allocations(" ");
 }
 
-#[test]
-fn a_sentences_first_word_allocates_nothing() {
-    let _ffi = FFI.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-    vietkey_init(0);
-    vietkey_set_quick_consonants(0);
-    vietkey_set_capitalize_sentences(1);
-    allocations("xin chaof. vieetj nam. ");
-    let mut allocated = 0;
-    let mut last = String::new();
-    for ch in "vieetj".chars() {
-        let (code, flags) = keycode(ch);
-        let before = allocations_so_far();
-        let result = vietkey_process_char(code, ch as u32, flags, 0);
-        allocated += allocations_so_far() - before;
-        if !result.text.is_null() {
-            // SAFETY: the reply's text is `text_len` bytes of UTF-8, valid until the next call.
-            let bytes = unsafe { std::slice::from_raw_parts(result.text.cast::<u8>(), result.text_len) };
-            last = String::from_utf8(bytes.to_vec()).expect("UTF-8");
-        }
-    }
-    allocations(" ");
-    vietkey_set_capitalize_sentences(0);
-    assert_eq!(last, "Việt", "the sentence's first word wasn't capitalized");
-    assert_eq!(allocated, 0, "a sentence's first word allocated on its letter keys");
-}
