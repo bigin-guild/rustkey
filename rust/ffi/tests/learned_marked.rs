@@ -8,6 +8,7 @@ use rustkey_ffi::{
     vietkey_render_keys, vietkey_set_input_method,
 };
 
+const A: u16 = 0;
 const E: u16 = 14;
 const R: u16 = 15;
 const O: u16 = 31;
@@ -53,6 +54,7 @@ impl Screen {
     fn type_text(&mut self, text: &str) -> &str {
         for ch in text.chars() {
             let keycode = match ch {
+                'a' => A,
                 'e' => E,
                 'r' => R,
                 'o' => O,
@@ -82,9 +84,9 @@ fn render(keys: &std::ffi::CStr) -> Option<String> {
 fn a_learned_word_with_marks_keeps_its_rendering() {
     let _guard = lock();
     vietkey_init(0);
-    assert_eq!(typed("eer "), "eer ", "without the learned word, eer restores");
-    unsafe { vietkey_add_learned_word(c"ể".as_ptr()) };
-    assert_eq!(typed("eer "), "ể ");
+    assert_eq!(typed("aar "), "aar ", "without the learned word, aar restores");
+    unsafe { vietkey_add_learned_word(c"ẩ".as_ptr()) };
+    assert_eq!(typed("aar "), "ẩ ");
 }
 
 #[test]
@@ -92,14 +94,14 @@ fn a_learned_word_with_marks_changes_no_other_word() {
     let _guard = lock();
     vietkey_init(0);
     unsafe {
-        vietkey_add_learned_word(c"ể".as_ptr());
+        vietkey_add_learned_word(c"ẩ".as_ptr());
         vietkey_add_learned_word(c"rows".as_ptr());
     }
-    assert_eq!(typed("eer "), "ể ");
+    assert_eq!(typed("aar "), "ẩ ");
     assert_eq!(typed("more "), "more ");
     assert_eq!(typed("rows "), "rows ");
     vietkey_clear_learned_words();
-    assert_eq!(typed("eer "), "eer ");
+    assert_eq!(typed("aar "), "aar ");
 }
 
 #[test]

@@ -122,6 +122,8 @@ impl Engine {
             };
             if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
+            } else if auto_restore::is_chat_word(&self.rendered) {
+                None
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
             } else if self.raw.len() >= 3
