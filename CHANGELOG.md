@@ -2,7 +2,7 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
-## Unreleased
+## 0.5.8 — 2026-12-11
 
 ### Changed
 
