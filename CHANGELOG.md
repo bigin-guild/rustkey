@@ -4,6 +4,10 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ## Unreleased
 
+### Changed
+
+- Telex: a later mark replaces the other one on the same vowel, as VNI does: `a` turns `ă` into `â` and `w` turns `â` into `ă` (`tawsta` → `tất`), `o` and `w` do the same for `ô` and `ơ` (`towo` → `tô`). Before, the key stayed a letter and the word ended as the keys typed ([record](docs/sdlc/changes/2026-12-11-m-switch-breve-circumflex.md)).
+
 ### Fixed
 
 - Chat short forms keep what you typed at word end: `đc`, `đk`, `đt`, `đh`, `đg` and `ể`, in Telex (`ddc`, `eer`) and VNI (`d9c`, `e63`). Before, they came back as the keys typed ([#99](https://github.com/bigin-guild/rustkey/issues/99), [record](docs/sdlc/changes/2026-12-11-m-gh-99-chat-words.md)).
