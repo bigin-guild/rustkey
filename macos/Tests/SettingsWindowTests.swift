@@ -236,7 +236,7 @@ struct SettingsWindowTests {
         expect(heard == [LearnedWordsCopy.notSaved], "a learned word that couldn't be removed announced \(heard)")
 
         heard = []
-        // AC-001, AC-002: only a refused Add beeps, once per click.
+        // A refused Add beeps, once per click.
         var beeps = 0
         AbbreviationsSheet.beep = { beeps += 1 }
         let entry = AbbreviationDraft()
@@ -258,14 +258,23 @@ struct SettingsWindowTests {
         expect(beeps == 0, "an abbreviation that was added beeped")
         AbbreviationsSheet.importFile(directory.appendingPathComponent("missing.tsv"), to: state)
         expect(heard == [AbbreviationsCopy.message(.invalidImport(line: 0))], "a refused import announced \(heard)")
+        expect(beeps == 0, "an Import refused for its content beeped \(beeps) time(s)")
+        // A change that can't be saved beeps, as in Learned Words.
+        let valid = directory.appendingPathComponent("valid.tsv")
+        try? "xyz\txin chào\n".write(to: valid, atomically: true, encoding: .utf8)
         heard = []
         breakSaving(abbreviations)
         AbbreviationsSheet.remove("ab", from: state)
         expect(heard == [AbbreviationsCopy.message(.notSaved)], "an abbreviation that couldn't be removed announced \(heard)")
+        expect(beeps == 1, "a Remove that couldn't be saved beeped \(beeps) time(s)")
         heard = []
         AbbreviationsSheet.restoreDefaults(to: state)
         expect(heard == [AbbreviationsCopy.message(.notSaved)], "defaults that couldn't be restored announced \(heard)")
-        expect(beeps == 0, "a refused Import, Remove or Restore Defaults beeped \(beeps) time(s)")
+        expect(beeps == 2, "a Restore Defaults that couldn't be saved beeped \(beeps - 1) time(s)")
+        heard = []
+        AbbreviationsSheet.importFile(valid, to: state)
+        expect(heard == [AbbreviationsCopy.message(.notSaved)], "an import that couldn't be saved announced \(heard)")
+        expect(beeps == 3, "an Import that couldn't be saved beeped \(beeps - 2) time(s)")
         return failures
     }
 }
