@@ -39,6 +39,8 @@ const char *vietkey_escaped_keys(void);
 void vietkey_add_learned_word(const char *word);
 /* The word the keys type with the current settings; valid until the next call, NULL for NULL or invalid UTF-8. */
 const char *vietkey_render_keys(const char *keys);
+/* 1 when the keys type the word in either tone style and either input method; 0 otherwise or for NULL or invalid UTF-8. */
+int32_t vietkey_keys_type(const char *keys, const char *word);
 void vietkey_clear_learned_words(void);
 int32_t vietkey_set_abbreviations(const char *tsv);
 // The returned text lives until the next call: copy it, and call from the main thread only.

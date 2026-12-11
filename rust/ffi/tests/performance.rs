@@ -4,7 +4,7 @@
 use std::sync::{Mutex, MutexGuard};
 use std::time::Instant;
 
-use rustkey_ffi::{vietkey_add_learned_word, vietkey_init, vietkey_process_key};
+use rustkey_ffi::{vietkey_add_learned_word, vietkey_init, vietkey_keys_type, vietkey_process_key};
 
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
@@ -78,4 +78,22 @@ fn learned_words_with_marks_stay_within_budget() {
     let per_word_ms = start.elapsed().as_secs_f64() * 1000.0 / count as f64;
     eprintln!("learned scan with marked words: {per_word_ms:.5} ms per word");
     assert!(per_word_ms < 1.0, "learned scan with marked words: {per_word_ms:.4} ms per word");
+}
+
+// A second Escape learns its keys on the key path, and Add checks them against
+// every kept word in both tone styles and both input methods.
+#[test]
+fn checking_keys_against_kept_words_stays_within_budget() {
+    let _guard = lock();
+    vietkey_init(OLD_STYLE);
+    let kept: Vec<String> = (0..1_000).map(|index| format!("việt{index}\0")).collect();
+    let start = Instant::now();
+    let matches = kept
+        .iter()
+        .filter(|word| unsafe { vietkey_keys_type(c"vieetj".as_ptr(), word.as_ptr().cast()) } != 0)
+        .count();
+    let ms = start.elapsed().as_secs_f64() * 1000.0;
+    eprintln!("keys against 1,000 kept words: {ms:.4} ms");
+    assert_eq!(matches, 0);
+    assert!(ms < 1.0, "keys against 1,000 kept words: {ms:.4} ms");
 }

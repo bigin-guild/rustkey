@@ -42,29 +42,27 @@ final class LearnedWords {
     }
 
     /// Learns a word by its keys, so it stays as typed at word end; false when the word is
-    /// not one word, has marks, or could not be persisted, so nothing changes. The word
-    /// those keys show, if kept before, gives way: the latest choice wins.
+    /// not one word, has marks, or could not be persisted, so nothing changes. A word those
+    /// keys type in any tone style or input method, if kept before, gives way: the latest choice wins.
     @discardableResult
     func add(_ word: String) -> Bool {
         let trimmed = LearnedWords.normalized(word)
         guard LearnedWords.isOneWord(trimmed), !LearnedWords.hasMarks(trimmed) else {
             return false
         }
-        let shown = vietkey_render_keys(trimmed).map { String(cString: $0) }
-        return insert(trimmed, replacing: Set([shown].compactMap { $0 }.filter(LearnedWords.hasMarks)))
+        return insert(trimmed, replacing: words.filter { LearnedWords.hasMarks($0) && vietkey_keys_type(trimmed, $0) != 0 })
     }
 
     /// Keeps a word with marks as shown at word end; false when it is not one word, has no
-    /// marks, or could not be persisted. Every learned key sequence that types it gives way.
+    /// marks, or could not be persisted. Every learned key sequence that types it, in any tone
+    /// style or input method, gives way.
     @discardableResult
     func keep(_ shown: String) -> Bool {
         let trimmed = LearnedWords.normalized(shown)
         guard LearnedWords.isOneWord(trimmed), LearnedWords.hasMarks(trimmed) else {
             return false
         }
-        let keys = words.filter { word in
-            !LearnedWords.hasMarks(word) && vietkey_render_keys(word).map { String(cString: $0) } == trimmed
-        }
+        let keys = words.filter { !LearnedWords.hasMarks($0) && vietkey_keys_type($0, trimmed) != 0 }
         return insert(trimmed, replacing: keys)
     }
 

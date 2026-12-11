@@ -88,6 +88,10 @@ struct State {
     text: Vec<u8>,
     // NUL-terminated UTF-8 for `vietkey_render_keys`.
     rendered: Vec<u8>,
+    // The keys `vietkey_keys_type` last rendered, with the Quick settings then and
+    // their words in both tone styles and both methods: Add checks one key
+    // sequence against every kept word, on the key path when Escape learns it.
+    typed_by: Option<(String, bool, bool, [String; 4])>,
 }
 
 impl State {
@@ -112,6 +116,7 @@ impl State {
             capped: String::new(),
             text: Vec::new(),
             rendered: Vec::new(),
+            typed_by: None,
         }
     }
 
@@ -131,7 +136,11 @@ impl State {
 
     /// The word `keys` type in `style` with the current method and Quick settings.
     fn render(&self, style: ToneStyle, keys: &str) -> String {
-        let mut engine = Engine::with_method(style, self.method);
+        self.render_in(style, self.method, keys)
+    }
+
+    fn render_in(&self, style: ToneStyle, method: InputMethod, keys: &str) -> String {
+        let mut engine = Engine::with_method(style, method);
         engine.set_quick_telex(self.quick_telex);
         engine.set_quick_consonants(self.quick_consonants);
         for key in keys.chars() {
@@ -447,6 +456,47 @@ fn render_keys(keys: &str) -> *const c_char {
     state.rendered.extend_from_slice(word.as_bytes());
     state.rendered.push(0);
     state.rendered.as_ptr().cast()
+}
+
+/// Whether `keys` type `word` in either tone style and either input method,
+/// with the current Quick settings, so Settings can drop the older of a learned
+/// pair whatever the settings were when it was learned. 0 for null or invalid UTF-8.
+///
+/// # Safety
+/// `keys` and `word` must be valid NUL-terminated strings or null.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn vietkey_keys_type(keys: *const c_char, word: *const c_char) -> i32 {
+    if keys.is_null() || word.is_null() {
+        return 0;
+    }
+    let Ok(keys) = unsafe { CStr::from_ptr(keys) }.to_str() else {
+        return 0;
+    };
+    let Ok(word) = unsafe { CStr::from_ptr(word) }.to_str() else {
+        return 0;
+    };
+    guarded(0, || i32::from(keys_type(keys, word)))
+}
+
+fn keys_type(keys: &str, word: &str) -> bool {
+    let mut guard = STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let Some(state) = guard.as_mut() else {
+        return false;
+    };
+    let fresh = matches!(&state.typed_by, Some((typed, telex, consonants, _))
+        if typed == keys && *telex == state.quick_telex && *consonants == state.quick_consonants);
+    if !fresh {
+        let words = [
+            state.render_in(ToneStyle::Old, InputMethod::Telex, keys),
+            state.render_in(ToneStyle::New, InputMethod::Telex, keys),
+            state.render_in(ToneStyle::Old, InputMethod::Vni, keys),
+            state.render_in(ToneStyle::New, InputMethod::Vni, keys),
+        ];
+        state.typed_by = Some((keys.to_owned(), state.quick_telex, state.quick_consonants, words));
+    }
+    state.typed_by.as_ref().is_some_and(|(_, _, _, words)| words.iter().any(|typed| typed == word))
 }
 
 /// Forgets every learned word.
