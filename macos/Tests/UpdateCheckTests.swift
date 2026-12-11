@@ -76,8 +76,25 @@ struct UpdateCheckTests {
         let script = HomebrewUpdate.script
         expect(script.hasPrefix("#!/bin/sh\n"), "script shebang: \(script)")
         expect(script.contains("PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\""), "script PATH: \(script)")
-        expect(script.contains("\nbrew update && brew upgrade --cask rustkey && open -b dev.rustkey.app\n"),
+        // AC-001: Homebrew 7 asks before it upgrades; the script answers for the user.
+        expect(script.contains("\nexport HOMEBREW_NO_ASK=1\n"), "script doesn't skip brew's prompt: \(script)")
+        // AC-002: a failed upgrade exits there, so its error stays in the window.
+        expect(script.contains("\nbrew update && brew upgrade --cask rustkey && open -b dev.rustkey.app || exit\n"),
                "script command: \(script)")
+        // AC-003: after a successful one the script closes its own window, found by its tty.
+        let reopen = script.range(of: "open -b dev.rustkey.app || exit\n")
+        let close = script.range(of: "nohup osascript -e")
+        expect(reopen != nil && close != nil && reopen!.upperBound <= close!.lowerBound,
+               "the window doesn't close after brew finishes: \(script)")
+        expect(script.contains("if tty of t is item 1 of argv then"), "script closes a window other than its own: \(script)")
+        // Opened as a tab, closing the window would close the user's other tabs too.
+        expect(script.contains("\nif (count of tabs of w) is 1 then close w\n"), "script closes a window with other tabs: \(script)")
+        expect(!script.contains("\nclose w\n"), "script closes the window without counting its tabs: \(script)")
+        // Terminal still lists closed windows, whose tabs can't be read; one mustn't stop the search.
+        expect(script.contains("\ntry\nrepeat with t in tabs of w\n"), "a closed window stops the search: \(script)")
+        // Terminal asks before closing a window whose processes still run, so the close waits for the shell to exit.
+        expect(script.contains("on run argv\ndelay 1\n"), "the close doesn't wait for the shell: \(script)")
+        expect(script.hasSuffix("\"$(tty)\" >/dev/null 2>&1 </dev/null &\n"), "script close step: \(script)")
         let folder = FileManager.default.temporaryDirectory
             .appendingPathComponent("rustkey-homebrew-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
