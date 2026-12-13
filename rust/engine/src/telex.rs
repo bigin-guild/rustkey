@@ -195,6 +195,9 @@ pub(crate) struct Word {
     // Raw indices of keys that undid a transform (`rr`, `aaa`, `ww`): Telex
     // commands, not letters the user meant to type.
     cancel_keys: Vec<usize>,
+    // Raw indices of keys whose circumflex a later repeat took off (`thêm` +
+    // `e` → theme), so the word's spellings leave them out.
+    undone_marks: Vec<usize>,
     // Raw indices of the second keys of Quick Telex pairs (`cc` → ch), so a
     // third key can undo the pair.
     quick_keys: Vec<usize>,
@@ -211,6 +214,7 @@ impl Word {
             tone: None,
             tone_keys: Vec::new(),
             cancel_keys: Vec::new(),
+            undone_marks: Vec::new(),
             quick_keys: Vec::new(),
             english: false,
         }
@@ -224,6 +228,7 @@ impl Word {
         self.tone = None;
         self.tone_keys.clear();
         self.cancel_keys.clear();
+        self.undone_marks.clear();
         self.quick_keys.clear();
         self.english = false;
     }
@@ -374,6 +379,7 @@ impl Word {
     }
 
     fn press_doubling(&mut self, base: char, modifier: Modifier, upper: bool, raw_index: usize) {
+        let undo = self.circumflex_undo_target(base);
         match self.letters.last_mut() {
             Some(last) if last.base == base && last.modifier == Modifier::None => {
                 last.modifier = modifier;
@@ -382,6 +388,14 @@ impl Word {
             Some(last) if last.base == base && last.modifier == modifier => {
                 last.modifier = Modifier::None;
                 self.cancel_keys.push(raw_index);
+                self.letters.push(Letter::plain(base, upper, raw_index));
+            }
+            _ if let Some(index) = undo => {
+                // `thêm` + `e` → `theme`: the repeat undoes the circumflex it
+                // would have made, as an adjacent one does (`eee` → `ee`).
+                let target = &mut self.letters[index];
+                target.modifier = Modifier::None;
+                self.undone_marks.extend(target.keys.as_slice().last());
                 self.letters.push(Letter::plain(base, upper, raw_index));
             }
             _ => match self
@@ -411,17 +425,30 @@ impl Word {
             return None;
         }
         let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
-        let offset = match (base, group.as_str()) {
-            ('a', "a" | "ay" | "au") | ('e', "e" | "eu") | ('o', "o" | "oi") => 0,
-            ('a', "ua" | "uay")
-            | ('e', "ie" | "ye" | "ue" | "ieu" | "yeu")
-            | ('o', "uo" | "uoi") => 1,
-            ('e', "uye") => 2,
-            _ => return None,
-        };
-        let target = start + offset;
+        let target = start + circumflex_offset(base, group.as_str())?;
         // An adjacent repeat is the ordinary doubling (or its escape).
         (target + 1 < self.letters.len()).then_some(target)
+    }
+
+    // The vowel a repeated a/e/o would reach back to when it already carries
+    // that circumflex (`thêm` + `e`), so the repeat undoes it.
+    fn circumflex_undo_target(&self, base: char) -> Option<usize> {
+        if !matches!(base, 'a' | 'e' | 'o') {
+            return None;
+        }
+        let (start, last_vowel) = self.vowel_group()?;
+        let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
+        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+            return None;
+        }
+        let group = Short::of(self.letters[start..=last_vowel].iter().map(|letter| {
+            if letter.modifier == Modifier::Circumflex { letter.base } else { letter.marked() }
+        }));
+        let target = start + circumflex_offset(base, group.as_str())?;
+        let letter = &self.letters[target];
+        let undoes = letter.base == base && letter.modifier == Modifier::Circumflex;
+        // An adjacent repeat is the ordinary escape (`eee` → `ee`).
+        (undoes && target + 1 < self.letters.len()).then_some(target)
     }
 
     // A repeated a or o turns ă into â and ơ into ô (`tawsta` → tất), as `w`
@@ -574,6 +601,10 @@ impl Word {
         for key in &mut self.cancel_keys {
             *key = shift(*key);
         }
+        self.undone_marks.retain(|key| !sorted.contains(key));
+        for key in &mut self.undone_marks {
+            *key = shift(*key);
+        }
         self.quick_keys.retain(|key| !sorted.contains(key));
         for key in &mut self.quick_keys {
             *key = shift(*key);
@@ -612,6 +643,10 @@ impl Word {
         &self.cancel_keys
     }
 
+    pub(crate) fn undone_marks(&self) -> &[usize] {
+        &self.undone_marks
+    }
+
     #[cfg(test)]
     pub(crate) fn render(&self, style: ToneStyle) -> String {
         let mut shown = String::new();
@@ -636,6 +671,17 @@ impl Word {
                 shown
             });
         }
+    }
+}
+
+// Where in a plain vowel group a repeated a/e/o puts its circumflex, for the
+// groups with a Vietnamese reading (`ie` + `e` → iê), so `seven` doesn't.
+fn circumflex_offset(base: char, group: &str) -> Option<usize> {
+    match (base, group) {
+        ('a', "a" | "ay" | "au") | ('e', "e" | "eu") | ('o', "o" | "oi") => Some(0),
+        ('a', "ua" | "uay") | ('e', "ie" | "ye" | "ue" | "ieu" | "yeu") | ('o', "uo" | "uoi") => Some(1),
+        ('e', "uye") => Some(2),
+        _ => None,
     }
 }
 

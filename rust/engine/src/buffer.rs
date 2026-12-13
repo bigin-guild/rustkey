@@ -217,6 +217,12 @@ impl Engine {
                     && !auto_restore::is_common_english(&typed)
                 {
                     undone
+                } else if !self.word.undone_marks().is_empty()
+                    && !auto_restore::is_dictionary_english(&typed)
+                {
+                    // A repeat took a reached-back circumflex off (`theeme`):
+                    // the screen already shows the word meant.
+                    self.rendered.clone()
                 } else if undone == typed || auto_restore::is_dictionary_english(&typed) {
                     typed
                 } else if auto_restore::is_dictionary_english(&undone) {

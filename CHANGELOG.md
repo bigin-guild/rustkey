@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Telex: a vowel repeated after one that reached back for a circumflex takes it off, so `theeme` and `themee` give `theme` (`t-h-e-m-e` stays `thêm`, its free-order spelling); before, the screen showed `thême` and the word end gave `theeme` ([record](docs/sdlc/changes/2026-12-13-s-theeme-undoes-circumflex.md)).
+
 ## 0.5.10 — 2026-12-13
 
 ### Fixed

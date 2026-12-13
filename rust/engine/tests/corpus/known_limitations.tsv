@@ -1,7 +1,7 @@
 # keys	renders	why
 rows	rớ	English word whose rendering is a real Vietnamese syllable and is not on the auto-restore list; Escape restores it (prd.md §6.3)
 msa	msa	Tone key typed before any vowel, intended "má" (prd.md §5.2); needs syllable validation, deferred
-theme	thêm	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
+theme	thêm	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it, and theeme gives theme
 congo	công	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 laura	lẩu	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
 maya	mây	English word whose repeated vowel reaches back to a real Vietnamese word (circumflex reach-back); the Vietnamese reading wins, Escape restores it
