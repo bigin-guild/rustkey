@@ -24,6 +24,7 @@ struct TextInjectorTests {
     static func main() {
         var failures = 0
         failures += chromiumFailures()
+        failures += webKitPauseFailures()
         if failures > 0 {
             exit(1)
         }
@@ -103,6 +104,60 @@ struct TextInjectorTests {
             posted(.selectThenRetype, backspaces: 5, text: "tiếng", kept: 2),
             select([.maskShift, .maskAlternate], times: 1) + typed("tiếng")
         )
+        return failures
+    }
+
+    /// Each event with the milliseconds since the replacement began.
+    static func timed(_ strategy: InjectionStrategy, backspaces: Int, text: String) -> [(key: CGKeyCode, down: Bool, ms: Double)] {
+        var events: [(key: CGKeyCode, down: Bool, ms: Double)] = []
+        let start = DispatchTime.now().uptimeNanoseconds
+        let injector = TextInjector(post: { event, _ in
+            let ms = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000
+            events.append((CGKeyCode(event.getIntegerValueField(.keyboardEventKeycode)), event.type == .keyDown, ms))
+        })
+        _ = injector.replace(backspaces: backspaces, text: text, kept: 0, strategy: strategy, pid: 1)
+        return events
+    }
+
+    // 2026-12-13-m-webkit-app-typing AC-004: WebKit gets the backspaces, one 15 ms wait, then the text.
+    static func webKitPauseFailures() -> Int {
+        var failures = 0
+        failures += check(
+            "ệt over two letters posts two backspaces then the text",
+            posted(.pauseBeforeText, backspaces: 2, text: "ệt", kept: 0),
+            [Posted(key: 0x33, down: true, flags: [], text: ""), Posted(key: 0x33, down: false, flags: [], text: ""),
+             Posted(key: 0x33, down: true, flags: [], text: ""), Posted(key: 0x33, down: false, flags: [], text: "")] + typed("ệt")
+        )
+        let events = timed(.pauseBeforeText, backspaces: 2, text: "ệt")
+        if events.count == 6 {
+            let lastBackspace = events[3].ms
+            let text = events[4].ms
+            if text - lastBackspace < 15 {
+                print("FAIL the text came \(text - lastBackspace) ms after the backspaces")
+                failures += 1
+            }
+            if events[2].ms - events[1].ms >= 15 || lastBackspace >= 15 {
+                print("FAIL a wait between the backspaces: \(events.map(\.ms))")
+                failures += 1
+            }
+            if events[5].ms - text >= 15 {
+                print("FAIL a wait after the text: \(events.map(\.ms))")
+                failures += 1
+            }
+        } else {
+            print("FAIL \(events.count) events")
+            failures += 1
+        }
+        let plain = timed(.pauseBeforeText, backspaces: 0, text: "a")
+        if plain.last.map({ $0.ms >= 15 }) ?? true {
+            print("FAIL a letter with nothing to remove waited: \(plain.map(\.ms))")
+            failures += 1
+        }
+        let normal = timed(.normal, backspaces: 2, text: "ệt")
+        if normal.last.map({ $0.ms >= 15 }) ?? true {
+            print("FAIL the plain path waited: \(normal.map(\.ms))")
+            failures += 1
+        }
         return failures
     }
 }

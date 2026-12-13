@@ -18,3 +18,5 @@ Amends `docs/sdlc/prd.md` §2.2 (CGEventTap over IMK). Record: `docs/sdlc/change
 - An app joins the browser list only after a check by hand. Google Docs reports a one-letter buffer, so a longer change passes the key through and ends the word.
 
 **Rejected.** Making the input method the only path (Vietnamese-only, menu in the input menu): it dropped VI/EN, per-app languages and typing under ABC, which 0.4.7 users rely on.
+
+**Amended 2026-12-13** (`docs/sdlc/changes/2026-12-13-m-webkit-app-typing.md`). Apps built on the system WebKit (Tauri) join the input method's apps without a hand check per app: one whose executable has a load command for `/System/Library/Frameworks/WebKit.framework/`, read once per bundle ID (`InputRoute.isWebKitApp`), `com.apple.*` excluded. WebKit handles a text event posted right after a Backspace before the Backspace, so the tap lost marks there; on the tap these apps wait 15 ms after the backspaces (`InjectionStrategy.pauseBeforeText`).

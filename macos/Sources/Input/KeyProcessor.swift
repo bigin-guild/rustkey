@@ -67,7 +67,7 @@ final class KeyProcessor {
             backspaces: Int(result.backspaces),
             text: text,
             kept: Int(result.kept),
-            strategy: InjectionStrategy.forBundleID(target.bundleID),
+            strategy: InjectionStrategy.forBundleID(target.bundleID, webKit: InputRoute.isWebKitApp(target.bundleID)),
             pid: target.pid
         ) {
             // The field did not receive the word; end it so the next key is not

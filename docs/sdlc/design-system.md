@@ -171,7 +171,8 @@ its own.
   input menu (TIS reports it disabled), the section "Rustkey input source"
   ("Nguồn đầu vào Rustkey") with a system `Button` "Open Keyboard Settings…" ("Mở
   cài đặt Bàn phím…", opens System Settings → Keyboard) and the footer "Types in
-  Chrome, Cốc Cốc and Edge without the selection flash. Under Text Input click
+  Chrome, Cốc Cốc, Edge and Tauri apps in one step, with no flash and no lost
+  marks. Under Text Input click
   Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out
   and in again." The source is read once when the Settings window is built,
   before its first fit, and whenever the window becomes key; once added, the

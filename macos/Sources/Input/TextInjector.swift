@@ -43,6 +43,15 @@ final class TextInjector {
                     return false
                 }
             }
+        } else if effective == .pauseBeforeText {
+            for _ in 0..<backspaces {
+                guard postDelete(source: source, pid: pid) else {
+                    return false
+                }
+            }
+            if backspaces > 0 && !text.isEmpty {
+                usleep(delay)
+            }
         } else {
             for _ in 0..<backspaces {
                 guard postDelete(source: source, pid: pid) else {
@@ -69,7 +78,7 @@ final class TextInjector {
                 }
             }
             return true
-        case .normal, .selectThenRetype, .selectChangedTail:
+        case .normal, .selectThenRetype, .selectChangedTail, .pauseBeforeText:
             return postText(text, source: source, pid: pid)
         }
     }

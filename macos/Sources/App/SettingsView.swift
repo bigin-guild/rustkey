@@ -381,8 +381,7 @@ struct RememberedAppsSheet: View {
 enum InputSourceCopy {
     static let section = NSLocalizedString("Rustkey input source", comment: "Settings → General section")
     static let button = NSLocalizedString("Open Keyboard Settings…", comment: "Settings → General, opens System Settings → Keyboard")
-    static let footer = NSLocalizedString(
-        "Types in Chrome, Cốc Cốc and Edge without the selection flash. Under Text Input click Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out and in again.",
+    static let footer = NSLocalizedString("Types in Chrome, Cốc Cốc, Edge and Tauri apps in one step, with no flash and no lost marks. Under Text Input click Edit…, then +, Vietnamese, Rustkey and Add. If Rustkey isn't listed, log out and in again.",
         comment: "Settings → General, the input source section's footer"
     )
     static let keyboardSettings = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!

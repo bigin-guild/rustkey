@@ -8,6 +8,7 @@ struct InjectionStrategyTests {
         failures += capFailures()
         failures += budgetFailures()
         failures += editFailures()
+        failures += webKitStrategyFailures()
         if failures > 0 {
             exit(1)
         }
@@ -127,5 +128,35 @@ struct InjectionStrategyTests {
         }
         print("decision path: \(String(format: "%.6f", perKeyMs)) ms per key (sink \(sink))")
         return 0
+    }
+
+    // 2026-12-13-m-webkit-app-typing AC-004, AC-005: a WebKit app pauses before the text;
+    // the apps with their own path keep it.
+    static func webKitStrategyFailures() -> Int {
+        let cases: [(String?, Bool, InjectionStrategy)] = [
+            ("dev.tammai.agentfactory", true, .pauseBeforeText),
+            ("dev.tammai.agentfactory", false, .normal),
+            ("com.google.Chrome", true, .selectChangedTail),
+            ("com.apple.Terminal", true, .perCharacter),
+            ("com.adobe.Photoshop", true, .slowPerCharacter),
+            ("com.microsoft.Word", false, .normal),
+        ]
+        var failures = 0
+        for (bundleID, webKit, expected) in cases {
+            let actual = InjectionStrategy.forBundleID(bundleID, webKit: webKit)
+            if actual != expected {
+                print("FAIL \(bundleID ?? "nil") webKit \(webKit): \(actual) != \(expected)")
+                failures += 1
+            }
+        }
+        if InjectionStrategy.pauseBeforeText.delayMilliseconds != 15 {
+            print("FAIL the WebKit pause is \(InjectionStrategy.pauseBeforeText.delayMilliseconds) ms")
+            failures += 1
+        }
+        for long in [1, 8, 30] where InjectionStrategy.effective(.pauseBeforeText, backspaces: long, characters: long) != .pauseBeforeText {
+            print("FAIL a \(long)-letter replacement drops the WebKit pause")
+            failures += 1
+        }
+        return failures
     }
 }

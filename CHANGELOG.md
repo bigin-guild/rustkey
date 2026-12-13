@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Apps built on the system WebKit, such as Tauri apps: a mark no longer vanishes (`tieesng` gave `tiêng`). With the Rustkey input source selected, Rustkey types there through the input source, as in Chrome, so the word no longer flickers either. Under another input source it waits 15 ms after the backspaces, since WebKit handled the letter before them; the flicker stays there. Settings' input-source footer names Tauri apps ([record](docs/sdlc/changes/2026-12-13-m-webkit-app-typing.md)).
+
 ## 0.5.8 — 2026-12-11
 
 ### Changed

@@ -9,10 +9,11 @@ protocol TextClient: AnyObject {
     func insert(_ text: String, replacing range: NSRange)
 }
 
-/// Turns keys in Chromium browsers into one `insertText` per replacement.
+/// Turns keys in Chromium browsers and WebKit apps into one `insertText` per replacement.
 final class InputKeyHandler {
     private let secure: () -> Bool
     private let allowed: () -> Bool
+    private let executable: (String) -> URL?
     /// Where the caret is after the word's own keys; another place means a click, a paste or a
     /// drag moved it, which this process never sees as a key.
     private var expectedCaret: Int?
@@ -24,14 +25,19 @@ final class InputKeyHandler {
     private var caretSettling = false
     var onEscape: ((String) -> Void)?
 
-    init(secure: @escaping () -> Bool = { IsSecureEventInputEnabled() }, allowed: @escaping () -> Bool = { true }) {
+    init(
+        secure: @escaping () -> Bool = { IsSecureEventInputEnabled() },
+        allowed: @escaping () -> Bool = { true },
+        executable: @escaping (String) -> URL? = InputRoute.runningExecutable
+    ) {
         self.secure = secure
         self.allowed = allowed
+        self.executable = executable
     }
 
     /// True when the key is consumed; false lets it reach the app as typed.
     func handle(keycode: UInt16, character: UInt32, flags: UInt64, client: TextClient) -> Bool {
-        guard allowed(), InputRoute.isBrowser(client.bundleID) else {
+        guard allowed(), InputRoute.typesThroughInputMethod(client.bundleID, executable: executable) else {
             // Rustkey's tap types in every other app, and an older Rustkey's tap types here too;
             // a word held here would be stale.
             reset()
