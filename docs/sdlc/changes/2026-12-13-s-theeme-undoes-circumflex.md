@@ -15,12 +15,12 @@
 | Decision | Ruled out | Why |
 |---|---|---|
 | A non-adjacent a/e/o that would reach back to a vowel already carrying that circumflex removes it and types the letter (`thêm` + `e` → `theme`) | Putting `theme` on the English list so `t-h-e-m-e` gives `theme` | That breaks `thêm` typed in free order, one of the most common Vietnamese words |
-| The undo doesn't make the rest of the word English | Treating it like an undone tone key | The adjacent circumflex undo doesn't either (`ooo` → `oo`, boóng) |
+| After the undo the rest of the word is plain letters, as after an undone tone key (`theemes` → themes, not théme) | Leaving tone keys live, as the adjacent undo does (`ooo` → `oo`, boóng) | A vowel after the final consonant is no Vietnamese syllable, so a later `s` can't be a tone; the user: "théme không có nghĩa trong tiếng việt" |
 | The word records the key whose circumflex was taken off; at word end, when the typed keys are no English word, the screen text stands (`theeme` → theme) | Leaving that key out of every spelling of the keys | It cut a letter from English words that reach back and undo on the way (`defenses` → defnses, `chromosomes`), which stay as typed |
 
 ## Acceptance criteria
 
-- **AC-001** — Telex keys `theeme`, `themee`, `hoomo`, `maama`, `tieenge` show and end as `theme`, `theme`, `homo`, `mama`, `tienge`; `theme` and `theem` still give `thêm` (the `UNDO` rows of `circumflex_cases.tsv`).
+- **AC-001** — Telex keys `theeme`, `themee`, `hoomo`, `maama`, `tieenge` show and end as `theme`, `theme`, `homo`, `mama`, `tienge`, and the keys after the undo are plain letters (`theemes`, `themees` → `themes`, `hoomos` → `homos`); `theme` and `theem` still give `thêm` (the `UNDO` rows of `circumflex_cases.tsv`).
 
 ## Acceptance tests
 
@@ -43,7 +43,7 @@
 
 - [x] README and docs updated where behaviour or the privacy claims changed — README.md (English words, `theeme`), CHANGELOG.md (Unreleased), `known_limitations.tsv` (theme row)
 - [x] The change's record links the PRD section it implements — [prd.md § 6.3](../prd.md) (limits of auto-restore; Telex reach-back)
-- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — `rustkey type`: `theme` → thêm, `theeme` → theme, `themee` → theme, `theeme la` → theme la, `hoomo` → homo, `theem` → thêm, `defenses` → defenses, `chromosomes` → chromosomes
+- [x] A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists) — `rustkey type`: `theme` → thêm, `theeme` → theme, `themee` → theme, `theeme la` → theme la, `hoomo` → homo, `theem` → thêm, `theemes` → themes, `themees` → themes, `defenses` → defenses, `chromosomes` → chromosomes
 
 Key-path latency (`tests/performance.rs`, release): word ends 0.00012 ms per key, within budget.
 

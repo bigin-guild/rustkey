@@ -392,11 +392,14 @@ impl Word {
             }
             _ if let Some(index) = undo => {
                 // `thêm` + `e` → `theme`: the repeat undoes the circumflex it
-                // would have made, as an adjacent one does (`eee` → `ee`).
+                // would have made, as an adjacent one does (`eee` → `ee`). A
+                // vowel after the final is no Vietnamese syllable, so the rest
+                // of the word is plain letters (`theemes` → themes).
                 let target = &mut self.letters[index];
                 target.modifier = Modifier::None;
                 self.undone_marks.extend(target.keys.as_slice().last());
                 self.letters.push(Letter::plain(base, upper, raw_index));
+                self.english = true;
             }
             _ => match self
                 .circumflex_target(base)

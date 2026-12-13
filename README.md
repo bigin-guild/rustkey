@@ -232,7 +232,8 @@ An English word whose rendering is a real Vietnamese syllable (`row` → `rơ`)
 and that is not on the built-in list still needs Escape, which gives back the keys
 you typed. A vowel that reached back for a circumflex is taken off by typing it
 once more, as an adjacent `eee` is: `theme` is the free-order spelling of `thêm`,
-so type `theeme` (or `themee`) for `theme`, and `hoomo` for `homo`. Roll the same word back a second time and it is remembered and stays
+so type `theeme` (or `themee`) for `theme`, and `hoomo` for `homo`; the keys
+after it are plain letters (`theemes` → `themes`). Roll the same word back a second time and it is remembered and stays
 English from then on; one Escape alone, such as the one that closes Spotlight or a
 dialog, learns nothing, and a word rolled back once is forgotten when Rustkey quits.
 Settings → Shortcuts → "Escape gives back the typed keys" (on by default) turns
