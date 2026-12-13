@@ -273,13 +273,18 @@ change then can't be saved; your next change
 first keeps that file as `abbreviations.tsv.bak` (`.bak-2` and so on when an older
 backup is there).
 
-## The Rustkey input source (Chrome, Cốc Cốc, Edge)
+## The Rustkey input source (Chrome, Cốc Cốc, Edge, WebKit apps)
 
 Chrome, Cốc Cốc and Edge draw the page between the two steps of a replacement,
 so the selection Rustkey makes flashes for a moment as you type. The optional
 **Rustkey** input source avoids that: while it is the selected input source,
 Rustkey types in those three browsers through macOS's input-method interface,
 which replaces the letters in one step, with no selection and no underline.
+It types the same way in apps built on the system WebKit, such as Tauri apps:
+Rustkey reads which apps load WebKit from their executable, once per app.
+Apple's own apps, Safari included, stay on the tap. WebKit handles a typed
+letter before the Backspace sent just ahead of it, so on the tap Rustkey waits
+15 ms after the backspaces there to keep the mark; the word still flickers.
 
 Rustkey installs it the first time it runs. Until you add it, Settings → General
 shows "Open Keyboard Settings…" with these steps. To use it, open System Settings →
@@ -289,11 +294,12 @@ list, log out and in again. If it is still missing, look in `~/Library/Input
 Methods`: if `RustkeyInputMethod.app` is not there, quit and reopen Rustkey; if
 another app has that name, Rustkey won't replace it, so move it away and reopen
 Rustkey. Keep Rustkey selected: there is no need to switch back to ABC, since
-Rustkey's VI/EN switch and shortcut type English as before, and every other app
-types the same under any input source. The menu bar item and the per-app
-languages work as before. English, a Secure Input field, or another selected
-input source sends the browsers back to the tap (see Injection strategies), where a
-flash, when Chrome shows one, covers only the letters that change.
+Rustkey's VI/EN switch and shortcut type English as before, and every app
+outside the browsers and WebKit apps types the same under any input source. The
+menu bar item and the per-app languages work as before. English, a Secure Input
+field, or another selected input source sends the browsers and WebKit apps back
+to the tap (see Injection strategies), where a flash, when Chrome shows one,
+covers only the letters that change.
 The input menu shows the source with an RK icon, whichever language Rustkey is in;
 macOS updates that icon only after you log out.
 
@@ -303,13 +309,14 @@ type reliably with Rustkey before either.
 
 ## Injection strategies
 
-Without the Rustkey input source selected, the bundle ID of the app that has the keyboard decides how the replacement is injected:
+Without the Rustkey input source selected, the app that has the keyboard decides how the replacement is injected (by its bundle ID, or for WebKit apps by what its executable loads):
 
 | App | Strategy |
 |---|---|
 | Chrome, Cốc Cốc, Edge | select the letters that change (Shift+Left each), then type them |
 | Spotlight | select the current word, then retype it |
 | Terminal, Cursor | keys 5 ms apart (backspaces and characters) |
+| apps built on the system WebKit (Tauri), not Apple's | backspaces, a 15 ms wait, then the text |
 | Adobe apps | keys 20 ms apart |
 | everything else (TextEdit, Word, …) | fast |
 

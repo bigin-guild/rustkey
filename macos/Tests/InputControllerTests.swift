@@ -22,7 +22,7 @@ struct InputControllerTests {
         }
     }
 
-    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7, "p": 35, "t": 17]
+    static let keys: [Character: UInt16] = ["v": 9, "i": 34, "e": 14, "j": 38, "s": 1, "a": 0, "n": 45, "h": 4, "x": 7, "p": 35, "t": 17, "g": 5]
 
     static func main() {
         var failures = 0
@@ -36,6 +36,7 @@ struct InputControllerTests {
         failures += caretMovedFailures()
         failures += clickToLastCaretFailures()
         failures += selectAllFailures()
+        failures += webKitAppFailures()
         if failures > 0 {
             exit(1)
         }
@@ -322,5 +323,40 @@ struct InputControllerTests {
             return 1
         }
         return 0
+    }
+
+    /// A Mach-O header loading the system WebKit, standing for a Tauri app's executable.
+    static func webKitExecutable() -> URL {
+        let path = Array("/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit".utf8) + [0, 0, 0, 0, 0, 0, 0, 0]
+        let size = UInt32(24 + path.count)
+        var data = Data()
+        for word: UInt32 in [0xFEED_FACF, 0x0100_000C, 0, 2, 1, size, 0, 0, 0xC, size, 24, 0, 0, 0] {
+            withUnsafeBytes(of: word.littleEndian) { data.append(contentsOf: $0) }
+        }
+        data.append(contentsOf: path)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rustkey-controller-\(getpid())-tauri")
+        try? data.write(to: url)
+        return url
+    }
+
+    // 2026-12-13-m-webkit-app-typing AC-001: a Tauri app's marks come as one insert each.
+    static func webKitAppFailures() -> Int {
+        vietkey_init(0)
+        var failures = 0
+        let tauri = webKitExecutable()
+        let handler = InputKeyHandler(secure: { false }, executable: { $0 == "dev.tammai.agentfactory" ? tauri : nil })
+        let client = FakeClient(bundleID: "dev.tammai.agentfactory", caret: 0)
+        let consumed = type("tieesng", into: client, handler: handler)
+        let expected: [(String, NSRange)] = [("ê", NSRange(location: 2, length: 1)), ("ế", NSRange(location: 2, length: 1))]
+        if consumed != [false, false, false, true, true, false, false] || !same(client.inserts, expected) {
+            print("FAIL tieesng in a Tauri app: consumed \(consumed), inserts \(client.inserts)")
+            failures += 1
+        }
+        let other = FakeClient(bundleID: "dev.example.native", caret: 0)
+        if type("tieesng", into: other, handler: handler).contains(true) || !other.inserts.isEmpty {
+            print("FAIL an app without WebKit went through the input method: \(other.inserts)")
+            failures += 1
+        }
+        return failures
     }
 }

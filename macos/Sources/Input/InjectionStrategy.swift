@@ -4,6 +4,8 @@ enum InjectionStrategy: Equatable {
     case selectThenRetype
     case selectChangedTail
     case slowPerCharacter
+    /// WebKit handles a text event posted right after a Backspace first; one wait keeps the order.
+    case pauseBeforeText
 
     // Per-event pacing for apps that drop rapid input.
     var delayMilliseconds: Int {
@@ -12,13 +14,15 @@ enum InjectionStrategy: Equatable {
             return 5
         case .slowPerCharacter:
             return 20
+        case .pauseBeforeText:
+            return 15
         case .normal, .selectThenRetype, .selectChangedTail:
             return 0
         }
     }
 
     // Maps the frontmost app's bundle ID to how it accepts synthetic text.
-    static func forBundleID(_ bundleID: String?) -> InjectionStrategy {
+    static func forBundleID(_ bundleID: String?, webKit: Bool = false) -> InjectionStrategy {
         guard let id = bundleID?.lowercased(), !id.isEmpty else {
             return .normal
         }
@@ -33,7 +37,7 @@ enum InjectionStrategy: Equatable {
         case "com.apple.terminal", "com.todesktop.230313mzl4w4u92":
             return .perCharacter
         default:
-            return .normal
+            return webKit ? .pauseBeforeText : .normal
         }
     }
 
@@ -73,7 +77,7 @@ enum InjectionStrategy: Equatable {
         case .perCharacter, .slowPerCharacter:
             let events = max(0, backspaces) + max(0, characters)
             return events * strategy.delayMilliseconds > 100 ? .normal : strategy
-        case .normal, .selectThenRetype, .selectChangedTail:
+        case .normal, .selectThenRetype, .selectChangedTail, .pauseBeforeText:
             return strategy
         }
     }

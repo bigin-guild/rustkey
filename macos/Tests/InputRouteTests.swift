@@ -1,4 +1,5 @@
 import Foundation
+import WebKit
 
 @main
 struct InputRouteTests {
@@ -8,6 +9,8 @@ struct InputRouteTests {
         failures += anotherSourceFailures()
         failures += budgetFailures()
         failures += compatibleFailures()
+        failures += machOFailures()
+        failures += webKitRouteFailures()
         if failures > 0 {
             exit(1)
         }
@@ -102,6 +105,122 @@ struct InputRouteTests {
                 print("FAIL compatible \(name): expected \(expected)")
                 failures += 1
             }
+        }
+        return failures
+    }
+
+    /// A 64-bit Mach-O header with one load command for `dylib`, as a linker writes it.
+    static func machO(loading dylib: String, command: UInt32 = 0xC) -> Data {
+        var path = Array(dylib.utf8) + [0]
+        while (24 + path.count) % 8 != 0 {
+            path.append(0)
+        }
+        let size = UInt32(24 + path.count)
+        var data = Data()
+        for word: UInt32 in [0xFEED_FACF, 0x0100_000C, 0, 2, 1, size, 0, 0, command, size, 24, 0, 0, 0] {
+            withUnsafeBytes(of: word.littleEndian) { data.append(contentsOf: $0) }
+        }
+        data.append(contentsOf: path)
+        return data
+    }
+
+    /// A universal file holding `slice` at a page offset, as `lipo` writes it.
+    static func universal(_ slice: Data) -> Data {
+        var data = Data()
+        for word: UInt32 in [0xCAFE_BABE, 1, 0x0100_000C, 0, 0x4000, UInt32(slice.count), 14] {
+            withUnsafeBytes(of: word.bigEndian) { data.append(contentsOf: $0) }
+        }
+        data.append(Data(count: 0x4000 - data.count))
+        data.append(slice)
+        return data
+    }
+
+    static func file(_ name: String, _ data: Data) -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rustkey-route-\(getpid())-\(name)")
+        try? data.write(to: url)
+        return url
+    }
+
+    static let webKit = "/System/Library/Frameworks/WebKit.framework/Versions/A/WebKit"
+
+    // 2026-12-13-m-webkit-app-typing AC-002: WebKit is read from the load commands, thin or universal.
+    static func machOFailures() -> Int {
+        _ = WKWebView.self
+        var failures = 0
+        let own = URL(fileURLWithPath: CommandLine.arguments[0])
+        let cases: [(String, URL, Bool)] = [
+            ("this test, linked with WebKit", own, true),
+            ("a thin file loading WebKit", file("thin", machO(loading: webKit)), true),
+            ("a weak WebKit load", file("weak", machO(loading: webKit, command: 0x8000_0018)), true),
+            ("a universal file loading WebKit", file("fat", universal(machO(loading: webKit))), true),
+            ("a file loading only Foundation", file("foundation", machO(loading: "/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation")), false),
+            ("an Electron-style framework", file("electron", machO(loading: "@rpath/Electron Framework.framework/Electron Framework")), false),
+            ("a universal system tool", URL(fileURLWithPath: "/usr/bin/true"), false),
+            ("text, not Mach-O", file("text", Data("#!/bin/sh\nWebKit.framework\n".utf8)), false),
+            ("a truncated header", file("short", machO(loading: webKit).prefix(40)), false),
+            ("a missing file", URL(fileURLWithPath: "/nonexistent/rustkey-app"), false),
+        ]
+        for (name, url, expected) in cases where InputRoute.linksWebKit(url) != expected {
+            print("FAIL linksWebKit \(name): expected \(expected)")
+            failures += 1
+        }
+        return failures
+    }
+
+    // 2026-12-13-m-webkit-app-typing AC-001, AC-003: a non-Apple WebKit app goes to the input method;
+    // Apple's apps and Electron apps don't; each app's executable is read once.
+    static func webKitRouteFailures() -> Int {
+        var failures = 0
+        let webKitApp = file("tauri", machO(loading: webKit))
+        let electron = file("electron-app", machO(loading: "@rpath/Electron Framework.framework/Electron Framework"))
+        var lookups: [String] = []
+        let executable: (String) -> URL? = { id in
+            lookups.append(id)
+            return id.hasPrefix("com.github.") ? electron : webKitApp
+        }
+        func routed(rustkeySelected: Bool = true, vietnamese: Bool = true, secure: Bool = false, _ id: String) -> InputRoute {
+            InputRoute.decide(rustkeySelected: rustkeySelected, vietnamese: vietnamese, secure: secure, bundleID: id, executable: executable)
+        }
+        failures += check("a Tauri app goes to the input method", routed("dev.tammai.agentfactory"), .inputMethod)
+        failures += check("a Tauri app with ABC stays on the tap", routed(rustkeySelected: false, "dev.tammai.agentfactory"), .tap)
+        failures += check("a Tauri app in English stays on the tap", routed(vietnamese: false, "dev.tammai.agentfactory"), .tap)
+        failures += check("a Tauri app under Secure Input stays on the tap", routed(secure: true, "dev.tammai.agentfactory"), .tap)
+        for apple in ["com.apple.Safari", "com.apple.TextEdit", "com.apple.mail"] {
+            failures += check("\(apple) stays on the tap", routed(apple), .tap)
+            if InputRoute.isWebKitApp(apple, executable: executable) {
+                print("FAIL \(apple) counted as a WebKit app")
+                failures += 1
+            }
+        }
+        failures += check("an Electron app stays on the tap", routed("com.github.Electron"), .tap)
+        if !InputRoute.isWebKitApp("dev.tammai.agentfactory", executable: executable) {
+            print("FAIL the Tauri app is not a WebKit app")
+            failures += 1
+        }
+        _ = routed("dev.tammai.agentfactory")
+        let reads = lookups.filter { $0 == "dev.tammai.agentfactory" }.count
+        if reads != 1 || lookups.contains(where: { $0.hasPrefix("com.apple.") }) {
+            print("FAIL lookups: \(lookups)")
+            failures += 1
+        }
+        failures += check("Chrome still goes to the input method", routed("com.google.Chrome"), .inputMethod)
+        // Not found yet (launching, or the other process asked first): ask again at the next key,
+        // so the tap and the input method never settle on different answers.
+        var found = false
+        let later: (String) -> URL? = { _ in found ? webKitApp : nil }
+        _ = InputRoute.isWebKitApp("dev.example.launching", executable: later)
+        found = true
+        if !InputRoute.isWebKitApp("dev.example.launching", executable: later) {
+            print("FAIL an app not found at first stays a non-WebKit app")
+            failures += 1
+        }
+        let locked = file("locked", machO(loading: webKit))
+        chmod(locked.path, 0)
+        _ = InputRoute.isWebKitApp("dev.example.unreadable", executable: { _ in locked })
+        chmod(locked.path, 0o644)
+        if !InputRoute.isWebKitApp("dev.example.unreadable", executable: { _ in locked }) {
+            print("FAIL an executable unreadable at first stays a non-WebKit app")
+            failures += 1
         }
         return failures
     }
