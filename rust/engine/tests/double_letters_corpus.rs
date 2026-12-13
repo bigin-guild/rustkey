@@ -83,6 +83,15 @@ fn ac_004_common_english_words_end_as_typed() {
 }
 
 #[test]
+fn undoing_the_tone_on_as_or_of_gives_it() {
+    let rows = [("ass", "as"), ("asss", "ass"), ("off", "of"), ("offf", "off"), ("less", "less"), ("pass", "pass")]
+        .into_iter()
+        .map(|(keys, expected)| (keys.to_string(), expected.to_string()))
+        .collect();
+    assert_rows("AC-001", rows);
+}
+
+#[test]
 fn ac_005_goviet_english_restore_rows() {
     let text = corpus("goviet_english_restore.tsv");
     let rows = data_lines(&text)

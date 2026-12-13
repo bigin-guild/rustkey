@@ -12,6 +12,8 @@ Dropping the undo key at word end (`49664d8`) cost 11,456 of Gõ Nhanh's 100k En
 
 A vowel undoes its circumflex as the last of three (`ee` → ê, `e` → `ee`), not the middle, so `beeep` showed `beep` and restored to `beeep`. That key goes only when the spelling without it is a dictionary English word and the typed keys are not, and only for `a`, `e`, `o`: dropping it always turned `aaa`, `eee`, `oooh` into two letters, and any letter turned `dddi` into `ddi`.
 
+When the undone spelling is a short word that can't be typed any other way (`as` renders á, `of` renders ò) and the typed keys are also a common word (`ass`, `off`), the undo wins: drop the typed word from the English lists, and the English word is typed with its letter once more (`asss`, `offf`). The user accepted that trade on 2026-12-13 (`docs/sdlc/changes/2026-12-13-s-ass-undo-gives-as.md`). Don't make it a frequency rule: that also turns `marry` into `mary`.
+
 After a tone key undoes its tone (`ss` → s), the rest of the word is plain letters until a Backspace, so `minissforum` types `minisforum`. Only tone keys lock the word: `ooo` → oo is Vietnamese too, typed before a tone in loanwords (`booongs` → boóng, `sooocs` → soóc), and locking after it broke 7 of Gõ Nhanh's Vietnamese pairs.
 
 Before changing a word-end rule, run the 100k English and 22k Vietnamese lists from Gõ Nhanh's `core/tests/data/` through the engine and compare with the previous commit: a few corpus rows can't show a rule's cost across a language.
