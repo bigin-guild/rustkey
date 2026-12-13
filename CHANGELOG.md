@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- Telex: `ass` ends as `as`, the tone undone, as the screen showed while typing; before, the word end turned it into `ass`, so `as` couldn't be typed. The English `ass` is typed `asss` ([record](docs/sdlc/changes/2026-12-13-s-ass-undo-gives-as.md)).
+
 ## 0.5.9 — 2026-12-13
 
 ### Fixed
