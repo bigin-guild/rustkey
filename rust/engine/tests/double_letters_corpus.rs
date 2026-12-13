@@ -83,8 +83,8 @@ fn ac_004_common_english_words_end_as_typed() {
 }
 
 #[test]
-fn undoing_the_tone_on_as_gives_as() {
-    let rows = [("ass", "as"), ("asss", "ass"), ("off", "off"), ("less", "less"), ("pass", "pass")]
+fn undoing_the_tone_on_as_or_of_gives_it() {
+    let rows = [("ass", "as"), ("asss", "ass"), ("off", "of"), ("offf", "off"), ("less", "less"), ("pass", "pass")]
         .into_iter()
         .map(|(keys, expected)| (keys.to_string(), expected.to_string()))
         .collect();

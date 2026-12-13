@@ -22,7 +22,7 @@ Current: Stage 4 – Ship
 - 2026-12-13 Stage 2: pass — no review: no trigger fired
 
 ## Deviations
--
+- 2026-12-13 rust/engine/data/english_words.txt What: off dropped from it and the common list, test renamed undoing_the_tone_on_as_or_of_gives_it Why: user asked to add of after the PR opened Effect: off ends as of, offf as off
 
 ## Open questions
 -

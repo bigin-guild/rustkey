@@ -218,8 +218,8 @@ spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
 `rust/engine/data/chat_words.txt`. Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
-most common English words (`worrk` → `work`, `carr` → `car`, `ass` → `as`, while `error` and
-`passport` stay; that list leaves out `ass`, typed `asss`); three in a row end as two (`passs` → `pass`). Otherwise the
+most common English words (`worrk` → `work`, `carr` → `car`, `ass` → `as`, `off` → `of`, while `error` and
+`passport` stay; the lists leave out `ass` and `off`, typed `asss` and `offf`); three in a row end as two (`passs` → `pass`). Otherwise the
 typed keys stay when they are one of 97,592 English words (`berry`, `gossip`),
 the word without the undo keys when it is (`toolbarr` → `toolbar`), and what
 the screen shows when neither is (`befforr` → `befor`). A rare word outside that
