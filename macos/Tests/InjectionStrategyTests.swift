@@ -9,6 +9,7 @@ struct InjectionStrategyTests {
         failures += budgetFailures()
         failures += editFailures()
         failures += webKitStrategyFailures()
+        failures += unbundledStrategyFailures()
         if failures > 0 {
             exit(1)
         }
@@ -156,6 +157,26 @@ struct InjectionStrategyTests {
         for long in [1, 8, 30] where InjectionStrategy.effective(.pauseBeforeText, backspaces: long, characters: long) != .pauseBeforeText {
             print("FAIL a \(long)-letter replacement drops the WebKit pause")
             failures += 1
+        }
+        return failures
+    }
+
+    // 2026-12-18-m-unbundled-webkit-typing AC-003: an app with no bundle ID pauses before the text
+    // when it is a WebKit app, and keeps the plain path otherwise.
+    static func unbundledStrategyFailures() -> Int {
+        let cases: [(String?, Bool, InjectionStrategy)] = [
+            (nil, true, .pauseBeforeText),
+            ("", true, .pauseBeforeText),
+            (nil, false, .normal),
+            ("", false, .normal),
+        ]
+        var failures = 0
+        for (bundleID, webKit, expected) in cases {
+            let actual = InjectionStrategy.forBundleID(bundleID, webKit: webKit)
+            if actual != expected {
+                print("FAIL \(bundleID.map { "\"\($0)\"" } ?? "nil") webKit \(webKit): \(actual) != \(expected)")
+                failures += 1
+            }
         }
         return failures
     }
