@@ -24,7 +24,7 @@ enum InjectionStrategy: Equatable {
     // Maps the frontmost app's bundle ID to how it accepts synthetic text.
     static func forBundleID(_ bundleID: String?, webKit: Bool = false) -> InjectionStrategy {
         guard let id = bundleID?.lowercased(), !id.isEmpty else {
-            return .normal
+            return webKit ? .pauseBeforeText : .normal
         }
         if id.hasPrefix("com.adobe.") {
             return .slowPerCharacter

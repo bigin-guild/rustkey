@@ -11,6 +11,7 @@ struct InputRouteTests {
         failures += compatibleFailures()
         failures += machOFailures()
         failures += webKitRouteFailures()
+        failures += unbundledWebKitFailures()
         if failures > 0 {
             exit(1)
         }
@@ -222,6 +223,81 @@ struct InputRouteTests {
             print("FAIL an executable unreadable at first stays a non-WebKit app")
             failures += 1
         }
+        return failures
+    }
+
+    // 2026-12-18-m-unbundled-webkit-typing AC-001, AC-002, AC-004: an app with no bundle ID (a Tauri
+    // dev binary run from target/debug) is recognised from its process's executable, read once per
+    // path; a bundled app keeps the bundle-ID lookup; the route stays on the tap.
+    static func unbundledWebKitFailures() -> Int {
+        var failures = 0
+        let webKitBinary = file("unbundled-tauri", machO(loading: webKit))
+        let electronBinary = file("unbundled-electron", machO(loading: "@rpath/Electron Framework.framework/Electron Framework"))
+        var asked: [pid_t] = []
+        let processes: [pid_t: URL] = [4101: webKitBinary, 4102: electronBinary]
+        let processExecutable: (pid_t) -> URL? = { pid in
+            asked.append(pid)
+            return processes[pid]
+        }
+        let noBundle: (String) -> URL? = { _ in nil }
+        func target(_ bundleID: String?, _ pid: pid_t, bundled: @escaping (String) -> URL? = noBundle) -> Bool {
+            InputRoute.isWebKitTarget(bundleID: bundleID, pid: pid, executable: bundled, processExecutable: processExecutable)
+        }
+        // AC-001
+        if !target(nil, 4101) {
+            print("FAIL a WebKit binary with no bundle ID is not a WebKit app")
+            failures += 1
+        }
+        if !target("", 4101) {
+            print("FAIL an empty bundle ID is not read from the process")
+            failures += 1
+        }
+        if target(nil, 4102) {
+            print("FAIL an Electron binary with no bundle ID counted as a WebKit app")
+            failures += 1
+        }
+        if target(nil, 4199) {
+            print("FAIL a process with no executable counted as a WebKit app")
+            failures += 1
+        }
+        asked.removeAll()
+        if target(nil, 0) || target(nil, -1) || !asked.isEmpty {
+            print("FAIL a missing pid was looked up or counted: \(asked)")
+            failures += 1
+        }
+        // Read once per path: the file changing afterwards doesn't change the answer.
+        try? machO(loading: "/usr/lib/libSystem.B.dylib").write(to: webKitBinary)
+        if !target(nil, 4101) {
+            print("FAIL the executable was read again on a later key")
+            failures += 1
+        }
+        // Not found yet (still launching): asked again at the next key.
+        var launched = false
+        let launching = file("unbundled-launching", machO(loading: webKit))
+        let late: (pid_t) -> URL? = { _ in launched ? launching : nil }
+        _ = InputRoute.isWebKitTarget(bundleID: nil, pid: 4103, executable: noBundle, processExecutable: late)
+        launched = true
+        if !InputRoute.isWebKitTarget(bundleID: nil, pid: 4103, executable: noBundle, processExecutable: late) {
+            print("FAIL a process not found at first stays a non-WebKit app")
+            failures += 1
+        }
+        // AC-002: a bundled app is looked up by its bundle ID, never by its process.
+        asked.removeAll()
+        let tauri = file("bundled-tauri", machO(loading: webKit))
+        if !target("dev.example.bundledtauri", 4102, bundled: { _ in tauri }) || !asked.isEmpty {
+            print("FAIL a bundled WebKit app was not found by its bundle ID: asked \(asked)")
+            failures += 1
+        }
+        if target("com.apple.Safari", 4101) || !asked.isEmpty {
+            print("FAIL an Apple app was read from its process")
+            failures += 1
+        }
+        // AC-004: with the Rustkey input source selected, an app with no bundle ID stays on the tap.
+        failures += check(
+            "an unbundled WebKit app stays on the tap",
+            InputRoute.decide(rustkeySelected: true, vietnamese: true, secure: false, bundleID: nil, executable: noBundle),
+            .tap
+        )
         return failures
     }
 }

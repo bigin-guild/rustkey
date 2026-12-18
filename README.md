@@ -288,6 +288,9 @@ Rustkey reads which apps load WebKit from their executable, once per app.
 Apple's own apps, Safari included, stay on the tap. WebKit handles a typed
 letter before the Backspace sent just ahead of it, so on the tap Rustkey waits
 15 ms after the backspaces there to keep the mark; the word still flickers.
+An app run without a bundle, such as a Tauri dev build started from
+`target/debug`, has no bundle ID for the input source to know it by: it stays on
+the tap, with the same wait.
 
 Rustkey installs it the first time it runs. Until you add it, Settings → General
 shows "Open Keyboard Settings…" with these steps. To use it, open System Settings →

@@ -2,6 +2,12 @@
 
 Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
+## Unreleased
+
+### Fixed
+
+- WebKit apps run without a bundle, such as a Tauri app started from `target/debug`: marks no longer vanish (`tieesng` gave `tiêng`). Such an app reports no bundle ID, so Rustkey now recognises it from its executable and waits 15 ms after the backspaces, as it does for bundled WebKit apps ([record](docs/sdlc/changes/2026-12-18-m-unbundled-webkit-typing.md)).
+
 ## 0.5.11 — 2026-12-13
 
 ### Fixed

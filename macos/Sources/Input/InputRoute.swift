@@ -65,6 +65,38 @@ enum InputRoute: Equatable {
         return found
     }
 
+    private static var webKitPaths: [String: Bool] = [:]
+
+    /// Whether the app with the keys loads the system WebKit. An app run without a bundle (a Tauri
+    /// dev binary in target/debug) reports no bundle ID, so its process's executable is read instead.
+    static func isWebKitTarget(
+        bundleID: String?,
+        pid: pid_t,
+        executable: (String) -> URL? = runningExecutable,
+        processExecutable: (pid_t) -> URL? = processExecutable
+    ) -> Bool {
+        if let id = bundleID, !id.isEmpty {
+            return isWebKitApp(id, executable: executable)
+        }
+        guard pid > 0, let url = processExecutable(pid) else {
+            return false
+        }
+        webKitLock.lock()
+        defer { webKitLock.unlock() }
+        if let known = webKitPaths[url.path] {
+            return known
+        }
+        guard let found = readsWebKit(url) else {
+            return false
+        }
+        webKitPaths[url.path] = found
+        return found
+    }
+
+    static func processExecutable(_ pid: pid_t) -> URL? {
+        NSRunningApplication(processIdentifier: pid)?.executableURL
+    }
+
     static func runningExecutable(_ bundleID: String) -> URL? {
         NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first?.executableURL
     }
