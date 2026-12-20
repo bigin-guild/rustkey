@@ -1,5 +1,5 @@
 {
-  "scaffold_version": "3.31.2",
+  "scaffold_version": "3.32.0",
   "hosts": [
     "claude-code"
   ],
