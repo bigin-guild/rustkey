@@ -908,10 +908,16 @@ final class AppState: ObservableObject {
         replaceAbbreviations(abbreviations.filter { $0.shortcut != shortcut })
     }
 
-    /// False when the list could not be saved, so it stays as it was.
+    /// False when the list could not be saved, so it stays as it was. A built-in list that
+    /// fails to parse is reported as a failed save: nothing changed, the previous list stays.
     @discardableResult
-    func restoreDefaultAbbreviations() -> Bool {
-        guard case let .success(text) = AbbreviationStore.parse(Data(AbbreviationStore.builtinText.utf8)) else {
+    func restoreDefaultAbbreviations(from builtin: String = AbbreviationStore.builtinText) -> Bool {
+        guard case let .success(text) = AbbreviationStore.parse(Data(builtin.utf8)) else {
+            if case let .unreadableFile(line)? = abbreviationStore.lastingProblem {
+                abbreviationProblem = .notSavedUnreadable(line: line)
+            } else {
+                abbreviationProblem = .notSaved
+            }
             return false
         }
         return replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
