@@ -24,6 +24,7 @@ One line per doc: path — what it answers (≤12 words). Keep this file under ~
 - [gotchas/published-willset.md](gotchas/published-willset.md) — a Combine sink on @Published still sees the old value
 - [gotchas/frontmost-app-tracking.md](gotchas/frontmost-app-tracking.md) — ignore the app's own bundle ID; consume shortcut autorepeats
 - [gotchas/globe-key-in-the-tap.md](gotchas/globe-key-in-the-tap.md) — fn chords skip keyDown; tap system-defined and mouse events too
+- [gotchas/acceptance-run-fresh-checkout.md](gotchas/acceptance-run-fresh-checkout.md) — observe runs Run commands in a new worktree; mkdir output folders
 - [gotchas/script-tests-and-red-at.md](gotchas/script-tests-and-red-at.md) — red-at copies tests without the exec bit; run them with sh
 - [gotchas/menu-bar-app-memory.md](gotchas/menu-bar-app-memory.md) — 11 MB floor; a built or shown SwiftUI window keeps ~20 MB
 - [gotchas/smappservice-status.md](gotchas/smappservice-status.md) — requiresApproval also means switched off; only enabled shows on

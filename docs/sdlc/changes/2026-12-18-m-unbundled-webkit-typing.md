@@ -30,10 +30,10 @@ Follows 2026-12-13-m-webkit-app-typing, which recognises WebKit apps by bundle I
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
-| AC-002 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
-| AC-003 | macos/Tests/InjectionStrategyTests.swift › unbundledStrategyFailures | `swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o .sdlc/.work/strategy-tests && .sdlc/.work/strategy-tests` |
-| AC-004 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
+| AC-001 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
+| AC-002 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
+| AC-003 | macos/Tests/InjectionStrategyTests.swift › unbundledStrategyFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o .sdlc/.work/strategy-tests && .sdlc/.work/strategy-tests` |
+| AC-004 | macos/Tests/InputRouteTests.swift › unbundledWebKitFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
 | AC-005 | manual | Synthetic keys skip the tap (gotchas/testing-the-event-tap.md), so the installed build is checked with a physical keyboard |
 
 ## Must never break

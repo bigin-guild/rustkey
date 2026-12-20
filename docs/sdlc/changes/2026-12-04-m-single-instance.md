@@ -24,7 +24,7 @@ Two copies of Rustkey (say the Homebrew one in `/Applications` and a build in th
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/SingleInstanceTests.swift › findsAnotherCopyOnly | `swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o rust/target/single-instance-tests && rust/target/single-instance-tests` |
+| AC-001 | macos/Tests/SingleInstanceTests.swift › findsAnotherCopyOnly | `mkdir -p rust/target && swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o rust/target/single-instance-tests && rust/target/single-instance-tests` |
 | AC-002 | manual | needs two app bundles running at once; checked by hand with a build-folder copy beside the installed app |
 | AC-003 | manual | needs Launch Services' reopen event; checked by hand with `open Rustkey.app` while it runs |
 

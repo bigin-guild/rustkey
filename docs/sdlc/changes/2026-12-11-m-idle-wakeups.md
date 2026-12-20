@@ -26,8 +26,8 @@ There are two one-second repeating timers: the tap watchdog (`TapWatchdog.start`
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/TapWatchdogTests.swift › main | `swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o .sdlc/.work/watchdog-tests && .sdlc/.work/watchdog-tests` |
-| AC-002 | macos/Tests/TapWatchdogTests.swift › main | `swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o .sdlc/.work/watchdog-tests && .sdlc/.work/watchdog-tests` |
+| AC-001 | macos/Tests/TapWatchdogTests.swift › main | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o .sdlc/.work/watchdog-tests && .sdlc/.work/watchdog-tests` |
+| AC-002 | macos/Tests/TapWatchdogTests.swift › main | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o .sdlc/.work/watchdog-tests && .sdlc/.work/watchdog-tests` |
 | AC-004 | macos/Tests/MenuIconTests.swift › main | `sh scripts/test-menu-icon.sh` |
 | AC-003 | manual | Wakeups depend on the whole running app and the Mac; measured by hand on the built app with the benchmark's sampler |
 

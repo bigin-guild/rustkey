@@ -24,7 +24,7 @@ It comes from the UI review of [2026-12-11-s-brew-update-no-prompt](2026-12-11-s
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/UpdateCheckTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Sources/App/AboutNotices.swift macos/Sources/App/SettingsView.swift macos/Sources/System/SettingsBackup.swift macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/UpdateCheckTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -framework Security -o .sdlc/.work/update-check-tests && .sdlc/.work/update-check-tests` |
+| AC-001 | macos/Tests/UpdateCheckTests.swift › main | `mkdir -p .sdlc/.work && cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Sources/App/AboutNotices.swift macos/Sources/App/SettingsView.swift macos/Sources/System/SettingsBackup.swift macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/UpdateCheckTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -framework Security -o .sdlc/.work/update-check-tests && .sdlc/.work/update-check-tests` |
 | AC-002 | manual | Documents are checked by reading them |
 
 ## Must never break
