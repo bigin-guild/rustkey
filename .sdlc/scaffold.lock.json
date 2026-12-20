@@ -16,37 +16,37 @@
     },
     ".claude/rules/sdlc.md": {
       "class": "generated",
-      "sha256": "fb54ae457cde9f75a7a699e27a302166255f18e2eca4b4c1744f3092d9eafb50",
+      "sha256": "7e25a4e603e959b5fdfe3c6137206d181c5d9876448bceeb6daf87784c52eaca",
       "template": "templates/project/rules/sdlc.md"
     },
     ".claude/rules/sdlc-code-style.md": {
       "class": "generated",
-      "sha256": "bf6b4e233105afd77bfb00a7aef86392a6ad222d28a598bdc37313b5198ff011",
+      "sha256": "937d603b1fa62e5ed8946b654329f24a2b122dbf65c60c1a5652930673c8eaea",
       "template": "templates/project/rules/code-style.md"
     },
     ".claude/rules/sdlc-tests.md": {
       "class": "generated",
-      "sha256": "a193d270929815ff1e9e3aab1c67574be5c8a3573d46c4eb1f03fdbaca241757",
+      "sha256": "6145218f74a86276247563fa7898f3317224bdc0653d46df05ed6fb9c3bc13b1",
       "template": "templates/project/rules/tests.md"
     },
     ".claude/rules/sdlc-migrations.md": {
       "class": "generated",
-      "sha256": "23ae38137272e65a4dc34feb52ab9ae2de62666ed83ca5edc4c0d383a12655a9",
+      "sha256": "ce2801f35c3f3bf2d5dbaf4c537a52da42e3d624ccacd0354fd90c090f2927ff",
       "template": "templates/project/rules/migrations.md"
     },
     ".claude/rules/sdlc-sensitive.md": {
       "class": "generated",
-      "sha256": "20b7392d040e28b6caf1cc09b454e245d499831e86b63b026d56f82ab4ecd7df",
+      "sha256": "228ff32ebeee47742712af7faa5133064f3e3dc13fd84c7cbf42a05a003937ee",
       "template": "templates/project/rules/sensitive.md"
     },
     ".claude/rules/sdlc-ci.md": {
       "class": "generated",
-      "sha256": "3cc176edc0b59b228a930b13bd337a5339b41616bc140ad335126d210422476c",
+      "sha256": "66a1f434a69e4b4b470ea18bbb0895f70213aaf078673970819a973ed0ab524b",
       "template": "templates/project/rules/ci.md"
     },
     ".claude/rules/sdlc-ui.md": {
       "class": "generated",
-      "sha256": "7cebefb8829d35c1981056a10b742b4d4eef943f0f6e9f3a44fcf4d431aea117",
+      "sha256": "baa37060ef4ee56f318cd9c61d2d6bd96665731451714d3a1b5cd2b04486d669",
       "template": "templates/project/rules/ui.md"
     },
     ".claude/hookify/sdlc-console-log.md": {

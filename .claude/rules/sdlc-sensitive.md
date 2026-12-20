@@ -8,7 +8,7 @@ paths:
   - "**/.env*"
   - "**/.dev.vars*"
 ---
-<!-- Managed by the sdlc plugin v3.31.2; regenerated on upgrade. Change paths via "areas.sensitive" in .sdlc/config.json. -->
+<!-- Managed by the sdlc plugin v3.32.0; regenerated on upgrade. Change paths via "areas.sensitive" in .sdlc/config.json. -->
 # Sensitive areas: auth, payments, secrets, PII (sdlc policy)
 
 - Work here is at least M track and always gets a security review after the build.
