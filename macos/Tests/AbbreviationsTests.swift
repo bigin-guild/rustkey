@@ -1,6 +1,7 @@
 import Foundation
 
-// Run with one case name: editsPersist, importAndExport, failuresKeepTheList, restoreDefaultsFailure.
+// Run with one case name: editsPersist, importAndExport, failuresKeepTheList, restoreDefaultsFailure,
+// restoreDefaultsFailureAfterFailedSave.
 @main
 struct AbbreviationsTests {
     static var failures = 0
@@ -18,11 +19,13 @@ struct AbbreviationsTests {
         case "importAndExport": importAndExport()
         case "failuresKeepTheList": failuresKeepTheList()
         case "restoreDefaultsFailure": restoreDefaultsFailure()
+        case "restoreDefaultsFailureAfterFailedSave": restoreDefaultsFailureAfterFailedSave()
         case "all":
             editsPersist()
             importAndExport()
             failuresKeepTheList()
             restoreDefaultsFailure()
+            restoreDefaultsFailureAfterFailedSave()
         default:
             print("usage: abbreviations-tests <case>|all")
             exit(2)
@@ -271,5 +274,24 @@ struct AbbreviationsTests {
         expect(fallback.abbreviationProblem == .notSavedUnreadable(line: 2), "broken built-ins, bad file: \(String(describing: fallback.abbreviationProblem))")
         fallback.clearAbbreviationNotice()
         expect(fallback.abbreviationProblem == .unreadableFile(line: 2), "closing the sheet hid the file problem: \(String(describing: fallback.abbreviationProblem))")
+    }
+
+    static func restoreDefaultsFailureAfterFailedSave() {
+        let corrupt = freshDirectory()
+        defer {
+            try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: corrupt.path)
+            try? FileManager.default.removeItem(at: corrupt)
+        }
+        try? Data("bc\tbáo cáo\nbad line\n".utf8).write(to: corrupt.appendingPathComponent("abbreviations.tsv"))
+        let state = makeState(corrupt)
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: corrupt.path)
+        expect(!state.addAbbreviation(shortcut: "nn", expansion: "nắng"), "an add into a read-only folder succeeded")
+        expect(state.abbreviationProblem == .notSavedUnreadable(line: 2), "unsaved and unreadable: \(String(describing: state.abbreviationProblem))")
+        let before = state.abbreviations
+        expect(!state.restoreDefaultAbbreviations(from: "bad line\n"), "a broken built-in list was restored after a failed save")
+        expect(state.abbreviations == before, "a broken built-in list changed the list")
+        expect(state.abbreviationProblem == .notSavedUnreadable(line: 2), "broken built-ins after a failed save: \(String(describing: state.abbreviationProblem))")
+        state.clearAbbreviationNotice()
+        expect(state.abbreviationProblem == .notSavedUnreadable(line: 2), "closing the sheet hid both problems: \(String(describing: state.abbreviationProblem))")
     }
 }
