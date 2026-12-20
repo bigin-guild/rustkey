@@ -31,5 +31,17 @@
   },
   "env": {
     "ENABLE_STOP_REVIEW": "0"
+  },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v cargo-sweep >/dev/null && cargo sweep --time 7 \"${CLAUDE_PROJECT_DIR:-.}/rust\" >/dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ]
   }
 }
