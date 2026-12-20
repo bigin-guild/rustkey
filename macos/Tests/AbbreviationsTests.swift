@@ -1,6 +1,6 @@
 import Foundation
 
-// Run with one case name: editsPersist, importAndExport, failuresKeepTheList.
+// Run with one case name: editsPersist, importAndExport, failuresKeepTheList, restoreDefaultsFailure.
 @main
 struct AbbreviationsTests {
     static var failures = 0
@@ -17,10 +17,12 @@ struct AbbreviationsTests {
         case "editsPersist": editsPersist()
         case "importAndExport": importAndExport()
         case "failuresKeepTheList": failuresKeepTheList()
+        case "restoreDefaultsFailure": restoreDefaultsFailure()
         case "all":
             editsPersist()
             importAndExport()
             failuresKeepTheList()
+            restoreDefaultsFailure()
         default:
             print("usage: abbreviations-tests <case>|all")
             exit(2)
@@ -244,5 +246,30 @@ struct AbbreviationsTests {
         let notText = makeState(binary)
         expect(notText.abbreviationProblem == .unreadableFile(line: 0), "non-UTF-8 problem: \(String(describing: notText.abbreviationProblem))")
         expect(value(notText, "vn") == "Việt Nam", "non-UTF-8 file didn't fall back")
+    }
+
+    /// A built-in list that fails to parse says why, never an older problem.
+    static func restoreDefaultsFailure() {
+        let directory = freshDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let state = makeState(directory)
+        expect(state.addAbbreviation(shortcut: "bc", expansion: "báo cáo"), "adding bc failed")
+        let before = state.abbreviations
+        expect(!state.importAbbreviations("bad line\n"), "a bad import succeeded")
+        expect(state.abbreviationProblem == .invalidImport(line: 1), "stale problem: \(String(describing: state.abbreviationProblem))")
+        expect(!state.restoreDefaultAbbreviations(from: "bad line\n"), "a broken built-in list was restored")
+        expect(state.abbreviations == before && value(state, "bc") == "báo cáo", "a broken built-in list changed the list")
+        expect(state.abbreviationProblem == .notSaved, "broken built-ins: \(String(describing: state.abbreviationProblem))")
+        state.clearAbbreviationNotice()
+        expect(state.abbreviationProblem == nil, "the notice outlived the sheet: \(String(describing: state.abbreviationProblem))")
+
+        let corrupt = freshDirectory()
+        defer { try? FileManager.default.removeItem(at: corrupt) }
+        try? Data("bc\tbáo cáo\nbad line\n".utf8).write(to: corrupt.appendingPathComponent("abbreviations.tsv"))
+        let fallback = makeState(corrupt)
+        expect(!fallback.restoreDefaultAbbreviations(from: "bad line\n"), "a broken built-in list was restored over a bad file")
+        expect(fallback.abbreviationProblem == .notSavedUnreadable(line: 2), "broken built-ins, bad file: \(String(describing: fallback.abbreviationProblem))")
+        fallback.clearAbbreviationNotice()
+        expect(fallback.abbreviationProblem == .unreadableFile(line: 2), "closing the sheet hid the file problem: \(String(describing: fallback.abbreviationProblem))")
     }
 }
