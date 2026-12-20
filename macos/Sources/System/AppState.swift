@@ -453,12 +453,17 @@ final class AbbreviationStore {
             return split ? .lineBreak : .invalidEntry
         }
         guard save(text) else {
-            lastingProblem = unreadableLine.map { .notSavedUnreadable(line: $0) } ?? .notSaved
+            lastingProblem = notSavedProblem
             return lastingProblem
         }
         entries = list
         apply(entries)
         return nil
+    }
+
+    /// What a refused save reports: the file read at launch stays unreadable until a save succeeds.
+    var notSavedProblem: AbbreviationProblem {
+        unreadableLine.map { .notSavedUnreadable(line: $0) } ?? .notSaved
     }
 
     // `text` comes from the engine's own parse, so it holds no NUL to cut the C string short.
@@ -913,11 +918,7 @@ final class AppState: ObservableObject {
     @discardableResult
     func restoreDefaultAbbreviations(from builtin: String = AbbreviationStore.builtinText) -> Bool {
         guard case let .success(text) = AbbreviationStore.parse(Data(builtin.utf8)) else {
-            if case let .unreadableFile(line)? = abbreviationStore.lastingProblem {
-                abbreviationProblem = .notSavedUnreadable(line: line)
-            } else {
-                abbreviationProblem = .notSaved
-            }
+            abbreviationProblem = abbreviationStore.notSavedProblem
             return false
         }
         return replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
