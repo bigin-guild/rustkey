@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- "Update Now" on a Homebrew copy: when the upgrade fails, Terminal now ends with "Rustkey wasn’t updated. The error from Homebrew is above." under Homebrew's error ([record](docs/sdlc/changes/2026-12-20-s-q4-brew-failure-line.md)).
 - Abbreviations: if Restore Defaults ever can't read the built-in list, Settings says the list wasn't saved and the previous one is still in use, instead of repeating an older message ([record](docs/sdlc/changes/2026-12-20-s-gh-158-restore-defaults-problem.md)).
 
 ## 0.5.12 — 2026-12-18

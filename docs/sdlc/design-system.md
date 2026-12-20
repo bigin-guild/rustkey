@@ -200,7 +200,8 @@ its own.
   "Download" link remains; the Homebrew copy opens a `.command` script in Terminal
   that runs `brew update && brew upgrade --cask rustkey` without Homebrew's
   confirmation prompt, reopens Rustkey and closes its own Terminal window (a failed
-  upgrade leaves the window open on its error, and a window holding other tabs
+  upgrade leaves the window open on its error, followed by "Rustkey wasn’t updated.
+  The error from Homebrew is above.", and a window holding other tabs
   stays open); the
   button is disabled only while Terminal is being asked to open it, the offer line
   stays and nothing is announced once Terminal opens, and if Terminal can't open it
@@ -289,6 +290,8 @@ its own.
 - Names stay as they are, through `Text(verbatim:)`: Rustkey, Telex, VNI, VI
   and EN, key names (Option+Z, Globe (fn)) and addresses, and the language
   names Tiếng Việt and English, so each reader finds their own.
+- The Homebrew update script's Terminal output (the `$ brew …` echo and the
+  failure line) stays in English, beside Homebrew's own English output.
 - Vietnamese copy is short and plain and uses macOS's own Vietnamese names for
   its settings: Cài đặt hệ thống, Cài đặt chung, Quyền riêng tư & Bảo mật, Trợ
   năng, Mục đăng nhập, Bàn phím. Accents sit as macOS places them (Xóa, hòa).
