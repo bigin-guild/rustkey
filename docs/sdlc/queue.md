@@ -3,7 +3,7 @@
 Work waiting for the closed loop (spec 14). The owner approves each row before it runs; `intake.py` is the one
 writer of this file. Status: new, approved, started: <feature>, blocked: <reason>, done: <feature>, dropped: <reason>.
 
-Last ID: Q-012
+Last ID: Q-013
 | ID | Request | Source | Size | Priority | Status |
 |---|---|---|---|---|---|
 | Q-001 | Make every false return of AppState.restoreDefaultAbbreviations() (macos/Sources/System/AppState.swift) set a matching abbreviationProblem, like importAbbreviations does, and add a unit test for the parse-failure path. | gh-158 | S | low (Robustness fix; the failure path can't be hit while the built-in list parses (UI-3)) | done: 2026-12-20-s-gh-158-restore-defaults-problem |
@@ -18,3 +18,4 @@ Last ID: Q-012
 | Q-010 | Observe 2026-12-20-s-q4-brew-failure-line: AC-001 regressed (`cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift m) | observe:2026-12-20-s-q4-brew-failure-line#3 | S | high (observe regressed) | done: 2026-12-20-s-q10-acceptance-run-dirs |
 | Q-011 | Observe 2026-12-20-s-gh-158-restore-defaults-problem: CI on the merge commit inconclusive (no CI run on 97d8d05eb) | observe:2026-12-20-s-gh-158-restore-defaults-problem#1 | S | normal (observe inconclusive) | dropped: no code change; CI runs on PRs only by design (ADR 0035), and a manual sdlc verify run on main c8b119d (contains 97d8d05eb) passed: actions run 50609202318 |
 | Q-012 | Observe 2026-12-20-s-gh-158-restore-defaults-problem: CI on origin/main inconclusive (no CI run on 5390151c6) | observe:2026-12-20-s-gh-158-restore-defaults-problem#2 | S | normal (observe inconclusive) | dropped: same cause as Q-011; manual sdlc verify run on main c8b119d (contains 5390151c6) passed: actions run 50609202318 |
+| Q-013 | Observe 2026-12-20-s-q10-acceptance-run-dirs: CI on origin/main inconclusive (no CI run on eba8906d9) | observe:2026-12-20-s-q10-acceptance-run-dirs#1 | S | normal (observe inconclusive) | dropped: nothing to fix: origin/main eba8906d9 differs from c8b119d only in docs/sdlc/queue.md (#164, docs-only), and a manual sdlc verify run on c8b119d passed: actions run 50609202318; CI runs on pull requests only (ADR 0035, ci.on_push unset) |
