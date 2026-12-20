@@ -64,5 +64,8 @@
     "README and docs updated where behaviour or the privacy claims changed",
     "The change's record links the PRD section it implements",
     "A user-visible change tried by hand through the CLI (or TextEdit, once the macOS shell exists)"
-  ]
+  ],
+  "control_app": {
+    "endpoint_file": "~/Library/Application Support/dev.tammai.agentfactory/run/endpoint"
+  }
 }
