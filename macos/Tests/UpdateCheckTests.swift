@@ -78,9 +78,35 @@ struct UpdateCheckTests {
         expect(script.contains("PATH=\"/opt/homebrew/bin:/usr/local/bin:$PATH\""), "script PATH: \(script)")
         // AC-001: Homebrew 7 asks before it upgrades; the script answers for the user.
         expect(script.contains("\nexport HOMEBREW_NO_ASK=1\n"), "script doesn't skip brew's prompt: \(script)")
-        // AC-002: a failed upgrade exits there, so its error stays in the window.
-        expect(script.contains("\nbrew update && brew upgrade --cask rustkey && open -b dev.rustkey.app || exit\n"),
-               "script command: \(script)")
+        // A failed upgrade exits there, so its error stays in the window, under a line saying so.
+        expect(script.contains("\nif ! { brew update && brew upgrade --cask rustkey; }; then\n"), "script command: \(script)")
+        // AC-001: run with `brew update` passing and the upgrade failing, the script says Rustkey wasn't
+        // updated, stops with an error status, and neither reopens Rustkey nor reaches the window's close.
+        let failing = script
+            .replacingOccurrences(of: HomebrewUpdate.command, with: "true && false")
+            .replacingOccurrences(of: "open -b dev.rustkey.app", with: "echo REOPENED")
+            .replacingOccurrences(of: "nohup osascript", with: "echo CLOSED; nohup true")
+        expect(failing != script && !failing.contains("brew upgrade"), "script stand-in for brew: \(failing)")
+        let shell = Process()
+        shell.executableURL = URL(fileURLWithPath: "/bin/sh")
+        shell.arguments = ["-c", failing]
+        let output = Pipe()
+        shell.standardOutput = output
+        shell.standardError = output
+        do {
+            try shell.run()
+            let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            shell.waitUntilExit()
+            expect(said.hasSuffix("\n\(HomebrewUpdate.notUpdated)\n"), "failed brew, script output: \(said)")
+            expect(!said.contains("REOPENED") && !said.contains("CLOSED"), "failed brew reopens or closes: \(said)")
+            expect(shell.terminationStatus != 0, "failed brew, script status: \(shell.terminationStatus)")
+        } catch {
+            expect(false, "failed brew, script run: \(error)")
+        }
+        expect(HomebrewUpdate.notUpdated == "Rustkey wasn’t updated. The error from Homebrew is above.",
+               "failure line: \(HomebrewUpdate.notUpdated)")
+        expect(!HomebrewUpdate.notUpdated.contains("'"), "the failure line breaks its shell quotes")
+        expect(script.contains("\nopen -b dev.rustkey.app || exit\n"), "script reopen: \(script)")
         // AC-003: after a successful one the script closes its own window, found by its tty.
         let reopen = script.range(of: "open -b dev.rustkey.app || exit\n")
         let close = script.range(of: "nohup osascript -e")

@@ -74,10 +74,13 @@ enum UpdateStatus: Equatable {
 enum HomebrewUpdate {
     static let command = "brew update && brew upgrade --cask rustkey"
     static let scriptName = "Rustkey Update.command"
+    /// Printed under Homebrew's error; it goes in single quotes, so it has none of its own.
+    static let notUpdated = "Rustkey wasn’t updated. The error from Homebrew is above."
 
     /// The cask quits Rustkey while it upgrades, so the script opens it again. The PATH covers
     /// both Homebrew prefixes in case the user's shell profile doesn't set it. An older Homebrew
-    /// ignores HOMEBREW_NO_ASK, where it would reject `--yes`. The window is found by its tty
+    /// ignores HOMEBREW_NO_ASK, where it would reject `--yes`. In sh `!` negates only the first
+    /// command of an `&&` list, hence the braces. The window is found by its tty
     /// because the user may have brought another to the front; `try` skips the closed windows
     /// Terminal still lists. A window with other tabs stays open. The close waits in the background for the shell to exit, since
     /// Terminal asks before closing a window whose processes still run.
@@ -87,7 +90,12 @@ enum HomebrewUpdate {
         PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
         export HOMEBREW_NO_ASK=1
         echo '$ \(command)'
-        \(command) && open -b dev.rustkey.app || exit
+        if ! { \(command); }; then
+        echo
+        echo '\(notUpdated)'
+        exit 1
+        fi
+        open -b dev.rustkey.app || exit
         nohup osascript -e 'on run argv
         delay 1
         tell application "Terminal"
