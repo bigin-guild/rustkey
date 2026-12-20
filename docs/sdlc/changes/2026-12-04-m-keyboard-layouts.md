@@ -34,7 +34,7 @@ The engine reads US key positions. On AZERTY, the key labelled `a` is the US `q`
 | AC-002 | rust/ffi/tests/layouts.rs › a_non_ascii_letter_passes_and_ends_the_word | `cd rust/ffi && cargo test --test layouts a_non_ascii_letter_passes_and_ends_the_word` |
 | AC-003 | rust/ffi/tests/layouts.rs › a_digit_or_punctuation_character_ends_the_word | `cd rust/ffi && cargo test --test layouts a_digit_or_punctuation_character_ends_the_word` |
 | AC-004 | rust/ffi/tests/layouts.rs › no_character_falls_back_to_the_us_keycode | `cd rust/ffi && cargo test --test layouts no_character_falls_back_to_the_us_keycode` |
-| AC-005 | macos/Tests/KeyLayoutTests.swift › translatesThroughTheLayout | `swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o rust/target/key-layout-tests && rust/target/key-layout-tests` |
+| AC-005 | macos/Tests/KeyLayoutTests.swift › translatesThroughTheLayout | `mkdir -p rust/target && swiftc -O macos/Sources/Input/KeyLayout.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o rust/target/key-layout-tests && rust/target/key-layout-tests` |
 | AC-006 | rust/ffi/tests/layouts.rs › characters_stay_within_the_key_budget | `cd rust/ffi && cargo test --release --test layouts characters_stay_within_the_key_budget` |
 
 ## Definition of Done

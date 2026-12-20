@@ -32,10 +32,10 @@ Today the switch is a fixed Option+Z (prd.md § 6.1) plus the Globe key. Option+
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/SwitchShortcutTests.swift › shortcutRules | `swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests rules` |
-| AC-002 | macos/Tests/SwitchShortcutTests.swift › modifierTap | `swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests tap` |
-| AC-003 | macos/Tests/SwitchShortcutTests.swift › tapDecision | `swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests decision` |
-| AC-004 | macos/Tests/SwitchShortcutTests.swift › recorder | `swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests recorder` |
+| AC-001 | macos/Tests/SwitchShortcutTests.swift › shortcutRules | `mkdir -p rust/target && swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests rules` |
+| AC-002 | macos/Tests/SwitchShortcutTests.swift › modifierTap | `mkdir -p rust/target && swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests tap` |
+| AC-003 | macos/Tests/SwitchShortcutTests.swift › tapDecision | `mkdir -p rust/target && swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests decision` |
+| AC-004 | macos/Tests/SwitchShortcutTests.swift › recorder | `mkdir -p rust/target && swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o rust/target/switch-shortcut-tests && rust/target/switch-shortcut-tests recorder` |
 | AC-005 | macos/Tests/ShortcutSettingsTests.swift › main | `cargo build --release --locked --quiet --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Tests/ShortcutSettingsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/shortcut-settings-tests && rust/target/shortcut-settings-tests` |
 | AC-006 | manual | SwiftUI layout can't be measured off-screen. The Shortcuts pane is rendered in en and vi (idle, recording, refused) and checked by eye; copy is covered by `scripts/test-localization.sh`, fit by `SettingsWindowTests` |
 
