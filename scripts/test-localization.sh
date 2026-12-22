@@ -29,12 +29,10 @@ build_tests() {
 }
 
 vi() {
-    build_tests
     "$dir/localization-tests" vi -AppleLanguages '(vi)'
 }
 
 en() {
-    build_tests
     "$dir/localization-tests" en -AppleLanguages '(en)'
     "$dir/localization-tests" en -AppleLanguages '(fr)'
 }
@@ -89,10 +87,10 @@ bundle() {
 }
 
 case "${1:-all}" in
-    vi) vi ;;
-    en) en ;;
+    vi) build_tests; vi ;;
+    en) build_tests; en ;;
     coverage) coverage ;;
     bundle) bundle ;;
-    all) vi; en; coverage; bundle ;;
+    all) build_tests; vi; en; coverage; bundle ;;
     *) echo "usage: $0 [vi|en|coverage|bundle]" >&2; exit 2 ;;
 esac
