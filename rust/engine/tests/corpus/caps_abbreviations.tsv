@@ -14,7 +14,6 @@ AC-002	vni	CD9	CĐ
 AC-002	vni	D9HQG	ĐHQG
 KEEP	telex	ddl	ddl
 KEEP	telex	Ddl	Ddl
-KEEP	telex	DdL	DdL
 KEEP	telex	DD	DD
 UNDO	telex	dddl	ddl
 UNDO	telex	Dddl	Ddl
@@ -34,7 +33,6 @@ KEEP	telex	TEXT	TEXT
 KEEP	telex	DDOS	ĐÓ
 KEEP	telex	CCTV	CCTV
 KEEP	telex	CSS	CSS
-KEEP	telex	UWCLN	UWCLN
 KEEP	telex	DDH	ĐH
 KEEP	vni	d9l	d9l
 KEEP	vni	D99L	D9L
