@@ -4,15 +4,6 @@ import SwiftUI
 @main
 @MainActor
 struct AppListTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         listsRememberedApps()
         changesAnAppsLanguage()
@@ -24,17 +15,12 @@ struct AppListTests {
         sheetFindsTheSettingsWindow()
         namesAreLookedUpOnce()
         learnedWordsSheet()
-        if failures > 0 {
-            exit(1)
-        }
-        print("app list tests: all cases pass")
+        conclude("app list tests: all cases pass")
     }
 
     static func freshState() -> AppState {
         vietkey_init(0)
-        let name = "dev.rustkey.app-list-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = freshDefaults()
         return AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")
     }
 

@@ -10,14 +10,14 @@ trap 'rm -f "$globe" "$chords" "$clicks"' EXIT
 
 swiftc -O \
   macos/Sources/System/ModeShortcut.swift \
-  macos/Tests/GlobeChordTests.swift \
+  $test_support macos/Tests/GlobeChordTests.swift \
   -framework CoreGraphics \
   -o "$chords"
 "$chords"
 
 swiftc -O \
   macos/Sources/System/ModeShortcut.swift \
-  macos/Tests/ClickEndsWordTests.swift \
+  $test_support macos/Tests/ClickEndsWordTests.swift \
   -framework CoreGraphics \
   -o "$clicks"
 "$clicks"
@@ -26,7 +26,7 @@ cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $menu_sources \
-  macos/Tests/GlobeShortcutTests.swift \
+  $test_support macos/Tests/GlobeShortcutTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework CoreGraphics \
   -o "$globe"

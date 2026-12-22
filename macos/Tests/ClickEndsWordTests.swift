@@ -15,14 +15,6 @@ struct ClickEndsWordTests {
         print("click ends word tests: all cases pass")
     }
 
-    static func check(_ ok: Bool, _ message: String) -> Int {
-        if ok {
-            return 0
-        }
-        print("FAIL \(message)")
-        return 1
-    }
-
     static func clickEndsTheWordFailures() -> Int {
         var failures = 0
         for type in [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown] {

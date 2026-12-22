@@ -8,13 +8,6 @@ struct UpdateCheckTests {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         vietkey_init(0)
-        var failures = 0
-        func expect(_ condition: Bool, _ message: String) {
-            if !condition {
-                print("FAIL \(message)")
-                failures += 1
-            }
-        }
         func reply(_ status: Int, _ body: String) -> (Data?, URLResponse?, Error?) {
             let url = URL(string: "https://api.github.com/repos/bigin-guild/rustkey/releases/latest")!
             let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
@@ -34,9 +27,7 @@ struct UpdateCheckTests {
         }
 
         // AC-001: building Settings and showing General makes no request.
-        let name = "dev.rustkey.update-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = freshDefaults()
         let state = AppState(defaults: defaults)
         let checker = UpdateChecker(installed: "0.1.0", fetch: fetch)
         let controller = SettingsWindowController(state: state, updates: checker)
@@ -403,9 +394,6 @@ struct UpdateCheckTests {
                    "download-only menu title")
         }
 
-        if failures > 0 {
-            exit(1)
-        }
-        print("update check tests: all cases pass")
+        conclude("update check tests: all cases pass")
     }
 }

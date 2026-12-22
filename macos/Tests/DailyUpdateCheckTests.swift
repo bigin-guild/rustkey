@@ -2,28 +2,12 @@ import Foundation
 
 @main
 struct DailyUpdateCheckTests {
-    static var failures = 0
-    static var domains: [String] = []
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         offByDefault()
         checksOncePerDay()
         settingPersistsAndStops()
         menuOffersTheDownload()
-        for name in domains {
-            UserDefaults.standard.removePersistentDomain(forName: name)
-        }
-        if failures > 0 {
-            exit(1)
-        }
-        print("daily update check tests: all cases pass")
+        conclude("daily update check tests: all cases pass")
     }
 
     static let day: TimeInterval = 24 * 60 * 60
@@ -37,10 +21,7 @@ struct DailyUpdateCheckTests {
         var pending: [(Data?, URLResponse?, Error?) -> Void] = []
 
         init() {
-            let name = "dev.rustkey.daily-update-tests.\(UUID().uuidString)"
-            DailyUpdateCheckTests.domains.append(name)
-            defaults = UserDefaults(suiteName: name)!
-            defaults.removePersistentDomain(forName: name)
+            defaults = freshDefaults()
         }
 
         func launch() -> UpdateChecker {

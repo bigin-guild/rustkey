@@ -19,14 +19,6 @@ struct GlobeChordTests {
         print("globe chord tests: all cases pass")
     }
 
-    static func check(_ ok: Bool, _ message: String) -> Int {
-        if ok {
-            return 0
-        }
-        print("FAIL \(message)")
-        return 1
-    }
-
     static func press(_ s: inout GlobeShortcut, at time: UInt64 = 0, secure: Bool = false) -> Bool {
         s.flagsChanged(keycode: globe, flags: fn, enabled: true, secure: secure, timestamp: time)
     }

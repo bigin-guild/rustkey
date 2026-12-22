@@ -2,21 +2,9 @@ import Foundation
 
 @main
 struct AboutNoticesTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         noticesResolveInsideTheBundle()
-        if failures > 0 {
-            exit(1)
-        }
-        print("about notices tests: all cases pass")
+        conclude("about notices tests: all cases pass")
     }
 
     static func makeBundle(with files: [String]) -> Bundle {

@@ -18,14 +18,6 @@ struct MenuIconTests {
         print("menu icon tests: all cases pass")
     }
 
-    static func check(_ ok: Bool, _ message: String) -> Int {
-        if ok {
-            return 0
-        }
-        print("FAIL \(message)")
-        return 1
-    }
-
     static let badgeFiles: [StatusMark.Badge: String] = [
         .english: "macos/Assets/rustkey-badge-en.svg",
         .vietnamese: "macos/Assets/rustkey-badge-vi.svg",
@@ -113,19 +105,11 @@ struct MenuIconTests {
         return failures
     }
 
-    static func freshSuite() -> String {
-        "dev.rustkey.badge-tests.\(UUID().uuidString)"
-    }
-
     static func settingFailures() -> Int {
         vietkey_init(0)
         var failures = 0
         let suite = freshSuite()
         let corruptSuite = freshSuite()
-        defer {
-            UserDefaults().removePersistentDomain(forName: suite)
-            UserDefaults().removePersistentDomain(forName: corruptSuite)
-        }
         // Each launch opens the suite anew, as the app does at start-up.
         let first = AppState(defaults: UserDefaults(suiteName: suite)!)
         failures += check(first.showMark, "the badge is hidden on a fresh install")
@@ -172,7 +156,6 @@ struct MenuIconTests {
         vietkey_init(0)
         var failures = 0
         let suite = freshSuite()
-        defer { UserDefaults().removePersistentDomain(forName: suite) }
         let state = AppState(defaults: UserDefaults(suiteName: suite)!)
         let badges = loadedBadges()
         var trusted = true

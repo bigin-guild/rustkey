@@ -49,8 +49,8 @@ struct InputMethodInstallTests {
 
     // Release raises CFBundleShortVersionString and checks it; the build number may stay the same.
     static func releaseVersionFailures() -> Int {
-        let source = freshFolder()
-        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let source = freshDirectory()
+        let target = freshDirectory().appendingPathComponent("Input Methods", isDirectory: true)
         let bundled = bundle(in: source, id: InputMethodInstall.bundleID, version: "0.4.8", build: "11")
         try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         _ = bundle(in: target, id: InputMethodInstall.bundleID, version: "0.4.7", build: "11")
@@ -64,8 +64,8 @@ struct InputMethodInstallTests {
 
     // A copy that fails part-way leaves nothing behind in the folder macOS scans.
     static func failedCopyFailures() -> Int {
-        let source = freshFolder()
-        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let source = freshDirectory()
+        let target = freshDirectory().appendingPathComponent("Input Methods", isDirectory: true)
         let bundled = bundle(in: source, id: InputMethodInstall.bundleID, version: "0.4.8")
         let unreadable = bundled.appendingPathComponent("Contents/program")
         try? "x".write(to: unreadable, atomically: true, encoding: .utf8)
@@ -78,13 +78,6 @@ struct InputMethodInstallTests {
             return 1
         }
         return 0
-    }
-
-    static func freshFolder() -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("rustkey-im-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
     }
 
     // AC-009: copied when missing or older, kept when the same or newer, another bundle left alone.
@@ -100,8 +93,8 @@ struct InputMethodInstallTests {
             ("another bundle", ("com.example.inputmethod.Other", "1"), "12", .leftAlone, "1"),
         ]
         for (name, installed, bundledVersion, expected, version) in cases {
-            let source = freshFolder()
-            let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+            let source = freshDirectory()
+            let target = freshDirectory().appendingPathComponent("Input Methods", isDirectory: true)
             let bundled = bundle(in: source, id: id, version: bundledVersion)
             if let installed {
                 try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
@@ -124,8 +117,8 @@ struct InputMethodInstallTests {
             ("same version, same contents", "a", "a", InputMethodInstall.Action.kept),
             ("same version, different contents", "old", "new", .copied),
         ] {
-            let source = freshFolder()
-            let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+            let source = freshDirectory()
+            let target = freshDirectory().appendingPathComponent("Input Methods", isDirectory: true)
             let bundled = bundle(in: source, id: id, version: "12")
             try? bundledExtra.write(to: bundled.appendingPathComponent("Contents/program"), atomically: true, encoding: .utf8)
             try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
@@ -139,8 +132,8 @@ struct InputMethodInstallTests {
             }
         }
         // A newer copy stays even when its contents differ.
-        let source = freshFolder()
-        let target = freshFolder().appendingPathComponent("Input Methods", isDirectory: true)
+        let source = freshDirectory()
+        let target = freshDirectory().appendingPathComponent("Input Methods", isDirectory: true)
         let bundled = bundle(in: source, id: id, version: "12")
         try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
         let installed = bundle(in: target, id: id, version: "13")

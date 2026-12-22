@@ -2,22 +2,6 @@ import Foundation
 
 @main
 struct ShortcutSettingsTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.shortcut-settings-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     static let controlShift = SwitchShortcut(keycode: nil, modifiers: [.control, .shift])
     static let controlShiftZ = SwitchShortcut(keycode: 6, modifiers: [.control, .shift])
 
@@ -103,9 +87,6 @@ struct ShortcutSettingsTests {
             "a turned-off shortcut is named in the hint"
         )
 
-        if failures > 0 {
-            exit(1)
-        }
-        print("shortcut settings tests: all cases pass")
+        conclude("shortcut settings tests: all cases pass")
     }
 }

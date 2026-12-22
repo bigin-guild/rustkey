@@ -4,15 +4,6 @@ import Foundation
 // restoreDefaultsFailureAfterFailedSave.
 @main
 struct AbbreviationsTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         switch CommandLine.arguments.dropFirst().first {
         case "editsPersist": editsPersist()
@@ -30,10 +21,7 @@ struct AbbreviationsTests {
             print("usage: abbreviations-tests <case>|all")
             exit(2)
         }
-        if failures > 0 {
-            exit(1)
-        }
-        print("abbreviations tests: all cases pass")
+        conclude("abbreviations tests: all cases pass")
     }
 
     static let keycodes: [Character: UInt16] = ["b": 11, "c": 8, "v": 9, "n": 45, "x": 7, "z": 6]
@@ -50,18 +38,9 @@ struct AbbreviationsTests {
         return String(cString: text)
     }
 
-    static func freshDirectory() -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("rustkey-abbreviations-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
     static func makeState(_ directory: URL?) -> AppState {
         vietkey_init(0)
-        let name = "dev.rustkey.abbreviation-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = freshDefaults()
         return AppState(defaults: defaults, abbreviationsDirectory: directory)
     }
 

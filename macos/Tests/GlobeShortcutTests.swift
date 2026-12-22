@@ -19,21 +19,6 @@ struct GlobeShortcutTests {
         print("globe shortcut tests: all cases pass")
     }
 
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.globe-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
-    static func check(_ ok: Bool, _ message: String) -> Int {
-        if ok {
-            return 0
-        }
-        print("FAIL \(message)")
-        return 1
-    }
-
     // Presses and releases Globe, running `between` while it is held; true when it toggled.
     static func tap(
         _ shortcut: inout GlobeShortcut,

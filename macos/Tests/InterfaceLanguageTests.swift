@@ -5,15 +5,6 @@ import Foundation
 // existingValueIsShown, restartNoticeFollowsChoice, relaunchWaitsThenOpens.
 @main
 struct InterfaceLanguageTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         vietkey_init(0)
         switch CommandLine.arguments.dropFirst().first {
@@ -32,10 +23,7 @@ struct InterfaceLanguageTests {
             print("usage: interface-language-tests <case>|all")
             exit(2)
         }
-        if failures > 0 {
-            exit(1)
-        }
-        print("interface language tests: all cases pass")
+        conclude("interface language tests: all cases pass")
     }
 
     /// A throwaway preferences domain standing in for `dev.rustkey.app`.
@@ -47,9 +35,7 @@ struct InterfaceLanguageTests {
     }
 
     static func makeState(domain: String, running: String = "en") -> AppState {
-        let suite = "dev.rustkey.language-tests.settings.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defaults.removePersistentDomain(forName: suite)
+        let defaults = freshDefaults()
         return AppState(defaults: defaults, languageDomain: domain, runningLanguage: running)
     }
 

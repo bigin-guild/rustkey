@@ -17,13 +17,6 @@ struct MenuTests {
         print("menu tests: all cases pass")
     }
 
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     static func statusTitleFailures() -> Int {
         vietkey_init(0)
         let state = AppState(defaults: freshDefaults())

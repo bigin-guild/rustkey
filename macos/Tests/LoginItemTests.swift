@@ -2,15 +2,6 @@ import Foundation
 
 @main
 struct LoginItemTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         vietkey_init(0)
         firstLaunchFromApplicationsRegisters()
@@ -19,17 +10,7 @@ struct LoginItemTests {
         theToggleRegistersAndShowsTheSystemStatus()
         aRefusedRegistrationStaysOffWithAReason()
         refreshReadsTheCurrentStatus()
-        if failures > 0 {
-            exit(1)
-        }
-        print("login item tests: all cases pass")
-    }
-
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.login-item-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
+        conclude("login item tests: all cases pass")
     }
 
     static func launch(_ fake: FakeLoginItem, from path: String, defaults: UserDefaults = freshDefaults()) -> AppState {

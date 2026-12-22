@@ -2,16 +2,8 @@ import Foundation
 
 @main
 struct SettingsBackupTests {
-    static var failures = 0
     static var domains: [String] = []
     static var directories: [URL] = []
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
 
     static func main() {
         backupHoldsEverySetting()
@@ -27,10 +19,7 @@ struct SettingsBackupTests {
         for directory in directories {
             try? FileManager.default.removeItem(at: directory)
         }
-        if failures > 0 {
-            exit(1)
-        }
-        print("settings backup tests: all cases pass")
+        conclude("settings backup tests: all cases pass")
     }
 
     struct Fixture {

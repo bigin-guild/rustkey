@@ -7,9 +7,7 @@ struct SettingsWindowTests {
         let app = NSApplication.shared
         app.setActivationPolicy(.accessory)
         vietkey_init(0)
-        let name = "dev.rustkey.settings-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = freshDefaults()
         let state = AppState(defaults: defaults)
         let controller = SettingsWindowController(state: state)
         guard let window = controller.window else {
@@ -229,9 +227,7 @@ struct SettingsWindowTests {
         Announcement.post = { heard.append($0) }
         defer { Announcement.post = post }
 
-        let name = "dev.rustkey.announce-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = freshDefaults()
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let learned = directory.appendingPathComponent("learned")
         let abbreviations = directory.appendingPathComponent("abbreviations")

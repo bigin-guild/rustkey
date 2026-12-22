@@ -24,20 +24,6 @@ struct LearnedWordsTests {
         print("learned words tests: all cases pass")
     }
 
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.learned-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
-    static func freshDirectory() -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("rustkey-learned-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
     static func typed(_ keycodes: [UInt16]) -> String? {
         var last: vietkey_result?
         for keycode in keycodes {

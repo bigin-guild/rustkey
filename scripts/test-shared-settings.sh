@@ -11,7 +11,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/Sources/System/SharedSettings.swift \
   $app_state_sources \
-  macos/Tests/SharedSettingsTests.swift \
+  $test_support macos/Tests/SharedSettingsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$out"
 "$out"

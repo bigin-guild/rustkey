@@ -37,17 +37,17 @@ swiftc -O $injection_strategy_sources macos/Sources/Input/TextInjector.swift mac
 swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o "$route"
 "$route"
 
-swiftc -O macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
+swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
 "$daily"
 
-swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/Support/LoopbackServer.swift macos/Tests/UpdateInstallTests.swift \
+swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/Support/LoopbackServer.swift $test_support macos/Tests/UpdateInstallTests.swift \
   -framework Security -o "$install"
 "$install"
 
 swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o "$watchdog"
 "$watchdog"
 
-swiftc -O macos/Sources/System/SecureInputOwner.swift macos/Tests/SecureInputOwnerTests.swift \
+swiftc -O macos/Sources/System/SecureInputOwner.swift $test_support macos/Tests/SecureInputOwnerTests.swift \
   -framework AppKit -framework IOKit -o "$secureOwner"
 "$secureOwner"
 
@@ -55,7 +55,7 @@ cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $menu_sources \
-  macos/Tests/MenuTests.swift \
+  $test_support macos/Tests/MenuTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$menu"
 "$menu"
@@ -63,7 +63,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $settings_window_sources \
-  macos/Tests/SettingsWindowTests.swift \
+  $test_support macos/Tests/SettingsWindowTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
   -o "$settings"
@@ -73,7 +73,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $settings_window_sources \
   macos/Tests/Support/LoopbackServer.swift \
-  macos/Tests/UpdateCheckTests.swift \
+  $test_support macos/Tests/UpdateCheckTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
   -o "$updates"
@@ -82,7 +82,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $settings_window_sources \
-  macos/Tests/InterfaceLanguageTests.swift \
+  $test_support macos/Tests/InterfaceLanguageTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
   -o "$language"
@@ -91,7 +91,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $app_state_sources \
-  macos/Tests/AppModesTests.swift \
+  $test_support macos/Tests/AppModesTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework CoreGraphics \
   -o "$modes"
@@ -100,7 +100,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $app_state_sources \
-  macos/Tests/LearnedWordsTests.swift \
+  $test_support macos/Tests/LearnedWordsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
 "$learned"
@@ -109,7 +109,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $app_state_sources \
   macos/Sources/System/SettingsBackup.swift \
-  macos/Tests/SettingsBackupTests.swift \
+  $test_support macos/Tests/SettingsBackupTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$backup"
 "$backup"
@@ -117,7 +117,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $app_state_sources \
-  macos/Tests/AbbreviationsTests.swift \
+  $test_support macos/Tests/AbbreviationsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$abbreviations"
 "$abbreviations" all
@@ -125,35 +125,35 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $app_state_sources \
-  macos/Tests/NoSentenceCapitalTests.swift \
+  $test_support macos/Tests/NoSentenceCapitalTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$capitalize"
 "$capitalize"
 
-swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTests.swift -o "$switch"
+swiftc -O macos/Sources/System/ModeShortcut.swift $test_support macos/Tests/SwitchShortcutTests.swift -o "$switch"
 "$switch"
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $menu_sources \
-  macos/Tests/ShortcutSettingsTests.swift \
+  $test_support macos/Tests/ShortcutSettingsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$shortcutSettings"
 "$shortcutSettings"
 
 sh ./scripts/test-login-item.sh
 sh ./scripts/test-app-list.sh
-swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
+swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
 "$methods"
 
-swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
+swiftc -O macos/Sources/App/AboutNotices.swift $test_support macos/Tests/AboutNoticesTests.swift -o "$notices"
 "$notices"
 sh ./scripts/test-notices.sh
 sh ./scripts/test-localization.sh
 
 swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swift macos/Tests/KeyLayoutTests.swift -framework Carbon -o "$layout"
 "$layout"
-swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swift macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
+swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swift $test_support macos/Tests/KeyLayoutReviewTests.swift -framework Carbon -o "$layout"
 "$layout"
 
 swiftc -O \
@@ -168,7 +168,7 @@ swiftc -O \
 
 swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceTests.swift -o "$single"
 "$single"
-swiftc -O macos/Sources/System/SingleInstance.swift macos/Tests/SingleInstanceOrderTests.swift -o "$single"
+swiftc -O macos/Sources/System/SingleInstance.swift $test_support macos/Tests/SingleInstanceOrderTests.swift -o "$single"
 "$single"
 
 sh ./scripts/test-input-controller.sh

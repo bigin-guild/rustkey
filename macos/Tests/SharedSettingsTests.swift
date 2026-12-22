@@ -15,20 +15,6 @@ struct SharedSettingsTests {
         print("shared settings tests: all cases pass")
     }
 
-    static func fresh() -> (UserDefaults, String) {
-        let name = "dev.rustkey.shared-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return (defaults, name)
-    }
-
-    static func freshDirectory() -> URL {
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("rustkey-shared-\(UUID().uuidString)", isDirectory: true)
-        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-        return url
-    }
-
     static func typed(_ keycodes: [UInt16]) -> String? {
         var last: vietkey_result?
         for keycode in keycodes {
@@ -40,7 +26,7 @@ struct SharedSettingsTests {
     // AC-011: what Rustkey saved, a fresh engine (the input method's) types with.
     static func engineSettingsFailures() -> Int {
         var failures = 0
-        let (defaults, _) = fresh()
+        let defaults = freshDefaults()
         let directory = freshDirectory()
         vietkey_init(0)
         let state = AppState(defaults: defaults, learnedDirectory: directory, abbreviationsDirectory: directory)
@@ -70,7 +56,7 @@ struct SharedSettingsTests {
     // Every change Rustkey makes is announced so the input method re-reads.
     static func noticeFailures() -> Int {
         var failures = 0
-        let (defaults, _) = fresh()
+        let defaults = freshDefaults()
         let directory = freshDirectory()
         vietkey_init(0)
         let state = AppState(defaults: defaults, learnedDirectory: directory, abbreviationsDirectory: directory)
@@ -100,7 +86,7 @@ struct SharedSettingsTests {
     // A word the input method learns reaches Rustkey's list and engine.
     static func learnedWordFailures() -> Int {
         var failures = 0
-        let (defaults, _) = fresh()
+        let defaults = freshDefaults()
         let directory = freshDirectory()
         vietkey_init(0)
         let state = AppState(defaults: defaults, learnedDirectory: directory, abbreviationsDirectory: directory)
@@ -130,7 +116,7 @@ struct SharedSettingsTests {
     }
 
     static func abbreviationFailures() -> Int {
-        let (defaults, _) = fresh()
+        let defaults = freshDefaults()
         let directory = freshDirectory()
         vietkey_init(0)
         let state = AppState(defaults: defaults, learnedDirectory: directory, abbreviationsDirectory: directory)
@@ -149,7 +135,9 @@ struct SharedSettingsTests {
 
     // The input method reads Rustkey's settings and never writes them.
     static func readOnlyFailures() -> Int {
-        let (defaults, name) = fresh()
+        let name = freshSuite()
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
         let directory = freshDirectory()
         defaults.set("vni", forKey: "rustkey.inputMethod")
         let before = NSDictionary(dictionary: defaults.persistentDomain(forName: name) ?? [:])

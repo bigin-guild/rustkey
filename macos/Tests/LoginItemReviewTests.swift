@@ -3,22 +3,6 @@ import SwiftUI
 
 @main
 struct LoginItemReviewTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.login-review-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     static let installed = URL(fileURLWithPath: "/Applications/Rustkey.app")
     static let elsewhere = URL(fileURLWithPath: "/Volumes/Rustkey/Rustkey.app")
 
@@ -36,10 +20,7 @@ struct LoginItemReviewTests {
         theFooterNamesWhatTheUserAskedFor()
         anUninstalledCopyCannotTurnItOn()
         theFooterShowsOnlyWhenTheUserMustAct()
-        if failures > 0 {
-            exit(1)
-        }
-        print("login item review tests: all cases pass")
+        conclude("login item review tests: all cases pass")
     }
 
     // macOS reports a login item the user switched off in System Settings as
