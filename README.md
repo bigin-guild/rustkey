@@ -29,21 +29,21 @@ turns that off, and Rustkey never adds itself back. Releases with the DMG are on
 ## Uninstall
 
 With Homebrew, `brew uninstall --zap --cask rustkey` quits Rustkey, removes the
-app and deletes its data. Without Homebrew, quit Rustkey from its menu, then
+app and deletes its data, except the Rustkey input source (below). Without Homebrew, quit Rustkey from its menu, then
 delete:
 
 - `/Applications/Rustkey.app`
 - `~/Library/Application Support/Rustkey` (learned words and your abbreviations)
 - `~/Library/Preferences/dev.rustkey.app.plist` (settings)
-- `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey input source;
-  remove it from System Settings → Keyboard → Text Input → Edit… first if you added it)
 
 Going back to Rustkey 0.4.7 or older leaves the Rustkey input source installed; it
 then passes every key through, and the older Rustkey types as it always did.
 
-Either way, remove Rustkey from System Settings → Privacy & Security →
-Accessibility (select it, then −), and from System Settings → General → Login
-Items if it is still listed there.
+Either way, delete `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey
+input source, which Homebrew leaves in place; remove it from System Settings →
+Keyboard → Text Input → Edit… first if you added it), and remove Rustkey from
+System Settings → Privacy & Security → Accessibility (select it, then −), and from
+System Settings → General → Login Items if it is still listed there.
 
 ## Build and run
 
@@ -185,9 +185,14 @@ link. Only the word currently being typed, the words you
 have learned and the last 100 words you rolled back once with Escape are held in
 memory. It stores the words you roll back twice with Escape, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
-is sent anywhere, and Settings lists the words, removes one, adds one (by its keys, or as the word with marks it shows) or clears the list. The other
-preferences are the language per app (by bundle ID), the default language,
-the input method (Telex or VNI) and the tone style. A backup goes only to the file
+is sent anywhere, and Settings lists the words, removes one, adds one (by its keys, or as the word with marks it shows) or clears the list. Everything else
+it keeps is in its preferences (`~/Library/Preferences/dev.rustkey.app.plist`): the
+language per app (by bundle ID) and the one in use, every setting in Settings (the default
+language, the input method, the Quick options, the tone style, the switch shortcut and Globe,
+Escape, the badge, the interface language, the daily update check), when the update check
+last ran and the newest version it found, and whether Rustkey has already offered to open at
+login and to add its input source. Your abbreviations are in
+`~/Library/Application Support/Rustkey/abbreviations.tsv`. A backup goes only to the file
 you choose in Settings → General → Backup. When Secure Input is enabled, every key passes through
 untouched, the word buffer is dropped and nothing is learned. The Rustkey input source reads
 the same settings and asks the browser only for the caret's position, never the text of the field.
