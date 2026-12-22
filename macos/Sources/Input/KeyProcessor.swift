@@ -155,8 +155,13 @@ final class KeyFocus {
     }()
 
     static func accessibilityLookup() -> Lookup {
+        focusedPID(of: systemWide, attribute: kAXFocusedApplicationAttribute)
+    }
+
+    /// The process of the element `attribute` names on `element`.
+    static func focusedPID(of element: AXUIElement, attribute: String) -> Lookup {
         var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedApplicationAttribute as CFString, &value)
+        let error = AXUIElementCopyAttributeValue(element, attribute as CFString, &value)
         if error == .cannotComplete {
             return .busy
         }
@@ -167,7 +172,6 @@ final class KeyFocus {
         }
         return .app(pid)
     }
-
 }
 
 /// The open and save panels whose field has the keys. A panel runs in its own process
@@ -269,16 +273,6 @@ final class OpenPanels {
     static func accessibilityFocusedOwner(panel: pid_t) -> KeyFocus.Lookup {
         let element = AXUIElementCreateApplication(panel)
         AXUIElementSetMessagingTimeout(element, 0.05)
-        var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(element, kAXFocusedUIElementAttribute as CFString, &value)
-        if error == .cannotComplete {
-            return .busy
-        }
-        var owner: pid_t = 0
-        guard error == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
-              AXUIElementGetPid(value as! AXUIElement, &owner) == .success else {
-            return .none
-        }
-        return .app(owner)
+        return KeyFocus.focusedPID(of: element, attribute: kAXFocusedUIElementAttribute)
     }
 }
