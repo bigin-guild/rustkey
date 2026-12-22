@@ -30,3 +30,4 @@ ash	ash	With Quick consonants on, the common English word wins over the shortcut
 caraway	cẩy	English word whose later a or w switches ă and â (Telex mark switch) into a real Vietnamese word; the Vietnamese reading wins, Escape restores it
 macaws	mắc	English word whose later a or w switches ă and â (Telex mark switch) into a real Vietnamese word; the Vietnamese reading wins, Escape restores it
 aways	ấy	English word whose later a or w switches ă and â (Telex mark switch) into a real Vietnamese word; the Vietnamese reading wins, Escape restores it
+UWCLN	UWCLN	Abbreviation in capitals with a vowel, intended "ƯCLN": not a syllable, and English words in capitals look the same, so the keys come back; only capitals with no vowel keep their Đ
