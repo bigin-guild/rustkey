@@ -26,7 +26,7 @@ This is UI review ticket UI-3 of [2026-12-11-s-abbreviation-refusal-beeps](2026-
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/AbbreviationsTests.swift › restoreDefaultsFailure | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/AbbreviationsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/abbreviations-tests && rust/target/abbreviations-tests restoreDefaultsFailure` |
+| AC-001 | macos/Tests/AbbreviationsTests.swift › restoreDefaultsFailure | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/AbbreviationsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/abbreviations-tests && rust/target/abbreviations-tests restoreDefaultsFailure` |
 
 ## Definition of Done
 

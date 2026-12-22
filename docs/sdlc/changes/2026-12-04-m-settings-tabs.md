@@ -23,7 +23,7 @@
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/SettingsWindowTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/App/MenuContent.swift macos/Sources/App/SettingsView.swift macos/Tests/SettingsWindowTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -o /tmp/rustkey-settings-tests && /tmp/rustkey-settings-tests` |
+| AC-001 | macos/Tests/SettingsWindowTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $settings_window_sources $test_support macos/Tests/SettingsWindowTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -o /tmp/rustkey-settings-tests && /tmp/rustkey-settings-tests` |
 | AC-002 | manual | What a pane shows is SwiftUI layout a headless test cannot read; checked by reading the panes in review and by opening Settings on this Mac |
 
 ## Must never break

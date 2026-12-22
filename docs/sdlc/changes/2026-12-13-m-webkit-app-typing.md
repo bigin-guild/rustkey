@@ -40,11 +40,11 @@ Amends knowledge/decisions/input-method-for-chromium.md: WebKit apps join the in
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/InputRouteTests.swift › webKitRouteFailures; macos/Tests/InputControllerTests.swift › webKitAppFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests && sh scripts/test-input-controller.sh` |
-| AC-002 | macos/Tests/InputRouteTests.swift › machOFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
-| AC-003 | macos/Tests/InputRouteTests.swift › webKitRouteFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
-| AC-004 | macos/Tests/TextInjectorTests.swift › webKitPauseFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o .sdlc/.work/injector-tests && .sdlc/.work/injector-tests` |
-| AC-005 | macos/Tests/InjectionStrategyTests.swift › webKitStrategyFailures | `mkdir -p .sdlc/.work && swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o .sdlc/.work/strategy-tests && .sdlc/.work/strategy-tests` |
+| AC-001 | macos/Tests/InputRouteTests.swift › webKitRouteFailures; macos/Tests/InputControllerTests.swift › webKitAppFailures | `mkdir -p .sdlc/.work && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/Input/InputRoute.swift $test_support macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests && sh scripts/test-input-controller.sh` |
+| AC-002 | macos/Tests/InputRouteTests.swift › machOFailures | `mkdir -p .sdlc/.work && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/Input/InputRoute.swift $test_support macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
+| AC-003 | macos/Tests/InputRouteTests.swift › webKitRouteFailures | `mkdir -p .sdlc/.work && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/Input/InputRoute.swift $test_support macos/Tests/InputRouteTests.swift -framework WebKit -o .sdlc/.work/route-tests && .sdlc/.work/route-tests` |
+| AC-004 | macos/Tests/TextInjectorTests.swift › webKitPauseFailures | `mkdir -p .sdlc/.work && . ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o .sdlc/.work/injector-tests && .sdlc/.work/injector-tests` |
+| AC-005 | macos/Tests/InjectionStrategyTests.swift › webKitStrategyFailures | `mkdir -p .sdlc/.work && . ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o .sdlc/.work/strategy-tests && .sdlc/.work/strategy-tests` |
 | AC-006 | manual | Synthetic keys skip the tap (gotchas/testing-the-event-tap.md); the installed build is typed into with a physical keyboard |
 
 ## Must never break

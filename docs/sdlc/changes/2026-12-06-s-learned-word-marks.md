@@ -23,7 +23,7 @@ A learned word is the keys the user types (`rows`), compared with the raw keys a
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/LearnedWordsTests.swift › manualAddFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/learned-words-tests && rust/target/learned-words-tests` |
+| AC-001 | macos/Tests/LearnedWordsTests.swift › manualAddFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/learned-words-tests && rust/target/learned-words-tests` |
 | AC-002 | macos/Tests/LocalizationTests.swift › vietnameseCopy, englishCopy | `scripts/test-shell.sh` |
 
 ## Definition of Done

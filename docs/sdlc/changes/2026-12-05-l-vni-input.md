@@ -44,7 +44,7 @@ Rustkey types only Telex. VNI, where digits after a letter add the marks (`a1` �
 | AC-006 | rust/engine/tests/vni_corpus.rs › ac_006_telex_keys_are_letters | `cd rust/engine && cargo test --test vni_corpus ac_006` |
 | AC-007 | rust/engine/tests/vni_corpus.rs › ac_007_word_end, ac_007_backspace_takes_its_digits | `cd rust/engine && cargo test --test vni_corpus ac_007` |
 | AC-008 | rust/ffi/tests/vni.rs › vni_digits_reach_the_engine | `cd rust/ffi && cargo test --test vni` |
-| AC-009 | macos/Tests/InputMethodTests.swift › vniIsChosenAndRemembered | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/input-method-tests && rust/target/input-method-tests` |
+| AC-009 | macos/Tests/InputMethodTests.swift › vniIsChosenAndRemembered | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/input-method-tests && rust/target/input-method-tests` |
 | AC-010 | rust/engine/tests/vni_corpus.rs › ac_010_vni_keys_within_budget | `cd rust/engine && cargo test --release --test vni_corpus ac_010` |
 
 ## Definition of Done

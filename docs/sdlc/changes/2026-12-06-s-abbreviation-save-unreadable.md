@@ -24,7 +24,7 @@
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/AbbreviationsTests.swift › failuresKeepTheList | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/AbbreviationsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/abbreviations-tests && rust/target/abbreviations-tests failuresKeepTheList` |
+| AC-001 | macos/Tests/AbbreviationsTests.swift › failuresKeepTheList | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/AbbreviationsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/abbreviations-tests && rust/target/abbreviations-tests failuresKeepTheList` |
 | AC-002 | macos/Tests/LocalizationTests.swift › vietnameseCopy, englishCopy | `scripts/test-shell.sh` |
 
 ## Definition of Done

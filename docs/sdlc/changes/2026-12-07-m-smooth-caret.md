@@ -26,8 +26,8 @@ Each transformed key deletes the whole word and retypes it (`vie` + `e` sends 3 
 | AC | Test | Run |
 |---|---|---|
 | AC-001 | rust/ffi/tests/caret.rs › replacements_report_the_kept_prefix | `cargo test --manifest-path rust/ffi/Cargo.toml --test caret` |
-| AC-002 | macos/Tests/InjectionStrategyTests.swift › editFailures | `swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
-| AC-003 | macos/Tests/InjectionStrategyTests.swift › editFailures | `swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
+| AC-002 | macos/Tests/InjectionStrategyTests.swift › editFailures | `. ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
+| AC-003 | macos/Tests/InjectionStrategyTests.swift › editFailures | `. ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
 | AC-004 | manual | manual: needs a real key press in TextEdit |
 
 ## Must never break

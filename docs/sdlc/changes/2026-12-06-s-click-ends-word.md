@@ -23,7 +23,7 @@
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/ClickEndsWordTests.swift › clickEndsTheWordFailures | `mkdir -p rust/target && swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/ClickEndsWordTests.swift -framework CoreGraphics -o rust/target/click-ends-word-tests && rust/target/click-ends-word-tests` |
+| AC-001 | macos/Tests/ClickEndsWordTests.swift › clickEndsTheWordFailures | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/System/ModeShortcut.swift $test_support macos/Tests/ClickEndsWordTests.swift -framework CoreGraphics -o rust/target/click-ends-word-tests && rust/target/click-ends-word-tests` |
 
 ## Must never break
 

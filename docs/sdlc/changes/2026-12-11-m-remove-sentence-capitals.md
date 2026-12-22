@@ -27,8 +27,8 @@ macOS's System Settings → Keyboard → Text Input → "Capitalize words automa
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/NoSentenceCapitalTests.swift › main | `mkdir -p .sdlc/.work && cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/NoSentenceCapitalTests.swift -L rust/target/release -lrustkey_ffi -o .sdlc/.work/no-sentence-capital-tests && .sdlc/.work/no-sentence-capital-tests` |
-| AC-002 | macos/Tests/SettingsBackupTests.swift › main | `mkdir -p .sdlc/.work && cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/System/SettingsBackup.swift macos/Tests/SettingsBackupTests.swift -L rust/target/release -lrustkey_ffi -o .sdlc/.work/settings-backup-tests && .sdlc/.work/settings-backup-tests` |
+| AC-001 | macos/Tests/NoSentenceCapitalTests.swift › main | `mkdir -p .sdlc/.work && cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/NoSentenceCapitalTests.swift -L rust/target/release -lrustkey_ffi -o .sdlc/.work/no-sentence-capital-tests && .sdlc/.work/no-sentence-capital-tests` |
+| AC-002 | macos/Tests/SettingsBackupTests.swift › main | `mkdir -p .sdlc/.work && cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources macos/Sources/System/SettingsBackup.swift $test_support macos/Tests/SettingsBackupTests.swift -L rust/target/release -lrustkey_ffi -o .sdlc/.work/settings-backup-tests && .sdlc/.work/settings-backup-tests` |
 | AC-003 | manual | A removed view has no state a test can read; checked by opening Settings → Text in both languages |
 | AC-004 | manual | Documents are checked by reading them |
 

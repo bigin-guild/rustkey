@@ -38,8 +38,8 @@ Auto-restore cannot know an English word that renders as a valid Vietnamese syll
 | AC | Test | Run |
 |---|---|---|
 | AC-001 | `rust/ffi/tests/ffi.rs` › `learned_words_restore_at_word_end` | `cargo test --manifest-path rust/ffi/Cargo.toml --test ffi learned_words` |
-| AC-002 | `macos/Tests/LearnedWordsTests.swift` › `persistenceFailures` | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-learned-tests && /tmp/rustkey-learned-tests` |
-| AC-003 | `macos/Tests/LearnedWordsTests.swift` › `learningRuleFailures` | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-learned-tests && /tmp/rustkey-learned-tests` |
+| AC-002 | `macos/Tests/LearnedWordsTests.swift` › `persistenceFailures` | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-learned-tests && /tmp/rustkey-learned-tests` |
+| AC-003 | `macos/Tests/LearnedWordsTests.swift` › `learningRuleFailures` | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-learned-tests && /tmp/rustkey-learned-tests` |
 | AC-004 | manual | no harness draws the Settings window: `make app`, open Settings and look at the learned-words section |
 | AC-005 | manual | needs a GUI and Accessibility: type an unlisted English word, Escape, retype, and open Settings |
 

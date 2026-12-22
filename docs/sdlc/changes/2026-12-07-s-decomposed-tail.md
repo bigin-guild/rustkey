@@ -22,7 +22,7 @@
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/InjectionStrategyTests.swift › editFailures | `swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
+| AC-001 | macos/Tests/InjectionStrategyTests.swift › editFailures | `. ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
 
 ## Must never break
 

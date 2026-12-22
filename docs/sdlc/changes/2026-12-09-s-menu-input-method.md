@@ -23,7 +23,7 @@ Switching between Telex and VNI today means opening Settings → Typing. The men
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/MenuTests.swift › inputMethodMenuFailures | `cargo build --release --locked --quiet --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Tests/MenuTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/menu-tests && rust/target/menu-tests` |
+| AC-001 | macos/Tests/MenuTests.swift › inputMethodMenuFailures | `cargo build --release --locked --quiet --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $menu_sources $test_support macos/Tests/MenuTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/menu-tests && rust/target/menu-tests` |
 | AC-002 | manual | the menu is an `NSStatusItem` menu, built only in the running app |
 
 ## Definition of Done

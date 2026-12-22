@@ -37,7 +37,7 @@ Typing now works in TextEdit, but a single injection path is not enough: Chromiu
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | `macos/Tests/InjectionStrategyTests.swift` › strategy mapping (the file also pins the pacing cap and the decision budget) | `swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
+| AC-001 | `macos/Tests/InjectionStrategyTests.swift` › strategy mapping (the file also pins the pacing cap and the decision budget) | `. ./scripts/swift-sources.sh && swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o /tmp/rustkey-strategy-tests && /tmp/rustkey-strategy-tests` |
 | AC-002 | manual | needs Chrome and a human typing in its page |
 | AC-003 | manual | needs Terminal and a human typing at its prompt |
 | AC-004 | manual | needs a human typing in TextEdit |

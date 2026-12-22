@@ -34,7 +34,7 @@ PRD: [§ 7 Swift Shell](../prd.md#7-swift-shell--thiết-kế-chi-tiết) (the i
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/InputControllerTests.swift › selectAllFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/InputMethod/InputKeyHandler.swift macos/Sources/Input/InputRoute.swift macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/InputControllerTests.swift -L rust/target/release -lrustkey_ffi -framework Carbon -o rust/target/input-controller-tests && rust/target/input-controller-tests macos/InputMethod` |
+| AC-001 | macos/Tests/InputControllerTests.swift › selectAllFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/InputMethod/InputKeyHandler.swift macos/Sources/Input/InputRoute.swift $app_state_sources $test_support macos/Tests/InputControllerTests.swift -L rust/target/release -lrustkey_ffi -framework Carbon -o rust/target/input-controller-tests && rust/target/input-controller-tests macos/InputMethod` |
 
 ## Definition of Done
 
