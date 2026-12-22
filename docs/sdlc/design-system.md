@@ -151,7 +151,7 @@ its own.
   width, the problem in `.callout` `.secondary`, then a borderless `Menu`
   (`ellipsis.circle`, accessibility label "More": Import…, Export…, Restore
   Defaults, which asks first in a warning alert whose Restore Defaults is the
-  destructive action) and "Done". Return adds while both fields hold text, does
+  destructive action, Escape on Cancel) and "Done". Return adds while both fields hold text, does
   nothing while only one does, and is Done when both are empty. Changing the
   Shortcut field away from the selected row clears the selection. VoiceOver
   hears each refused Add, Remove, Import or Restore Defaults as an announcement

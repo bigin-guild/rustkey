@@ -790,13 +790,11 @@ struct AbbreviationsSheet: View {
     }
 
     private func confirmRestore() {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = NSLocalizedString("Restore the built-in abbreviations?", comment: "")
-        alert.informativeText = NSLocalizedString("Your own shortcuts and changes are removed.", comment: "")
-        alert.addButton(withTitle: NSLocalizedString("Restore Defaults", comment: "Confirm button"))
-            .hasDestructiveAction = true
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
+        let alert = confirmationAlert(
+            title: NSLocalizedString("Restore the built-in abbreviations?", comment: ""),
+            message: NSLocalizedString("Your own shortcuts and changes are removed.", comment: ""),
+            confirm: NSLocalizedString("Restore Defaults", comment: "Confirm button")
+        )
         if alert.runModal() == .alertFirstButtonReturn {
             Self.restoreDefaults(to: state)
         }
@@ -1003,13 +1001,11 @@ enum SettingsBackupPanel {
             show(problem)
             return
         }
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = SettingsBackupCopy.confirmTitle
-        alert.informativeText = SettingsBackupCopy.confirmMessage
-        alert.addButton(withTitle: SettingsBackupCopy.confirmButton).hasDestructiveAction = true
-        // NSAlert binds Escape only to a button titled "Cancel", not to "Hủy".
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "")).keyEquivalent = "\u{1b}"
+        let alert = confirmationAlert(
+            title: SettingsBackupCopy.confirmTitle,
+            message: SettingsBackupCopy.confirmMessage,
+            confirm: SettingsBackupCopy.confirmButton
+        )
         guard alert.runModal() == .alertFirstButtonReturn else {
             return
         }
@@ -1197,15 +1193,11 @@ struct LearnedWordsSheet: View {
     }
 
     private func confirmClear() {
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = NSLocalizedString("Clear all learned words?", comment: "")
-        alert.informativeText = NSLocalizedString("All words Rustkey has learned are removed.", comment: "")
-        alert.addButton(withTitle: NSLocalizedString("Clear All", comment: "Confirm button"))
-            .hasDestructiveAction = true
-        // NSAlert binds Escape only to a button titled "Cancel", not to "Hủy".
-        alert.addButton(withTitle: NSLocalizedString("Cancel", comment: ""))
-            .keyEquivalent = "\u{1b}"
+        let alert = confirmationAlert(
+            title: NSLocalizedString("Clear all learned words?", comment: ""),
+            message: NSLocalizedString("All words Rustkey has learned are removed.", comment: ""),
+            confirm: NSLocalizedString("Clear All", comment: "Confirm button")
+        )
         if alert.runModal() == .alertFirstButtonReturn {
             state.clearLearnedWords()
             draft.problem = nil
@@ -1578,4 +1570,16 @@ final class SettingsPresenter {
         closeObserver = nil
         self.controller = nil
     }
+}
+
+/// The question before an action that removes the user's data.
+func confirmationAlert(title: String, message: String, confirm: String) -> NSAlert {
+    let alert = NSAlert()
+    alert.alertStyle = .warning
+    alert.messageText = title
+    alert.informativeText = message
+    alert.addButton(withTitle: confirm).hasDestructiveAction = true
+    // AppKit binds Escape by title, and only when its own translation of Cancel is ours.
+    alert.addButton(withTitle: NSLocalizedString("Cancel", comment: "")).keyEquivalent = "\u{1b}"
+    return alert
 }

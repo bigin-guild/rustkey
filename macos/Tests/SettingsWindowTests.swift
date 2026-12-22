@@ -185,10 +185,33 @@ struct SettingsWindowTests {
         expect(presenter.controller?.window?.isVisible == true, "reopening during the release closed Settings")
 
         failures += refusalAnnouncementFailures()
+        failures += confirmationAlertFailures()
         if failures > 0 {
             exit(1)
         }
         print("settings window tests: all cases pass")
+    }
+
+    static func confirmationAlertFailures() -> Int {
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+        let alert = confirmationAlert(title: "Remove it?", message: "It is removed.", confirm: "Remove")
+        expect(alert.alertStyle == .warning, "a confirmation isn't a warning")
+        expect(alert.messageText == "Remove it?" && alert.informativeText == "It is removed.", "a confirmation's text: \(alert.messageText), \(alert.informativeText)")
+        let buttons = alert.buttons
+        expect(buttons.count == 2, "a confirmation has \(buttons.count) buttons")
+        if buttons.count == 2 {
+            expect(buttons[0].title == "Remove" && buttons[0].hasDestructiveAction, "the confirm button: \(buttons[0].title)")
+            expect(buttons[0].keyEquivalent == "\r", "Return doesn't confirm")
+            expect(buttons[1].title == NSLocalizedString("Cancel", comment: ""), "the second button: \(buttons[1].title)")
+            expect(buttons[1].keyEquivalent == "\u{1b}", "Escape doesn't cancel a confirmation")
+        }
+        return failures
     }
 
     // A refusal changes only the line under the fields, so VoiceOver must be told
