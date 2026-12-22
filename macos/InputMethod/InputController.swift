@@ -10,8 +10,7 @@ final class InputMethodState {
     private var rustkeyCompatible = true
     private let defaults = UserDefaults(suiteName: SharedSettings.domain) ?? .standard
     private var learned: LearnedWords?
-    /// Keys rolled back once, held in memory only, as in Rustkey: typed text the user hasn't chosen to keep.
-    private var rolledBackOnce: [String] = []
+    private var rollbacks = RollbackMemory()
 
     private init() {
         handler = InputKeyHandler(allowed: { InputMethodState.shared.rustkeyCompatible })
@@ -41,21 +40,19 @@ final class InputMethodState {
     }
 
     func reload() {
-        learned = SharedSettings.load(defaults: defaults, directory: LearnedWords.defaultDirectory())
+        let hadWords = learned?.sortedWords.isEmpty == false
+        let loaded = SharedSettings.load(defaults: defaults, directory: LearnedWords.defaultDirectory())
+        learned = loaded
+        // Rustkey forgets these when the Escape setting goes off and on Clear All, which reaches here as an emptied list.
+        if defaults.object(forKey: "rustkey.escapeRestores") as? Bool == false || (hadWords && loaded.sortedWords.isEmpty) {
+            rollbacks.forget()
+        }
         handler.reset()
     }
 
     // The second Escape over the same keys learns them, as Rustkey's own tap does.
     private func escapeRolledBack(_ keys: String) {
-        guard let index = rolledBackOnce.firstIndex(of: keys) else {
-            rolledBackOnce.append(keys)
-            if rolledBackOnce.count > 100 {
-                rolledBackOnce.removeFirst()
-            }
-            return
-        }
-        rolledBackOnce.remove(at: index)
-        if learned?.add(keys) == true {
+        if rollbacks.rolledBack(keys, learn: { learned?.add($0) == true }) {
             SharedSettings.post(SharedSettings.learnedWordsChanged)
         }
     }

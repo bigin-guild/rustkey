@@ -20,6 +20,32 @@ enum Learning {
     }
 }
 
+/// The keys rolled back once with Escape, held in memory only: typed text the user hasn't chosen to keep.
+struct RollbackMemory {
+    private var once: [String] = []
+
+    /// True when `keys` were rolled back before and `learn` kept them. One Escape can
+    /// be a reflex, closing Spotlight or a dialog, so the first only gives the keys back.
+    mutating func rolledBack(_ keys: String, learn: (String) -> Bool) -> Bool {
+        guard let index = once.firstIndex(of: keys) else {
+            once.append(keys)
+            if once.count > 100 {
+                once.removeFirst()
+            }
+            return false
+        }
+        guard learn(keys) else {
+            return false
+        }
+        once.remove(at: index)
+        return true
+    }
+
+    mutating func forget() {
+        once.removeAll()
+    }
+}
+
 final class LearnedWords {
     private(set) var words: Set<String>
     private let directory: URL?
@@ -606,8 +632,7 @@ final class AppState: ObservableObject {
     private let modes: AppModes
     private let learned: LearnedWords
     private let ownBundleID: String?
-    /// Keys rolled back once, held in memory only: typed text the user hasn't chosen to keep.
-    private var rolledBackOnce: [String] = []
+    private var rollbacks = RollbackMemory()
     private let loginItem: LoginItem
     /// Called after every change the input method reads (settings, mode, learned words, abbreviations).
     var settingsChanged: () -> Void = {}
@@ -808,7 +833,7 @@ final class AppState: ObservableObject {
 
     func setEscapeRestores(_ on: Bool) {
         if !on {
-            rolledBackOnce.removeAll()
+            rollbacks.forget()
         }
         escapeRestores = on
         defaults.set(on, forKey: "rustkey.escapeRestores")
@@ -1040,22 +1065,10 @@ final class AppState: ObservableObject {
         return kept
     }
 
-    /// True when `keys` were rolled back before and are now learned. One Escape can
-    /// be a reflex, closing Spotlight or a dialog, so the first only gives the keys back.
+    /// True when `keys` were rolled back before and are now learned.
     @discardableResult
     func escapeRolledBack(_ keys: String) -> Bool {
-        guard let index = rolledBackOnce.firstIndex(of: keys) else {
-            rolledBackOnce.append(keys)
-            if rolledBackOnce.count > 100 {
-                rolledBackOnce.removeFirst()
-            }
-            return false
-        }
-        guard learn(keys) else {
-            return false
-        }
-        rolledBackOnce.remove(at: index)
-        return true
+        rollbacks.rolledBack(keys) { learn($0) }
     }
 
     /// False when the shorter list could not be saved.
@@ -1077,7 +1090,7 @@ final class AppState: ObservableObject {
     }
 
     func clearLearnedWords() {
-        rolledBackOnce.removeAll()
+        rollbacks.forget()
         learned.clear()
         learnedWords = learned.sortedWords
         settingsChanged()
