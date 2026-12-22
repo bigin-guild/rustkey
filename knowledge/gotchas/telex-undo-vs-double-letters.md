@@ -8,9 +8,17 @@ description: Why the word-end restore keeps every typed key, and how to measure 
 
 `carr` (undo the hỏi, meaning `car`) and `mass`, `different` or `results` (a real double letter, adjacent or not) are the same key sequence: a tone key pressed while its tone is already set. The engine can't tell them apart from the keys alone.
 
-Dropping the undo key at word end (`49664d8`) cost 11,456 of Gõ Nhanh's 100k English words a letter while every hand-picked corpus row passed. The restore now keeps the typed keys and drops only the middle key of three in a row (`passs` → `pass`); `carr` staying `carr` is in `known_limitations.tsv`.
+Dropping every undo key at word end (`49664d8`) cost 11,456 of Gõ Nhanh's 100k English words a letter while every hand-picked corpus row passed. So a doubled tone key keeps the typed keys unless only the spelling without it is a common English word (`worrk` → `work`, `carr` → `car`, `mass` stays), and of three tone keys in a row one always goes (`passs` → `pass`).
 
-A vowel undoes its circumflex as the last of three (`ee` → ê, `e` → `ee`), not the middle, so `beeep` showed `beep` and restored to `beeep`. That key goes only when the spelling without it is a dictionary English word and the typed keys are not, and only for `a`, `e`, `o`: dropping it always turned `aaa`, `eee`, `oooh` into two letters, and any letter turned `dddi` into `ddi`. Since 2026-12-22 the owner's rule is the opposite, for `a`, `e`, `o` and `d`: the third press always goes, so the word ends as the screen shows it (`aaa` → `aa`, `dddi` → `ddi`, `DDDL` → `DDL`); see `docs/sdlc/changes/2026-12-22-s-caps-stroke-undo.md`. "The middle key of three goes" is for tone keys only: on a doubled key it turned four keys into three (`aaaa` → `aaa`). A Quick key pressed again still ends as the keys (`ccc`, `tttooi`), pinned by the Quick corpora.
+The owner's rule since 2026-12-22 for every other undo: one more press gives back what was typed before the change, and the word ends as the screen shows it.
+
+- A third `a`, `e`, `o` or `d` in a row always goes (`aaa` → `aa`, `dddi` → `ddi`, `DDDL` → `DDL`, `beeep` → `beep`), except in a word on the 10,000 common English words (`ieee`). Until then the key went only when the shorter spelling was a dictionary word.
+- A second `w` that takes a horn or breve off, and a Quick final consonant pressed again, end as shown unless the typed keys are on the 100k list (`tuww` → `tuw`, `tahh` → `tah`; `powwow`, `agg` stay).
+- A Quick Telex pair undone by a third key, and `ww` to start a word, end as shown unless the typed keys are a common English word (`ccc` → `cc`, `tttooi` → `ttôi`).
+- Only a run that ends on its undo counts: a fourth key marks again, and the word ends as shown unless its keys are on the 100k list (`coooongs` → `coống`, `awww` → `ăw`; `aaaa` stays `aaaa`). "The middle key of three goes" is for tone keys only; on a doubled key it turned four keys into three.
+- The key dropped is the one before the undo key, compared ignoring case, as the screen does (`DDdl` → `Ddl`).
+
+The records: `docs/sdlc/changes/2026-12-22-s-caps-stroke-undo.md`, `2026-12-22-s-word-end-follows-screen.md`, `2026-12-22-s-quick-undo-as-shown.md`.
 
 When the undone spelling is a short word that can't be typed any other way (`as` renders á, `of` renders ò) and the typed keys are also a common word (`ass`, `off`), the undo wins: drop the typed word from the English lists, and the English word is typed with its letter once more (`asss`, `offf`). The user accepted that trade on 2026-12-13 (`docs/sdlc/changes/2026-12-13-s-ass-undo-gives-as.md`). Don't make it a frequency rule: that also turns `marry` into `mary`.
 

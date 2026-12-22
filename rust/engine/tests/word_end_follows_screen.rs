@@ -65,6 +65,11 @@ fn ac_003_a_capital_abbreviation_keeps_its_marked_letter() {
 }
 
 #[test]
+fn a_quick_key_pressed_again_ends_as_shown() {
+    check("QUICK");
+}
+
+#[test]
 fn other_words_end_as_before() {
     check("KEEP");
 }
