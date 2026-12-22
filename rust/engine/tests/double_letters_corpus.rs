@@ -1,16 +1,6 @@
-use std::fs;
+mod common;
 
 use rustkey_engine::{Engine, Key, ToneStyle};
-
-fn corpus(name: &str) -> String {
-    let path = format!("{}/tests/corpus/{name}", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(&path).unwrap_or_else(|err| panic!("{path}: {err}"))
-}
-
-fn data_lines(text: &str) -> impl Iterator<Item = &str> {
-    text.lines()
-        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
-}
 
 // Types the keys, ending each word at a space, as the CLI and the shell do.
 fn typed(keys: &str) -> String {
@@ -28,33 +18,17 @@ fn typed(keys: &str) -> String {
 
 fn assert_rows(label: &str, rows: Vec<(String, String)>) {
     assert!(!rows.is_empty(), "no rows for {label}");
-    let failures: Vec<String> = rows
-        .into_iter()
-        .filter_map(|(keys, expected)| {
-            let got = typed(&keys);
-            (got != expected).then(|| format!("{keys}: expected {expected}, got {got}"))
-        })
-        .collect();
-    assert!(
-        failures.is_empty(),
-        "{label}: {} failed\n{}",
-        failures.len(),
-        failures.join("\n")
-    );
+    let results = rows.into_iter().map(|(keys, expected)| {
+        let got = typed(&keys);
+        (keys, expected, got)
+    });
+    common::assert_rows(label, results);
 }
 
 fn ac_rows(ac: &str) -> Vec<(String, String)> {
-    let text = corpus("double_letters.tsv");
-    data_lines(&text)
-        .filter_map(|line| {
-            let mut fields = line.split('\t');
-            (fields.next()? == ac).then(|| {
-                (
-                    fields.next().expect("keys column").to_string(),
-                    fields.next().expect("expected column").to_string(),
-                )
-            })
-        })
+    common::rows("double_letters.tsv", ac)
+        .into_iter()
+        .map(|[keys, expected]| (keys, expected))
         .collect()
 }
 
@@ -75,9 +49,9 @@ fn stop_final_rule_and_vietnamese_unchanged() {
 
 #[test]
 fn ac_004_common_english_words_end_as_typed() {
-    let text = corpus("english_common_words.tsv");
-    let rows = data_lines(&text)
-        .map(|word| (word.to_string(), word.to_string()))
+    let rows = common::corpus("english_common_words.tsv")
+        .into_iter()
+        .map(|fields| (fields.join("\t"), fields.join("\t")))
         .collect();
     assert_rows("AC-004", rows);
 }
@@ -93,14 +67,9 @@ fn undoing_the_tone_on_as_or_of_gives_it() {
 
 #[test]
 fn ac_005_goviet_english_restore_rows() {
-    let text = corpus("goviet_english_restore.tsv");
-    let rows = data_lines(&text)
-        .map(|line| {
-            let mut fields = line.split('\t');
-            let keys = fields.next().expect("keys column").trim_end();
-            let expected = fields.next().expect("expected column").trim_end();
-            (keys.to_string(), expected.to_string())
-        })
+    let rows = common::corpus("goviet_english_restore.tsv")
+        .into_iter()
+        .map(|fields| (fields[0].trim_end().to_string(), fields[1].trim_end().to_string()))
         .collect();
     assert_rows("AC-005", rows);
 }
