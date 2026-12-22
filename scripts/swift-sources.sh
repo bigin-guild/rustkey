@@ -11,12 +11,14 @@ settings_window_sources="$menu_sources
   macos/Sources/System/SettingsBackup.swift
   macos/Sources/App/UpdateCheck.swift"
 
+# The strategy for a browser comes from the route's list of browsers.
+injection_strategy_sources="macos/Sources/Input/InjectionStrategy.swift macos/Sources/Input/InputRoute.swift"
+
 # Without the app state, which every binary that types already lists.
 key_processor_sources="macos/Sources/Input/KeyProcessor.swift
   macos/Sources/Input/TextInjector.swift
-  macos/Sources/Input/InjectionStrategy.swift
   macos/Sources/Input/KeyLayout.swift
-  macos/Sources/Input/InputRoute.swift"
+  $injection_strategy_sources"
 
 app_sources="macos/Sources/App/main.swift
   macos/Sources/App/MenuBar.swift
