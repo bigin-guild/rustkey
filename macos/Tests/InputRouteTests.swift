@@ -137,7 +137,7 @@ struct InputRouteTests {
     }
 
     static func file(_ name: String, _ data: Data) -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rustkey-route-\(getpid())-\(name)")
+        let url = freshDirectory().appendingPathComponent(name)
         try? data.write(to: url)
         return url
     }

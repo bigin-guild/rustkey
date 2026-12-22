@@ -8,8 +8,7 @@ struct AboutNoticesTests {
     }
 
     static func makeBundle(with files: [String]) -> Bundle {
-        let root = FileManager.default.temporaryDirectory
-            .appendingPathComponent("about-notices-\(UUID().uuidString).app")
+        let root = freshDirectory().appendingPathComponent("Rustkey.app")
         let resources = root.appendingPathComponent("Contents/Resources")
         try! FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
         for file in files {

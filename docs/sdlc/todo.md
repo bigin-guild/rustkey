@@ -25,6 +25,7 @@ Competitor gap list, user-approved 2026-12-05: every item is built except the ad
 - [ ] Re-run the Intel app benchmark with Rustkey 0.3.0 or later: the published app numbers are from 0.2.0, before the faster engine. Why it waits: needs the Intel Mac (2026-12-06)
 - [x] Closed 2026-12-11: the user chose to leave it as it is. Was: Learned words: Add and Keep as now drop the other entry when it types the word in any tone style or input method, so a Telex user who keeps `cò` loses it on Add `co2` (VNI for `cò`), and nothing says an entry went. Decide whether to drop only for methods the user has used, or say in the sheet what was replaced. Why it waits: rare, design note M-2 of 2026-12-11-m-learned-words-across-settings (2026-12-11)
 - [x] Release Rustkey 0.5.1 so the About pane's "Copy Command" and "Update in Terminal" buttons (#95) ship, which the website FAQ already mentions; then push the cask to the tap and bump the website's `softwareVersion`, `nav__ver` and OG images, as in #94. Why it waits: signing and notarizing need the Developer ID certificate on the Mac mini (knowledge/runbooks/release.md) (2026-12-09)
+- [ ] Learned Words → Clear All that can't be saved keeps the words silently: `clearLearnedWords()` drops the result of `learned.clear()` and `confirmClear()` clears the problem line; the design system asks for a beep and the reason under the field, as Remove does. Why it waits: outside the change that found it, UI review of 2026-12-22-s-clear-learned-words-private (2026-12-22)
 
 ## Done
 

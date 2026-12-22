@@ -12,7 +12,7 @@ swiftc -O \
   macos/InputMethod/InputKeyHandler.swift \
   macos/Sources/Input/InputRoute.swift \
   $app_state_sources \
-  macos/Tests/InputControllerTests.swift \
+  $test_support macos/Tests/InputControllerTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework Carbon \
   -o "$out"

@@ -193,7 +193,7 @@ final class LearnedWords {
             do {
                 // An empty file loads back as no words, and the atomic replace
                 // fails cleanly when the directory is not writable.
-                try Data().write(to: url, options: .atomic)
+                _ = try writePrivate(Data(), to: url)
             } catch {
                 return false
             }
