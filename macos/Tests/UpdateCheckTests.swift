@@ -226,10 +226,10 @@ struct UpdateCheckTests {
                "download label: \(String(describing: UpdateStatus.available("0.2.0").downloadLabel))")
 
         // A reply that arrives off the main thread still updates the status on it.
+        let late = reply(200, #"{"tag_name": "v0.3.0"}"#)
         let background = UpdateChecker(installed: "0.1.0") { _, done in
             DispatchQueue.global().async {
-                let result = reply(200, #"{"tag_name": "v0.3.0"}"#)
-                done(result.0, result.1, result.2)
+                done(late.0, late.1, late.2)
             }
         }
         background.check()

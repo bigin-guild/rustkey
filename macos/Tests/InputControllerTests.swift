@@ -334,7 +334,7 @@ struct InputControllerTests {
             withUnsafeBytes(of: word.littleEndian) { data.append(contentsOf: $0) }
         }
         data.append(contentsOf: path)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("rustkey-controller-\(getpid())-tauri")
+        let url = freshDirectory().appendingPathComponent("tauri")
         try? data.write(to: url)
         return url
     }

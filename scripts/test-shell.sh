@@ -34,7 +34,7 @@ swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -
 swiftc -O $injection_strategy_sources macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o "$injector"
 "$injector"
 
-swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o "$route"
+swiftc -O macos/Sources/Input/InputRoute.swift $test_support macos/Tests/InputRouteTests.swift -framework WebKit -o "$route"
 "$route"
 
 swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o "$daily"

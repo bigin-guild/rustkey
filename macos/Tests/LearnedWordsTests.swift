@@ -18,6 +18,7 @@ struct LearnedWordsTests {
         failures += escapeSwitchReachesTheEngineFailures()
         failures += escapeForgetFailures()
         failures += rollbackMemoryFailures()
+        failures += clearKeepsTheFilePrivateFailures()
         if failures > 0 {
             exit(1)
         }
@@ -600,6 +601,35 @@ struct LearnedWordsTests {
         expect(capped.rolledBack("word1", learn: learn), "the second oldest of 101 roll-backs was dropped")
         expect(capped.rolledBack("word100", learn: learn), "the newest of 101 roll-backs was dropped")
         expect(!capped.rolledBack("word0", learn: learn), "the oldest of 101 roll-backs was still held")
+        return failures
+    }
+
+    static func clearKeepsTheFilePrivateFailures() -> Int {
+        vietkey_init(0)
+        let directory = freshDirectory()
+        let file = directory.appendingPathComponent("learned_words.txt")
+        func mode() -> Int? {
+            (try? FileManager.default.attributesOfItem(atPath: file.path))?[.posixPermissions] as? Int
+        }
+        var failures = 0
+
+        let state = AppState(defaults: freshDefaults(), learnedDirectory: directory)
+        state.learn("rows")
+        failures += check(mode() == 0o600, "a saved list has mode \(String(describing: mode().map { String($0, radix: 8) }))")
+        // A file some other copy left open to others is closed by Clear, as by a save.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: file.path)
+        state.clearLearnedWords()
+        failures += check(state.learnedCount == 0, "clear left \(state.learnedCount) words")
+        failures += check((try? Data(contentsOf: file))?.isEmpty == true, "the cleared file is not empty")
+        failures += check(mode() == 0o600, "a cleared list has mode \(String(describing: mode().map { String($0, radix: 8) }))")
+
+        // A list that was never saved gets no file from Clear.
+        let empty = freshDirectory()
+        AppState(defaults: freshDefaults(), learnedDirectory: empty).clearLearnedWords()
+        failures += check(
+            !FileManager.default.fileExists(atPath: empty.appendingPathComponent("learned_words.txt").path),
+            "clear made a file for a list that was never saved"
+        )
         return failures
     }
 }
