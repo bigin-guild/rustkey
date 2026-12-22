@@ -17,9 +17,7 @@ fn a_panic_passes_the_key_through_and_drops_the_word() {
     assert!(result.text.is_null());
 
     {
-        let guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let guard = lock_state();
         let state = guard.as_ref().expect("initialized");
         assert!(state.shown.is_empty(), "the word survived the panic");
     }
