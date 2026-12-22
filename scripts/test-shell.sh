@@ -40,7 +40,7 @@ swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift
 swiftc -O macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
 "$daily"
 
-swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/UpdateInstallTests.swift \
+swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/Support/LoopbackServer.swift macos/Tests/UpdateInstallTests.swift \
   -framework Security -o "$install"
 "$install"
 
@@ -72,6 +72,7 @@ swiftc -O \
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $settings_window_sources \
+  macos/Tests/Support/LoopbackServer.swift \
   macos/Tests/UpdateCheckTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \

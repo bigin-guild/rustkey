@@ -198,7 +198,11 @@ struct UpdateCheckTests {
         }
 
         // On the wire: the live session sends only fixed headers, nothing from the Mac's settings.
-        if let server = LoopbackServer(body: #"{"tag_name": "v0.1.0"}"#) {
+        if let server = LoopbackServer(
+            path: "/repos/bigin-guild/rustkey/releases/latest",
+            body: Data(#"{"tag_name": "v0.1.0"}"#.utf8),
+            type: "application/json"
+        ) {
             let live = UpdateChecker.live(installed: "0.1.0", endpoint: server.url, defaults: nil)
             live.check()
             let deadline = Date().addingTimeInterval(5)
@@ -403,65 +407,5 @@ struct UpdateCheckTests {
             exit(1)
         }
         print("update check tests: all cases pass")
-    }
-}
-
-/// Serves one HTTP reply on 127.0.0.1 and keeps the raw request it received.
-final class LoopbackServer {
-    let url: URL
-    private let socket: Int32
-    private let lock = NSLock()
-    private var received = ""
-
-    var request: String {
-        lock.lock()
-        defer { lock.unlock() }
-        return received
-    }
-
-    init?(body: String) {
-        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
-        socket = fd
-        guard fd >= 0 else {
-            return nil
-        }
-        var address = sockaddr_in()
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_addr.s_addr = inet_addr("127.0.0.1")
-        address.sin_port = 0
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        let bound = withUnsafeMutablePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                bind(fd, $0, length) == 0 && listen(fd, 1) == 0 && getsockname(fd, $0, &length) == 0
-            }
-        }
-        guard bound else {
-            close(fd)
-            return nil
-        }
-        url = URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))/repos/bigin-guild/rustkey/releases/latest")!
-        let listener = fd
-        Thread.detachNewThread { [self] in
-            let client = accept(listener, nil, nil)
-            guard client >= 0 else {
-                return
-            }
-            var bytes: [UInt8] = []
-            var buffer = [UInt8](repeating: 0, count: 4096)
-            while !String(decoding: bytes, as: UTF8.self).contains("\r\n\r\n") {
-                let count = read(client, &buffer, buffer.count)
-                if count <= 0 {
-                    break
-                }
-                bytes += buffer[0..<count]
-            }
-            lock.lock()
-            received = String(decoding: bytes, as: UTF8.self)
-            lock.unlock()
-            let reply = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\nConnection: close\r\n\r\n\(body)"
-            _ = reply.withCString { write(client, $0, strlen($0)) }
-            close(client)
-            close(listener)
-        }
     }
 }

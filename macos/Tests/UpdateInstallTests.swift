@@ -22,6 +22,15 @@ struct UpdateInstallTests {
                 RunLoop.main.run(until: Date().addingTimeInterval(0.01))
             }
         }
+        func fileServer(body: Data, status: String = "200 OK", headers: [String: String] = [:]) -> LoopbackServer? {
+            LoopbackServer(
+                path: "/bigin-guild/rustkey/releases/download/v0.6.0/Rustkey.dmg",
+                body: body,
+                type: "application/octet-stream",
+                status: status,
+                headers: headers
+            )
+        }
         @discardableResult
         func shell(_ path: String, _ arguments: [String]) -> Int32 {
             let process = Process()
@@ -68,7 +77,7 @@ struct UpdateInstallTests {
                "download headers: \(headers)")
 
         // AC-002 on the wire: the live download sends only the fixed headers and keeps the file.
-        if let server = FileServer(body: Data("disk image".utf8)) {
+        if let server = fileServer(body: Data("disk image".utf8)) {
             var result: Result<URL, Error>?
             let target = root.appendingPathComponent("wire.dmg")
             UpdateInstall.liveDownload(UpdateInstall.request(server.url), maxBytes: 1024, to: target) { result = $0 }
@@ -95,8 +104,8 @@ struct UpdateInstallTests {
         }
 
         // AC-006: the live download refuses a reply over the limit and a non-200 reply.
-        for (label, server) in [("too big", FileServer(body: Data(repeating: 7, count: 4096))),
-                                ("404", FileServer(body: Data("no".utf8), status: "404 Not Found"))] {
+        for (label, server) in [("too big", fileServer(body: Data(repeating: 7, count: 4096))),
+                                ("404", fileServer(body: Data("no".utf8), status: "404 Not Found"))] {
             guard let server else {
                 expect(false, "\(label): the loopback server did not start")
                 continue
@@ -407,8 +416,8 @@ struct UpdateInstallTests {
         ] {
             expect(UpdateInstall.allowsRedirect(to: URL(string: target)!) == allowed, "redirect to \(target)")
         }
-        if let elsewhere = FileServer(body: Data("elsewhere".utf8)),
-           let redirecting = FileServer(body: Data(), status: "302 Found", headers: ["Location": elsewhere.url.absoluteString]) {
+        if let elsewhere = fileServer(body: Data("elsewhere".utf8)),
+           let redirecting = fileServer(body: Data(), status: "302 Found", headers: ["Location": elsewhere.url.absoluteString]) {
             var result: Result<URL, Error>?
             let target = root.appendingPathComponent("redirected.dmg")
             UpdateInstall.liveDownload(UpdateInstall.request(redirecting.url), maxBytes: 1024, to: target) { result = $0 }
@@ -425,64 +434,5 @@ struct UpdateInstallTests {
             exit(1)
         }
         print("update install tests: all cases pass")
-    }
-}
-
-/// Serves one HTTP reply with `body` on 127.0.0.1 and keeps the raw request it received.
-final class FileServer {
-    let url: URL
-    private let lock = NSLock()
-    private var received = ""
-
-    var request: String {
-        lock.lock()
-        defer { lock.unlock() }
-        return received
-    }
-
-    init?(body: Data, status: String = "200 OK", headers: [String: String] = [:]) {
-        let fd = Darwin.socket(AF_INET, SOCK_STREAM, 0)
-        guard fd >= 0 else {
-            return nil
-        }
-        var address = sockaddr_in()
-        address.sin_family = sa_family_t(AF_INET)
-        address.sin_addr.s_addr = inet_addr("127.0.0.1")
-        address.sin_port = 0
-        var length = socklen_t(MemoryLayout<sockaddr_in>.size)
-        let bound = withUnsafeMutablePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                bind(fd, $0, length) == 0 && listen(fd, 1) == 0 && getsockname(fd, $0, &length) == 0
-            }
-        }
-        guard bound else {
-            close(fd)
-            return nil
-        }
-        url = URL(string: "http://127.0.0.1:\(UInt16(bigEndian: address.sin_port))/bigin-guild/rustkey/releases/download/v0.6.0/Rustkey.dmg")!
-        Thread.detachNewThread { [self] in
-            let client = accept(fd, nil, nil)
-            guard client >= 0 else {
-                return
-            }
-            var bytes: [UInt8] = []
-            var buffer = [UInt8](repeating: 0, count: 4096)
-            while !String(decoding: bytes, as: UTF8.self).contains("\r\n\r\n") {
-                let count = read(client, &buffer, buffer.count)
-                if count <= 0 {
-                    break
-                }
-                bytes += buffer[0..<count]
-            }
-            lock.lock()
-            received = String(decoding: bytes, as: UTF8.self)
-            lock.unlock()
-            let extra = headers.map { "\($0.key): \($0.value)\r\n" }.joined()
-            let head = "HTTP/1.1 \(status)\r\n\(extra)Content-Type: application/octet-stream\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
-            let reply = Data(head.utf8) + body
-            reply.withUnsafeBytes { _ = write(client, $0.baseAddress, reply.count) }
-            close(client)
-            close(fd)
-        }
     }
 }
