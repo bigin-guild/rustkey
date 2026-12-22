@@ -216,7 +216,12 @@ from Hồ Ngọc Đức's Viet74K word list plus a few it lacks and the other i/
 spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
 `uwmf` still gives `ừm`. A few chat short forms keep what you typed in Telex and VNI alike:
 `đc`, `đk`, `đt`, `đh`, `đg` and `ể` (`ddc`, `d9c`, `eer`), listed in
-`rust/engine/data/chat_words.txt`. Doubled
+`rust/engine/data/chat_words.txt`. An abbreviation in capitals keeps its marks too, with no vowel and a `Đ`, or with one marked vowel
+among consonants when the keys are no English word (`UWCLN` → `ƯCLN`, `BCHTUW` → `BCHTƯ`):
+`DDL` (VNI `D9L`) gives `ĐL`, `HDDND` gives `HĐND`; so do English ones spelt that way (`HDD` → `HĐ`),
+where Escape gives the keys back. In Telex, pressing a doubled `a`, `e`, `o` or `d` a third time
+always gives the two plain letters, in any word (`DDDL` → `DDL`, `aaa` → `aa`, `addd` → `add`),
+and a second `w` that takes a horn or breve off ends as shown unless the keys are an English word (`tuww` → `tuw`). Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, `ass` → `as`, `off` → `of`, while `error` and
@@ -378,7 +383,8 @@ on its own stays `w`, and only after a vowel does it add the horn or breve
 Settings → Typing → Quick Telex (off by default) types a doubled consonant as its
 pair: `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu, `tt` → th,
 anywhere in the word (`ccos` → chó, `lannf` → làng, `saccj` → sạch). The same key
-a third time undoes the pair (`ccc` → cc). An English word the pair turns into a
+a third time undoes the pair (`ccc` → cc), and the word ends that way unless the keys are a
+common English word. An English word the pair turns into a
 non-word comes back as typed when it ends (`apple`, `letter`); one that ends in
 `nn` and makes a real syllable stays Vietnamese (`mann` → mang), so press Escape
 for it. VNI is unchanged.

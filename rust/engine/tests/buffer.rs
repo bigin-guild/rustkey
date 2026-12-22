@@ -39,16 +39,6 @@ fn escape_restores_the_raw_keys() {
 }
 
 #[test]
-fn backspace_recomputes_the_word() {
-    let mut engine = Engine::new(ToneStyle::Old);
-    type_keys(&mut engine, "vieejt");
-    assert_eq!(engine.word(), "việt");
-
-    assert_eq!(engine.press(Key::Backspace), "việ");
-    assert_eq!(engine.press(Key::Backspace), "vi");
-}
-
-#[test]
 fn backspace_removes_a_whole_accented_letter() {
     let mut engine = Engine::new(ToneStyle::Old);
     type_keys(&mut engine, "vieejt");

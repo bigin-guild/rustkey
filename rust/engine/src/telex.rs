@@ -1,4 +1,4 @@
-use crate::auto_restore::tone_breaks_word;
+use crate::auto_restore::{tone_breaks_word, FINALS};
 use crate::tone::{self, Tone};
 use crate::ToneStyle;
 
@@ -258,7 +258,7 @@ impl Word {
             return;
         }
         match lower {
-            's' | 'f' | 'r' | 'x' | 'j' => self.press_tone(lower, upper, raw_index),
+            key if let Some(tone) = Tone::of_key(key) => self.press_tone(tone, key, upper, raw_index),
             'w' => self.press_w(upper, raw_index),
             'a' => self.press_doubling('a', Modifier::Circumflex, upper, raw_index),
             'e' => self.press_doubling('e', Modifier::Circumflex, upper, raw_index),
@@ -358,8 +358,7 @@ impl Word {
         true
     }
 
-    fn press_tone(&mut self, key: char, upper: bool, raw_index: usize) {
-        let tone = Tone::of_key(key).expect("a tone key maps to a tone");
+    fn press_tone(&mut self, tone: Tone, key: char, upper: bool, raw_index: usize) {
         if !self.letters.iter().any(Letter::is_vowel)
             || (self.tone != Some(tone) && tone_breaks_word(&self.letters, tone))
         {
@@ -424,13 +423,13 @@ impl Word {
         }
         let (start, last_vowel) = self.vowel_group()?;
         let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
-        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+        if !FINALS.contains(&tail.as_str()) {
             return None;
         }
         let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
-        let target = start + circumflex_offset(base, group.as_str())?;
+        let target = start + circumflex_offset(group.as_str())?;
         // An adjacent repeat is the ordinary doubling (or its escape).
-        (target + 1 < self.letters.len()).then_some(target)
+        (self.letters[target].base == base && target + 1 < self.letters.len()).then_some(target)
     }
 
     // The vowel a repeated a/e/o would reach back to when it already carries
@@ -441,13 +440,13 @@ impl Word {
         }
         let (start, last_vowel) = self.vowel_group()?;
         let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
-        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+        if !FINALS.contains(&tail.as_str()) {
             return None;
         }
         let group = Short::of(self.letters[start..=last_vowel].iter().map(|letter| {
             if letter.modifier == Modifier::Circumflex { letter.base } else { letter.marked() }
         }));
-        let target = start + circumflex_offset(base, group.as_str())?;
+        let target = start + circumflex_offset(group.as_str())?;
         let letter = &self.letters[target];
         let undoes = letter.base == base && letter.modifier == Modifier::Circumflex;
         // An adjacent repeat is the ordinary escape (`eee` → `ee`).
@@ -459,7 +458,7 @@ impl Word {
     fn switch_target(&self, base: char) -> Option<usize> {
         let (start, last_vowel) = self.vowel_group()?;
         let tail = Short::of(self.letters[last_vowel + 1..].iter().map(|l| l.base));
-        if !matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t") {
+        if !FINALS.contains(&tail.as_str()) {
             return None;
         }
         let group = Short::of(self.letters[start..=last_vowel].iter().map(Letter::marked));
@@ -480,8 +479,7 @@ impl Word {
         let rest = &self.letters[1..];
         let vowels = rest.iter().take_while(|l| l.is_vowel()).count();
         let tail = Short::of(rest[vowels..].iter().map(|l| l.base));
-        let final_ok = matches!(tail.as_str(), "" | "c" | "ch" | "m" | "n" | "ng" | "nh" | "p" | "t");
-        (vowels > 0 && final_ok).then_some(0)
+        (vowels > 0 && FINALS.contains(&tail.as_str())).then_some(0)
     }
 
     // The word's last vowel group, without the u of `qu` or the i of `gi`.
@@ -531,21 +529,13 @@ impl Word {
         let open = last_vowel + 1 == self.letters.len();
         let horn = Modifier::Horn;
         Some(match group.as_str() {
-            "a" | "â" => (Keys::one(start), Modifier::Breve),
+            "â" => (Keys::one(start), Modifier::Breve),
             "ô" | "ôi" => (Keys::one(start), horn),
-            "o" | "u" | "oi" | "ui" | "uu" => (Keys::one(start), horn),
-            "ua" if open => (Keys::one(start), horn),
-            "oa" => (Keys::one(start + 1), Modifier::Breve),
-            // An open `uơ` is a word of its own (huơ, thuở); anything after
-            // it makes the pair ươ.
-            "uo" if open => (Keys::one(start + 1), horn),
-            "uo" | "uoi" | "uou" => {
-                let mut both = Keys::one(start);
-                both.push(start + 1);
-                (both, horn)
-            }
             "ưo" | "ưoi" | "ưou" => (Keys::one(start + 1), horn),
-            _ => return None,
+            plain => match breve_offset(plain) {
+                Some(offset) => (Keys::one(start + offset), Modifier::Breve),
+                None => (horn_targets(start, plain, open)?, horn),
+            },
         })
     }
 
@@ -677,15 +667,42 @@ impl Word {
     }
 }
 
-// Where in a plain vowel group a repeated a/e/o puts its circumflex, for the
-// groups with a Vietnamese reading (`ie` + `e` → iê), so `seven` doesn't.
-fn circumflex_offset(base: char, group: &str) -> Option<usize> {
-    match (base, group) {
-        ('a', "a" | "ay" | "au") | ('e', "e" | "eu") | ('o', "o" | "oi") => Some(0),
-        ('a', "ua" | "uay") | ('e', "ie" | "ye" | "ue" | "ieu" | "yeu") | ('o', "uo" | "uoi") => Some(1),
-        ('e', "uye") => Some(2),
+// Where in a plain vowel group the circumflex goes, for the groups with a
+// Vietnamese reading (`ie` → iê), so `seven` gets none.
+fn circumflex_offset(group: &str) -> Option<usize> {
+    match group {
+        "a" | "ay" | "au" | "e" | "eu" | "o" | "oi" => Some(0),
+        "ua" | "uay" | "ie" | "ye" | "ue" | "ieu" | "yeu" | "uo" | "uoi" => Some(1),
+        "uye" => Some(2),
         _ => None,
     }
+}
+
+// Where in a plain vowel group the breve goes (`oa` → oă).
+fn breve_offset(group: &str) -> Option<usize> {
+    match group {
+        "a" => Some(0),
+        "oa" => Some(1),
+        _ => None,
+    }
+}
+
+// The letters of a plain vowel group starting at `start` that take the horn;
+// `open` is a group with nothing after it.
+fn horn_targets(start: usize, group: &str, open: bool) -> Option<Keys> {
+    Some(match group {
+        "o" | "u" | "oi" | "ui" | "uu" => Keys::one(start),
+        "ua" if open => Keys::one(start),
+        // An open `uơ` is a word of its own (huơ, thuở); anything after it
+        // makes the pair ươ.
+        "uo" if open => Keys::one(start + 1),
+        "uo" | "uoi" | "uou" => {
+            let mut both = Keys::one(start);
+            both.push(start + 1);
+            both
+        }
+        _ => return None,
+    })
 }
 
 #[cfg(test)]
