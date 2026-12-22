@@ -26,7 +26,7 @@ Rustkey compiles in word lists taken from Gõ Nhanh (BSD 3-Clause), whose licenc
 | AC | Test | Run |
 |---|---|---|
 | AC-001 | scripts/test-notices.sh | `sh scripts/test-notices.sh` |
-| AC-002 | macos/Tests/AboutNoticesTests.swift › noticesResolveInsideTheBundle | `mkdir -p rust/target && swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o rust/target/about-notices-tests && rust/target/about-notices-tests` |
+| AC-002 | macos/Tests/AboutNoticesTests.swift › noticesResolveInsideTheBundle | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/App/AboutNotices.swift $test_support macos/Tests/AboutNoticesTests.swift -o rust/target/about-notices-tests && rust/target/about-notices-tests` |
 | AC-003 | scripts/test-notices.sh | `sh scripts/test-notices.sh` |
 
 ## Definition of Done

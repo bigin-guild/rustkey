@@ -29,10 +29,10 @@ Rustkey checks for updates only when the user clicks "Check for Updates…", so 
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/DailyUpdateCheckTests.swift › offByDefault | `mkdir -p rust/target && swiftc macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
-| AC-002 | macos/Tests/DailyUpdateCheckTests.swift › checksOncePerDay | `mkdir -p rust/target && swiftc macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
-| AC-003 | macos/Tests/DailyUpdateCheckTests.swift › settingPersistsAndStops | `mkdir -p rust/target && swiftc macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
-| AC-004 | macos/Tests/DailyUpdateCheckTests.swift › menuOffersTheDownload | `mkdir -p rust/target && swiftc macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
+| AC-001 | macos/Tests/DailyUpdateCheckTests.swift › offByDefault | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
+| AC-002 | macos/Tests/DailyUpdateCheckTests.swift › checksOncePerDay | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
+| AC-003 | macos/Tests/DailyUpdateCheckTests.swift › settingPersistsAndStops | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
+| AC-004 | macos/Tests/DailyUpdateCheckTests.swift › menuOffersTheDownload | `mkdir -p rust/target && . ./scripts/swift-sources.sh && swiftc -O macos/Sources/App/UpdateCheck.swift $test_support macos/Tests/DailyUpdateCheckTests.swift -o rust/target/daily-update-tests && rust/target/daily-update-tests` |
 | AC-005 | macos/Tests/LocalizationTests.swift › vietnameseCopy, englishCopy (the toggle); fit by SettingsWindowTests | `scripts/test-shell.sh` |
 | AC-006 | manual | docs/sdlc/constitution.md § III and README § Privacy read against this record |
 

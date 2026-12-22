@@ -26,7 +26,7 @@
 |---|---|---|
 | AC-001 | rust/ffi/tests/escape_switch.rs › switch_off_plain_escape_passes_and_keeps_the_capital | `cargo test --manifest-path rust/ffi/Cargo.toml --test escape_switch` |
 | AC-002 | rust/ffi/tests/escape_switch.rs › escape_that_cancels_the_capital_does_so_either_way | `cargo test --manifest-path rust/ffi/Cargo.toml --test escape_switch` |
-| AC-003 | macos/Tests/LearnedWordsTests.swift › escapeSwitchReachesTheEngineFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/learned-words-tests && rust/target/learned-words-tests` |
+| AC-003 | macos/Tests/LearnedWordsTests.swift › escapeSwitchReachesTheEngineFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources $test_support macos/Tests/LearnedWordsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/learned-words-tests && rust/target/learned-words-tests` |
 
 ## Must never break
 

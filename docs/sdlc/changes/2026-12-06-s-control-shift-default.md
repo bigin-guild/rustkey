@@ -24,8 +24,8 @@ A tap of Control and Shift is the language switch Unikey users already know, and
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/ShortcutSettingsTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Tests/ShortcutSettingsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/shortcut-settings-tests && rust/target/shortcut-settings-tests` |
-| AC-002 | macos/Tests/ShortcutSettingsTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Tests/ShortcutSettingsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/shortcut-settings-tests && rust/target/shortcut-settings-tests` |
+| AC-001 | macos/Tests/ShortcutSettingsTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $menu_sources $test_support macos/Tests/ShortcutSettingsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/shortcut-settings-tests && rust/target/shortcut-settings-tests` |
+| AC-002 | macos/Tests/ShortcutSettingsTests.swift › main | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $menu_sources $test_support macos/Tests/ShortcutSettingsTests.swift -L rust/target/release -lrustkey_ffi -o rust/target/shortcut-settings-tests && rust/target/shortcut-settings-tests` |
 
 ## Must never break
 

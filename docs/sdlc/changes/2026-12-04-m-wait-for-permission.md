@@ -28,7 +28,7 @@ Root cause: `main.swift` calls `AXIsProcessTrustedWithOptions` with the prompt, 
 | AC | Test | Run |
 |---|---|---|
 | AC-001 | macos/Tests/TapWatchdogTests.swift › startFailures | `swiftc -O macos/Sources/Input/TapWatchdog.swift macos/Tests/TapWatchdogTests.swift -o /tmp/rustkey-watchdog-tests && /tmp/rustkey-watchdog-tests` |
-| AC-002 | macos/Tests/MenuTests.swift › permissionNoticeFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/App/MenuContent.swift macos/Tests/MenuTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-menu-tests && /tmp/rustkey-menu-tests` |
+| AC-002 | macos/Tests/MenuTests.swift › permissionNoticeFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && . ./scripts/swift-sources.sh && swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $menu_sources $test_support macos/Tests/MenuTests.swift -L rust/target/release -lrustkey_ffi -o /tmp/rustkey-menu-tests && /tmp/rustkey-menu-tests` |
 | AC-003 | manual | Needs a Mac (or a reset with `tccutil reset Accessibility dev.rustkey.app`) where Rustkey has no Accessibility entry, a GUI launch and real key presses; checked by hand on the Intel Mac |
 
 ## Must never break
