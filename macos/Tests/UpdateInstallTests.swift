@@ -238,7 +238,7 @@ struct UpdateInstallTests {
             var downloads: [URLRequest] = []
             var mounted: [URL] = []
             var unmounted: [URL] = []
-            var verifiedApps: [(URL, String)] = []
+            var verifiedApps: [URL] = []
             var relaunched = 0
             var phases: [UpdateInstallPhase] = []
             var result: Bool?
@@ -285,8 +285,8 @@ struct UpdateInstallTests {
                     unmount?(point)
                 },
                 copy: { from, to in copies && (try? files.copyItem(at: from, to: to)) != nil },
-                verifyApp: { url, version in
-                    run.verifiedApps.append((url, version))
+                verifyApp: { url in
+                    run.verifiedApps.append(url)
                     return appValid
                 },
                 relaunch: { run.relaunched += 1 }
@@ -304,10 +304,9 @@ struct UpdateInstallTests {
             expect(run.downloads.map { $0.url?.absoluteString } == ["https://github.com/bigin-guild/rustkey/releases/download/v0.6.0/Rustkey.dmg"],
                    "downloads: \(run.downloads.map { $0.url?.absoluteString })")
             expect(marker(app) == "new", "installed after success: \(String(describing: marker(app)))")
-            expect(run.verifiedApps.first?.1 == "0.6.0", "the app was checked against \(String(describing: run.verifiedApps.first?.1))")
             let staging = app.deletingLastPathComponent().appendingPathComponent(".rustkey-update").path
-            expect(run.verifiedApps.first.map { $0.0.deletingLastPathComponent().path == staging } == true,
-                   "the app checked was not the staged copy: \(String(describing: run.verifiedApps.first?.0))")
+            expect(run.verifiedApps.first.map { $0.deletingLastPathComponent().path == staging } == true,
+                   "the app checked was not the staged copy: \(String(describing: run.verifiedApps.first))")
             expect(run.relaunched == 1, "relaunched \(run.relaunched) times")
             expect(run.unmounted == run.mounted, "unmounted \(run.unmounted), mounted \(run.mounted)")
             expect(run.phases == [.downloading, .installing], "phases: \(run.phases)")

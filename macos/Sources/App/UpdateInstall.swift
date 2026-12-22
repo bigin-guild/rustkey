@@ -251,7 +251,7 @@ final class UpdateInstaller {
         var mount: (URL, URL) -> Bool
         var unmount: (URL) -> Void
         var copy: (URL, URL) -> Bool
-        var verifyApp: (URL, String) -> Bool
+        var verifyApp: (URL) -> Bool
         var relaunch: () -> Void
     }
 
@@ -279,7 +279,7 @@ final class UpdateInstaller {
             unmount: UpdateInstall.unmount,
             copy: UpdateInstall.copy,
             // The installer compares the version itself, after this check seals Info.plist.
-            verifyApp: { app, _ in UpdateInstall.isValid(app, requirement: UpdateInstall.requirement(team: team, app: true)) },
+            verifyApp: { app in UpdateInstall.isValid(app, requirement: UpdateInstall.requirement(team: team, app: true)) },
             relaunch: relaunch
         ))
     }
@@ -346,7 +346,7 @@ final class UpdateInstaller {
         // The staged copy is what gets installed, so that is the copy checked.
         // An older signed build served under a newer tag is refused here.
         guard steps.copy(point.appendingPathComponent("Rustkey.app"), staged),
-              steps.verifyApp(staged, version),
+              steps.verifyApp(staged),
               UpdateInstall.appVersion(staged) == version else {
             return false
         }
