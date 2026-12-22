@@ -94,6 +94,9 @@ struct LocalizationTests {
         expect(SettingsBackupCopy.confirmTitle, "Khôi phục cài đặt từ bản sao lưu này?")
         expect(SettingsBackupCopy.confirmMessage, "Cài đặt, gõ tắt, từ đã học và ứng dụng đã nhớ hiện có sẽ được thay bằng bản sao lưu.")
         expect(SettingsBackupCopy.confirmButton, "Khôi phục")
+        let cancel = confirmationAlert(title: "", message: "", confirm: "").buttons[1]
+        expect(cancel.title, "Hủy")
+        expect(cancel.keyEquivalent, "\u{1b}")
         expect(SettingsBackupProblem.notABackup.title, "Tệp này không phải bản sao lưu của Rustkey")
         expect(SettingsBackupProblem.notABackup.message, "Chưa có gì thay đổi.")
         expect(SettingsBackupProblem.unreadable.title, "Rustkey không đọc được tệp này")
