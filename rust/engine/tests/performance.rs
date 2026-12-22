@@ -48,12 +48,9 @@ fn backspace_stays_within_budget() {
     assert!(per_key_ms < 1.0, "backspace: {per_key_ms:.4} ms per event");
 }
 
-// The real-syllable lookup runs when a word ends, so this times words that
-// end: Vietnamese, English and non-syllables, each followed by a space.
-#[test]
-fn word_ends_stay_within_budget() {
-    let words = ["vieetj", "more", "nguwowif", "hoaf", "window", "tieengs", "quyeenf", "text"];
-    let mut engine = Engine::new(ToneStyle::Old);
+// Types `words` in turn, each followed by a space, and holds the average
+// key to the budget.
+fn assert_word_budget(label: &str, engine: &mut Engine, words: &[&str]) {
     let rounds = 20_000;
     let start = Instant::now();
     let mut events = 0;
@@ -66,8 +63,17 @@ fn word_ends_stay_within_budget() {
         events += 1;
     }
     let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / events as f64;
-    eprintln!("word ends: {per_key_ms:.5} ms per key");
-    assert!(per_key_ms < 1.0, "word ends: {per_key_ms:.4} ms per key");
+    eprintln!("{label}: {per_key_ms:.5} ms per key");
+    assert!(per_key_ms < 1.0, "{label}: {per_key_ms:.4} ms per key");
+}
+
+// The real-syllable lookup runs when a word ends, so this times words that
+// end: Vietnamese, English and non-syllables, each followed by a space.
+#[test]
+fn word_ends_stay_within_budget() {
+    let words = ["vieetj", "more", "nguwowif", "hoaf", "window", "tieengs", "quyeenf", "text"];
+    let mut engine = Engine::new(ToneStyle::Old);
+    assert_word_budget("word ends", &mut engine, &words);
 }
 
 // Quick Telex checks each consonant key for a pair.
@@ -76,20 +82,7 @@ fn quick_telex_stays_within_budget() {
     let words = ["ccos", "lannf", "ttooi", "apple", "saccj", "letter", "kkoong", "ccc"];
     let mut engine = Engine::new(ToneStyle::Old);
     engine.set_quick_telex(true);
-    let rounds = 20_000;
-    let start = Instant::now();
-    let mut events = 0;
-    for i in 0..rounds {
-        for ch in words[i % words.len()].chars() {
-            engine.press(Key::Char(ch));
-            events += 1;
-        }
-        engine.press(Key::Space);
-        events += 1;
-    }
-    let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / events as f64;
-    eprintln!("quick telex: {per_key_ms:.5} ms per key");
-    assert!(per_key_ms < 1.0, "quick telex: {per_key_ms:.4} ms per key");
+    assert_word_budget("quick telex", &mut engine, &words);
 }
 
 // Quick consonants check the start and end keys of each word.
@@ -98,18 +91,5 @@ fn quick_consonants_stay_within_budget() {
     let words = ["fas", "sakj", "wys", "big", "tieegs", "with", "jaf", "agg"];
     let mut engine = Engine::new(ToneStyle::Old);
     engine.set_quick_consonants(true);
-    let rounds = 20_000;
-    let start = Instant::now();
-    let mut events = 0;
-    for i in 0..rounds {
-        for ch in words[i % words.len()].chars() {
-            engine.press(Key::Char(ch));
-            events += 1;
-        }
-        engine.press(Key::Space);
-        events += 1;
-    }
-    let per_key_ms = start.elapsed().as_secs_f64() * 1000.0 / events as f64;
-    eprintln!("quick consonants: {per_key_ms:.5} ms per key");
-    assert!(per_key_ms < 1.0, "quick consonants: {per_key_ms:.4} ms per key");
+    assert_word_budget("quick consonants", &mut engine, &words);
 }
