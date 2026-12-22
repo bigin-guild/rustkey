@@ -373,14 +373,7 @@ final class UpdateChecker: ObservableObject {
         let before = status
         status = .checking
         lastCheck = now()
-        var request = URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        request.httpMethod = "GET"
-        request.httpShouldHandleCookies = false
-        // GitHub refuses a request without a User-Agent.
-        request.setValue("Rustkey", forHTTPHeaderField: "User-Agent")
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        // Without it the system sends the Mac's preferred languages.
-        request.setValue("en", forHTTPHeaderField: "Accept-Language")
+        let request = rustkeyRequest(url: endpoint, accept: "application/vnd.github+json", timeout: 15)
         fetch(request) { [weak self] data, response, error in
             let result = Self.result(installed: installed, current: current, data: data, response: response, error: error)
             if Thread.isMainThread {
@@ -442,4 +435,17 @@ final class UpdateChecker: ObservableObject {
         }
         return numbers
     }
+}
+
+/// A GET that carries nothing of the user's: no cookies, no cache, no language list.
+func rustkeyRequest(url: URL, accept: String, timeout: TimeInterval) -> URLRequest {
+    var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+    request.httpMethod = "GET"
+    request.httpShouldHandleCookies = false
+    // GitHub refuses a request without a User-Agent.
+    request.setValue("Rustkey", forHTTPHeaderField: "User-Agent")
+    request.setValue(accept, forHTTPHeaderField: "Accept")
+    // Without it the system sends the Mac's preferred languages.
+    request.setValue("en", forHTTPHeaderField: "Accept-Language")
+    return request
 }

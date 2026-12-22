@@ -24,14 +24,7 @@ enum UpdateInstall {
     }
 
     static func request(_ url: URL) -> URLRequest {
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 120)
-        request.httpMethod = "GET"
-        request.httpShouldHandleCookies = false
-        request.setValue("Rustkey", forHTTPHeaderField: "User-Agent")
-        request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
-        // Without it the system sends the Mac's preferred languages.
-        request.setValue("en", forHTTPHeaderField: "Accept-Language")
-        return request
+        rustkeyRequest(url: url, accept: "application/octet-stream", timeout: 120)
     }
 
     /// Downloads to `target` in an ephemeral session, refusing a non-200 reply or more than `maxBytes`; calls `done` on the main queue.
