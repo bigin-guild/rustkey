@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- In browsers (the Rustkey input source): a word whose second Escape couldn't be saved is learned by the next Escape, and turning "Escape gives back the typed keys" off or Clear All forgets the words rolled back once, as everywhere else ([record](docs/sdlc/changes/2026-12-22-s-rollback-memory.md)).
 - Abbreviations typed in capitals keep their `Đ`: `DDL` (VNI `D9L`) ends as `ĐL` and `HDDND` as `HĐND`; before, the word end gave the keys back. It applies to capitals with no vowel, so English abbreviations spelt that way change too (`HDD` → `HĐ`); Escape gives the keys back ([record](docs/sdlc/changes/2026-12-22-s-caps-abbreviations.md)).
 - Telex: a third `a`, `e`, `o` or `d` in a row always gives the two plain letters, in any word, as the screen shows while typing: `DDDL` ends as `DDL`, `dddi` as `ddi`, `aaa` as `aa`, `oooh` as `ooh`; before, the word end gave all three keys back unless the shorter spelling was an English word ([record](docs/sdlc/changes/2026-12-22-s-caps-stroke-undo.md)).
 - Abbreviations in capitals with one marked vowel keep it when the keys are no English word: `UWCLN` ends as `ƯCLN` and `BCHTUW` as `BCHTƯ`; and capitals with no vowel keep their `Đ` however the two `d` keys were cased ([record](docs/sdlc/changes/2026-12-22-s-word-end-follows-screen.md)).
