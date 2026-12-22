@@ -161,8 +161,10 @@ struct InputRouteTests {
             ("a truncated header", file("short", machO(loading: webKit).prefix(40)), false),
             ("a missing file", URL(fileURLWithPath: "/nonexistent/rustkey-app"), false),
         ]
-        for (name, url, expected) in cases where InputRoute.linksWebKit(url) != expected {
-            print("FAIL linksWebKit \(name): expected \(expected)")
+        // A bundle ID of its own for each file: the answer is kept per app.
+        for (index, (name, url, expected)) in cases.enumerated()
+            where InputRoute.isWebKitApp("dev.rustkey.tests.load-\(index)", executable: { _ in url }) != expected {
+            print("FAIL WebKit load in \(name): expected \(expected)")
             failures += 1
         }
         return failures

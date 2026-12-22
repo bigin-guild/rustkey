@@ -116,7 +116,7 @@ struct LoginItemReviewTests {
         fake.refuseUnregister = true
         state.setLaunchAtLogin(false)
         expect(state.launchAtLogin == .enabled, "a refused removal shows \(state.launchAtLogin)")
-        expect(state.loginItemFailed, "a refused removal gave no reason")
+        expect(state.loginItemFailure != nil, "a refused removal gave no reason")
         let copy = LoginItemCopy.footer(status: state.launchAtLogin, failure: state.loginItemFailure, installed: true) ?? ""
         expect(copy.contains("remove"), "a refused removal's footer: \(copy)")
         let added = LoginItemCopy.footer(status: .off, failure: .add, installed: true) ?? ""
@@ -128,12 +128,12 @@ struct LoginItemReviewTests {
         fake.refuseRegister = true
         let state = AppState(defaults: freshDefaults(), loginItem: fake.item, appURL: installed)
         state.setLaunchAtLogin(true)
-        expect(state.loginItemFailed, "the refusal was not recorded")
+        expect(state.loginItemFailure != nil, "the refusal was not recorded")
         state.refreshLoginItem()
-        expect(state.loginItemFailed, "a refresh with no change dropped the refusal")
+        expect(state.loginItemFailure != nil, "a refresh with no change dropped the refusal")
         fake.status = .enabled
         state.refreshLoginItem()
-        expect(!state.loginItemFailed, "the refusal note outlived the user's fix in System Settings")
+        expect(state.loginItemFailure == nil, "the refusal note outlived the user's fix in System Settings")
     }
 
     static func theWindowRefitsAndRefreshes() {

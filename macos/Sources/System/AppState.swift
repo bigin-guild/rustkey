@@ -46,6 +46,18 @@ struct RollbackMemory {
     }
 }
 
+/// Writes `data` to `file` for the user alone, making its folder if needed. False when the
+/// file was written but could not be closed to others.
+private func writePrivate(_ data: Data, to file: URL) throws -> Bool {
+    try FileManager.default.createDirectory(
+        at: file.deletingLastPathComponent(),
+        withIntermediateDirectories: true,
+        attributes: [.posixPermissions: 0o700]
+    )
+    try data.write(to: file, options: .atomic)
+    return (try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)) != nil
+}
+
 final class LearnedWords {
     private(set) var words: Set<String>
     private let directory: URL?
@@ -211,23 +223,14 @@ final class LearnedWords {
         guard let directory else {
             return true
         }
+        // Creating a folder leaves one already there as it is.
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700],
+            ofItemAtPath: directory.path
+        )
+        let text = words.sorted().joined(separator: "\n") + "\n"
         do {
-            try FileManager.default.createDirectory(
-                at: directory,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
-            try? FileManager.default.setAttributes(
-                [.posixPermissions: 0o700],
-                ofItemAtPath: directory.path
-            )
-            let url = directory.appendingPathComponent("learned_words.txt")
-            let text = words.sorted().joined(separator: "\n") + "\n"
-            try Data(text.utf8).write(to: url, options: .atomic)
-            try? FileManager.default.setAttributes(
-                [.posixPermissions: 0o600],
-                ofItemAtPath: url.path
-            )
+            _ = try writePrivate(Data(text.utf8), to: directory.appendingPathComponent("learned_words.txt"))
             return true
         } catch {
             return false
@@ -514,20 +517,15 @@ final class AbbreviationStore {
         guard let file else {
             return true
         }
-        let directory = file.deletingLastPathComponent()
         do {
-            try FileManager.default.createDirectory(
-                at: directory,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
             // Fails closed: a bad file that can't be copied is never overwritten. One the user
             // has since removed needs no copy.
             if unreadableLine != nil, FileManager.default.fileExists(atPath: file.path) {
-                try FileManager.default.copyItem(at: file, to: freeBackupName(in: directory))
+                try FileManager.default.copyItem(at: file, to: freeBackupName(in: file.deletingLastPathComponent()))
             }
-            try Data(text.utf8).write(to: file, options: .atomic)
-            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+            guard try writePrivate(Data(text.utf8), to: file) else {
+                return false
+            }
             unreadableLine = nil
             lastingProblem = nil
             return true
@@ -593,6 +591,63 @@ struct ShortcutSettings: Equatable {
     var custom: Bool
     var globe: Bool
     var shortcut: SwitchShortcut = .optionZ
+}
+
+/// The settings the engine types by, as Rustkey's defaults hold them; Rustkey and its
+/// input method each apply them to their own engine.
+struct EngineSettings {
+    static let currentModeKey = "rustkey.currentMode"
+    static let toneStyleKey = "rustkey.toneStyle"
+    static let inputMethodKey = "rustkey.inputMethod"
+    static let escapeRestoresKey = "rustkey.escapeRestores"
+    static let quickTelexKey = "rustkey.quickTelex"
+    static let quickConsonantsKey = "rustkey.quickConsonants"
+
+    let toneStyle: ToneStyle
+    let inputMethod: InputMethod
+    let escapeRestores: Bool
+    let quickTelex: Bool
+    let quickConsonants: Bool
+
+    init(defaults: UserDefaults) {
+        toneStyle = ToneStyle(rawValue: defaults.string(forKey: Self.toneStyleKey) ?? "") ?? .old
+        inputMethod = InputMethod(rawValue: defaults.string(forKey: Self.inputMethodKey) ?? "") ?? .telex
+        escapeRestores = defaults.object(forKey: Self.escapeRestoresKey) as? Bool ?? true
+        quickTelex = defaults.bool(forKey: Self.quickTelexKey)
+        quickConsonants = defaults.bool(forKey: Self.quickConsonantsKey)
+    }
+
+    func apply() {
+        Self.apply(toneStyle: toneStyle)
+        Self.apply(inputMethod: inputMethod)
+        Self.apply(escapeRestores: escapeRestores)
+        Self.apply(quickTelex: quickTelex)
+        Self.apply(quickConsonants: quickConsonants)
+    }
+
+    static func apply(mode: InputMode) {
+        vietkey_set_mode(mode == .english ? 1 : 0)
+    }
+
+    static func apply(toneStyle: ToneStyle) {
+        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+    }
+
+    static func apply(inputMethod: InputMethod) {
+        vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
+    }
+
+    static func apply(escapeRestores: Bool) {
+        vietkey_set_escape_restores(escapeRestores ? 1 : 0)
+    }
+
+    static func apply(quickTelex: Bool) {
+        vietkey_set_quick_telex(quickTelex ? 1 : 0)
+    }
+
+    static func apply(quickConsonants: Bool) {
+        vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
+    }
 }
 
 final class AppState: ObservableObject {
@@ -664,8 +719,9 @@ final class AppState: ObservableObject {
         defaultMode = modes.defaultMode
         bundleID = nil
         mode = modes.mode(for: nil)
-        toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
-        inputMethod = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
+        let engine = EngineSettings(defaults: defaults)
+        toneStyle = engine.toneStyle
+        inputMethod = engine.inputMethod
         let shortcut = (defaults.object(forKey: "rustkey.shortcut.keycode") as? Int).flatMap { keycode in
             (defaults.object(forKey: "rustkey.shortcut.modifiers") as? Int).flatMap {
                 SwitchShortcut(storedKeycode: keycode, storedModifiers: $0)
@@ -682,9 +738,9 @@ final class AppState: ObservableObject {
             shortcut: shortcut
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
-        quickTelex = defaults.bool(forKey: "rustkey.quickTelex")
-        quickConsonants = defaults.bool(forKey: "rustkey.quickConsonants")
-        escapeRestores = defaults.object(forKey: "rustkey.escapeRestores") as? Bool ?? true
+        quickTelex = engine.quickTelex
+        quickConsonants = engine.quickConsonants
+        escapeRestores = engine.escapeRestores
         rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
@@ -703,13 +759,9 @@ final class AppState: ObservableObject {
             }
         }
         launchAtLogin = loginItem.status()
-        vietkey_set_mode(mode == .english ? 1 : 0)
-        defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
-        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
-        vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
-        vietkey_set_escape_restores(escapeRestores ? 1 : 0)
-        vietkey_set_quick_telex(quickTelex ? 1 : 0)
-        vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
+        EngineSettings.apply(mode: mode)
+        defaults.set(mode.rawValue, forKey: EngineSettings.currentModeKey)
+        engine.apply()
         learned.applyToEngine()
         abbreviationStore = AbbreviationStore(directory: abbreviationsDirectory)
         abbreviations = abbreviationStore.entries
@@ -724,14 +776,6 @@ final class AppState: ObservableObject {
         mode == .english
             ? NSLocalizedString("Rustkey: English", comment: "Menu-bar item, spoken")
             : NSLocalizedString("Rustkey: Vietnamese", comment: "Menu-bar item, spoken")
-    }
-
-    var statusTitle: String {
-        Self.statusTitle(for: mode)
-    }
-
-    var statusAccessibilityLabel: String {
-        Self.statusAccessibilityLabel(for: mode)
     }
 
     func frontmostChanged(bundleID: String?) {
@@ -806,15 +850,15 @@ final class AppState: ObservableObject {
 
     func setInputMethod(_ method: InputMethod) {
         inputMethod = method
-        defaults.set(method.rawValue, forKey: "rustkey.inputMethod")
-        vietkey_set_input_method(method == .vni ? 1 : 0)
+        defaults.set(method.rawValue, forKey: EngineSettings.inputMethodKey)
+        EngineSettings.apply(inputMethod: method)
         settingsChanged()
     }
 
     func setToneStyle(_ toneStyle: ToneStyle) {
         self.toneStyle = toneStyle
-        defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
-        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+        defaults.set(toneStyle.rawValue, forKey: EngineSettings.toneStyleKey)
+        EngineSettings.apply(toneStyle: toneStyle)
         settingsChanged()
     }
 
@@ -826,8 +870,8 @@ final class AppState: ObservableObject {
 
     func setQuickTelex(_ on: Bool) {
         quickTelex = on
-        defaults.set(on, forKey: "rustkey.quickTelex")
-        vietkey_set_quick_telex(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.quickTelexKey)
+        EngineSettings.apply(quickTelex: on)
         settingsChanged()
     }
 
@@ -836,15 +880,15 @@ final class AppState: ObservableObject {
             rollbacks.forget()
         }
         escapeRestores = on
-        defaults.set(on, forKey: "rustkey.escapeRestores")
-        vietkey_set_escape_restores(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.escapeRestoresKey)
+        EngineSettings.apply(escapeRestores: on)
         settingsChanged()
     }
 
     func setQuickConsonants(_ on: Bool) {
         quickConsonants = on
-        defaults.set(on, forKey: "rustkey.quickConsonants")
-        vietkey_set_quick_consonants(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.quickConsonantsKey)
+        EngineSettings.apply(quickConsonants: on)
         settingsChanged()
     }
 
@@ -896,10 +940,6 @@ final class AppState: ObservableObject {
         }
     }
 
-    var loginItemFailed: Bool {
-        loginItemFailure != nil
-    }
-
     func setInterfaceLanguage(_ language: InterfaceLanguage) {
         guard let languageDomain else {
             return
@@ -949,12 +989,7 @@ final class AppState: ObservableObject {
         return replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
     }
 
-    /// Merges `text`: its shortcuts replace the same ones in the list, the rest are added.
-    @discardableResult
-    func importAbbreviations(_ text: String) -> Bool {
-        importAbbreviations(data: Data(text.utf8))
-    }
-
+    /// Merges the parsed `data`: its shortcuts replace the same ones in the list, the rest are added.
     private func importAbbreviations(data: Data) -> Bool {
         let parsed: String
         switch AbbreviationStore.parse(data) {
@@ -1099,10 +1134,10 @@ final class AppState: ObservableObject {
     private func apply(_ mode: InputMode) {
         let changed = mode != self.mode
         self.mode = mode
-        vietkey_set_mode(mode == .english ? 1 : 0)
+        EngineSettings.apply(mode: mode)
         // Called on every app switch; the input method only needs to hear of a change.
         if changed {
-            defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
+            defaults.set(mode.rawValue, forKey: EngineSettings.currentModeKey)
             settingsChanged()
         }
     }

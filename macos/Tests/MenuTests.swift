@@ -28,21 +28,21 @@ struct MenuTests {
         vietkey_init(0)
         let state = AppState(defaults: freshDefaults())
         var failures = 0
-        if state.statusTitle != "VI" {
-            print("FAIL default title: \(state.statusTitle)")
+        if AppState.statusTitle(for: state.mode) != "VI" {
+            print("FAIL default title: \(AppState.statusTitle(for: state.mode))")
             failures += 1
         }
-        if state.statusAccessibilityLabel != "Rustkey: Vietnamese" {
-            print("FAIL default label: \(state.statusAccessibilityLabel)")
+        if AppState.statusAccessibilityLabel(for: state.mode) != "Rustkey: Vietnamese" {
+            print("FAIL default label: \(AppState.statusAccessibilityLabel(for: state.mode))")
             failures += 1
         }
         state.setMode(.english)
-        if state.statusTitle != "EN" {
-            print("FAIL English title: \(state.statusTitle)")
+        if AppState.statusTitle(for: state.mode) != "EN" {
+            print("FAIL English title: \(AppState.statusTitle(for: state.mode))")
             failures += 1
         }
-        if state.statusAccessibilityLabel != "Rustkey: English" {
-            print("FAIL English label: \(state.statusAccessibilityLabel)")
+        if AppState.statusAccessibilityLabel(for: state.mode) != "Rustkey: English" {
+            print("FAIL English label: \(AppState.statusAccessibilityLabel(for: state.mode))")
             failures += 1
         }
         if AppState.statusTitle(for: .vietnamese) != "VI"

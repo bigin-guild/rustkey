@@ -79,16 +79,12 @@ final class CurrentKeyLayout {
         layout = KeyLayout(source: source, keyboardType: type)
     }
 
-    /// True once after the layout or the keyboard type changed.
-    func changed() -> Bool {
+    /// The key's character, and true once after the layout or the keyboard type changed,
+    /// from one read of the current layout.
+    func key(_ keycode: UInt16, shift: Bool, capsLock: Bool = false) -> (changed: Bool, character: UInt32) {
         refresh()
         defer { switched = false }
-        return switched
-    }
-
-    func character(for keycode: UInt16, shift: Bool, capsLock: Bool = false) -> UInt32 {
-        refresh()
-        return layout.character(for: keycode, shift: shift, capsLock: capsLock)
+        return (switched, layout.character(for: keycode, shift: shift, capsLock: capsLock))
     }
 
     private func refresh() {
@@ -171,11 +167,6 @@ final class CurrentInputMethod {
     func passThroughName() -> String? {
         refresh()
         return passes ? source.flatMap(InputMethodPassThrough.name) : nil
-    }
-
-    func passesThrough() -> Bool {
-        refresh()
-        return passes
     }
 
     private func refresh() {

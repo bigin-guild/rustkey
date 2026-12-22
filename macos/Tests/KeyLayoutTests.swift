@@ -116,17 +116,17 @@ struct KeyLayoutTests {
         var active = abc
         let current = CurrentInputMethod(currentSource: { active })
         var ok = true
-        if current.passesThrough() || current.passThroughName() != nil {
+        if current.current().passesThrough || current.passThroughName() != nil {
             print("FAIL ABC passes keys through")
             ok = false
         }
         active = pinyin
-        if !current.passesThrough() || (current.passThroughName() ?? "").isEmpty {
+        if !current.current().passesThrough || (current.passThroughName() ?? "").isEmpty {
             print("FAIL a switch to Pinyin was not noticed")
             ok = false
         }
         active = abc
-        if current.passesThrough() {
+        if current.current().passesThrough {
             print("FAIL a switch back to ABC was not noticed")
             ok = false
         }
@@ -138,7 +138,7 @@ struct KeyLayoutTests {
         let count = 20_000
         let start = Date()
         for _ in 0..<count {
-            _ = current.passesThrough()
+            _ = current.current().passesThrough
         }
         let perKeyMs = Date().timeIntervalSince(start) * 1000 / Double(count)
         if perKeyMs >= 0.1 {

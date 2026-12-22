@@ -36,24 +36,28 @@ final class KeyProcessor {
             vietkey_reset()
             return false
         }
-        if layout.changed() {
-            // A word begun on another layout is not this one's letters.
-            vietkey_reset()
-        }
-        if keycode == 53,
-           KeyFocus.escapeCloses(keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid).bundleID) {
-            // Escape there closes what has the keys; giving them back would teach the word.
-            vietkey_reset()
-            return false
-        }
         // The app receives the character for the held Shift and Caps Lock, so a
         // word end is judged by it; the engine takes a letter's case from the flags.
-        let ch = layout.character(
-            for: keycode,
+        let key = layout.key(
+            keycode,
             shift: flags & CGEventFlags.maskShift.rawValue != 0,
             capsLock: flags & CGEventFlags.maskAlphaShift.rawValue != 0
         )
-        let result = vietkey_process_char(keycode, ch, flags, secure ? 1 : 0)
+        if key.changed {
+            // A word begun on another layout is not this one's letters.
+            vietkey_reset()
+        }
+        var escapeTarget: (bundleID: String?, pid: pid_t)?
+        if keycode == 53 {
+            let target = keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
+            if KeyFocus.escapeCloses(target.bundleID) {
+                // Escape there closes what has the keys; giving them back would teach the word.
+                vietkey_reset()
+                return false
+            }
+            escapeTarget = target
+        }
+        let result = vietkey_process_char(keycode, key.character, flags, secure ? 1 : 0)
         guard result.action != VIETKEY_PASS_THROUGH else {
             return false
         }
@@ -62,7 +66,7 @@ final class KeyProcessor {
            let keys = vietkey_escaped_keys().map({ String(cString: $0) }), !keys.isEmpty {
             onEscape?(keys)
         }
-        let target = keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
+        let target = escapeTarget ?? keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
         if !injector.replace(
             backspaces: Int(result.backspaces),
             text: text,
@@ -116,7 +120,7 @@ final class KeyFocus {
         guard let id = bundleID?.lowercased() else {
             return false
         }
-        return ["com.apple.campo", "com.apple.spotlight", "com.apple.appkit.xpc.openandsavepanelservice"].contains(id)
+        return InjectionStrategy.spotlight.contains(id) || id == OpenPanels.serviceBundleID.lowercased()
     }
 
     func target(frontmostBundleID: String?, frontmostPid: pid_t) -> (bundleID: String?, pid: pid_t) {
@@ -155,8 +159,13 @@ final class KeyFocus {
     }()
 
     static func accessibilityLookup() -> Lookup {
+        focusedPID(of: systemWide, attribute: kAXFocusedApplicationAttribute)
+    }
+
+    /// The process of the element `attribute` names on `element`.
+    static func focusedPID(of element: AXUIElement, attribute: String) -> Lookup {
         var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(systemWide, kAXFocusedApplicationAttribute as CFString, &value)
+        let error = AXUIElementCopyAttributeValue(element, attribute as CFString, &value)
         if error == .cannotComplete {
             return .busy
         }
@@ -167,7 +176,6 @@ final class KeyFocus {
         }
         return .app(pid)
     }
-
 }
 
 /// The open and save panels whose field has the keys. A panel runs in its own process
@@ -180,7 +188,7 @@ final class OpenPanels {
         panels.startWatching()
         return panels
     }()
-    private static let serviceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
+    static let serviceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
 
     private let focusedOwner: (_ panel: pid_t) -> KeyFocus.Lookup
     // The app whose field each panel process holds.
@@ -269,16 +277,6 @@ final class OpenPanels {
     static func accessibilityFocusedOwner(panel: pid_t) -> KeyFocus.Lookup {
         let element = AXUIElementCreateApplication(panel)
         AXUIElementSetMessagingTimeout(element, 0.05)
-        var value: CFTypeRef?
-        let error = AXUIElementCopyAttributeValue(element, kAXFocusedUIElementAttribute as CFString, &value)
-        if error == .cannotComplete {
-            return .busy
-        }
-        var owner: pid_t = 0
-        guard error == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID(),
-              AXUIElementGetPid(value as! AXUIElement, &owner) == .success else {
-            return .none
-        }
-        return .app(owner)
+        return KeyFocus.focusedPID(of: element, attribute: kAXFocusedUIElementAttribute)
     }
 }
