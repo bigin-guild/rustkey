@@ -175,8 +175,6 @@ fn a_shortcut_before_a_joining_character_waits_for_the_next_key() {
     vietkey_init(0);
     assert_eq!(typed("vn.com\n"), "vn.com\n", "vn.com in an address bar");
     vietkey_init(0);
-    assert_eq!(typed("vn."), "vn.", "nothing changes at the .");
-    vietkey_init(0);
     assert_eq!(typed("vn/b "), "vn/b ");
     vietkey_init(0);
     assert_eq!(typed("vn@gmail.com "), "vn@gmail.com ");

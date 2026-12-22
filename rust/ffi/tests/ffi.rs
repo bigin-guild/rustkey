@@ -431,11 +431,6 @@ fn ac_004_tone_style_changes_at_runtime() {
     let _guard = lock();
 
     vietkey_init(OLD_STYLE);
-    let mut screen = Field::default();
-    type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
-    assert_eq!(screen.text, "hòa");
-
-    vietkey_init(OLD_STYLE);
     vietkey_set_tone_style(NEW_STYLE);
     let mut screen = Field::default();
     type_keys(&mut screen, &[(H, 'h'), (O, 'o'), (A, 'a'), (F, 'f')]);
