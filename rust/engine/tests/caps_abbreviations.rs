@@ -60,6 +60,11 @@ fn ac_002_vni_capital_abbreviations_keep_the_stroke() {
 }
 
 #[test]
+fn a_third_d_gives_the_plain_letters() {
+    check("UNDO");
+}
+
+#[test]
 fn other_words_end_as_before() {
     check("KEEP");
 }
