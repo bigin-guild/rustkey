@@ -17,6 +17,7 @@ struct LearnedWordsTests {
         failures += escapeSettingFailures()
         failures += escapeSwitchReachesTheEngineFailures()
         failures += escapeForgetFailures()
+        failures += rollbackMemoryFailures()
         if failures > 0 {
             exit(1)
         }
@@ -578,6 +579,41 @@ struct LearnedWordsTests {
             print("FAIL the newest of 101 roll-backs was dropped")
             failures += 1
         }
+        return failures
+    }
+
+    static func rollbackMemoryFailures() -> Int {
+        var failures = 0
+        func expect(_ condition: Bool, _ message: String) {
+            if !condition {
+                print("FAIL \(message)")
+                failures += 1
+            }
+        }
+        var memory = RollbackMemory()
+        var learned: [String] = []
+        let learn: (String) -> Bool = { learned.append($0); return true }
+        expect(!memory.rolledBack("tieengs", learn: learn) && learned.isEmpty, "the first Escape learned \(learned)")
+        expect(!memory.rolledBack("vieetj", learn: learn) && learned.isEmpty, "a first Escape over other keys learned \(learned)")
+        expect(memory.rolledBack("tieengs", learn: learn) && learned == ["tieengs"], "the second Escape learned \(learned)")
+        expect(!memory.rolledBack("tieengs", learn: learn) && learned == ["tieengs"], "an Escape after the word was learned counted as a second one")
+
+        var asked = 0
+        expect(!memory.rolledBack("vieetj", learn: { _ in asked += 1; return false }), "a save that failed was reported as learned")
+        expect(asked == 1, "the second Escape asked to learn \(asked) time(s)")
+        expect(memory.rolledBack("vieetj", learn: learn), "a failed save lost the earlier Escape")
+
+        _ = memory.rolledBack("ddi", learn: learn)
+        memory.forget()
+        expect(!memory.rolledBack("ddi", learn: learn), "an Escape after forget() counted as a second one")
+
+        var capped = RollbackMemory()
+        for index in 0...100 {
+            _ = capped.rolledBack("word\(index)", learn: learn)
+        }
+        expect(capped.rolledBack("word1", learn: learn), "the second oldest of 101 roll-backs was dropped")
+        expect(capped.rolledBack("word100", learn: learn), "the newest of 101 roll-backs was dropped")
+        expect(!capped.rolledBack("word0", learn: learn), "the oldest of 101 roll-backs was still held")
         return failures
     }
 }

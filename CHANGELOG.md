@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- In browsers (the Rustkey input source): a word whose second Escape couldn't be saved is learned by the next Escape, and turning "Escape gives back the typed keys" off or Clear All forgets the words rolled back once, as everywhere else ([record](docs/sdlc/changes/2026-12-22-s-rollback-memory.md)).
 - "Update Now" on a Homebrew copy: when the upgrade fails, Terminal now ends with "Rustkey wasn’t updated. The error from Homebrew is above." under Homebrew's error ([record](docs/sdlc/changes/2026-12-20-s-q4-brew-failure-line.md)).
 - Abbreviations: if Restore Defaults ever can't read the built-in list, Settings says the list wasn't saved and the previous one is still in use, instead of repeating an older message ([record](docs/sdlc/changes/2026-12-20-s-gh-158-restore-defaults-problem.md)).
 - Abbreviations: the same refused Restore Defaults keeps the warning that abbreviations.tsv couldn't be read, even after an earlier save failed ([record](docs/sdlc/changes/2026-12-20-s-q5-restore-defaults-unreadable.md)).
