@@ -54,7 +54,7 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 
 ## Additional Constraints
 
-- The app is macOS-only; the engine targets `x86_64-apple-darwin` first, with a universal `arm64 + x86_64` build later. CI runs the engine's commands on Linux, so the engine stays free of platform code.
+- The app is macOS-only; the app is built universal, `arm64 + x86_64` (`scripts/build.sh`). CI runs the engine's commands on Linux, so the engine stays free of platform code.
 - Telex and VNI are both required; the old/new tone style is a user setting and MUST be applied consistently by the engine.
 - Privacy claims in the README and docs MUST match the code; a new data flow MUST be documented before it ships.
 - Code signing uses one stable certificate so the Accessibility permission survives rebuilds; distribution is outside the App Store and MUST be notarized.
@@ -70,4 +70,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.5.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-06
+**Version**: 1.6.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-10
