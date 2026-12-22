@@ -426,7 +426,7 @@ Nguyên tắc bắt buộc ngay từ đầu:
   bấm "Update Now" (hoặc mục "Update to Rustkey <version>" trên menu), Rustkey gửi thêm
   đúng một yêu cầu HTTPS tải `Rustkey.dmg` của bản đó từ github.com, cũng với header cố
   định; chỉ cài khi macOS xác nhận chữ ký và notarization cùng nhà phát triển
-- Chỉ giữ từ hiện tại trong RAM
+- Chỉ giữ trong RAM từ hiện tại, các từ đã học và 100 từ gần nhất người dùng đã Escape một lần
 - Dữ liệu học từ lưu cục bộ trong ~/Library/Application Support/
 - Nói rõ các nguyên tắc này trong tài liệu và README — lấy đây làm điểm bán hàng
 
