@@ -285,34 +285,44 @@ private final class SheetWindow: NSWindow {
     }
 }
 
+// An AppKit sheet: the Command Line Tools build has no SwiftUI macros, so no `@State` flag.
+@MainActor
+private func presentSheet(make: (_ done: @escaping () -> Void) -> NSWindow) {
+    guard let window = RememberedAppsSheet.settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
+        return
+    }
+    var sheet: NSWindow?
+    sheet = make { [weak window] in
+        if let window, let sheet {
+            window.endSheet(sheet)
+        }
+    }
+    if let sheet {
+        window.beginSheet(sheet)
+    }
+}
+
+@MainActor
+private func makeSheetWindow<Root: View>(done: @escaping () -> Void, root: Root) -> NSWindow {
+    let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
+    sheet.onCancel = done
+    sheet.contentViewController = NSHostingController(rootView: root)
+    return sheet
+}
+
 struct RememberedAppsSheet: View {
     @ObservedObject var state: AppState
     let names: AppNames
     let done: () -> Void
 
-    // An AppKit sheet: the Command Line Tools build has no SwiftUI macros, so no `@State` flag.
     @MainActor
     static func present(state: AppState) {
-        guard let window = settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
-            return
-        }
-        var sheet: NSWindow?
-        sheet = makeWindow(state: state) { [weak window] in
-            if let window, let sheet {
-                window.endSheet(sheet)
-            }
-        }
-        if let sheet {
-            window.beginSheet(sheet)
-        }
+        presentSheet { makeWindow(state: state, done: $0) }
     }
 
     @MainActor
     static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
-        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
-        sheet.onCancel = done
-        sheet.contentViewController = NSHostingController(rootView: RememberedAppsSheet(state: state, names: AppNames(), done: done))
-        return sheet
+        makeSheetWindow(done: done, root: RememberedAppsSheet(state: state, names: AppNames(), done: done))
     }
 
     /// The Settings window (the one holding the tabs), key or not.
@@ -596,32 +606,16 @@ struct AbbreviationsSheet: View {
 
     @MainActor
     static func present(state: AppState) {
-        guard let window = RememberedAppsSheet.settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
-            return
-        }
-        var sheet: NSWindow?
-        sheet = makeWindow(state: state) { [weak window] in
-            if let window, let sheet {
-                window.endSheet(sheet)
-            }
-        }
-        if let sheet {
-            window.beginSheet(sheet)
-        }
+        presentSheet { makeWindow(state: state, done: $0) }
     }
 
     @MainActor
     static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
-        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
         let close = {
             state.clearAbbreviationNotice()
             done()
         }
-        sheet.onCancel = close
-        sheet.contentViewController = NSHostingController(
-            rootView: AbbreviationsSheet(state: state, draft: AbbreviationDraft(), done: close)
-        )
-        return sheet
+        return makeSheetWindow(done: close, root: AbbreviationsSheet(state: state, draft: AbbreviationDraft(), done: close))
     }
 
     var body: some View {
@@ -1098,28 +1092,12 @@ struct LearnedWordsSheet: View {
 
     @MainActor
     static func present(state: AppState) {
-        guard let window = RememberedAppsSheet.settingsWindow(key: NSApp.keyWindow, windows: NSApp.windows) else {
-            return
-        }
-        var sheet: NSWindow?
-        sheet = makeWindow(state: state) { [weak window] in
-            if let window, let sheet {
-                window.endSheet(sheet)
-            }
-        }
-        if let sheet {
-            window.beginSheet(sheet)
-        }
+        presentSheet { makeWindow(state: state, done: $0) }
     }
 
     @MainActor
     static func makeWindow(state: AppState, done: @escaping () -> Void) -> NSWindow {
-        let sheet = SheetWindow(contentRect: .zero, styleMask: [.titled], backing: .buffered, defer: true)
-        sheet.onCancel = done
-        sheet.contentViewController = NSHostingController(
-            rootView: LearnedWordsSheet(state: state, draft: LearnedWordDraft(), done: done)
-        )
-        return sheet
+        makeSheetWindow(done: done, root: LearnedWordsSheet(state: state, draft: LearnedWordDraft(), done: done))
     }
 
     var body: some View {
