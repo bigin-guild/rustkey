@@ -32,7 +32,7 @@ Today an undo (`ss` gives back `s`) cancels only that one transform: the next to
 
 ## Must never break
 
-- English words with a doubled tone key still end as typed (`different`, `mass`, `successful`; `english_double_letters_still_end_as_typed`, and Gõ Nhanh's 100k English list no worse than 96,118 of 97,592).
+- English words with a doubled tone key still end as typed (`different`, `mass`, `successful`; `ac_004_common_english_words_end_as_typed` in `rust/engine/tests/double_letters_corpus.rs`, and Gõ Nhanh's 100k English list no worse than 96,118 of 97,592).
 - Vietnamese words type as before (Gõ Nhanh's Telex pairs no worse than 30,326 of 30,336; the corpus tests; `ooo` before a tone, `other_undos_keep_transforming`).
 - A letter key allocates nothing (`engine_allocs`).
 

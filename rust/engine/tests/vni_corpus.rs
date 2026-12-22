@@ -1,30 +1,7 @@
+mod common;
+
 use rustkey_engine::{Engine, InputMethod, Key, ToneStyle};
-use std::fs;
 use std::time::Instant;
-
-struct Case {
-    ac: String,
-    style: String,
-    keys: String,
-    expected: String,
-}
-
-fn cases() -> Vec<Case> {
-    let path = format!("{}/tests/corpus/vni_cases.tsv", env!("CARGO_MANIFEST_DIR"));
-    let text = fs::read_to_string(&path).expect("vni corpus is readable");
-    text.lines()
-        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
-        .map(|line| {
-            let mut fields = line.split('\t');
-            Case {
-                ac: fields.next().expect("ac column").to_string(),
-                style: fields.next().expect("style column").to_string(),
-                keys: fields.next().expect("keys column").to_string(),
-                expected: fields.next().expect("expected column").to_string(),
-            }
-        })
-        .collect()
-}
 
 fn engine(style: &str) -> Engine {
     let style = if style == "new" { ToneStyle::New } else { ToneStyle::Old };
@@ -33,22 +10,16 @@ fn engine(style: &str) -> Engine {
 
 // While typing, or what the word becomes once it ends.
 fn check(ac: &str, at_end: bool) {
-    let corpus = cases();
-    let rows: Vec<&Case> = corpus.iter().filter(|case| case.ac == ac).collect();
-    assert!(!rows.is_empty(), "no corpus rows for {ac}");
-    for case in rows {
-        let mut engine = engine(&case.style);
-        for ch in case.keys.chars() {
-            engine.press(Key::Char(ch));
-        }
-        let shown = if at_end {
-            let rendered = engine.word().to_string();
-            engine.end_word().unwrap_or(rendered)
+    let results = common::rows("vni_cases.tsv", ac).into_iter().map(|[style, keys, expected]| {
+        let mut engine = engine(&style);
+        let got = if at_end {
+            common::finish(&mut engine, &keys)
         } else {
-            engine.word().to_string()
+            common::type_keys(&mut engine, &keys)
         };
-        assert_eq!(shown, case.expected, "{ac}: typing {}", case.keys);
-    }
+        (keys, expected, got)
+    });
+    common::assert_rows(ac, results);
 }
 
 #[test]
