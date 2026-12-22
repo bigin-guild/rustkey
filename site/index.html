@@ -104,7 +104,7 @@
       "name": "Rustkey có ghi lại phím tôi gõ không?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Không. Rustkey chỉ giữ từ đang gõ trong bộ nhớ, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn."
+        "text": "Không. Rustkey chỉ giữ trong bộ nhớ từ đang gõ, các từ bạn đã dạy và 100 từ gần nhất bạn hoàn tác bằng Escape, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn."
       }
     },
     {
@@ -426,9 +426,9 @@
       </div>
       <ul class="facts">
         <li data-reveal>
-          <strong><span lang="vi">Chỉ giữ từ đang gõ trong RAM</span><span lang="en">Only the active word stays in memory</span></strong>
-          <span lang="vi">Gõ xong là xóa, không ghi log phím và không dùng clipboard để chèn chữ.</span>
-          <span lang="en">Cleared as soon as a word ends. No keystroke logs, no clipboard usage.</span>
+          <strong><span lang="vi">Không giữ văn bản bạn gõ</span><span lang="en">Your text is never kept</span></strong>
+          <span lang="vi">Trong RAM chỉ có từ đang gõ, các từ bạn đã dạy và 100 từ gần nhất bạn hoàn tác bằng Escape. Không ghi log phím và không dùng clipboard để chèn chữ.</span>
+          <span lang="en">Memory holds only the word being typed, the words you taught it and the last 100 words you rolled back with Escape. No keystroke logs, no clipboard usage.</span>
         </li>
         <li data-reveal>
           <strong><span lang="vi">Chỉ gọi mạng khi bạn kiểm tra cập nhật</span><span lang="en">Network only when you check updates</span></strong>
@@ -541,7 +541,7 @@
         </div>
         <div class="faq__item" data-reveal>
           <dt><span lang="vi">Rustkey có ghi lại phím tôi gõ không?</span><span lang="en">Does Rustkey record what I type?</span></dt>
-          <dd><span lang="vi">Không. Rustkey chỉ giữ từ đang gõ trong bộ nhớ, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn.</span><span lang="en">No. Rustkey keeps only the word you are typing in memory, logs no keys, never uses the clipboard, and goes online only when you check for updates. In password fields macOS turns on Secure Input and Rustkey lets every key through untouched.</span></dd>
+          <dd><span lang="vi">Không. Rustkey chỉ giữ trong bộ nhớ từ đang gõ, các từ bạn đã dạy và 100 từ gần nhất bạn hoàn tác bằng Escape, không ghi log phím, không dùng clipboard, và chỉ gọi mạng khi bạn bấm kiểm tra cập nhật. Ở ô mật khẩu, macOS bật Secure Input và Rustkey để mọi phím đi qua nguyên vẹn.</span><span lang="en">No. Rustkey keeps in memory only the word you are typing, the words you taught it and the last 100 words you rolled back with Escape, logs no keys, never uses the clipboard, and goes online only when you check for updates. In password fields macOS turns on Secure Input and Rustkey lets every key through untouched.</span></dd>
         </div>
         <div class="faq__item" data-reveal>
           <dt><span lang="vi">Rustkey hỗ trợ kiểu gõ nào?</span><span lang="en">Which typing methods does it support?</span></dt>

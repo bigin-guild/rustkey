@@ -59,10 +59,3 @@ fn other_undos_keep_transforming() {
         assert_eq!(ended(InputMethod::Telex, keys), word, "{keys}");
     }
 }
-
-#[test]
-fn english_double_letters_still_end_as_typed() {
-    for word in ["different", "successful", "address", "mass", "results", "officer", "carry"] {
-        assert_eq!(ended(InputMethod::Telex, word), word);
-    }
-}

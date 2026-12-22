@@ -4,7 +4,7 @@ use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{
-    VietkeyAction, vietkey_add_learned_word, vietkey_clear_learned_words, vietkey_init, vietkey_process_key,
+    vietkey_add_learned_word, vietkey_clear_learned_words, vietkey_init,
     vietkey_render_keys, vietkey_set_input_method,
 };
 
@@ -17,7 +17,9 @@ const W: u16 = 13;
 const S: u16 = 1;
 const PERIOD: u16 = 47;
 const SPACE: u16 = 49;
-const BACKSPACE: u16 = 51;
+
+mod common;
+use common::Field;
 
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
@@ -25,54 +27,24 @@ fn lock() -> MutexGuard<'static, ()> {
     TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// The focused field: a passed key is inserted by the app, a replacement is
-/// `backspaces` deletions plus `text`.
-#[derive(Default)]
-struct Screen {
-    text: String,
-}
-
-impl Screen {
-    fn press(&mut self, keycode: u16, typed: char) {
-        let result = vietkey_process_key(keycode, 0, 0);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = self.text.chars().count().saturating_sub(result.backspaces);
-            self.text = self.text.chars().take(keep).collect();
-            if !result.text.is_null() {
-                self.text.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().expect("UTF-8"));
-            }
-        }
-        if result.action != VietkeyAction::Replace {
-            if keycode == BACKSPACE {
-                self.text.pop();
-            } else {
-                self.text.push(typed);
-            }
-        }
-    }
-
-    fn type_text(&mut self, text: &str) -> &str {
-        for ch in text.chars() {
-            let keycode = match ch {
-                'a' => A,
-                'e' => E,
-                'r' => R,
-                'o' => O,
-                'm' => M,
-                'w' => W,
-                's' => S,
-                '.' => PERIOD,
-                ' ' => SPACE,
-                other => panic!("no keycode for {other}"),
-            };
-            self.press(keycode, ch);
-        }
-        &self.text
-    }
-}
-
 fn typed(text: &str) -> String {
-    Screen::default().type_text(text).to_owned()
+    let mut field = Field::default();
+    for ch in text.chars() {
+        let keycode = match ch {
+            'a' => A,
+            'e' => E,
+            'r' => R,
+            'o' => O,
+            'm' => M,
+            'w' => W,
+            's' => S,
+            '.' => PERIOD,
+            ' ' => SPACE,
+            other => panic!("no keycode for {other}"),
+        };
+        field.press(keycode, 0, Some(ch));
+    }
+    field.text
 }
 
 fn render(keys: &std::ffi::CStr) -> Option<String> {
