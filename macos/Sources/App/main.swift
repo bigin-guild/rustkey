@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Its own layout reader, so reading names never uses up the tap's layout-change signal.
         let names = CurrentKeyLayout()
         state.keyName = { keycode in
-            let ch = names.character(for: keycode, shift: false)
+            let ch = names.key(keycode, shift: false).character
             guard ch != 0, ch != KeyLayout.untranslatable, let scalar = Unicode.Scalar(ch) else {
                 return SwitchShortcut.usKey(keycode)
             }

@@ -36,24 +36,28 @@ final class KeyProcessor {
             vietkey_reset()
             return false
         }
-        if layout.changed() {
-            // A word begun on another layout is not this one's letters.
-            vietkey_reset()
-        }
-        if keycode == 53,
-           KeyFocus.escapeCloses(keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid).bundleID) {
-            // Escape there closes what has the keys; giving them back would teach the word.
-            vietkey_reset()
-            return false
-        }
         // The app receives the character for the held Shift and Caps Lock, so a
         // word end is judged by it; the engine takes a letter's case from the flags.
-        let ch = layout.character(
-            for: keycode,
+        let key = layout.key(
+            keycode,
             shift: flags & CGEventFlags.maskShift.rawValue != 0,
             capsLock: flags & CGEventFlags.maskAlphaShift.rawValue != 0
         )
-        let result = vietkey_process_char(keycode, ch, flags, secure ? 1 : 0)
+        if key.changed {
+            // A word begun on another layout is not this one's letters.
+            vietkey_reset()
+        }
+        var escapeTarget: (bundleID: String?, pid: pid_t)?
+        if keycode == 53 {
+            let target = keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
+            if KeyFocus.escapeCloses(target.bundleID) {
+                // Escape there closes what has the keys; giving them back would teach the word.
+                vietkey_reset()
+                return false
+            }
+            escapeTarget = target
+        }
+        let result = vietkey_process_char(keycode, key.character, flags, secure ? 1 : 0)
         guard result.action != VIETKEY_PASS_THROUGH else {
             return false
         }
@@ -62,7 +66,7 @@ final class KeyProcessor {
            let keys = vietkey_escaped_keys().map({ String(cString: $0) }), !keys.isEmpty {
             onEscape?(keys)
         }
-        let target = keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
+        let target = escapeTarget ?? keyFocus.target(frontmostBundleID: bundleID, frontmostPid: pid)
         if !injector.replace(
             backspaces: Int(result.backspaces),
             text: text,

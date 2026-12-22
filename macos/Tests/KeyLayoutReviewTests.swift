@@ -66,21 +66,23 @@ struct KeyLayoutReviewTests {
         }
         var active = us
         let current = CurrentKeyLayout(currentSource: { active }, keyboardType: { 40 })
-        expect(current.character(for: 12, shift: false) == scalar("q"), "US keycode 12")
-        expect(!current.changed(), "no switch reported a change")
+        let before = current.key(12, shift: false)
+        expect(before.character == scalar("q"), "US keycode 12")
+        expect(!before.changed, "no switch reported a change")
         active = french
-        expect(current.changed(), "a switch was not noticed")
-        expect(current.character(for: 12, shift: false) == scalar("a"), "after switching to AZERTY, keycode 12")
-        expect(!current.changed(), "one switch reported twice")
+        let after = current.key(12, shift: false)
+        expect(after.changed, "a switch was not noticed")
+        expect(after.character == scalar("a"), "after switching to AZERTY, keycode 12")
+        expect(!current.key(12, shift: false).changed, "one switch reported twice")
     }
 
     // If the system handed back a value that compares unequal each time,
     // every key would drop the word.
     static func theRealLayoutIsStableBetweenKeys() {
         let current = CurrentKeyLayout()
-        _ = current.changed()
+        _ = current.key(0, shift: false)
         for _ in 0..<1_000 {
-            if current.changed() {
+            if current.key(0, shift: false).changed {
                 expect(false, "the unchanged system layout reads as a switch")
                 return
             }
@@ -101,8 +103,7 @@ struct KeyLayoutReviewTests {
         let count = 20_000
         let start = Date()
         for index in 0..<count {
-            _ = current.changed()
-            _ = current.character(for: UInt16(index % 50), shift: index % 3 == 0, capsLock: false)
+            _ = current.key(UInt16(index % 50), shift: index % 3 == 0, capsLock: false)
         }
         let perKeyMs = Date().timeIntervalSince(start) * 1000 / Double(count)
         expect(perKeyMs < 0.1, "layout lookup: \(perKeyMs) ms per key")
