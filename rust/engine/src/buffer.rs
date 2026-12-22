@@ -122,7 +122,7 @@ impl Engine {
             };
             if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
-            } else if auto_restore::is_chat_word(&self.rendered) {
+            } else if auto_restore::is_chat_word(&self.rendered) || self.is_stroke_abbreviation(&raw) {
                 None
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
@@ -239,6 +239,23 @@ impl Engine {
         };
         self.forget_word();
         replacement
+    }
+
+    // Capitals with no vowel whose only change is the stroke (`DDL` → ĐL,
+    // `HD9ND` → HĐND) are an abbreviation: there is no syllable to check, and
+    // an English word typed in capitals has a vowel.
+    fn is_stroke_abbreviation(&self, raw: &str) -> bool {
+        let stroke = match self.method {
+            InputMethod::Telex => "DD",
+            InputMethod::Vni => "D9",
+        };
+        self.rendered.contains('Đ')
+            && self.rendered.chars().count() >= 2
+            && self
+                .rendered
+                .chars()
+                .all(|c| c.is_uppercase() && !matches!(c, 'A' | 'E' | 'I' | 'O' | 'U' | 'Y'))
+            && raw.replace(stroke, "Đ") == self.rendered
     }
 
     /// Empties the word, keeping its buffers for the next one up to the kept sizes.

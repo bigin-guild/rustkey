@@ -172,8 +172,13 @@ impl Word {
         })
     }
 
-    // `đ` is only ever an initial.
+    // `đ` is an initial, reached from anywhere in the word; in an abbreviation
+    // (`HĐND`) the digit strokes the `d` just before it, as Telex's `dd` does.
     fn stroke_targets(&self) -> Option<Keys> {
-        (self.letters.first()?.base == 'd').then(|| Keys::one(0))
+        if self.letters.first()?.base == 'd' {
+            return Some(Keys::one(0));
+        }
+        let last = self.letters.len() - 1;
+        (self.letters[last].base == 'd').then(|| Keys::one(last))
     }
 }
