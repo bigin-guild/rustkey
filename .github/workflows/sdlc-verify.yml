@@ -1,6 +1,9 @@
 # Managed by the sdlc plugin v3.32.0 (seeded: replaced on upgrade only while unedited).
 # Generated from the commands in .sdlc/config.json: the same commands verify.py runs. Runs on pull
 # requests (and by hand); `ci.on_push` adds pushes to main, `ci.skip_paths` lists changes that run nothing.
+# Edited by hand: the "what changed" step and the `if:` lines under it are this repo's, so an upgrade no longer
+# replaces this file; after changing the commands in .sdlc/config.json, change the steps here to match.
+# The `typecheck` commands (cargo check) are left out: clippy, the step before, has just checked the same targets.
 name: sdlc verify
 
 on:
@@ -50,66 +53,79 @@ jobs:
           else
             $py .sdlc/ci/invariants.py
           fi
+      - name: "what changed"
+        id: changed
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # Only the Rust crates are built and tested below. A pull request that touches none of them
+          # (the Swift app, scripts, the site, docs) skips those steps; a run by hand does them all.
+          rust=true
+          if [ -n "$BASE_REF" ] && git diff --quiet "origin/$BASE_REF...HEAD" -- rust .sdlc/config.json .github/workflows; then
+            rust=false
+          fi
+          echo "rust=$rust" >> "$GITHUB_OUTPUT"
       - uses: dtolnay/rust-toolchain@stable
+        if: steps.changed.outputs.rust == 'true'
         with:
           components: clippy, rustfmt
       - name: "engine · install"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/engine
         run: |
           cargo fetch
       - name: "ffi · install"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/ffi
         run: |
           cargo fetch
       - name: "bench · install"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/bench
         run: |
           cargo fetch
       - name: "engine · lint"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/engine
         run: |
           cargo clippy --all-targets -- -D warnings
-      - name: "engine · typecheck"
-        working-directory: rust/engine
-        run: |
-          cargo check --all-targets
       - name: "engine · build"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/engine
         run: |
           cargo build --release
       - name: "engine · test"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/engine
         run: |
           cargo test
       - name: "ffi · lint"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/ffi
         run: |
           cargo clippy --all-targets -- -D warnings
-      - name: "ffi · typecheck"
-        working-directory: rust/ffi
-        run: |
-          cargo check --all-targets
       - name: "ffi · build"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/ffi
         run: |
           cargo build --release
       - name: "ffi · test"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/ffi
         run: |
           cargo test
       - name: "bench · lint"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/bench
         run: |
           cargo clippy --all-targets -- -D warnings
-      - name: "bench · typecheck"
-        working-directory: rust/bench
-        run: |
-          cargo check --all-targets
       - name: "bench · build"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/bench
         run: |
           cargo build --release
       - name: "bench · test"
+        if: steps.changed.outputs.rust == 'true'
         working-directory: rust/bench
         run: |
           cargo test --release --test engine_allocs
