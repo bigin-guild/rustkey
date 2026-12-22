@@ -165,7 +165,6 @@ final class Bench: NSObject, NSApplicationDelegate, NSTextStorageDelegate {
     private let lock = NSLock()
     private var changes: [Double] = []
     private var active = false
-    private var focused = false
 
     init(options: Options) {
         self.options = options
@@ -220,7 +219,6 @@ final class Bench: NSObject, NSApplicationDelegate, NSTextStorageDelegate {
             }
             lock.lock()
             active = true
-            focused = true
             lock.unlock()
             Thread.detachNewThread { [self] in drive() }
         }
@@ -265,7 +263,6 @@ final class Bench: NSObject, NSApplicationDelegate, NSTextStorageDelegate {
         lock.lock()
         let wasActive = active
         active = false
-        focused = false
         lock.unlock()
         if wasActive { fail(reason, code: 3) }
     }
@@ -274,7 +271,7 @@ final class Bench: NSObject, NSApplicationDelegate, NSTextStorageDelegate {
     /// above) and RKBench is the frontmost app.
     private func mayPost() -> Bool {
         lock.lock()
-        let ok = active && focused
+        let ok = active
         lock.unlock()
         guard ok else { return false }
         // NSWorkspace is read on the main thread, where it is kept current.
