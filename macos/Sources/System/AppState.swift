@@ -595,6 +595,63 @@ struct ShortcutSettings: Equatable {
     var shortcut: SwitchShortcut = .optionZ
 }
 
+/// The settings the engine types by, as Rustkey's defaults hold them; Rustkey and its
+/// input method each apply them to their own engine.
+struct EngineSettings {
+    static let currentModeKey = "rustkey.currentMode"
+    static let toneStyleKey = "rustkey.toneStyle"
+    static let inputMethodKey = "rustkey.inputMethod"
+    static let escapeRestoresKey = "rustkey.escapeRestores"
+    static let quickTelexKey = "rustkey.quickTelex"
+    static let quickConsonantsKey = "rustkey.quickConsonants"
+
+    let toneStyle: ToneStyle
+    let inputMethod: InputMethod
+    let escapeRestores: Bool
+    let quickTelex: Bool
+    let quickConsonants: Bool
+
+    init(defaults: UserDefaults) {
+        toneStyle = ToneStyle(rawValue: defaults.string(forKey: Self.toneStyleKey) ?? "") ?? .old
+        inputMethod = InputMethod(rawValue: defaults.string(forKey: Self.inputMethodKey) ?? "") ?? .telex
+        escapeRestores = defaults.object(forKey: Self.escapeRestoresKey) as? Bool ?? true
+        quickTelex = defaults.bool(forKey: Self.quickTelexKey)
+        quickConsonants = defaults.bool(forKey: Self.quickConsonantsKey)
+    }
+
+    func apply() {
+        Self.apply(toneStyle: toneStyle)
+        Self.apply(inputMethod: inputMethod)
+        Self.apply(escapeRestores: escapeRestores)
+        Self.apply(quickTelex: quickTelex)
+        Self.apply(quickConsonants: quickConsonants)
+    }
+
+    static func apply(mode: InputMode) {
+        vietkey_set_mode(mode == .english ? 1 : 0)
+    }
+
+    static func apply(toneStyle: ToneStyle) {
+        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+    }
+
+    static func apply(inputMethod: InputMethod) {
+        vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
+    }
+
+    static func apply(escapeRestores: Bool) {
+        vietkey_set_escape_restores(escapeRestores ? 1 : 0)
+    }
+
+    static func apply(quickTelex: Bool) {
+        vietkey_set_quick_telex(quickTelex ? 1 : 0)
+    }
+
+    static func apply(quickConsonants: Bool) {
+        vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
+    }
+}
+
 final class AppState: ObservableObject {
     @Published private(set) var mode: InputMode
     @Published private(set) var defaultMode: InputMode
@@ -664,8 +721,9 @@ final class AppState: ObservableObject {
         defaultMode = modes.defaultMode
         bundleID = nil
         mode = modes.mode(for: nil)
-        toneStyle = ToneStyle(rawValue: defaults.string(forKey: "rustkey.toneStyle") ?? "") ?? .old
-        inputMethod = InputMethod(rawValue: defaults.string(forKey: "rustkey.inputMethod") ?? "") ?? .telex
+        let engine = EngineSettings(defaults: defaults)
+        toneStyle = engine.toneStyle
+        inputMethod = engine.inputMethod
         let shortcut = (defaults.object(forKey: "rustkey.shortcut.keycode") as? Int).flatMap { keycode in
             (defaults.object(forKey: "rustkey.shortcut.modifiers") as? Int).flatMap {
                 SwitchShortcut(storedKeycode: keycode, storedModifiers: $0)
@@ -682,9 +740,9 @@ final class AppState: ObservableObject {
             shortcut: shortcut
         )
         showMark = defaults.object(forKey: "rustkey.showMark") as? Bool ?? true
-        quickTelex = defaults.bool(forKey: "rustkey.quickTelex")
-        quickConsonants = defaults.bool(forKey: "rustkey.quickConsonants")
-        escapeRestores = defaults.object(forKey: "rustkey.escapeRestores") as? Bool ?? true
+        quickTelex = engine.quickTelex
+        quickConsonants = engine.quickConsonants
+        escapeRestores = engine.escapeRestores
         rememberedApps = Self.rememberedApps(modes)
         self.loginItem = loginItem
         loginItemInstalled = LoginItem.isInstalled(appURL)
@@ -703,13 +761,9 @@ final class AppState: ObservableObject {
             }
         }
         launchAtLogin = loginItem.status()
-        vietkey_set_mode(mode == .english ? 1 : 0)
-        defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
-        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
-        vietkey_set_input_method(inputMethod == .vni ? 1 : 0)
-        vietkey_set_escape_restores(escapeRestores ? 1 : 0)
-        vietkey_set_quick_telex(quickTelex ? 1 : 0)
-        vietkey_set_quick_consonants(quickConsonants ? 1 : 0)
+        EngineSettings.apply(mode: mode)
+        defaults.set(mode.rawValue, forKey: EngineSettings.currentModeKey)
+        engine.apply()
         learned.applyToEngine()
         abbreviationStore = AbbreviationStore(directory: abbreviationsDirectory)
         abbreviations = abbreviationStore.entries
@@ -806,15 +860,15 @@ final class AppState: ObservableObject {
 
     func setInputMethod(_ method: InputMethod) {
         inputMethod = method
-        defaults.set(method.rawValue, forKey: "rustkey.inputMethod")
-        vietkey_set_input_method(method == .vni ? 1 : 0)
+        defaults.set(method.rawValue, forKey: EngineSettings.inputMethodKey)
+        EngineSettings.apply(inputMethod: method)
         settingsChanged()
     }
 
     func setToneStyle(_ toneStyle: ToneStyle) {
         self.toneStyle = toneStyle
-        defaults.set(toneStyle.rawValue, forKey: "rustkey.toneStyle")
-        vietkey_set_tone_style(toneStyle == .old ? 0 : 1)
+        defaults.set(toneStyle.rawValue, forKey: EngineSettings.toneStyleKey)
+        EngineSettings.apply(toneStyle: toneStyle)
         settingsChanged()
     }
 
@@ -826,8 +880,8 @@ final class AppState: ObservableObject {
 
     func setQuickTelex(_ on: Bool) {
         quickTelex = on
-        defaults.set(on, forKey: "rustkey.quickTelex")
-        vietkey_set_quick_telex(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.quickTelexKey)
+        EngineSettings.apply(quickTelex: on)
         settingsChanged()
     }
 
@@ -836,15 +890,15 @@ final class AppState: ObservableObject {
             rollbacks.forget()
         }
         escapeRestores = on
-        defaults.set(on, forKey: "rustkey.escapeRestores")
-        vietkey_set_escape_restores(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.escapeRestoresKey)
+        EngineSettings.apply(escapeRestores: on)
         settingsChanged()
     }
 
     func setQuickConsonants(_ on: Bool) {
         quickConsonants = on
-        defaults.set(on, forKey: "rustkey.quickConsonants")
-        vietkey_set_quick_consonants(on ? 1 : 0)
+        defaults.set(on, forKey: EngineSettings.quickConsonantsKey)
+        EngineSettings.apply(quickConsonants: on)
         settingsChanged()
     }
 
@@ -1099,10 +1153,10 @@ final class AppState: ObservableObject {
     private func apply(_ mode: InputMode) {
         let changed = mode != self.mode
         self.mode = mode
-        vietkey_set_mode(mode == .english ? 1 : 0)
+        EngineSettings.apply(mode: mode)
         // Called on every app switch; the input method only needs to hear of a change.
         if changed {
-            defaults.set(mode.rawValue, forKey: "rustkey.currentMode")
+            defaults.set(mode.rawValue, forKey: EngineSettings.currentModeKey)
             settingsChanged()
         }
     }

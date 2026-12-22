@@ -44,7 +44,7 @@ final class InputMethodState {
         let loaded = SharedSettings.load(defaults: defaults, directory: LearnedWords.defaultDirectory())
         learned = loaded
         // Rustkey forgets these when the Escape setting goes off and on Clear All, which reaches here as an emptied list.
-        if defaults.object(forKey: "rustkey.escapeRestores") as? Bool == false || (hadWords && loaded.sortedWords.isEmpty) {
+        if !EngineSettings(defaults: defaults).escapeRestores || (hadWords && loaded.sortedWords.isEmpty) {
             rollbacks.forget()
         }
         handler.reset()
