@@ -11,7 +11,7 @@ mod keycode;
 
 use std::ffi::{CStr, CString, c_char};
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use rustkey_engine::{Abbreviations, BUILTIN_TSV, Engine, InputMethod, Key, ToneStyle};
 
@@ -166,14 +166,32 @@ fn pass_through() -> VietkeyResult {
 // with it the user's keyboard: drop the word and give the harmless answer.
 fn guarded<T>(fallback: T, body: impl FnOnce() -> T) -> T {
     catch_unwind(AssertUnwindSafe(body)).unwrap_or_else(|_| {
-        let mut guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(state) = guard.as_mut() {
-            state.end_word();
-        }
+        with_state((), State::end_word);
         fallback
     })
+}
+
+// A panic while the lock was held poisons it; the state is still the one to use.
+fn lock_state() -> MutexGuard<'static, Option<State>> {
+    STATE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+// Runs `body` on the state, or gives `absent` before `vietkey_init`.
+fn with_state<T>(absent: T, body: impl FnOnce(&mut State) -> T) -> T {
+    match lock_state().as_mut() {
+        Some(state) => body(state),
+        None => absent,
+    }
+}
+
+fn tone_style(tone_style: i32) -> ToneStyle {
+    if tone_style == 1 {
+        ToneStyle::New
+    } else {
+        ToneStyle::Old
+    }
 }
 
 // Characters at the start of `shown` that `word` repeats.
@@ -220,16 +238,8 @@ pub extern "C" fn vietkey_init(tone_style: i32) {
     guarded((), || init(tone_style))
 }
 
-fn init(tone_style: i32) {
-    let style = if tone_style == 1 {
-        ToneStyle::New
-    } else {
-        ToneStyle::Old
-    };
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    *guard = Some(State::new(style));
+fn init(style: i32) {
+    *lock_state() = Some(State::new(tone_style(style)));
 }
 
 /// Ends the current word without injecting anything.
@@ -239,25 +249,13 @@ pub extern "C" fn vietkey_reset() {
 }
 
 fn reset() {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
-        state.end_word();
-    }
+    with_state((), State::end_word)
 }
 
 /// Turns Escape's roll-back of the word to its typed keys on (1) or off (0).
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_escape_restores(on: i32) {
-    guarded((), || {
-        let mut guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(state) = guard.as_mut() {
-            state.escape_restores = on != 0;
-        }
-    })
+    guarded((), || with_state((), |state| state.escape_restores = on != 0))
 }
 
 
@@ -265,13 +263,10 @@ pub extern "C" fn vietkey_set_escape_restores(on: i32) {
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_quick_telex(on: i32) {
     guarded((), || {
-        let mut guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(state) = guard.as_mut() {
+        with_state((), |state| {
             state.quick_telex = on != 0;
             state.end_word();
-        }
+        })
     })
 }
 
@@ -279,13 +274,10 @@ pub extern "C" fn vietkey_set_quick_telex(on: i32) {
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_set_quick_consonants(on: i32) {
     guarded((), || {
-        let mut guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some(state) = guard.as_mut() {
+        with_state((), |state| {
             state.quick_consonants = on != 0;
             state.end_word();
-        }
+        })
     })
 }
 
@@ -296,13 +288,10 @@ pub extern "C" fn vietkey_set_input_method(method: i32) {
 }
 
 fn set_input_method(method: i32) {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
+    with_state((), |state| {
         state.method = if method == 1 { InputMethod::Vni } else { InputMethod::Telex };
         state.end_word();
-    }
+    })
 }
 
 /// Passes every key through while `english` is non-zero, dropping the word.
@@ -312,13 +301,10 @@ pub extern "C" fn vietkey_set_mode(english: i32) {
 }
 
 fn set_mode(english: i32) {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
+    with_state((), |state| {
         state.english = english != 0;
         state.end_word();
-    }
+    })
 }
 
 /// Sets the tone style and starts a new word. `tone_style` is 0 for old, 1 for new.
@@ -327,18 +313,11 @@ pub extern "C" fn vietkey_set_tone_style(tone_style: i32) {
     guarded((), || set_tone_style(tone_style))
 }
 
-fn set_tone_style(tone_style: i32) {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
-        state.style = if tone_style == 1 {
-            ToneStyle::New
-        } else {
-            ToneStyle::Old
-        };
+fn set_tone_style(style: i32) {
+    with_state((), |state| {
+        state.style = tone_style(style);
         state.end_word();
-    }
+    })
 }
 
 /// Adds a learned word (rolled back twice with Escape, or added in Settings);
@@ -362,15 +341,11 @@ fn add_learned_word(text: &str) {
     if text.is_empty() {
         return;
     }
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let Some(state) = guard.as_mut() else {
-        return;
-    };
-    if !state.learned.iter().any(|known| known == text) {
-        state.learned.push(text.to_owned());
-    }
+    with_state((), |state| {
+        if !state.learned.iter().any(|known| known == text) {
+            state.learned.push(text.to_owned());
+        }
+    })
 }
 
 /// The keys the last restoring Escape gave back, as typed: the word to learn.
@@ -378,13 +353,13 @@ fn add_learned_word(text: &str) {
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_escaped_keys() -> *const c_char {
     guarded(std::ptr::null(), || {
-        let guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
-        match guard.as_ref() {
-            Some(state) if !state.escaped.is_empty() => state.escaped.as_ptr().cast(),
-            _ => std::ptr::null(),
-        }
+        with_state(std::ptr::null(), |state| {
+            if state.escaped.is_empty() {
+                std::ptr::null()
+            } else {
+                state.escaped.as_ptr().cast()
+            }
+        })
     })
 }
 
@@ -406,17 +381,13 @@ pub unsafe extern "C" fn vietkey_render_keys(keys: *const c_char) -> *const c_ch
 }
 
 fn render_keys(keys: &str) -> *const c_char {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let Some(state) = guard.as_mut() else {
-        return std::ptr::null();
-    };
-    let word = state.render(state.style, keys);
-    state.rendered.clear();
-    state.rendered.extend_from_slice(word.as_bytes());
-    state.rendered.push(0);
-    state.rendered.as_ptr().cast()
+    with_state(std::ptr::null(), |state| {
+        let word = state.render(state.style, keys);
+        state.rendered.clear();
+        state.rendered.extend_from_slice(word.as_bytes());
+        state.rendered.push(0);
+        state.rendered.as_ptr().cast()
+    })
 }
 
 /// Whether `keys` type `word` in either tone style and either input method,
@@ -436,16 +407,10 @@ pub unsafe extern "C" fn vietkey_keys_type(keys: *const c_char, word: *const c_c
     let Ok(word) = unsafe { CStr::from_ptr(word) }.to_str() else {
         return 0;
     };
-    guarded(0, || i32::from(keys_type(keys, word)))
+    guarded(0, || i32::from(with_state(false, |state| keys_type(state, keys, word))))
 }
 
-fn keys_type(keys: &str, word: &str) -> bool {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let Some(state) = guard.as_mut() else {
-        return false;
-    };
+fn keys_type(state: &mut State, keys: &str, word: &str) -> bool {
     let fresh = matches!(&state.typed_by, Some((typed, telex, consonants, _))
         if typed == keys && *telex == state.quick_telex && *consonants == state.quick_consonants);
     if !fresh {
@@ -467,12 +432,7 @@ pub extern "C" fn vietkey_clear_learned_words() {
 }
 
 fn clear_learned_words() {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if let Some(state) = guard.as_mut() {
-        state.learned.clear();
-    }
+    with_state((), |state| state.learned.clear())
 }
 
 /// Replaces the shortcut list with `tsv` (`shortcut<TAB>expansion` lines).
@@ -497,16 +457,10 @@ fn set_abbreviations(text: &str) -> i32 {
         Ok(list) => list,
         Err(error) => return i32::try_from(error.line).unwrap_or(i32::MAX),
     };
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    match guard.as_mut() {
-        Some(state) => {
-            state.abbreviations = list;
-            0
-        }
-        None => -1,
-    }
+    with_state(-1, |state| {
+        state.abbreviations = list;
+        0
+    })
 }
 
 /// Parses `len` bytes of abbreviation text without applying it. Returns the list
@@ -574,17 +528,11 @@ pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i3
 fn process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     let shifted = flags & SHIFT != 0;
     let joins = keycode::joining_char(keycode, 0, shifted);
-    process(keycode::input_for(keycode, shifted), joins, flags, secure_input)
+    let input = keycode::input_for(keycode, shifted);
+    with_state(pass_through(), |state| process(state, input, joins, flags, secure_input))
 }
 
-fn process(input: keycode::Input, joins: Option<char>, flags: u64, secure_input: i32) -> VietkeyResult {
-    let mut guard = STATE
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let Some(state) = guard.as_mut() else {
-        return pass_through();
-    };
-
+fn process(state: &mut State, input: keycode::Input, joins: Option<char>, flags: u64, secure_input: i32) -> VietkeyResult {
     // `text` and `escaped` are only valid until this call; never keep the last word's bytes.
     state.text.clear();
     state.text.shrink_to(KEPT_BYTES);
@@ -690,7 +638,8 @@ pub extern "C" fn vietkey_process_char(keycode: u16, ch: u32, flags: u64, secure
     guarded(pass_through(), || {
         let shifted = flags & SHIFT != 0;
         let joins = keycode::joining_char(keycode, ch, shifted);
-        process(keycode::input_for_char(keycode, ch, shifted), joins, flags, secure_input)
+        let input = keycode::input_for_char(keycode, ch, shifted);
+        with_state(pass_through(), |state| process(state, input, joins, flags, secure_input))
     })
 }
 
@@ -760,9 +709,7 @@ mod tests {
         vietkey_process_key(0, 0, 0); // aa: the reply carries the whole word
         vietkey_process_key(49, 0, 0); // Space's reply restores the keys, and stays valid until the next key
         vietkey_process_key(49, 0, 0);
-        let guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let guard = lock_state();
         let state = guard.as_ref().expect("initialized");
         assert!(
             state.shown.capacity() <= KEPT_BYTES && state.text.capacity() <= KEPT_BYTES,
@@ -782,9 +729,7 @@ mod tests {
         vietkey_process_key(53, 0, 0); // Escape restores `vieej`
         vietkey_process_key(7, 0, 0); // x starts a new word and passes through
 
-        let guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let guard = lock_state();
         let state = guard.as_ref().expect("initialized");
         assert!(
             state.text.is_empty() && state.escaped.is_empty(),
@@ -818,9 +763,7 @@ mod tests {
             vietkey_process_key(keycode, 0, 0);
         }
         {
-            let guard = STATE
-                .lock()
-                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let guard = lock_state();
             let state = guard.as_ref().expect("initialized");
             assert!(
                 !state.text.is_empty(),
@@ -830,9 +773,7 @@ mod tests {
 
         vietkey_process_key(49, 0, 0); // Space ends the word
 
-        let guard = STATE
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let guard = lock_state();
         let state = guard.as_ref().expect("initialized");
         assert!(
             state.text.is_empty(),
