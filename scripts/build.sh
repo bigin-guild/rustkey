@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 # One app for Apple Silicon and Intel: each architecture links its own slice
 # of the Rust library, then lipo joins the two binaries.
@@ -24,40 +25,13 @@ for triple in $triples; do
   [ "$arch" = "aarch64" ] && arch="arm64"
   swiftc -O -target "$arch-apple-macos$minos" \
     -import-objc-header macos/Sources/Bridge/vietkey.h \
-    macos/Sources/App/main.swift \
-    macos/Sources/App/MenuBar.swift \
-    macos/Sources/App/MenuContent.swift \
-    macos/Sources/App/AboutNotices.swift \
-    macos/Sources/App/SettingsView.swift \
-    macos/Sources/System/SettingsBackup.swift \
-    macos/Sources/App/StatusMark.swift \
-    macos/Sources/System/SecureInputOwner.swift \
-    macos/Sources/App/UpdateCheck.swift \
-    macos/Sources/App/UpdateInstall.swift \
-    macos/Sources/Input/EventTapManager.swift \
-    macos/Sources/Input/InjectionStrategy.swift \
-    macos/Sources/Input/InputRoute.swift \
-    macos/Sources/Input/KeyLayout.swift \
-    macos/Sources/Input/KeyProcessor.swift \
-    macos/Sources/Input/TapWatchdog.swift \
-    macos/Sources/Input/TextInjector.swift \
-    macos/Sources/System/AppState.swift \
-    macos/Sources/System/InputMethodInstall.swift \
-    macos/Sources/System/ModeShortcut.swift \
-    macos/Sources/System/SharedSettings.swift \
-    macos/Sources/System/SingleInstance.swift \
+    $app_sources \
     -L "rust/target/$triple/release" -lrustkey_ffi \
     -framework AppKit -framework ApplicationServices -framework Carbon -framework CoreGraphics -framework Security -framework SwiftUI \
     -o "$slices/Rustkey-$arch"
   swiftc -O -target "$arch-apple-macos$minos" \
     -import-objc-header macos/Sources/Bridge/vietkey.h \
-    macos/InputMethod/main.swift \
-    macos/InputMethod/InputController.swift \
-    macos/InputMethod/InputKeyHandler.swift \
-    macos/Sources/Input/InputRoute.swift \
-    macos/Sources/System/SharedSettings.swift \
-    macos/Sources/System/AppState.swift \
-    macos/Sources/System/ModeShortcut.swift \
+    $input_method_sources \
     -L "rust/target/$triple/release" -lrustkey_ffi \
     -framework AppKit -framework Carbon -framework InputMethodKit \
     -o "$slices/RustkeyInputMethod-$arch"

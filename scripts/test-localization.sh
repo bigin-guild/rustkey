@@ -3,6 +3,7 @@
 # coverage of the sources, and the built bundle. Usage: [vi|en|coverage|bundle]
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 table=macos/Resources/vi.lproj/Localizable.strings
 dir=rust/target/l10n
@@ -15,13 +16,7 @@ build_tests() {
     cp macos/Resources/en.lproj/Localizable.strings "$dir/en.lproj/"
     swiftc -O \
         -import-objc-header macos/Sources/Bridge/vietkey.h \
-        macos/Sources/System/AppState.swift \
-        macos/Sources/System/ModeShortcut.swift \
-        macos/Sources/App/MenuContent.swift \
-        macos/Sources/App/AboutNotices.swift \
-        macos/Sources/App/SettingsView.swift \
-        macos/Sources/System/SettingsBackup.swift \
-        macos/Sources/App/UpdateCheck.swift \
+        $settings_window_sources \
         macos/Tests/LocalizationTests.swift \
         -L rust/target/release -lrustkey_ffi \
         -framework AppKit -framework SwiftUI \

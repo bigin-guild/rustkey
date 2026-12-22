@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 binary="$(mktemp "${TMPDIR:-/tmp}/rustkey-login-item-tests.XXXXXX")"
 review="$(mktemp "${TMPDIR:-/tmp}/rustkey-login-item-review-tests.XXXXXX")"
@@ -9,8 +10,7 @@ trap 'rm -f "$binary" "$review"' EXIT
 cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/LoginItemTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$binary"
@@ -18,13 +18,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
-  macos/Sources/App/AboutNotices.swift \
-  macos/Sources/App/SettingsView.swift \
-  macos/Sources/System/SettingsBackup.swift \
-  macos/Sources/App/UpdateCheck.swift \
+  $settings_window_sources \
   macos/Tests/LoginItemReviewTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \

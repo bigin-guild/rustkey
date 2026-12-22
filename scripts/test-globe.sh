@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 globe="$(mktemp "${TMPDIR:-/tmp}/rustkey-globe-tests.XXXXXX")"
 chords="$(mktemp "${TMPDIR:-/tmp}/rustkey-globe-chord-tests.XXXXXX")"
@@ -24,9 +25,7 @@ swiftc -O \
 cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
+  $menu_sources \
   macos/Tests/GlobeShortcutTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework CoreGraphics \

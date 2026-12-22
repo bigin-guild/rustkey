@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 out="$(mktemp "${TMPDIR:-/tmp}/rustkey-input-controller-tests.XXXXXX")"
 trap 'rm -f "$out"' EXIT
@@ -10,8 +11,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   macos/InputMethod/InputKeyHandler.swift \
   macos/Sources/Input/InputRoute.swift \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/InputControllerTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework Carbon \
