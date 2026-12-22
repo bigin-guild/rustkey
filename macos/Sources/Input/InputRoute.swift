@@ -13,7 +13,8 @@ enum InputRoute: Equatable {
     /// Apps where the input method types better than the tap: Chromium browsers replace a
     /// range atomically through `insertText`. Electron apps don't (their terminals ignore the
     /// range), so they stay on the tap. An app joins only after a check by hand.
-    private static let browsers: Set<String> = ["com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac"]
+    /// Lowercased bundle IDs.
+    static let browsers: Set<String> = ["com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac"]
 
     static func isBrowser(_ bundleID: String?) -> Bool {
         guard let id = bundleID?.lowercased() else {

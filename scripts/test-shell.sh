@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/swift-sources.sh
 
 strategy="$(mktemp "${TMPDIR:-/tmp}/rustkey-strategy-tests.XXXXXX")"
 injector="$(mktemp "${TMPDIR:-/tmp}/rustkey-injector-tests.XXXXXX")"
@@ -27,10 +28,10 @@ shortcutSettings="$(mktemp "${TMPDIR:-/tmp}/rustkey-shortcut-settings-tests.XXXX
 secureOwner="$(mktemp "${TMPDIR:-/tmp}/rustkey-secure-input-owner-tests.XXXXXX")"
 trap 'rm -f "$strategy" "$injector" "$route" "$menu" "$settings" "$updates" "$daily" "$install" "$modes" "$learned" "$backup" "$watchdog" "$single" "$layout" "$processor" "$notices" "$methods" "$language" "$abbreviations" "$capitalize" "$switch" "$shortcutSettings" "$secureOwner"' EXIT
 
-swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Tests/InjectionStrategyTests.swift -o "$strategy"
+swiftc -O $injection_strategy_sources macos/Tests/InjectionStrategyTests.swift -o "$strategy"
 "$strategy"
 
-swiftc -O macos/Sources/Input/InjectionStrategy.swift macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o "$injector"
+swiftc -O $injection_strategy_sources macos/Sources/Input/TextInjector.swift macos/Tests/TextInjectorTests.swift -o "$injector"
 "$injector"
 
 swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift -framework WebKit -o "$route"
@@ -39,7 +40,7 @@ swiftc -O macos/Sources/Input/InputRoute.swift macos/Tests/InputRouteTests.swift
 swiftc -O macos/Sources/App/UpdateCheck.swift macos/Tests/DailyUpdateCheckTests.swift -o "$daily"
 "$daily"
 
-swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/UpdateInstallTests.swift \
+swiftc -O macos/Sources/App/UpdateCheck.swift macos/Sources/App/UpdateInstall.swift macos/Tests/Support/LoopbackServer.swift macos/Tests/UpdateInstallTests.swift \
   -framework Security -o "$install"
 "$install"
 
@@ -53,9 +54,7 @@ swiftc -O macos/Sources/System/SecureInputOwner.swift macos/Tests/SecureInputOwn
 cargo build --release --manifest-path rust/ffi/Cargo.toml
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
+  $menu_sources \
   macos/Tests/MenuTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$menu"
@@ -63,13 +62,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
-  macos/Sources/App/AboutNotices.swift \
-  macos/Sources/App/SettingsView.swift \
-  macos/Sources/System/SettingsBackup.swift \
-  macos/Sources/App/UpdateCheck.swift \
+  $settings_window_sources \
   macos/Tests/SettingsWindowTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
@@ -78,13 +71,8 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
-  macos/Sources/App/AboutNotices.swift \
-  macos/Sources/App/SettingsView.swift \
-  macos/Sources/System/SettingsBackup.swift \
-  macos/Sources/App/UpdateCheck.swift \
+  $settings_window_sources \
+  macos/Tests/Support/LoopbackServer.swift \
   macos/Tests/UpdateCheckTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
@@ -93,13 +81,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
-  macos/Sources/App/AboutNotices.swift \
-  macos/Sources/App/SettingsView.swift \
-  macos/Sources/System/SettingsBackup.swift \
-  macos/Sources/App/UpdateCheck.swift \
+  $settings_window_sources \
   macos/Tests/InterfaceLanguageTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
@@ -108,8 +90,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/AppModesTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework CoreGraphics \
@@ -118,8 +99,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/LearnedWordsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$learned"
@@ -127,8 +107,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Sources/System/SettingsBackup.swift \
   macos/Tests/SettingsBackupTests.swift \
   -L rust/target/release -lrustkey_ffi \
@@ -137,8 +116,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/AbbreviationsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$abbreviations"
@@ -146,8 +124,7 @@ swiftc -O \
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $app_state_sources \
   macos/Tests/NoSentenceCapitalTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$capitalize"
@@ -158,9 +135,7 @@ swiftc -O macos/Sources/System/ModeShortcut.swift macos/Tests/SwitchShortcutTest
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
-  macos/Sources/App/MenuContent.swift \
+  $menu_sources \
   macos/Tests/ShortcutSettingsTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -o "$shortcutSettings"
@@ -168,7 +143,7 @@ swiftc -O \
 
 sh ./scripts/test-login-item.sh
 sh ./scripts/test-app-list.sh
-swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
+swiftc -O -import-objc-header macos/Sources/Bridge/vietkey.h $app_state_sources macos/Tests/InputMethodTests.swift -L rust/target/release -lrustkey_ffi -o "$methods"
 "$methods"
 
 swiftc -O macos/Sources/App/AboutNotices.swift macos/Tests/AboutNoticesTests.swift -o "$notices"
@@ -183,13 +158,8 @@ swiftc -O macos/Sources/Input/KeyLayout.swift macos/Sources/Input/InputRoute.swi
 
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
-  macos/Sources/Input/KeyProcessor.swift \
-  macos/Sources/Input/TextInjector.swift \
-  macos/Sources/Input/InjectionStrategy.swift \
-  macos/Sources/Input/KeyLayout.swift \
-  macos/Sources/Input/InputRoute.swift \
-  macos/Sources/System/AppState.swift \
-  macos/Sources/System/ModeShortcut.swift \
+  $key_processor_sources \
+  $app_state_sources \
   macos/Tests/KeyProcessorTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework Carbon -framework AppKit \
@@ -210,6 +180,7 @@ sh ./scripts/test-globe.sh
 sh ./scripts/test-site-demo.sh
 
 sh ./scripts/test-menu-icon.sh
+sh ./scripts/test-icon.sh
 
 sh ./scripts/test-signing.sh
 sh ./scripts/test-staple.sh
@@ -218,3 +189,5 @@ sh ./scripts/test-ffi-unit-repeat.sh
 sh ./scripts/test-universal.sh
 
 sh ./scripts/test-release.sh
+
+sh ./scripts/test-acceptance-run-dirs.sh

@@ -3,41 +3,26 @@
 # Usage: test-staple.sh [notarize-app|package-staples|package-fails|package-local|package-args|release]
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/test-lib.sh
 
 only="${1:-}"
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/rustkey-staple-tests.XXXXXX")"
-saved_app=""
-built_app=0
-cleanup() {
-  if [ "$built_app" = "1" ]; then
-    rm -rf Rustkey.app
-  fi
-  if [ -n "$saved_app" ] && [ -e "$saved_app" ]; then
-    mv "$saved_app" Rustkey.app || true
-  fi
-  rm -rf "$tmp"
-}
-trap cleanup EXIT
+test_tmp staple-tests
 
 fakes="$tmp/bin"
-mkdir -p "$fakes"
 log="$tmp/log"
 
-cat > "$fakes/security" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" security <<'SCRIPT'
 [ "$1" = "find-identity" ] && printf '  1) 1234567890ABCDEF1234567890ABCDEF12345678 "Developer ID Application: Test (TEAMID)"\n'
 exit 0
 SCRIPT
-cat > "$fakes/codesign" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" codesign <<'SCRIPT'
 if [ "$1" = "-dv" ] || [ "$1" = "-d" ]; then
   printf 'Authority=Developer ID Application: Test (TEAMID)\nRuntime Version=10.13.0\n'
 else
   printf 'codesign %s\n' "$*" >> "$RUSTKEY_TEST_LOG"
 fi
 SCRIPT
-cat > "$fakes/xcrun" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" xcrun <<'SCRIPT'
 printf '%s\n' "$*" >> "$RUSTKEY_TEST_LOG"
 if [ "$1" = "notarytool" ]; then
   # The file must exist while it is submitted; a zip must hold the bundle itself.
@@ -53,8 +38,7 @@ fi
 exit 0
 SCRIPT
 # Records whether the app it packs carries the stapled ticket.
-cat > "$fakes/hdiutil" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" hdiutil <<'SCRIPT'
 for last; do :; done
 case "$1" in
   create)
@@ -79,16 +63,11 @@ case "$1" in
     ;;
 esac
 SCRIPT
-cat > "$fakes/SetFile" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" SetFile <<'SCRIPT'
 [ -f "$3/.VolumeIcon.icns" ] || { echo "missing dmg volume icon" >&2; exit 1; }
 exit 0
 SCRIPT
-cat > "$fakes/osascript" <<'SCRIPT'
-#!/bin/sh
-exit 0
-SCRIPT
-chmod +x "$fakes/security" "$fakes/codesign" "$fakes/xcrun" "$fakes/hdiutil" "$fakes/SetFile" "$fakes/osascript"
+fake_tool "$fakes" osascript </dev/null
 
 failures=0
 fail() {
@@ -140,11 +119,7 @@ if run notarize-app; then
 fi
 
 if run package-staples || run package-fails || run package-local || run package-args; then
-  if [ -e Rustkey.app ]; then
-    mv Rustkey.app "$tmp/saved-Rustkey.app"
-    saved_app="$tmp/saved-Rustkey.app"
-  fi
-  built_app=1
+  set_aside_app
 fi
 
 if run package-staples; then

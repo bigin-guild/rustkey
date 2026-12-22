@@ -33,7 +33,7 @@ enum InjectionStrategy: Equatable {
             return .slowPerCharacter
         }
         switch id {
-        case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac":
+        case _ where InputRoute.browsers.contains(id):
             return .selectChangedTail
         case _ where spotlight.contains(id):
             return .selectThenRetype

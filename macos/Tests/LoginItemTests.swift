@@ -1,32 +1,5 @@
 import Foundation
 
-final class FakeLoginItem {
-    var status: LoginItemStatus = .off
-    var statusAfterRegister: LoginItemStatus = .enabled
-    var refuse = false
-    var registers = 0
-    var unregisters = 0
-
-    struct Refused: Error {}
-
-    var item: LoginItem {
-        LoginItem(
-            status: { self.status },
-            register: {
-                if self.refuse {
-                    throw Refused()
-                }
-                self.registers += 1
-                self.status = self.statusAfterRegister
-            },
-            unregister: {
-                self.unregisters += 1
-                self.status = .off
-            }
-        )
-    }
-}
-
 @main
 struct LoginItemTests {
     static var failures = 0
@@ -133,12 +106,12 @@ struct LoginItemTests {
 
     static func aRefusedRegistrationStaysOffWithAReason() {
         let fake = FakeLoginItem()
-        fake.refuse = true
+        fake.refuseRegister = true
         let state = laterLaunch(fake)
         state.setLaunchAtLogin(true)
         expect(state.launchAtLogin == .off, "a refused registration shows \(state.launchAtLogin)")
         expect(state.loginItemFailure != nil, "a refused registration gave no reason")
-        fake.refuse = false
+        fake.refuseRegister = false
         state.setLaunchAtLogin(true)
         expect(state.launchAtLogin == .enabled, "a retried registration shows \(state.launchAtLogin)")
         expect(state.loginItemFailure == nil, "a successful retry kept the failure note")

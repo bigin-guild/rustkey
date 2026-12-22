@@ -11,7 +11,7 @@ struct PermissionNotice: Equatable {
 
     static let accessibilityMissing = PermissionNotice(
         title: NSLocalizedString("Rustkey needs Accessibility access", comment: ""),
-        message: NSLocalizedString("Turn on Rustkey in System Settings → Privacy & Security → Accessibility. Typing starts once it is on.", comment: ""),
+        message: menuHints.joined(separator: " "),
         settingsURL: accessibilityPane
     )
 

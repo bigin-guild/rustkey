@@ -1,22 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/test-lib.sh
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/rustkey-universal-tests.XXXXXX")"
-saved_app=""
-if [ -e Rustkey.app ]; then
-  saved_app="$tmp/Rustkey.app"
-  mv Rustkey.app "$saved_app"
-fi
-
-cleanup() {
-  rm -rf Rustkey.app
-  if [ -n "$saved_app" ] && [ -e "$saved_app" ]; then
-    mv "$saved_app" Rustkey.app || true
-  fi
-  rm -rf "$tmp"
-}
-trap cleanup EXIT
+test_tmp universal-tests
+set_aside_app
 
 fail() {
   echo "universal tests: $1" >&2
@@ -25,12 +13,9 @@ fail() {
 
 # missing target case: a toolchain without the Intel target stops the build.
 fakes="$tmp/bin"
-mkdir -p "$fakes"
-cat > "$fakes/rustup" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" rustup <<'SCRIPT'
 echo "aarch64-apple-darwin"
 SCRIPT
-chmod +x "$fakes/rustup"
 if PATH="$fakes:$PATH" ./scripts/build.sh > "$tmp/missing.log" 2>&1; then
   fail "missing target case: build succeeded without x86_64-apple-darwin"
 fi
@@ -41,17 +26,13 @@ echo "missing target case: ok"
 
 # locked case: every Rust build uses Cargo.lock as committed.
 locked="$tmp/locked"
-mkdir -p "$locked"
-cat > "$locked/rustup" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$locked" rustup <<'SCRIPT'
 printf 'aarch64-apple-darwin\nx86_64-apple-darwin\n'
 SCRIPT
-cat > "$locked/cargo" <<SCRIPT
-#!/bin/sh
+fake_tool "$locked" cargo <<SCRIPT
 echo "\$*" >> "$tmp/cargo-args"
 exit 1
 SCRIPT
-chmod +x "$locked/rustup" "$locked/cargo"
 PATH="$locked:$PATH" ./scripts/build.sh > "$tmp/locked.log" 2>&1 || true
 [ -s "$tmp/cargo-args" ] || fail "locked case: build.sh never ran cargo"
 if grep -v -- "--locked" "$tmp/cargo-args" > /dev/null; then

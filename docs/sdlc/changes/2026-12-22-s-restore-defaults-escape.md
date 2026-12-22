@@ -25,7 +25,7 @@ Settings → Text → Abbreviations → Restore Defaults… asks before it remov
 
 | AC | Test | Run |
 |---|---|---|
-| AC-001 | macos/Tests/SettingsWindowTests.swift › confirmationAlertFailures | `cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Sources/App/AboutNotices.swift macos/Sources/App/SettingsView.swift macos/Sources/System/SettingsBackup.swift macos/Sources/App/UpdateCheck.swift macos/Tests/SettingsWindowTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -o build/settings-window-tests && build/settings-window-tests` |
+| AC-001 | macos/Tests/SettingsWindowTests.swift › confirmationAlertFailures | `mkdir -p build && cargo build --release --manifest-path rust/ffi/Cargo.toml && swiftc -import-objc-header macos/Sources/Bridge/vietkey.h macos/Sources/System/AppState.swift macos/Sources/System/ModeShortcut.swift macos/Sources/App/MenuContent.swift macos/Sources/App/AboutNotices.swift macos/Sources/App/SettingsView.swift macos/Sources/System/SettingsBackup.swift macos/Sources/App/UpdateCheck.swift macos/Tests/SettingsWindowTests.swift -L rust/target/release -lrustkey_ffi -framework AppKit -framework SwiftUI -o build/settings-window-tests && build/settings-window-tests` |
 | AC-001 | macos/Tests/LocalizationTests.swift › vietnameseCopy | `sh scripts/test-localization.sh vi` |
 
 ## Definition of Done

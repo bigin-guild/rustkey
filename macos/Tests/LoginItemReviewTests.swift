@@ -1,35 +1,6 @@
 import AppKit
 import SwiftUI
 
-final class ScriptedLoginItem {
-    var status: LoginItemStatus = .off
-    var statusAfterRegister: LoginItemStatus = .enabled
-    var refuseRegister = false
-    var refuseUnregister = false
-    var registers = 0
-
-    struct Refused: Error {}
-
-    var item: LoginItem {
-        LoginItem(
-            status: { self.status },
-            register: {
-                if self.refuseRegister {
-                    throw Refused()
-                }
-                self.registers += 1
-                self.status = self.statusAfterRegister
-            },
-            unregister: {
-                if self.refuseUnregister {
-                    throw Refused()
-                }
-                self.status = .off
-            }
-        )
-    }
-}
-
 @main
 struct LoginItemReviewTests {
     static var failures = 0
@@ -81,14 +52,14 @@ struct LoginItemReviewTests {
 
     static func aFailedFirstRegistrationIsNotRetried() {
         let defaults = freshDefaults()
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         fake.refuseRegister = true
         _ = AppState(defaults: defaults, loginItem: fake.item, appURL: installed)
         fake.refuseRegister = false
         _ = AppState(defaults: defaults, loginItem: fake.item, appURL: installed)
         expect(fake.registers == 0, "a launch after a refused first registration registered again")
 
-        let already = ScriptedLoginItem()
+        let already = FakeLoginItem()
         already.status = .enabled
         let alreadyDefaults = freshDefaults()
         _ = AppState(defaults: alreadyDefaults, loginItem: already.item, appURL: elsewhere)
@@ -99,7 +70,7 @@ struct LoginItemReviewTests {
 
     static func theToggleNeverRegistersAnUninstalledCopy() {
         let defaults = freshDefaults()
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         let state = AppState(defaults: defaults, loginItem: fake.item, appURL: elsewhere)
         expect(!state.loginItemInstalled, "a DMG copy reads as installed")
         state.setLaunchAtLogin(true)
@@ -111,7 +82,7 @@ struct LoginItemReviewTests {
     }
 
     static func aRefusedRemovalIsExplained() {
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         let state = AppState(defaults: freshDefaults(), loginItem: fake.item, appURL: installed)
         fake.refuseUnregister = true
         state.setLaunchAtLogin(false)
@@ -124,7 +95,7 @@ struct LoginItemReviewTests {
     }
 
     static func aSystemChangeClearsAStaleRefusal() {
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         fake.refuseRegister = true
         let state = AppState(defaults: freshDefaults(), loginItem: fake.item, appURL: installed)
         state.setLaunchAtLogin(true)
@@ -137,7 +108,7 @@ struct LoginItemReviewTests {
     }
 
     static func theWindowRefitsAndRefreshes() {
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         fake.statusAfterRegister = .needsApproval
         let state = AppState(defaults: freshDefaults(), loginItem: fake.item, appURL: installed)
         fake.status = .off
@@ -168,7 +139,7 @@ struct LoginItemReviewTests {
     }
 
     static func aRefusedFirstRegistrationSaysWhy() {
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         fake.refuseRegister = true
         let state = AppState(defaults: freshDefaults(), loginItem: fake.item, appURL: installed)
         expect(state.loginItemFailure == .add, "a refused first registration gave no reason: \(String(describing: state.loginItemFailure))")
@@ -177,7 +148,7 @@ struct LoginItemReviewTests {
     // Turning on an item the user switched off can be refused while macOS
     // still reports it awaiting approval.
     static func theFooterNamesWhatTheUserAskedFor() {
-        let fake = ScriptedLoginItem()
+        let fake = FakeLoginItem()
         let defaults = freshDefaults()
         defaults.set(true, forKey: "rustkey.loginItemOffered")
         fake.status = .needsApproval
