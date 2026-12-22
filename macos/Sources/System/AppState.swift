@@ -46,6 +46,18 @@ struct RollbackMemory {
     }
 }
 
+/// Writes `data` to `file` for the user alone, making its folder if needed. False when the
+/// file was written but could not be closed to others.
+private func writePrivate(_ data: Data, to file: URL) throws -> Bool {
+    try FileManager.default.createDirectory(
+        at: file.deletingLastPathComponent(),
+        withIntermediateDirectories: true,
+        attributes: [.posixPermissions: 0o700]
+    )
+    try data.write(to: file, options: .atomic)
+    return (try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)) != nil
+}
+
 final class LearnedWords {
     private(set) var words: Set<String>
     private let directory: URL?
@@ -211,23 +223,14 @@ final class LearnedWords {
         guard let directory else {
             return true
         }
+        // Creating a folder leaves one already there as it is.
+        try? FileManager.default.setAttributes(
+            [.posixPermissions: 0o700],
+            ofItemAtPath: directory.path
+        )
+        let text = words.sorted().joined(separator: "\n") + "\n"
         do {
-            try FileManager.default.createDirectory(
-                at: directory,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
-            try? FileManager.default.setAttributes(
-                [.posixPermissions: 0o700],
-                ofItemAtPath: directory.path
-            )
-            let url = directory.appendingPathComponent("learned_words.txt")
-            let text = words.sorted().joined(separator: "\n") + "\n"
-            try Data(text.utf8).write(to: url, options: .atomic)
-            try? FileManager.default.setAttributes(
-                [.posixPermissions: 0o600],
-                ofItemAtPath: url.path
-            )
+            _ = try writePrivate(Data(text.utf8), to: directory.appendingPathComponent("learned_words.txt"))
             return true
         } catch {
             return false
@@ -514,20 +517,15 @@ final class AbbreviationStore {
         guard let file else {
             return true
         }
-        let directory = file.deletingLastPathComponent()
         do {
-            try FileManager.default.createDirectory(
-                at: directory,
-                withIntermediateDirectories: true,
-                attributes: [.posixPermissions: 0o700]
-            )
             // Fails closed: a bad file that can't be copied is never overwritten. One the user
             // has since removed needs no copy.
             if unreadableLine != nil, FileManager.default.fileExists(atPath: file.path) {
-                try FileManager.default.copyItem(at: file, to: freeBackupName(in: directory))
+                try FileManager.default.copyItem(at: file, to: freeBackupName(in: file.deletingLastPathComponent()))
             }
-            try Data(text.utf8).write(to: file, options: .atomic)
-            try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+            guard try writePrivate(Data(text.utf8), to: file) else {
+                return false
+            }
             unreadableLine = nil
             lastingProblem = nil
             return true
