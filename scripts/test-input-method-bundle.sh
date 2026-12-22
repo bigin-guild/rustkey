@@ -1,21 +1,10 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/test-lib.sh
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/rustkey-input-method-bundle.XXXXXX")"
-saved_app=""
-if [ -e Rustkey.app ]; then
-  saved_app="$tmp/Rustkey.app"
-  mv Rustkey.app "$saved_app"
-fi
-cleanup() {
-  rm -rf Rustkey.app
-  if [ -n "$saved_app" ] && [ -e "$saved_app" ]; then
-    mv "$saved_app" Rustkey.app || true
-  fi
-  rm -rf "$tmp"
-}
-trap cleanup EXIT
+test_tmp input-method-bundle
+set_aside_app
 
 fail() {
   echo "input method bundle tests: $1" >&2

@@ -1,24 +1,11 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+. ./scripts/test-lib.sh
 
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/rustkey-signing-tests.XXXXXX")"
-saved_app=""
-built_app="0"
-
-cleanup() {
-  if [ -n "$saved_app" ] && [ -e "$saved_app" ]; then
-    rm -rf Rustkey.app
-    mv "$saved_app" Rustkey.app || true
-  elif [ "$built_app" = "1" ]; then
-    rm -rf Rustkey.app
-  fi
-  rm -rf "$tmp"
-}
-trap cleanup EXIT
+test_tmp signing-tests
 
 fakes="$tmp/bin"
-mkdir -p "$fakes"
 log="$tmp/log"
 : > "$log"
 
@@ -26,38 +13,31 @@ fakes_env() {
   env -u RUSTKEY_SIGN_IDENTITY -u RUSTKEY_NOTARY_PROFILE "$@"
 }
 
-cat > "$fakes/security" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" security <<'SCRIPT'
 if [ "$1" = "find-identity" ]; then
   cat "$RUSTKEY_TEST_IDENTITIES"
 fi
 SCRIPT
-chmod +x "$fakes/security"
 
-cat > "$fakes/codesign" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" codesign <<'SCRIPT'
 if [ "$1" = "-dv" ] || [ "$1" = "-d" ]; then
   cat "$RUSTKEY_TEST_CODESIGN_INFO"
 else
   printf '%s\n' "$*" >> "$RUSTKEY_TEST_LOG"
 fi
 SCRIPT
-chmod +x "$fakes/codesign"
 
-cat > "$fakes/xcrun" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" xcrun <<'SCRIPT'
 printf '%s\n' "$*" >> "$RUSTKEY_TEST_LOG"
 if [ "$1" = "notarytool" ] && [ "${RUSTKEY_TEST_FAIL_SUBMIT:-}" = "1" ]; then
   exit 1
 fi
 SCRIPT
-chmod +x "$fakes/xcrun"
 
 # Packaging builds the DMG with hdiutil and lays out its window with Finder:
 # fake both so a test run neither mounts a disk image nor drives Finder.
 export RUSTKEY_TEST_TMP="$tmp"
-cat > "$fakes/hdiutil" <<'SCRIPT'
-#!/bin/sh
+fake_tool "$fakes" hdiutil <<'SCRIPT'
 for last; do :; done
 case "$1" in
   create|convert) : > "$last" ;;
@@ -69,9 +49,8 @@ case "$1" in
     ;;
 esac
 SCRIPT
-printf '#!/bin/sh\nexit 0\n' > "$fakes/osascript"
-printf '#!/bin/sh\nexit 0\n' > "$fakes/SetFile"
-chmod +x "$fakes/hdiutil" "$fakes/osascript" "$fakes/SetFile"
+fake_tool "$fakes" osascript </dev/null
+fake_tool "$fakes" SetFile </dev/null
 
 failures=0
 fail() {
@@ -215,11 +194,7 @@ grep -Fq "Developer ID Application" "$tmp/dmg.out" \
   || fail "dmg signing: the error does not name the certificate"
 [ ! -s "$log" ] || fail "dmg signing: codesign ran without an identity"
 
-if [ -e Rustkey.app ]; then
-  mv Rustkey.app "$tmp/saved-Rustkey.app"
-  saved_app="$tmp/saved-Rustkey.app"
-fi
-built_app="1"
+set_aside_app
 
 # AC-004: packaging refuses an ad-hoc app and leaves no DMG.
 out_dmg="$tmp/not-created.dmg"
