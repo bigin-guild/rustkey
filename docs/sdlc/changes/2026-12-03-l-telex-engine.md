@@ -49,7 +49,7 @@ Vietnamese users lose keystrokes to the built-in IME's underlined composition (P
 | AC-006 | `rust/engine/tests/telex_corpus.rs` › `ac_006_tone_style` | `cargo test --manifest-path rust/engine/Cargo.toml --test telex_corpus ac_006` |
 | AC-007 | `rust/engine/tests/buffer.rs` › `space_and_enter_end_the_word` | `cargo test --manifest-path rust/engine/Cargo.toml --test buffer space_and_enter` |
 | AC-008 | `rust/engine/tests/buffer.rs` › `escape_restores_the_raw_keys` | `cargo test --manifest-path rust/engine/Cargo.toml --test buffer escape_restores` |
-| AC-009 | `rust/engine/tests/buffer.rs` › `backspace_recomputes_the_word` | `cargo test --manifest-path rust/engine/Cargo.toml --test buffer backspace_recomputes` |
+| AC-009 | `rust/engine/tests/buffer.rs` › `backspace_removes_a_whole_accented_letter` | `cargo test --manifest-path rust/engine/Cargo.toml --test buffer backspace_removes_a_whole` |
 | AC-010 | `rust/engine/tests/cli.rs` › `type_prints_the_telex_result` | `cargo test --manifest-path rust/engine/Cargo.toml --test cli type_prints` |
 
 ## Definition of Done
