@@ -71,6 +71,8 @@ cơ chế gạch chân này nên gõ mượt hơn trên mọi ứng dụng.
 
 ### 2.2. Quyết định: CGEventTap hybrid
 
+> Bổ sung 2026-12-09: trong Chrome, Cốc Cốc và Edge, một Rustkey input source (InputMethodKit) tuỳ chọn gõ thay cho event tap; xem [knowledge/decisions/input-method-for-chromium.md](../../knowledge/decisions/input-method-for-chromium.md).
+
 **Chọn CGEventTap** vì mục tiêu số 1 là loại bỏ hoàn toàn gạch chân composition —
 chính là lỗi của bộ gõ mặc định mà ta muốn khắc phục.
 
@@ -100,71 +102,41 @@ Lý do tách engine:
 
 ## 3. CẤU TRÚC PROJECT
 
+Cấu trúc hiện tại (bản kế hoạch ban đầu dùng tên `vietkey`, xcodegen và cbindgen;
+các thứ đó không còn):
+
 ```
-vietkey/
-├── rust/
-│   ├── engine/                  # Engine thuần Rust, zero OS dependency
-│   │   ├── src/
-│   │   │   ├── lib.rs
-│   │   │   ├── telex.rs         # Transform Telex (aa→â, dd→đ, s/f/r/x/j→dấu)
-│   │   │   ├── vni.rs           # Transform VNI (a1→á, o7→ơ...)
-│   │   │   ├── syllable.rs      # Validate âm tiết: phụ âm đầu + âm đệm + vần + thanh
-│   │   │   ├── tone.rs          # Đặt dấu: kiểu cũ (òa) / mới (oà)
-│   │   │   ├── auto_restore.rs  # Nhận diện từ tiếng Anh (text, expect, window...)
-│   │   │   ├── abbreviations.rs # Gõ tắt (vn → Việt Nam), load từ JSON
-│   │   │   ├── buffer.rs        # Buffer từ đang gõ, trạng thái, ESC rollback
-│   │   │   └── config.rs        # Phương thức gõ, kiểu dấu, danh sách loại trừ
-│   │   ├── tests/
-│   │   │   ├── corpus/          # Test data-driven dạng TSV
-│   │   │   │   ├── telex_cases.tsv
-│   │   │   │   ├── vni_cases.tsv
-│   │   │   │   ├── auto_restore_cases.tsv
-│   │   │   │   └── known_limitations.tsv
-│   │   │   └── engine_tests.rs
-│   │   └── Cargo.toml           # Chỉ dùng std, không crate ngoài (hot path <1ms)
-│   │
-│   └── ffi/                     # C ABI bridge sang Swift
-│       ├── src/
-│       │   ├── lib.rs
-│       │   └── c_api.rs         # extern "C" functions
-│       ├── cbindgen.toml        # Sinh header vietkey.h tự động
-│       └── Cargo.toml           # crate-type = ["staticlib"]
-│
-├── macos/                       # Swift shell (app menu bar)
-│   ├── project.yml              # Định nghĩa Xcode project bằng xcodegen
-│   ├── Sources/
-│   │   ├── App/
-│   │   │   ├── AppDelegate.swift
-│   │   │   ├── MenuBar.swift          # Icon trạng thái VI/EN, 🔒 secure input
-│   │   │   └── SettingsView.swift     # SwiftUI settings
-│   │   ├── Input/
-│   │   │   ├── EventTapManager.swift  # CGEventTap + watchdog tự hồi phục
-│   │   │   ├── TextInjector.swift     # Bơm phím đã chuyển đổi + chống race
-│   │   │   └── InjectionStrategy.swift# Chiến lược theo app
-│   │   ├── System/
-│   │   │   ├── AppProfiles.swift      # Nhớ chế độ VI/EN theo app + loại trừ
-│   │   │   ├── SecureInputDetector.swift
-│   │   │   └── Permissions.swift      # Xin/quản quyền Accessibility
-│   │   └── Bridge/
-│   │       └── Generated/
-│   │           └── vietkey.h          # Header sinh bởi cbindgen
-│   └── Tests/
-│       └── ShellTests.swift
-│
-├── scripts/
-│   ├── build.sh
-│   └── sign.sh                  # Ký bằng cert ổn định để quyền Accessibility
-│                                # không bị reset sau mỗi lần build lại
-├── Makefile                     # make install / test / dmg
-└── docs/
-    └── ATTRIBUTION.md           # Ghi nhận tham khảo UniKey/vi-rs/bamboo-core
+rustkey/
+├── rust/                        # Một Cargo workspace
+│   ├── engine/                  # Engine thuần Rust, chỉ dùng std
+│   │   ├── src/                 # lib.rs, telex.rs, telex/vni.rs, tone.rs, buffer.rs,
+│   │   │                        # auto_restore.rs, abbreviations.rs, bin/ (CLI `rustkey`)
+│   │   ├── data/                # Danh sách từ nhúng lúc build: english_*.txt,
+│   │   │                        # vietnamese_syllables.txt, chat_words.txt, abbreviations.tsv
+│   │   └── tests/               # Test theo corpus TSV trong tests/corpus/
+│   ├── ffi/                     # C ABI sang Swift (staticlib `rustkey_ffi`)
+│   └── bench/                   # Đo tốc độ và cấp phát của engine
+├── macos/                       # Swift shell, build bằng swiftc (không có Xcode project)
+│   ├── Sources/App/             # Menu bar, Settings, kiểm tra và cài bản cập nhật
+│   ├── Sources/Input/           # Event tap, bơm phím, chiến lược theo app, layout bàn phím
+│   ├── Sources/System/          # AppState (cài đặt, từ đã học, gõ tắt), sao lưu, Secure Input
+│   ├── Sources/Bridge/vietkey.h # Header C của FFI, viết tay
+│   ├── InputMethod/             # Rustkey input source cho trình duyệt Chromium
+│   ├── Resources/               # Bản dịch vi/en
+│   └── Tests/                   # Mỗi file là một chương trình test, chạy qua scripts/test-*.sh
+├── scripts/                     # build.sh, sign.sh, notarize.sh, package.sh, release.sh, test-*.sh
+├── bench/                       # So sánh với các bộ gõ khác (xem bench/README.md)
+├── site/                        # Trang rustkey.bigin.vn
+├── knowledge/                   # Gotcha, runbook, quyết định
+├── docs/sdlc/                   # PRD, constitution, design system, changes/ (hồ sơ từng thay đổi)
+└── Makefile                     # app, icon, test-shell, test-universal, dmg, notarize, release, bench…
 ```
 
 ### Công cụ build cần cài
 
 ```bash
-brew install xcodegen cbindgen   # sinh Xcode project + C header
-rustup install stable            # target x86_64-apple-darwin cho Mac Intel
+rustup target add aarch64-apple-darwin x86_64-apple-darwin   # app build universal
+xcode-select --install                                        # swiftc, lipo, codesign
 ```
 
 ---
@@ -222,7 +194,7 @@ KeyDown → CGEventTap (Swift)
 **auto_restore.rs** — Xem mục 6
 
 **abbreviations.rs** — Gõ tắt:
-- Load từ file JSON trong ~/Library/Application Support/
+- Danh sách có sẵn nhúng từ `data/abbreviations.tsv`; danh sách của người dùng ở `~/Library/Application Support/Rustkey/abbreviations.tsv`
 - Mở rộng khi nhấn Space hoặc ký tự kết thúc từ
 
 ---
@@ -305,8 +277,8 @@ Luật từ chối tiếng Anh (ví dụ):
    trả về chuỗi gốc chưa qua Telex
 2. Bảng từ dễ nhầm + thuật ngữ dạng `phf::Map` hoặc nhúng file
    (`include_str!`) — kiểm tra TRƯỚC luật ngữ âm
-3. Lớp học: ghi các từ user từng ESC-rollback vào file JSON trong
-   `~/Library/Application Support/`, load lúc khởi động
+3. Lớp học: ghi các từ user ESC-rollback hai lần vào
+   `~/Library/Application Support/Rustkey/learned_words.txt` (mỗi dòng một từ), load lúc khởi động
 4. `AppProfiles.swift`: theo dõi frontmost app qua `NSWorkspace`, lưu map
    bundle-ID → chế độ, tự chuyển khi app đổi
 
@@ -435,14 +407,17 @@ Nguyên tắc bắt buộc ngay từ đầu:
 ## 10. BUILD, KÝ CODE VÀ PHÂN PHỐI
 
 ```makefile
-# Makefile chính
-test:      cargo test + XCTest
-install:   build, ký, copy vào /Applications
-dmg:       đóng gói x86_64 (hoặc universal arm64+x86_64)
+# Makefile
+app:            build Rustkey.app universal (scripts/build.sh)
+test-shell:     mọi test Swift và test script (scripts/test-shell.sh)
+dmg:            đóng gói Rustkey.dmg
+notarize:       notarize và staple
+release:        phát hành (knowledge/runbooks/release.md)
 ```
 
-- Target build cho Mac Intel: `x86_64-apple-darwin`
-- Hỗ trợ cả M-series sau này: build universal (arm64 + x86_64)
+Test engine: `cargo test` trong `rust/engine`, `rust/ffi` (các lệnh trong `.sdlc/config.json`).
+
+- Build universal (arm64 + x86_64), macOS 13 trở lên
 
 ---
 
