@@ -207,6 +207,8 @@ sh ./scripts/test-input-method-bundle.sh
 
 sh ./scripts/test-globe.sh
 
+sh ./scripts/test-site-demo.sh
+
 sh ./scripts/test-menu-icon.sh
 
 sh ./scripts/test-signing.sh
