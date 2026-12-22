@@ -1,30 +1,9 @@
 //! An undo key that isn't part of an English word, and a capital abbreviation
 //! with a marked letter, end as the screen shows them.
 
-use std::fs;
+mod common;
 
 use rustkey_engine::{Engine, InputMethod, ToneStyle};
-
-fn rows(ac: &str) -> Vec<(String, String, String)> {
-    let path = format!("{}/tests/corpus/word_end_follows_screen.tsv", env!("CARGO_MANIFEST_DIR"));
-    let text = fs::read_to_string(&path).expect("word-end corpus is readable");
-    let rows: Vec<_> = text
-        .lines()
-        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
-        .filter_map(|line| {
-            let mut fields = line.split('\t');
-            (fields.next()? == ac).then(|| {
-                (
-                    fields.next().expect("mode column").to_string(),
-                    fields.next().expect("keys column").to_string(),
-                    fields.next().expect("expected column").to_string(),
-                )
-            })
-        })
-        .collect();
-    assert!(!rows.is_empty(), "no corpus rows for {ac}");
-    rows
-}
 
 fn finish(mode: &str, keys: &str) -> String {
     let method = if mode == "vni" { InputMethod::Vni } else { InputMethod::Telex };
@@ -39,14 +18,11 @@ fn finish(mode: &str, keys: &str) -> String {
 }
 
 fn check(ac: &str) {
-    let failures: Vec<String> = rows(ac)
-        .into_iter()
-        .filter_map(|(mode, keys, expected)| {
-            let got = finish(&mode, &keys);
-            (got != expected).then(|| format!("{mode} {keys}: expected {expected}, got {got}"))
-        })
-        .collect();
-    assert!(failures.is_empty(), "{ac}:\n{}", failures.join("\n"));
+    let results = common::rows("word_end_follows_screen.tsv", ac).into_iter().map(|[mode, keys, expected]| {
+        let got = finish(&mode, &keys);
+        (format!("{mode} {keys}"), expected, got)
+    });
+    common::assert_rows(ac, results);
 }
 
 #[test]
