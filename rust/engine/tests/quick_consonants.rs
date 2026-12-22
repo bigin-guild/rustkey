@@ -1,29 +1,6 @@
+mod common;
+
 use rustkey_engine::{Engine, InputMethod, Key, ToneStyle};
-use std::fs;
-
-struct Case {
-    ac: String,
-    setting: String,
-    keys: String,
-    expected: String,
-}
-
-fn cases() -> Vec<Case> {
-    let path = format!("{}/tests/corpus/quick_consonants_cases.tsv", env!("CARGO_MANIFEST_DIR"));
-    let text = fs::read_to_string(&path).expect("quick consonants corpus is readable");
-    text.lines()
-        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
-        .map(|line| {
-            let mut fields = line.split('\t');
-            Case {
-                ac: fields.next().expect("ac column").to_string(),
-                setting: fields.next().expect("setting column").to_string(),
-                keys: fields.next().expect("keys column").to_string(),
-                expected: fields.next().expect("expected column").to_string(),
-            }
-        })
-        .collect()
-}
 
 fn engine(setting: &str) -> Engine {
     let method = if setting == "vni-cons" { InputMethod::Vni } else { InputMethod::Telex };
@@ -34,18 +11,16 @@ fn engine(setting: &str) -> Engine {
 }
 
 fn check(ac: &str, end_word: bool) {
-    let corpus = cases();
-    let rows: Vec<&Case> = corpus.iter().filter(|case| case.ac == ac).collect();
-    assert!(!rows.is_empty(), "no corpus rows for {ac}");
-    for case in rows {
-        let mut engine = engine(&case.setting);
-        let mut shown = String::new();
-        for ch in case.keys.chars() {
-            shown = engine.press(Key::Char(ch));
-        }
-        let result = if end_word { engine.end_word().unwrap_or(shown) } else { shown };
-        assert_eq!(result, case.expected, "{ac} ({}): typing {}", case.setting, case.keys);
-    }
+    let results = common::rows("quick_consonants_cases.tsv", ac).into_iter().map(|[setting, keys, expected]| {
+        let mut engine = engine(&setting);
+        let got = if end_word {
+            common::finish(&mut engine, &keys)
+        } else {
+            common::type_keys(&mut engine, &keys)
+        };
+        (format!("{setting} {keys}"), expected, got)
+    });
+    common::assert_rows(ac, results);
 }
 
 #[test]

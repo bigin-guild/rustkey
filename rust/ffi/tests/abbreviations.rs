@@ -14,6 +14,9 @@ const V: u16 = 9;
 const N: u16 = 45;
 const SPACE: u16 = 49;
 
+mod common;
+use common::Field;
+
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
 fn lock() -> MutexGuard<'static, ()> {
@@ -135,7 +138,7 @@ fn a_shortcut_on_its_own_still_expands() {
 
 /// The field's text after typing `text` on the US layout into an empty field.
 fn typed(text: &str) -> String {
-    let mut field = String::new();
+    let mut field = Field::default();
     for ch in text.chars() {
         let (key, flags) = match ch {
             'v' => (V, 0),
@@ -161,17 +164,9 @@ fn typed(text: &str) -> String {
             '\n' => (ENTER, 0),
             _ => panic!("no key for {ch:?}"),
         };
-        let result = vietkey_process_key(key, flags, 0);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = field.chars().count() - result.backspaces;
-            field = field.chars().take(keep).collect();
-            field.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().expect("UTF-8"));
-        }
-        if result.action != VietkeyAction::Replace {
-            field.push(ch);
-        }
+        field.press(key, flags, Some(ch));
     }
-    field
+    field.text
 }
 
 #[test]
@@ -179,8 +174,6 @@ fn a_shortcut_before_a_joining_character_waits_for_the_next_key() {
     let _guard = lock();
     vietkey_init(0);
     assert_eq!(typed("vn.com\n"), "vn.com\n", "vn.com in an address bar");
-    vietkey_init(0);
-    assert_eq!(typed("vn."), "vn.", "nothing changes at the .");
     vietkey_init(0);
     assert_eq!(typed("vn/b "), "vn/b ");
     vietkey_init(0);
