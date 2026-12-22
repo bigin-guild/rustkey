@@ -1,3 +1,4 @@
+<!-- sync v1.7.0 (2026-12-22): amended §III bullet 2 to allow, in RAM only, the last 100 words the user rolled back once with Escape, which the app has held since Escape learns on the second press and the README already states (user-approved 2026-12-22). -->
 <!-- sync v1.6.0 (2026-12-10): amended §III: a click on "Update Now" (or its menu item) MAY send one download GET for the offered release's Rustkey.dmg, following GitHub's redirect (user-approved 2026-12-10). -->
 <!-- sync v1.5.1 (2026-12-09): §III wording only: the update check sits in Settings → General, not About; the rule is unchanged. -->
 <!-- sync v1.5.0 (2026-12-06): amended §III: the update request MAY also be sent at most once every 24 hours while the user has turned on "Check for updates daily" (off by default), and a backup the user saves MAY hold the learned words (user-approved 2026-12-06). -->
@@ -27,7 +28,7 @@ Rationale: Telex/VNI correctness is hundreds of small cases (trương, thủy, d
 ### III. Privacy by default (NON-NEGOTIABLE)
 - The engine and shell MUST NOT log typed characters, persist typed text, read or write the clipboard, or open a network connection.
 - One exception, started by the user: Settings → General → "Check for Updates…", and, only while the user has turned on Settings → General → "Check for updates daily" (off by default), an automatic check at most once every 24 hours, MAY each send one HTTPS `GET` to `https://api.github.com/repos/bigin-guild/rustkey/releases/latest` with fixed headers (`User-Agent: Rustkey`, `Accept: application/vnd.github+json`, `Accept-Language: en`, and what the system's HTTP stack adds: host and path, `Accept-Encoding`, and HTTP/1.1 or HTTP/2 connection details), no cookies and no body. It MUST carry nothing about the user or the Mac, including values the system would fill in from the Mac's settings; the README says GitHub sees the request's IP address; the comparison with the installed version happens locally. A second exception, also started by the user: a click on Settings → General → "Update Now", or on the menu's "Update to Rustkey <version>", MAY send one HTTPS `GET` to `https://github.com/bigin-guild/rustkey/releases/download/v<version>/Rustkey.dmg`, the URL built from the version the check parsed, and follow GitHub's redirect to its release-asset host, with the fixed headers `User-Agent: Rustkey`, `Accept: application/octet-stream` and `Accept-Language: en` (plus what the system's HTTP stack adds), no cookies and no body; the download is installed only after Apple's code-signature check says it is notarized and signed by the running app's team. No other code, and never the engine or the key path, opens a connection.
-- Only the current word and the words the user has learned MAY be held, in RAM; nothing else.
+- Only the current word, the words the user has learned and the last 100 words the user rolled back once with Escape MAY be held, in RAM; nothing else. The rolled-back words MUST NOT be written to disk.
 - Words learned from the user MUST be stored locally under `~/Library/Application Support/`. A backup the user saves from Settings MAY hold a copy of them, in the file the user chooses.
 - When Secure Input is enabled, input MUST pass through untouched and MUST NOT be logged.
 
@@ -54,7 +55,7 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 
 ## Additional Constraints
 
-- The app is macOS-only; the engine targets `x86_64-apple-darwin` first, with a universal `arm64 + x86_64` build later. CI runs the engine's commands on Linux, so the engine stays free of platform code.
+- The app is macOS-only; the app is built universal, `arm64 + x86_64` (`scripts/build.sh`). CI runs the engine's commands on Linux, so the engine stays free of platform code.
 - Telex and VNI are both required; the old/new tone style is a user setting and MUST be applied consistently by the engine.
 - Privacy claims in the README and docs MUST match the code; a new data flow MUST be documented before it ships.
 - Code signing uses one stable certificate so the Accessibility permission survives rebuilds; distribution is outside the App Store and MUST be notarized.
@@ -70,4 +71,4 @@ Rationale: a wrong auto-restore costs the user their typing; a missed one costs 
 - This constitution supersedes other practices. A MUST violation blocks a change until it is fixed or the principle is amended.
 - Amendments: MAJOR for a principle removed or redefined incompatibly, MINOR for a principle or section added or materially expanded, PATCH for wording. The ratified date stays fixed; the amended date changes.
 
-**Version**: 1.5.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-06
+**Version**: 1.7.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-22

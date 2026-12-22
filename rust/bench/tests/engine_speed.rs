@@ -13,18 +13,10 @@ static FFI: Mutex<()> = Mutex::new(());
 use rustkey_ffi::{vietkey_init, vietkey_process_char};
 
 const BOUND_NS: f64 = 85.0;
-const SHIFT: u64 = 1 << 17;
 
-fn keycode(ch: char) -> (u16, u64) {
-    let code = match ch.to_ascii_lowercase() {
-        'a' => 0, 's' => 1, 'd' => 2, 'f' => 3, 'h' => 4, 'g' => 5, 'z' => 6, 'x' => 7,
-        'c' => 8, 'v' => 9, 'b' => 11, 'q' => 12, 'w' => 13, 'e' => 14, 'r' => 15,
-        'y' => 16, 't' => 17, 'o' => 31, 'u' => 32, 'i' => 34, 'p' => 35, 'l' => 37,
-        'j' => 38, 'k' => 40, ',' => 43, 'n' => 45, 'm' => 46, '.' => 47, ' ' => 49,
-        other => panic!("no key for {other:?}"),
-    };
-    (code, if ch.is_ascii_uppercase() { SHIFT } else { 0 })
-}
+#[path = "../src/keycode.rs"]
+mod keycode;
+use keycode::keycode;
 
 fn p50_ns_per_key(corpus: &str) -> f64 {
     let path = format!("{}/../../bench/corpus/{corpus}", env!("CARGO_MANIFEST_DIR"));
@@ -34,7 +26,7 @@ fn p50_ns_per_key(corpus: &str) -> f64 {
         .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
         .flat_map(|line| line.split('\t').next().unwrap_or("").chars().chain([' ']).collect::<Vec<_>>())
         .map(|ch| {
-            let (code, flags) = keycode(ch);
+            let (code, flags) = keycode(ch).unwrap_or_else(|| panic!("no key for {ch:?}"));
             (ch, code, flags)
         })
         .collect();

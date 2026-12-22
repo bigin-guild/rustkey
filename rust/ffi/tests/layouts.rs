@@ -1,10 +1,12 @@
 //! Keys typed on non-US layouts arrive with the character the layout prints.
 
-use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 use std::time::Instant;
 
 use rustkey_ffi::{VietkeyAction, vietkey_init, vietkey_process_char};
+
+mod common;
+use common::Field;
 
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
@@ -37,23 +39,14 @@ fn azerty(letter: char) -> u16 {
 
 // Applies each key as the shell would, on a field that starts empty.
 fn type_chars(keys: &[(u16, char)]) -> (String, Vec<VietkeyAction>) {
-    let mut field = String::new();
+    let mut field = Field::default();
     let mut actions = Vec::new();
     for &(keycode, ch) in keys {
         let result = vietkey_process_char(keycode, ch as u32, 0, 0);
         actions.push(result.action);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = field.chars().count().saturating_sub(result.backspaces);
-            field = field.chars().take(keep).collect();
-            if !result.text.is_null() {
-                field.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().unwrap());
-            }
-        }
-        if result.action != VietkeyAction::Replace {
-            field.push(if keycode == SPACE { ' ' } else { ch });
-        }
+        field.apply(keycode, &result, Some(if keycode == SPACE { ' ' } else { ch }));
     }
-    (field, actions)
+    (field.text, actions)
 }
 
 fn word(text: &str) -> Vec<(u16, char)> {
@@ -107,18 +100,12 @@ fn no_character_falls_back_to_the_us_keycode() {
     let _guard = lock();
     vietkey_init(OLD_STYLE);
     let us: Vec<(u16, char)> = [(9, 'v'), (34, 'i'), (14, 'e'), (14, 'e'), (38, 'j'), (17, 't')].to_vec();
-    let mut field = String::new();
+    let mut field = Field::default();
     for (keycode, letter) in us {
         let result = vietkey_process_char(keycode, 0, 0, 0);
-        if result.action == VietkeyAction::PassThrough {
-            field.push(letter);
-        } else {
-            let keep = field.chars().count().saturating_sub(result.backspaces);
-            field = field.chars().take(keep).collect();
-            field.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().unwrap());
-        }
+        field.apply(keycode, &result, Some(letter));
     }
-    assert_eq!(field, "việt");
+    assert_eq!(field.text, "việt");
 }
 
 #[test]

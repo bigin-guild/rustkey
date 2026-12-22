@@ -1,12 +1,12 @@
 //! The Quick Telex and Quick consonants settings through the C ABI, against a
 //! model of the text field.
 
-use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
-use rustkey_ffi::{
-    VietkeyAction, vietkey_init, vietkey_process_key, vietkey_set_quick_consonants, vietkey_set_quick_telex,
-};
+use rustkey_ffi::{vietkey_init, vietkey_set_quick_consonants, vietkey_set_quick_telex};
+
+mod common;
+use common::Field;
 
 const SPACE: u16 = 49;
 
@@ -18,7 +18,7 @@ fn lock() -> MutexGuard<'static, ()> {
 
 /// What a text field shows after `keys` (US keycodes for lowercase letters and space).
 fn typed(keys: &str) -> String {
-    let mut text = String::new();
+    let mut field = Field::default();
     for ch in keys.chars() {
         let code = match ch {
             'a' => 0,
@@ -33,19 +33,9 @@ fn typed(keys: &str) -> String {
             ' ' => SPACE,
             _ => panic!("no keycode for {ch:?}"),
         };
-        let result = vietkey_process_key(code, 0, 0);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = text.chars().count().saturating_sub(result.backspaces);
-            text = text.chars().take(keep).collect();
-            if !result.text.is_null() {
-                text.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().expect("UTF-8"));
-            }
-        }
-        if result.action != VietkeyAction::Replace {
-            text.push(ch);
-        }
+        field.press(code, 0, Some(ch));
     }
-    text
+    field.text
 }
 
 #[test]
