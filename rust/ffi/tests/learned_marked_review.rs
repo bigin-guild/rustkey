@@ -1,10 +1,9 @@
 //! A kept word survives a tone style change and leaves shortcuts on its keys working.
 
-use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{
-    VietkeyAction, vietkey_add_learned_word, vietkey_init, vietkey_keys_type, vietkey_process_key,
+    vietkey_add_learned_word, vietkey_init, vietkey_keys_type,
     vietkey_set_abbreviations, vietkey_set_input_method, vietkey_set_quick_telex, vietkey_set_tone_style,
 };
 
@@ -15,6 +14,9 @@ const B: u16 = 11;
 const R: u16 = 15;
 const O: u16 = 31;
 const SPACE: u16 = 49;
+
+mod common;
+use common::Field;
 
 static TEST_LOCK: Mutex<()> = Mutex::new(());
 
@@ -28,21 +30,12 @@ fn typed(keys: &[(u16, char)]) -> String {
     typed_after(String::new(), keys)
 }
 
-fn typed_after(mut screen: String, keys: &[(u16, char)]) -> String {
+fn typed_after(screen: String, keys: &[(u16, char)]) -> String {
+    let mut field = Field { text: screen };
     for &(keycode, ch) in keys {
-        let result = vietkey_process_key(keycode, 0, 0);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = screen.chars().count().saturating_sub(result.backspaces);
-            screen = screen.chars().take(keep).collect();
-            if !result.text.is_null() {
-                screen.push_str(unsafe { CStr::from_ptr(result.text) }.to_str().expect("UTF-8"));
-            }
-        }
-        if result.action != VietkeyAction::Replace {
-            screen.push(ch);
-        }
+        field.press(keycode, 0, Some(ch));
     }
-    screen
+    field.text
 }
 
 const BOAR: [(u16, char); 5] = [(B, 'b'), (O, 'o'), (A, 'a'), (R, 'r'), (SPACE, ' ')];

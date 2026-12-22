@@ -1,9 +1,11 @@
 //! Shift and Caps Lock typing through the C ABI, modelled on a text field.
 
-use std::ffi::CStr;
 use std::sync::{Mutex, MutexGuard};
 
 use rustkey_ffi::{VietkeyAction, vietkey_init, vietkey_process_key};
+
+mod common;
+use common::Field;
 
 const OLD_STYLE: i32 = 0;
 
@@ -29,26 +31,12 @@ fn lock() -> MutexGuard<'static, ()> {
 // Applies each key as the shell would: a pass-through key is typed by the app
 // itself (in capitals while `flags` asks for them), a replacement is injected.
 fn type_word(keys: &[(u16, char)], flags: u64) -> (String, Vec<VietkeyAction>) {
-    let mut field = String::new();
+    let mut field = Field::default();
     let mut actions = Vec::new();
     for &(keycode, letter) in keys {
-        let result = vietkey_process_key(keycode, flags, 0);
-        actions.push(result.action);
-        if result.action != VietkeyAction::PassThrough {
-            let keep = field.chars().count().saturating_sub(result.backspaces);
-            field = field.chars().take(keep).collect();
-            if !result.text.is_null() {
-                let text = unsafe { CStr::from_ptr(result.text) }
-                    .to_str()
-                    .expect("the FFI returns UTF-8");
-                field.push_str(text);
-            }
-        }
-        if result.action != VietkeyAction::Replace {
-            field.push(letter.to_ascii_uppercase());
-        }
+        actions.push(field.press(keycode, flags, Some(letter.to_ascii_uppercase())));
     }
-    (field, actions)
+    (field.text, actions)
 }
 
 const VIEEJT: [(u16, char); 6] = [(V, 'v'), (I, 'i'), (E, 'e'), (E, 'e'), (J, 'j'), (T, 't')];

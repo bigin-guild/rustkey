@@ -29,21 +29,21 @@ turns that off, and Rustkey never adds itself back. Releases with the DMG are on
 ## Uninstall
 
 With Homebrew, `brew uninstall --zap --cask rustkey` quits Rustkey, removes the
-app and deletes its data. Without Homebrew, quit Rustkey from its menu, then
+app and deletes its data, except the Rustkey input source (below). Without Homebrew, quit Rustkey from its menu, then
 delete:
 
 - `/Applications/Rustkey.app`
 - `~/Library/Application Support/Rustkey` (learned words and your abbreviations)
 - `~/Library/Preferences/dev.rustkey.app.plist` (settings)
-- `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey input source;
-  remove it from System Settings → Keyboard → Text Input → Edit… first if you added it)
 
 Going back to Rustkey 0.4.7 or older leaves the Rustkey input source installed; it
 then passes every key through, and the older Rustkey types as it always did.
 
-Either way, remove Rustkey from System Settings → Privacy & Security →
-Accessibility (select it, then −), and from System Settings → General → Login
-Items if it is still listed there.
+Either way, delete `~/Library/Input Methods/RustkeyInputMethod.app` (the Rustkey
+input source, which Homebrew leaves in place; remove it from System Settings →
+Keyboard → Text Input → Edit… first if you added it), and remove Rustkey from
+System Settings → Privacy & Security → Accessibility (select it, then −), and from
+System Settings → General → Login Items if it is still listed there.
 
 ## Build and run
 
@@ -185,9 +185,14 @@ link. Only the word currently being typed, the words you
 have learned and the last 100 words you rolled back once with Escape are held in
 memory. It stores the words you roll back twice with Escape, one
 per line, in `~/Library/Application Support/Rustkey/learned_words.txt`; nothing
-is sent anywhere, and Settings lists the words, removes one, adds one (by its keys, or as the word with marks it shows) or clears the list. The other
-preferences are the language per app (by bundle ID), the default language,
-the input method (Telex or VNI) and the tone style. A backup goes only to the file
+is sent anywhere, and Settings lists the words, removes one, adds one (by its keys, or as the word with marks it shows) or clears the list. Everything else
+it keeps is in its preferences (`~/Library/Preferences/dev.rustkey.app.plist`): the
+language per app (by bundle ID) and the one in use, every setting in Settings (the default
+language, the input method, the Quick options, the tone style, the switch shortcut and Globe,
+Escape, the badge, the interface language, the daily update check), when the update check
+last ran and the newest version it found, and whether Rustkey has already offered to open at
+login and to add its input source. Your abbreviations are in
+`~/Library/Application Support/Rustkey/abbreviations.tsv`. A backup goes only to the file
 you choose in Settings → General → Backup. When Secure Input is enabled, every key passes through
 untouched, the word buffer is dropped and nothing is learned. The Rustkey input source reads
 the same settings and asks the browser only for the caret's position, never the text of the field.
@@ -216,7 +221,12 @@ from Hồ Ngọc Đức's Viet74K word list plus a few it lacks and the other i/
 spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
 `uwmf` still gives `ừm`. A few chat short forms keep what you typed in Telex and VNI alike:
 `đc`, `đk`, `đt`, `đh`, `đg` and `ể` (`ddc`, `d9c`, `eer`), listed in
-`rust/engine/data/chat_words.txt`. Doubled
+`rust/engine/data/chat_words.txt`. An abbreviation in capitals keeps its marks too, with no vowel and a `Đ`, or with one marked vowel
+among consonants when the keys are no English word (`UWCLN` → `ƯCLN`, `BCHTUW` → `BCHTƯ`):
+`DDL` (VNI `D9L`) gives `ĐL`, `HDDND` gives `HĐND`; so do English ones spelt that way (`HDD` → `HĐ`),
+where Escape gives the keys back. In Telex, pressing a doubled `a`, `e`, `o` or `d` a third time
+always gives the two plain letters, in any word (`DDDL` → `DDL`, `aaa` → `aa`, `addd` → `add`),
+and a second `w` that takes a horn or breve off ends as shown unless the keys are an English word (`tuww` → `tuw`). Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, `ass` → `as`, `off` → `of`, while `error` and
@@ -378,7 +388,8 @@ on its own stays `w`, and only after a vowel does it add the horn or breve
 Settings → Typing → Quick Telex (off by default) types a doubled consonant as its
 pair: `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu, `tt` → th,
 anywhere in the word (`ccos` → chó, `lannf` → làng, `saccj` → sạch). The same key
-a third time undoes the pair (`ccc` → cc). An English word the pair turns into a
+a third time undoes the pair (`ccc` → cc), and the word ends that way unless the keys are a
+common English word. An English word the pair turns into a
 non-word comes back as typed when it ends (`apple`, `letter`); one that ends in
 `nn` and makes a real syllable stays Vietnamese (`mann` → mang), so press Escape
 for it. VNI is unchanged.
