@@ -137,11 +137,11 @@ struct LoginItemTests {
         let state = laterLaunch(fake)
         state.setLaunchAtLogin(true)
         expect(state.launchAtLogin == .off, "a refused registration shows \(state.launchAtLogin)")
-        expect(state.loginItemFailed, "a refused registration gave no reason")
+        expect(state.loginItemFailure != nil, "a refused registration gave no reason")
         fake.refuse = false
         state.setLaunchAtLogin(true)
         expect(state.launchAtLogin == .enabled, "a retried registration shows \(state.launchAtLogin)")
-        expect(!state.loginItemFailed, "a successful retry kept the failure note")
+        expect(state.loginItemFailure == nil, "a successful retry kept the failure note")
     }
 
     static func refreshReadsTheCurrentStatus() {

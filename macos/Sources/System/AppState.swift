@@ -778,14 +778,6 @@ final class AppState: ObservableObject {
             : NSLocalizedString("Rustkey: Vietnamese", comment: "Menu-bar item, spoken")
     }
 
-    var statusTitle: String {
-        Self.statusTitle(for: mode)
-    }
-
-    var statusAccessibilityLabel: String {
-        Self.statusAccessibilityLabel(for: mode)
-    }
-
     func frontmostChanged(bundleID: String?) {
         // Our own Settings window and menus never decide the typing mode.
         if let bundleID, bundleID == ownBundleID {
@@ -948,10 +940,6 @@ final class AppState: ObservableObject {
         }
     }
 
-    var loginItemFailed: Bool {
-        loginItemFailure != nil
-    }
-
     func setInterfaceLanguage(_ language: InterfaceLanguage) {
         guard let languageDomain else {
             return
@@ -1001,12 +989,7 @@ final class AppState: ObservableObject {
         return replaceAbbreviations(AbbreviationStore.entries(fromParsed: text))
     }
 
-    /// Merges `text`: its shortcuts replace the same ones in the list, the rest are added.
-    @discardableResult
-    func importAbbreviations(_ text: String) -> Bool {
-        importAbbreviations(data: Data(text.utf8))
-    }
-
+    /// Merges the parsed `data`: its shortcuts replace the same ones in the list, the rest are added.
     private func importAbbreviations(data: Data) -> Bool {
         let parsed: String
         switch AbbreviationStore.parse(data) {

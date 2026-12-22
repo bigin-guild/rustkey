@@ -103,11 +103,7 @@ enum InputRoute: Equatable {
 
     private static let webKitPrefix = Array("/System/Library/Frameworks/WebKit.framework/".utf8)
 
-    /// True when a slice of the Mach-O file has a load command for the system WebKit.
-    static func linksWebKit(_ url: URL) -> Bool {
-        readsWebKit(url) ?? false
-    }
-
+    /// Whether a slice of the Mach-O file has a load command for the system WebKit.
     /// Nil when the file can't be opened, so the answer isn't kept.
     private static func readsWebKit(_ url: URL) -> Bool? {
         guard let file = try? FileHandle(forReadingFrom: url) else {

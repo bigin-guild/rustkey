@@ -65,6 +65,18 @@ struct AbbreviationsTests {
         return AppState(defaults: defaults, abbreviationsDirectory: directory)
     }
 
+    /// Imports `text` the way Settings does: from a file.
+    static func importText(_ state: AppState, _ text: String) -> Bool {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rustkey-import-\(UUID().uuidString).tsv")
+        defer { try? FileManager.default.removeItem(at: file) }
+        do {
+            try Data(text.utf8).write(to: file)
+        } catch {
+            expect(false, "the file to import could not be written: \(error)")
+        }
+        return state.importAbbreviations(contentsOf: file)
+    }
+
     static func value(_ state: AppState, _ shortcut: String) -> String? {
         state.abbreviations.first { $0.shortcut == shortcut }?.expansion
     }
@@ -117,7 +129,7 @@ struct AbbreviationsTests {
         let state = makeState(directory)
         let builtinCount = state.abbreviations.count
 
-        expect(state.importAbbreviations("# a friend's list\nbc\tbáo cáo\nvn\tVN!\n"), "a valid import failed")
+        expect(importText(state, "# a friend's list\nbc\tbáo cáo\nvn\tVN!\n"), "a valid import failed")
         expect(value(state, "bc") == "báo cáo", "bc not imported")
         expect(value(state, "vn") == "VN!", "the file's vn didn't win")
         expect(value(state, "ko") == "không", "an entry the file lacks was dropped")
@@ -125,20 +137,20 @@ struct AbbreviationsTests {
         expect(expansion("vn") == "VN!", "the engine didn't take the import")
 
         let before = state.abbreviations
-        expect(!state.importAbbreviations("xx\tok\nb c\tbad\n"), "an invalid import succeeded")
+        expect(!importText(state, "xx\tok\nb c\tbad\n"), "an invalid import succeeded")
         expect(state.abbreviationProblem == .invalidImport(line: 2), "problem: \(String(describing: state.abbreviationProblem))")
         expect(state.abbreviations == before, "an invalid import changed the list")
         expect(expansion("xx") == nil, "an invalid import reached the engine")
 
         // A file from Windows or a spreadsheet: CRLF endings and a blank line holding a tab.
-        expect(state.importAbbreviations("ck\tchuyển khoản\r\nxx\tbáo cáo\r\n\t\r\n"), "a CRLF import failed: \(String(describing: state.abbreviationProblem))")
+        expect(importText(state, "ck\tchuyển khoản\r\nxx\tbáo cáo\r\n\t\r\n"), "a CRLF import failed: \(String(describing: state.abbreviationProblem))")
         expect(value(state, "ck") == "chuyển khoản" && value(state, "xx") == "báo cáo", "CRLF rows: \(state.abbreviations.suffix(3))")
         expect(!state.abbreviations.contains { $0.shortcut.isEmpty || $0.expansion.contains("\r") }, "a CRLF import left a blank or \\r entry")
         expect(expansion("xx") == "báo cáo", "the engine and the list disagree after a CRLF import")
 
         // Text after a NUL is still checked: C strings would stop at it.
         let beforeNul = state.abbreviations
-        expect(!state.importAbbreviations("bc\tx\n\u{0}zz z\tbad\nbc\tdup\n"), "an import with a NUL succeeded")
+        expect(!importText(state, "bc\tx\n\u{0}zz z\tbad\nbc\tdup\n"), "an import with a NUL succeeded")
         expect(state.abbreviations == beforeNul, "an import with a NUL changed the list")
         expect(!state.addAbbreviation(shortcut: "nn", expansion: "a\u{0}b"), "an expansion with a NUL was added")
         expect(state.abbreviationProblem == .invalidEntry, "NUL entry problem: \(String(describing: state.abbreviationProblem))")
@@ -162,7 +174,7 @@ struct AbbreviationsTests {
         let other = freshDirectory()
         defer { try? FileManager.default.removeItem(at: other) }
         let second = makeState(other)
-        expect(second.importAbbreviations(exported), "the export doesn't import")
+        expect(importText(second, exported), "the export doesn't import")
         expect(second.abbreviations == state.abbreviations, "export then import differs: \(second.abbreviations) vs \(state.abbreviations)")
         expect(second.abbreviationProblem == nil, "a good import left a problem shown")
     }
@@ -199,7 +211,7 @@ struct AbbreviationsTests {
         fallback.clearAbbreviationNotice()
         expect(fallback.abbreviationProblem == .unreadableFile(line: 2), "closing the sheet hid the unreadable-file problem")
         expect(!fallback.addAbbreviation(shortcut: "đt", expansion: "điện thoại"), "a non-ASCII shortcut was added")
-        expect(!fallback.importAbbreviations("b c\tbad\n"), "a bad import succeeded")
+        expect(!importText(fallback, "b c\tbad\n"), "a bad import succeeded")
         fallback.clearAbbreviationNotice()
         expect(fallback.abbreviationProblem == .unreadableFile(line: 2), "a refused entry then closing the sheet hid the file problem: \(String(describing: fallback.abbreviationProblem))")
         // A failed save while the file is unreadable keeps both problems.
@@ -258,7 +270,7 @@ struct AbbreviationsTests {
         let state = makeState(directory)
         expect(state.addAbbreviation(shortcut: "bc", expansion: "báo cáo"), "adding bc failed")
         let before = state.abbreviations
-        expect(!state.importAbbreviations("bad line\n"), "a bad import succeeded")
+        expect(!importText(state, "bad line\n"), "a bad import succeeded")
         expect(state.abbreviationProblem == .invalidImport(line: 1), "stale problem: \(String(describing: state.abbreviationProblem))")
         expect(!state.restoreDefaultAbbreviations(from: "bad line\n"), "a broken built-in list was restored")
         expect(state.abbreviations == before && value(state, "bc") == "báo cáo", "a broken built-in list changed the list")

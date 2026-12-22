@@ -169,11 +169,6 @@ final class CurrentInputMethod {
         return passes ? source.flatMap(InputMethodPassThrough.name) : nil
     }
 
-    func passesThrough() -> Bool {
-        refresh()
-        return passes
-    }
-
     private func refresh() {
         let now = currentSource()
         guard now != source else {
