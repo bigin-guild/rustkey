@@ -383,7 +383,8 @@ on its own stays `w`, and only after a vowel does it add the horn or breve
 Settings → Typing → Quick Telex (off by default) types a doubled consonant as its
 pair: `cc` → ch, `gg` → gi, `kk` → kh, `nn` → ng, `pp` → ph, `qq` → qu, `tt` → th,
 anywhere in the word (`ccos` → chó, `lannf` → làng, `saccj` → sạch). The same key
-a third time undoes the pair (`ccc` → cc). An English word the pair turns into a
+a third time undoes the pair (`ccc` → cc), and the word ends that way unless the keys are a
+common English word. An English word the pair turns into a
 non-word comes back as typed when it ends (`apple`, `letter`); one that ends in
 `nn` and makes a real syllable stays Vietnamese (`mann` → mang), so press Escape
 for it. VNI is unchanged.

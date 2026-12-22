@@ -173,7 +173,7 @@ impl Engine {
                 // The key that goes is the one before the undo key, as on the
                 // screen (`PaSss` → `Pass`).
                 let cancel = self.word.cancel_keys();
-                let (third, second) = self.undone_keys(&raw);
+                let (third, shown, quick) = self.undone_keys(&raw);
                 let same = |a: usize, b: usize| self.raw[a].eq_ignore_ascii_case(&self.raw[b]);
                 let tone_undone = |index: usize| {
                     cancel.contains(&(index + 1)) && same(index, index + 1) && is_tone_key(self.raw[index])
@@ -195,17 +195,22 @@ impl Engine {
                     .filter(|&(index, _)| !tone_undone(index) && !third.contains(&index))
                     .map(|(_, &ch)| ch)
                     .collect();
-                let chosen = if undone != typed
+                let chosen = if quick && !auto_restore::is_common_english(&raw) {
+                    // A Quick pair undone by its key pressed again (`ccc`
+                    // shows cc): the screen shows the letters meant.
+                    self.rendered.clone()
+                } else if undone != typed
                     && auto_restore::is_common_english(&undone)
                     && !auto_restore::is_common_english(&typed)
                 {
                     undone
-                } else if !(self.word.undone_marks().is_empty() && second.is_empty())
+                } else if !(self.word.undone_marks().is_empty() && !shown)
                     && !auto_restore::is_dictionary_english(&typed)
                 {
-                    // A repeat took a reached-back circumflex off (`theeme`), or
-                    // a second `w` a horn or breve (`tuww`): the screen already
-                    // shows the word meant.
+                    // A repeat took a reached-back circumflex off (`theeme`), a
+                    // second `w` a horn or breve (`tuww`), or a fourth key put
+                    // the mark back (`coooongs`): the screen already shows the
+                    // word meant.
                     self.rendered.clone()
                 } else if undone == typed || auto_restore::is_dictionary_english(&typed) {
                     typed
@@ -252,17 +257,17 @@ impl Engine {
         }
     }
 
-    // The keys an undo took out of the word, each the key before the one
-    // pressed again: first those a third `a`, `e`, `o` or `d` undid (`aaa`,
-    // `ddd`), then those a second `w` undid after its vowel (`uww`), which
-    // English spells too (`powwow`). A Quick key pressed again is left out:
-    // its word ends as the keys. Only a run that ends on its undo counts, as a
-    // fourth key marks again (`aaaa` shows aâ). A common English word spelt
-    // with three in a row has no third press (`ieee`).
-    fn undone_keys(&self, raw: &str) -> (Vec<usize>, Vec<usize>) {
+    // What the undo keys other than tone keys did, each undoing the key
+    // before it: the keys a third `a`, `e`, `o` or `d` undid, which always go
+    // (`aaa`, `ddd`), except in a common English word spelt so (`ieee`);
+    // whether the screen is to stand unless the keys are an English word (a
+    // second `w` after its vowel, `uww`; a Quick final consonant, `tahh`; a
+    // run a further key marked again, `aaaa` shows aâ); and whether a Quick
+    // Telex pair was undone by a third key (`ccc`) or `qu` by a second `w`.
+    fn undone_keys(&self, raw: &str) -> (Vec<usize>, bool, bool) {
         let cancel = self.word.cancel_keys();
         let same = |a: usize, b: usize| self.raw[a].eq_ignore_ascii_case(&self.raw[b]);
-        let (mut third, mut second) = (Vec::new(), Vec::new());
+        let (mut third, mut shown, mut quick) = (Vec::new(), false, false);
         for &key in cancel {
             if key == 0 || !same(key - 1, key) || is_tone_key(self.raw[key]) {
                 continue;
@@ -272,19 +277,24 @@ impl Engine {
                 end += 1;
             }
             if !cancel.contains(&end) {
+                shown = true;
                 continue;
             }
-            let doubling = matches!(self.raw[key].to_ascii_lowercase(), 'a' | 'e' | 'o' | 'd');
-            if doubling && key > 1 && same(key - 2, key) {
-                third.push(key - 1);
-            } else if key > 1 && self.raw[key].eq_ignore_ascii_case(&'w') {
-                second.push(key - 1);
+            let of_three = key > 1 && same(key - 2, key);
+            if matches!(self.raw[key].to_ascii_lowercase(), 'a' | 'e' | 'o' | 'd') {
+                if of_three {
+                    third.push(key - 1);
+                }
+            } else if of_three || key == 1 {
+                quick = true;
+            } else {
+                shown = true;
             }
         }
         if !third.is_empty() && auto_restore::is_common_english(raw) {
             third.clear();
         }
-        (third, second)
+        (third, shown, quick)
     }
 
     /// Empties the word, keeping its buffers for the next one up to the kept sizes.
