@@ -2,23 +2,11 @@ import Foundation
 
 @main
 struct InputMethodTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         vniIsChosenAndRemembered()
         quickTelexIsChosenAndRemembered()
         quickConsonantsAreChosenAndRemembered()
-        if failures > 0 {
-            exit(1)
-        }
-        print("input method tests: all cases pass")
+        conclude("input method tests: all cases pass")
     }
 
     // `a` then the 1 key: á in VNI, two letters in Telex.
@@ -31,10 +19,7 @@ struct InputMethodTests {
     }
 
     static func vniIsChosenAndRemembered() {
-        let name = "dev.rustkey.input-method-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = freshDefaults()
 
         vietkey_init(0)
         let state = AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")
@@ -65,10 +50,7 @@ struct InputMethodTests {
     }
 
     static func quickTelexIsChosenAndRemembered() {
-        let name = "dev.rustkey.quick-telex-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = freshDefaults()
 
         vietkey_init(0)
         let state = AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")
@@ -108,10 +90,7 @@ struct InputMethodTests {
     }
 
     static func quickConsonantsAreChosenAndRemembered() {
-        let name = "dev.rustkey.quick-consonants-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = freshDefaults()
 
         vietkey_init(0)
         let state = AppState(defaults: defaults, ownBundleID: "dev.rustkey.app")

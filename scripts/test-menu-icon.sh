@@ -11,7 +11,7 @@ swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $menu_sources \
   macos/Sources/App/StatusMark.swift \
-  macos/Tests/MenuIconTests.swift \
+  $test_support macos/Tests/MenuIconTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit \
   -o "$icon"

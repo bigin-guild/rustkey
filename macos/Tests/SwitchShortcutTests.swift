@@ -3,15 +3,6 @@ import Foundation
 
 @main
 struct SwitchShortcutTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static let control = SwitchShortcut.Modifiers.control
     static let option = SwitchShortcut.Modifiers.option
     static let shift = SwitchShortcut.Modifiers.shift
@@ -242,9 +233,6 @@ struct SwitchShortcutTests {
                 failures += 1
             }
         }
-        if failures > 0 {
-            exit(1)
-        }
-        print("switch shortcut tests: all cases pass")
+        conclude("switch shortcut tests: all cases pass")
     }
 }

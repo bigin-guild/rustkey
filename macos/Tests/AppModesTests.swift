@@ -15,13 +15,6 @@ struct AppModesTests {
         print("app mode tests: all cases pass")
     }
 
-    static func freshDefaults() -> UserDefaults {
-        let name = "dev.rustkey.app-mode-tests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     static func defaultsFailures() -> Int {
         let modes = AppModes(defaults: freshDefaults())
         var failures = 0

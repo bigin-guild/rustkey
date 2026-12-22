@@ -3,15 +3,6 @@ import Foundation
 
 @main
 struct KeyLayoutReviewTests {
-    static var failures = 0
-
-    static func expect(_ condition: Bool, _ message: String) {
-        if !condition {
-            print("FAIL \(message)")
-            failures += 1
-        }
-    }
-
     static func main() {
         shiftedCharactersComeFromTheShiftTable()
         untranslatableKeysAreNotZero()
@@ -19,10 +10,7 @@ struct KeyLayoutReviewTests {
         theRealLayoutIsStableBetweenKeys()
         capsLockHasItsOwnTable()
         aKeyLookupStaysWithinTheBudget()
-        if failures > 0 {
-            exit(1)
-        }
-        print("key layout review tests: all cases pass")
+        conclude("key layout review tests: all cases pass")
     }
 
     static func source(_ id: String) -> TISInputSource? {

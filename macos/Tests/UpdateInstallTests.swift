@@ -4,13 +4,6 @@ import Security
 @main
 struct UpdateInstallTests {
     static func main() {
-        var failures = 0
-        func expect(_ condition: Bool, _ message: String) {
-            if !condition {
-                print("FAIL \(message)")
-                failures += 1
-            }
-        }
         let files = FileManager.default
         let root = files.temporaryDirectory.appendingPathComponent("rustkey-install-tests-\(UUID().uuidString)")
         try? files.createDirectory(at: root, withIntermediateDirectories: true)
@@ -429,9 +422,6 @@ struct UpdateInstallTests {
             expect(false, "the redirect servers did not start")
         }
 
-        if failures > 0 {
-            exit(1)
-        }
-        print("update install tests: all cases pass")
+        conclude("update install tests: all cases pass")
     }
 }

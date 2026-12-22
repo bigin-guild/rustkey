@@ -9,7 +9,7 @@ trap 'rm -f "$binary"' EXIT
 swiftc -O \
   -import-objc-header macos/Sources/Bridge/vietkey.h \
   $settings_window_sources \
-  macos/Tests/AppListTests.swift \
+  $test_support macos/Tests/AppListTests.swift \
   -L rust/target/release -lrustkey_ffi \
   -framework AppKit -framework SwiftUI \
   -o "$binary"

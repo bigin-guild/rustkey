@@ -14,14 +14,6 @@ struct SecureInputOwnerTests {
         print("secure input owner tests: all cases pass")
     }
 
-    static func check(_ ok: Bool, _ message: String) -> Int {
-        if ok {
-            return 0
-        }
-        print("FAIL \(message)")
-        return 1
-    }
-
     // AC-004
     static func consoleUsersFailures() -> Int {
         var failures = 0

@@ -2,6 +2,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 . ./scripts/test-lib.sh
+. ./scripts/swift-sources.sh
 
 test_tmp input-method-bundle
 set_aside_app
@@ -11,7 +12,7 @@ fail() {
   exit 1
 }
 
-swiftc -O macos/Sources/System/InputMethodInstall.swift macos/Sources/Input/InputRoute.swift macos/Tests/InputMethodInstallTests.swift \
+swiftc -O macos/Sources/System/InputMethodInstall.swift macos/Sources/Input/InputRoute.swift $test_support macos/Tests/InputMethodInstallTests.swift \
   -framework Carbon -o "$tmp/install-tests"
 "$tmp/install-tests"
 

@@ -3,13 +3,6 @@ import Foundation
 @main
 struct SingleInstanceOrderTests {
     static func main() {
-        var ok = true
-        func expect(_ condition: Bool, _ message: String) {
-            if !condition {
-                print("FAIL \(message)")
-                ok = false
-            }
-        }
         let now = Date()
         let earlier = now.addingTimeInterval(-5)
         let me = SingleInstance.Copy(pid: 20, launched: now, terminated: false)
@@ -27,9 +20,6 @@ struct SingleInstanceOrderTests {
         let b = SingleInstance.Copy(pid: 42, launched: now, terminated: false)
         expect(SingleInstance.yields(a, to: b) != SingleInstance.yields(b, to: a), "two copies started together both quit or both stay")
 
-        if !ok {
-            exit(1)
-        }
-        print("single instance order tests: all cases pass")
+        conclude("single instance order tests: all cases pass")
     }
 }
