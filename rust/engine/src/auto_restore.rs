@@ -149,7 +149,7 @@ const VOWELS: &[&str] = &[
     "oeo", "uây", "uôi", "uya", "uyê", "uyu", "ươi", "ươu", "yêu",
 ];
 
-const FINALS: &[&str] = &["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
+pub(crate) const FINALS: &[&str] = &["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
 
 /// Whether `raw` is on the English list, ignoring ASCII case.
 pub(crate) fn is_english(raw: &str) -> bool {

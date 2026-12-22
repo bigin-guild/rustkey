@@ -1,6 +1,7 @@
 use crate::abbreviations::Abbreviations;
 use crate::auto_restore;
 use crate::telex;
+use crate::tone::Tone;
 use crate::{InputMethod, Key, ToneStyle};
 
 /// The raw keys and rendering bytes kept between words: an ordinary word fits,
@@ -122,7 +123,7 @@ impl Engine {
             };
             if let Some(expansion) = abbreviations.expand(&raw) {
                 Some(expansion.to_string())
-            } else if auto_restore::is_chat_word(&self.rendered) {
+            } else if auto_restore::is_chat_word(&self.rendered) || self.is_capital_abbreviation(&raw, &is_valid) {
                 None
             } else if auto_restore::is_english(&raw) {
                 (raw != self.rendered).then_some(raw)
@@ -138,6 +139,7 @@ impl Engine {
                 && is_valid()
                 && !auto_restore::is_real_syllable(self.word.letters(), self.word.tone())
                 && auto_restore::is_dictionary_english(&raw)
+                && self.undone_keys(&raw).0.is_empty()
             {
                 // An English word whose rendering follows the spelling rules
                 // but is no syllable Vietnamese uses (`more` → `mỏe`). Keys
@@ -166,19 +168,24 @@ impl Engine {
                 // it is a common English word, then the typed keys when they
                 // are an English word, then the spelling without the undo keys
                 // (`toolbarr` → `toolbar`), and the screen text otherwise
-                // (`minissforum` → `minisforum`). The middle key of a run of three always goes
-                // (`passs` → `pass`). A vowel undoes its circumflex as the last of three;
-                // that key goes only for an English word (`beeep` → `beep`, `aaa` stays).
+                // (`minissforum` → `minisforum`). Of three tone
+                // keys in a row one always goes (`passs` → `pass`), and so does
+                // a third press that undid a mark (`aaa` → `aa`, `dddl` → `ddl`).
+                // The key that goes is the one before the undo key, as on the
+                // screen (`PaSss` → `Pass`).
                 let cancel = self.word.cancel_keys();
+                let (third, shown, quick) = self.undone_keys(&raw);
+                let same = |a: usize, b: usize| self.raw[a].eq_ignore_ascii_case(&self.raw[b]);
+                let tone_undone = |index: usize| {
+                    cancel.contains(&(index + 1)) && same(index, index + 1) && is_tone_key(self.raw[index])
+                };
                 let typed: String = self
                     .raw
                     .iter()
                     .enumerate()
-                    .filter(|&(index, &ch)| {
-                        let run_of_three = index > 0
-                            && self.raw[index - 1] == ch
-                            && self.raw.get(index + 1) == Some(&ch);
-                        !(cancel.contains(&index) && run_of_three)
+                    .filter(|&(index, _)| {
+                        let of_three = tone_undone(index) && index + 2 < self.raw.len() && same(index, index + 2);
+                        !of_three && !third.contains(&index)
                     })
                     .map(|(_, &ch)| ch)
                     .collect();
@@ -186,42 +193,25 @@ impl Engine {
                     .raw
                     .iter()
                     .enumerate()
-                    .filter(|&(index, &ch)| {
-                        let doubled = index > 0 && self.raw[index - 1].eq_ignore_ascii_case(&ch);
-                        !(cancel.contains(&index)
-                            && doubled
-                            && matches!(ch.to_ascii_lowercase(), 's' | 'f' | 'r' | 'x' | 'j'))
-                    })
+                    .filter(|&(index, _)| !tone_undone(index) && !third.contains(&index))
                     .map(|(_, &ch)| ch)
                     .collect();
-                let trimmed: String = self
-                    .raw
-                    .iter()
-                    .enumerate()
-                    .filter(|&(index, &ch)| {
-                        let last_of_three =
-                            index > 1 && self.raw[index - 1] == ch && self.raw[index - 2] == ch;
-                        !(cancel.contains(&index)
-                            && last_of_three
-                            && matches!(ch.to_ascii_lowercase(), 'a' | 'e' | 'o'))
-                    })
-                    .map(|(_, &ch)| ch)
-                    .collect();
-                let chosen = if trimmed.chars().count() != self.raw.len()
-                    && auto_restore::is_dictionary_english(&trimmed)
-                    && !auto_restore::is_dictionary_english(&typed)
-                {
-                    trimmed
+                let chosen = if quick && !auto_restore::is_common_english(&raw) {
+                    // A Quick pair undone by its key pressed again (`ccc`
+                    // shows cc): the screen shows the letters meant.
+                    self.rendered.clone()
                 } else if undone != typed
                     && auto_restore::is_common_english(&undone)
                     && !auto_restore::is_common_english(&typed)
                 {
                     undone
-                } else if !self.word.undone_marks().is_empty()
+                } else if !(self.word.undone_marks().is_empty() && !shown)
                     && !auto_restore::is_dictionary_english(&typed)
                 {
-                    // A repeat took a reached-back circumflex off (`theeme`):
-                    // the screen already shows the word meant.
+                    // A repeat took a reached-back circumflex off (`theeme`), a
+                    // second `w` a horn or breve (`tuww`), or a fourth key put
+                    // the mark back (`coooongs`): the screen already shows the
+                    // word meant.
                     self.rendered.clone()
                 } else if undone == typed || auto_restore::is_dictionary_english(&typed) {
                     typed
@@ -239,6 +229,73 @@ impl Engine {
         };
         self.forget_word();
         replacement
+    }
+
+    // A word in capitals with no tone is an abbreviation when it has no vowel
+    // and a stroke (`ĐL`, `HĐND`), or one vowel, marked, among consonants in
+    // keys that are no English word (`ƯCLN`, `BCHTƯ`): there is no syllable to
+    // check. Two letters with a vowel are left to the rules (VNI `A6B`).
+    fn is_capital_abbreviation(&self, raw: &str, is_valid: &dyn Fn() -> bool) -> bool {
+        let letters = self.word.letters();
+        if letters.len() < 2
+            || self.word.tone().is_some()
+            || !self.rendered.chars().all(char::is_uppercase)
+        {
+            return false;
+        }
+        let mut vowels = letters.iter().filter(|letter| letter.is_vowel());
+        match (vowels.next(), vowels.next()) {
+            (None, _) => letters.iter().any(|letter| letter.modifier == telex::Modifier::Stroke),
+            (Some(vowel), None) => {
+                letters.len() >= 3
+                    && vowel.modifier != telex::Modifier::None
+                    && !is_valid()
+                    && !auto_restore::is_english(raw)
+                    && !auto_restore::is_common_english(raw)
+                    && !auto_restore::is_dictionary_english(raw)
+            }
+            _ => false,
+        }
+    }
+
+    // What the undo keys other than tone keys did, each undoing the key
+    // before it: the keys a third `a`, `e`, `o` or `d` undid, which always go
+    // (`aaa`, `ddd`), except in a common English word spelt so (`ieee`);
+    // whether the screen is to stand unless the keys are an English word (a
+    // second `w` after its vowel, `uww`; a Quick final consonant, `tahh`; a
+    // run a further key marked again, `aaaa` shows aâ); and whether a Quick
+    // Telex pair was undone by a third key (`ccc`) or `qu` by a second `w`.
+    fn undone_keys(&self, raw: &str) -> (Vec<usize>, bool, bool) {
+        let cancel = self.word.cancel_keys();
+        let same = |a: usize, b: usize| self.raw[a].eq_ignore_ascii_case(&self.raw[b]);
+        let (mut third, mut shown, mut quick) = (Vec::new(), false, false);
+        for &key in cancel {
+            if key == 0 || !same(key - 1, key) || is_tone_key(self.raw[key]) {
+                continue;
+            }
+            let mut end = key;
+            while end + 1 < self.raw.len() && same(end, end + 1) {
+                end += 1;
+            }
+            if !cancel.contains(&end) {
+                shown = true;
+                continue;
+            }
+            let of_three = key > 1 && same(key - 2, key);
+            if matches!(self.raw[key].to_ascii_lowercase(), 'a' | 'e' | 'o' | 'd') {
+                if of_three {
+                    third.push(key - 1);
+                }
+            } else if of_three || key == 1 {
+                quick = true;
+            } else {
+                shown = true;
+            }
+        }
+        if !third.is_empty() && auto_restore::is_common_english(raw) {
+            third.clear();
+        }
+        (third, shown, quick)
     }
 
     /// Empties the word, keeping its buffers for the next one up to the kept sizes.
@@ -259,6 +316,10 @@ impl Engine {
     pub fn raw(&self) -> String {
         self.raw.iter().collect()
     }
+}
+
+fn is_tone_key(key: char) -> bool {
+    Tone::of_key(key.to_ascii_lowercase()).is_some()
 }
 
 #[cfg(test)]

@@ -39,18 +39,20 @@
   function compose(keys) {
     var L = [];
     var tone = 0;
+    // Once a tone key has undone its tone, the rest of the word is letters.
+    var literal = false;
     for (var n = 0; n < keys.length; n++) {
       var k = keys[n];
       var lo = k.toLowerCase();
       var up = k !== lo;
       var g = vowelGroup(L);
 
+      if (literal) { L.push({ c: lo, up: up }); continue; }
       if (TONE_KEYS[lo] && g.length) {
-        if (tone === TONE_KEYS[lo]) { tone = 0; L.push({ c: lo, up: up }); }
+        if (tone === TONE_KEYS[lo]) { tone = 0; literal = true; L.push({ c: lo, up: up }); }
         else tone = TONE_KEYS[lo];
         continue;
       }
-      if (lo === 'z' && tone) { tone = 0; continue; }
       if (lo === 'd' && L.length) {
         var last = L[L.length - 1];
         if (last.c === 'd') { last.c = 'đ'; continue; }
@@ -65,10 +67,7 @@
         }
         if (done) continue;
       }
-      if (lo === 'w') {
-        if (applyHorn(L, g)) continue;
-        if (!g.length) { L.push({ c: 'ư', up: up }); continue; }
-      }
+      if (lo === 'w' && applyHorn(L, g)) continue;
       L.push({ c: lo, up: up });
     }
     if (tone) placeTone(L, tone);

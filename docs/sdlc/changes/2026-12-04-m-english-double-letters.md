@@ -52,4 +52,4 @@ Since `49664d8` the word-end restore (prd.md §6.1) drops every key that undid a
 
 ## Review
 
-No review ran: low risk, no trigger fired (no public surface, 1 source file, no UI path); every AC red then green (verify.py). Lessons filed: [Telex undo vs double letters](../../knowledge/gotchas/telex-undo-vs-double-letters.md). The engine latency test (performance.rs) passes in the full suite.
+No review ran: low risk, no trigger fired (no public surface, 1 source file, no UI path); every AC red then green (verify.py). Lessons filed: [Telex undo vs double letters](../../../knowledge/gotchas/telex-undo-vs-double-letters.md). The engine latency test (performance.rs) passes in the full suite.
