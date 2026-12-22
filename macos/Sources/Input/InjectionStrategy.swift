@@ -21,6 +21,9 @@ enum InjectionStrategy: Equatable {
         }
     }
 
+    /// Spotlight's panel, by lowercased bundle ID.
+    static let spotlight: Set<String> = ["com.apple.campo", "com.apple.spotlight"]
+
     // Maps the frontmost app's bundle ID to how it accepts synthetic text.
     static func forBundleID(_ bundleID: String?, webKit: Bool = false) -> InjectionStrategy {
         guard let id = bundleID?.lowercased(), !id.isEmpty else {
@@ -32,7 +35,7 @@ enum InjectionStrategy: Equatable {
         switch id {
         case "com.google.chrome", "com.coccoc.coccoc", "com.microsoft.edgemac":
             return .selectChangedTail
-        case "com.apple.campo", "com.apple.spotlight":
+        case _ where spotlight.contains(id):
             return .selectThenRetype
         case "com.apple.terminal", "com.todesktop.230313mzl4w4u92":
             return .perCharacter

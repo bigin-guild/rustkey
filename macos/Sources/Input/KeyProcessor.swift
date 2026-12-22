@@ -116,7 +116,7 @@ final class KeyFocus {
         guard let id = bundleID?.lowercased() else {
             return false
         }
-        return ["com.apple.campo", "com.apple.spotlight", "com.apple.appkit.xpc.openandsavepanelservice"].contains(id)
+        return InjectionStrategy.spotlight.contains(id) || id == OpenPanels.serviceBundleID.lowercased()
     }
 
     func target(frontmostBundleID: String?, frontmostPid: pid_t) -> (bundleID: String?, pid: pid_t) {
@@ -180,7 +180,7 @@ final class OpenPanels {
         panels.startWatching()
         return panels
     }()
-    private static let serviceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
+    static let serviceBundleID = "com.apple.appkit.xpc.openAndSavePanelService"
 
     private let focusedOwner: (_ panel: pid_t) -> KeyFocus.Lookup
     // The app whose field each panel process holds.
