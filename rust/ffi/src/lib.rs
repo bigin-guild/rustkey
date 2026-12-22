@@ -520,6 +520,7 @@ pub extern "C" fn vietkey_builtin_abbreviations() -> *const c_char {
 }
 
 /// Processes one key and returns what the shell should do.
+/// Only the tests call it; the shell calls `vietkey_process_char`.
 #[unsafe(no_mangle)]
 pub extern "C" fn vietkey_process_key(keycode: u16, flags: u64, secure_input: i32) -> VietkeyResult {
     guarded(pass_through(), || process_key(keycode, flags, secure_input))
