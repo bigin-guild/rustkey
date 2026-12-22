@@ -6,7 +6,7 @@ description: Run make bench and the app suite on an Intel Mac (EVKey runs native
 
 # Benchmarking on an Intel Mac
 
-**Handoff, 2026-12-06; first run done the same day (below).** The benchmark harness (#30) and the faster engine (#31) are on `main`. The engine numbers were measured on an Apple M4 (`bench/results/2026-12-06-Mac16-10/`). No app-level run has been done yet. EVKey is Intel-only: on Apple Silicon it needs Rosetta 2, and Homebrew disabled its cask on 2026-09-01 because it fails Gatekeeper. So EVKey, and with it the full app comparison, gets measured on an Intel Mac, where every app runs natively.
+The engine numbers are also measured on an Apple M4 (`bench/results/2026-12-06-Mac16-10/`); the app comparison is measured here, first on 2026-12-06 (below). EVKey is Intel-only: on Apple Silicon it needs Rosetta 2, and Homebrew disabled its cask on 2026-09-01 because it fails Gatekeeper. So EVKey, and with it the full app comparison, gets measured on an Intel Mac, where every app runs natively.
 
 The method is in [`bench/README.md`](../../bench/README.md); this page covers only the steps for this machine. Rustkey's app is universal (`scripts/build.sh`), and nothing in `bench/` assumes Apple Silicon.
 
@@ -35,7 +35,7 @@ cp build/bench/engine.csv bench/results/<date>-<model>/engine.csv
 
 Do every run on the same day, or pass the same `RESULTS=bench/results/<folder>` to every command, so they all land in one folder.
 
-`rust/bench/tests/engine_speed.rs` has a 300 ns per key limit set for the M4. `make bench` doesn't run it; on an older Intel CPU only that test may fail. On the i9-9980HK it does: about 390 ns per key.
+`rust/bench/tests/engine_speed.rs` has an 85 ns per key limit set for the M4. `make bench` doesn't run it; on an older Intel CPU only that test may fail.
 
 ## Apps (five runs each)
 
@@ -64,11 +64,7 @@ A run that fails its probe (`vieetj dduwowngf` must come out as `việt đườn
 ## Report and hand back
 
 ```sh
-make bench-report RESULTS=bench/results/<date>-<model>
+make bench-report RESULTS="bench/results/<date>-<model> bench/results/2026-12-06-Mac16-10"
 ```
 
-This rewrites `docs/benchmarks.md` from that folder. Commit the results folder on a branch and open a PR. Then:
-
-- `docs/benchmarks.md` covers both machines: the M4 engine numbers and the Intel app numbers.
-- The landing page's speed section (`site/index.html`, `#speed`) gets the Intel numbers: replace EVKey's "On the Intel run" tag with its result (or "no standalone engine to time", since EVKey's engine can't be called alone), and turn the "being measured" line about memory, CPU and latency into the measured values, in both languages.
-- Delete this handoff, or keep it as the Intel runbook.
+This rewrites `docs/benchmarks.md` from the folders given, one section per machine: name the M4 folder too, or its engine section is dropped ([`bench/README.md`](../../bench/README.md), Report). Commit the results folder on a branch and open a PR. Then update the figures and the app version in the landing page's speed section (`site/index.html`, `#speed`), in both languages.
