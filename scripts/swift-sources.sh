@@ -39,3 +39,6 @@ input_method_sources="macos/InputMethod/main.swift
   macos/Sources/Input/InputRoute.swift
   macos/Sources/System/SharedSettings.swift
   $app_state_sources"
+
+# The harness the tests share: the failure count, expect and check, throwaway settings and folders.
+test_support="macos/Tests/Support/TestSupport.swift"
