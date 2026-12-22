@@ -6,6 +6,7 @@ Each release's notes. Every change links its record in `docs/sdlc/changes/`.
 
 ### Fixed
 
+- Learned Words: a Clear All that can't be saved now beeps and says "Rustkey couldn't save the learned words. The list is unchanged.", as Remove does, instead of leaving the words with no word of why ([record](docs/sdlc/changes/2026-12-22-s-clear-all-says-not-saved.md)).
 - Clear All in Learned Words closes `learned_words.txt` to other users (mode 0600) even when the file was open to them before, as every save already did ([record](docs/sdlc/changes/2026-12-22-s-clear-learned-words-private.md)).
 - In browsers (the Rustkey input source): a word whose second Escape couldn't be saved is learned by the next Escape, and turning "Escape gives back the typed keys" off or Clear All forgets the words rolled back once, as everywhere else ([record](docs/sdlc/changes/2026-12-22-s-rollback-memory.md)).
 - Website: the try-it box now types what Rustkey types for `passs` (`pass`), for `z` and for a `w` with no vowel before it, which stay letters ([record](docs/sdlc/changes/2026-12-22-s-site-demo-matches-engine.md)).

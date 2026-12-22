@@ -243,7 +243,7 @@ its own.
   field keeps `LearnedWordsLayout.fieldMinWidth`, 140 pt), and the caption
   "“Add” keeps the keys you typed, like rows. “Keep as” keeps the word with its
   marks, like ể." in `.callout` `.secondary`; then "Clear All…" (disabled when
-  empty, accessibility label "Clear learned words"; opens a warning `NSAlert`
+  empty, accessibility label "Clear all learned words"; opens a warning `NSAlert`
   "Clear all learned words?" with destructive "Clear All" and Cancel on Escape)
   and "Done". Return keeps a word with marks (also when Rustkey's own word end
   turned the word the field showed back into its keys), adds other keys, and is
