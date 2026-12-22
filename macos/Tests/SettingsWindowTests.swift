@@ -254,6 +254,23 @@ struct SettingsWindowTests {
         LearnedWordsSheet.remove("rows", draft: word, from: state)
         expect(heard == [LearnedWordsCopy.notSaved], "a learned word that couldn't be removed announced \(heard)")
 
+        // Clear All that can't be saved keeps the words and says so; one that can says nothing.
+        heard = []
+        let locked = freshDirectory()
+        let lockedState = AppState(defaults: freshDefaults(), learnedDirectory: locked)
+        lockedState.learn("rows")
+        try? FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: locked.path)
+        let clearing = LearnedWordDraft()
+        LearnedWordsSheet.clear(draft: clearing, in: lockedState)
+        expect(lockedState.learnedWords == ["rows"], "a Clear All that couldn't be saved left \(lockedState.learnedWords)")
+        expect(heard == [LearnedWordsCopy.notSaved], "a Clear All that couldn't be saved announced \(heard)")
+        expect(clearing.problem == LearnedWordsCopy.notSaved, "a Clear All that couldn't be saved shows \(String(describing: clearing.problem))")
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: locked.path)
+        heard = []
+        LearnedWordsSheet.clear(draft: clearing, in: lockedState)
+        expect(lockedState.learnedWords.isEmpty, "a Clear All that could be saved left \(lockedState.learnedWords)")
+        expect(heard.isEmpty && clearing.problem == nil, "a Clear All that was saved announced \(heard), shows \(String(describing: clearing.problem))")
+
         heard = []
         // A refused Add beeps, once per click.
         var beeps = 0

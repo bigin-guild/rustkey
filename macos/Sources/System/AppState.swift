@@ -1124,11 +1124,14 @@ final class AppState: ObservableObject {
         return replaced
     }
 
-    func clearLearnedWords() {
+    /// False when the empty list could not be saved, so the words stay.
+    @discardableResult
+    func clearLearnedWords() -> Bool {
         rollbacks.forget()
-        learned.clear()
+        let cleared = learned.clear()
         learnedWords = learned.sortedWords
         settingsChanged()
+        return cleared
     }
 
     private func apply(_ mode: InputMode) {

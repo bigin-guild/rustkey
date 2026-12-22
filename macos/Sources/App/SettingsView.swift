@@ -1177,8 +1177,7 @@ struct LearnedWordsSheet: View {
             confirm: NSLocalizedString("Clear All", comment: "Confirm button")
         )
         if alert.runModal() == .alertFirstButtonReturn {
-            state.clearLearnedWords()
-            draft.problem = nil
+            Self.clear(draft: draft, in: state)
         }
     }
 
@@ -1219,6 +1218,15 @@ struct LearnedWordsSheet: View {
 
     static func remove(_ word: String, draft: LearnedWordDraft, from state: AppState) {
         if state.removeLearnedWord(word) {
+            draft.problem = nil
+        } else {
+            NSSound.beep()
+            refuse(LearnedWordsCopy.notSaved, draft: draft)
+        }
+    }
+
+    static func clear(draft: LearnedWordDraft, in state: AppState) {
+        if state.clearLearnedWords() {
             draft.problem = nil
         } else {
             NSSound.beep()
