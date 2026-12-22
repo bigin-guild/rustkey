@@ -1,8 +1,8 @@
 //! VNI: digits after the letters add the marks (prd.md § 5.2). A child of the
 //! Telex word model, so tone placement, Backspace and Escape work the same.
 
-use super::{Keys, Letter, Modifier, Short, Word};
-use crate::auto_restore::tone_breaks_word;
+use super::{breve_offset, circumflex_offset, horn_targets, Keys, Letter, Modifier, Short, Word};
+use crate::auto_restore::{tone_breaks_word, FINALS};
 use crate::tone::Tone;
 
 enum Outcome {
@@ -13,8 +13,6 @@ enum Outcome {
     // these keys too, so Backspace removes the undone mark's keys with it.
     Undone(Vec<usize>),
 }
-
-const FINALS: [&str; 9] = ["", "c", "ch", "m", "n", "ng", "nh", "p", "t"];
 
 impl Word {
     pub(crate) fn press_vni(&mut self, key: char, raw_index: usize) {
@@ -131,13 +129,7 @@ impl Word {
         if !FINALS.contains(&tail.as_str()) {
             return None;
         }
-        let offset = match group.as_str() {
-            "a" | "ay" | "au" | "e" | "eu" | "o" | "oi" => 0,
-            "ua" | "uay" | "ie" | "ye" | "ue" | "ieu" | "yeu" | "uo" | "uoi" => 1,
-            "uye" => 2,
-            _ => return None,
-        };
-        Some(Keys::one(start + offset))
+        Some(Keys::one(start + circumflex_offset(group.as_str())?))
     }
 
     fn horn_targets(&self) -> Option<Keys> {
@@ -145,19 +137,7 @@ impl Word {
         if !FINALS.contains(&tail.as_str()) {
             return None;
         }
-        let open = tail.as_str().is_empty();
-        Some(match group.as_str() {
-            "o" | "u" | "oi" | "ui" | "uu" => Keys::one(start),
-            "ua" if open => Keys::one(start),
-            // An open `uơ` is a word of its own (huơ, thuở).
-            "uo" if open => Keys::one(start + 1),
-            "uo" | "uoi" | "uou" => {
-                let mut both = Keys::one(start);
-                both.push(start + 1);
-                both
-            }
-            _ => return None,
-        })
+        horn_targets(start, group.as_str(), tail.as_str().is_empty())
     }
 
     fn breve_targets(&self) -> Option<Keys> {
@@ -165,11 +145,7 @@ impl Word {
         if !FINALS.contains(&tail.as_str()) {
             return None;
         }
-        Some(match group.as_str() {
-            "a" => Keys::one(start),
-            "oa" => Keys::one(start + 1),
-            _ => return None,
-        })
+        Some(Keys::one(start + breve_offset(group.as_str())?))
     }
 
     // `đ` is an initial, reached from anywhere in the word; in an abbreviation

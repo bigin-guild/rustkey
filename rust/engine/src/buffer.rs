@@ -1,6 +1,7 @@
 use crate::abbreviations::Abbreviations;
 use crate::auto_restore;
 use crate::telex;
+use crate::tone::Tone;
 use crate::{InputMethod, Key, ToneStyle};
 
 /// The raw keys and rendering bytes kept between words: an ordinary word fits,
@@ -318,7 +319,7 @@ impl Engine {
 }
 
 fn is_tone_key(key: char) -> bool {
-    matches!(key.to_ascii_lowercase(), 's' | 'f' | 'r' | 'x' | 'j')
+    Tone::of_key(key.to_ascii_lowercase()).is_some()
 }
 
 #[cfg(test)]
