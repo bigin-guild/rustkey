@@ -218,7 +218,8 @@ spelling (kĩ, kỹ); keys that are no English word keep their rendering, so
 `đc`, `đk`, `đt`, `đh`, `đg` and `ể` (`ddc`, `d9c`, `eer`), listed in
 `rust/engine/data/chat_words.txt`. An abbreviation in capitals with no vowel keeps its `Đ` too:
 `DDL` (VNI `D9L`) gives `ĐL`, `HDDND` gives `HĐND`; so do English ones spelt that way (`HDD` → `HĐ`),
-where Escape gives the keys back. Doubled
+where Escape gives the keys back. In Telex, pressing a doubled `a`, `e`, `o` or `d` a third time
+always gives the two plain letters, in any word (`DDDL` → `DDL`, `aaa` → `aa`, `addd` → `add`). Doubled
 letters come back as typed (`different`, `address`, `mass`). A tone key pressed
 twice to undo it is dropped when only the word without it is one of the 10,000
 most common English words (`worrk` → `work`, `carr` → `car`, `ass` → `as`, `off` → `of`, while `error` and

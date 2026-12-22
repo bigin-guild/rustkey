@@ -138,6 +138,7 @@ impl Engine {
                 && is_valid()
                 && !auto_restore::is_real_syllable(self.word.letters(), self.word.tone())
                 && auto_restore::is_dictionary_english(&raw)
+                && !self.raw.iter().enumerate().any(|(index, &ch)| self.is_third_press(index, ch))
             {
                 // An English word whose rendering follows the spelling rules
                 // but is no syllable Vietnamese uses (`more` → `mỏe`). Keys
@@ -167,9 +168,13 @@ impl Engine {
                 // are an English word, then the spelling without the undo keys
                 // (`toolbarr` → `toolbar`), and the screen text otherwise
                 // (`minissforum` → `minisforum`). The middle key of a run of three always goes
-                // (`passs` → `pass`). A vowel undoes its circumflex as the last of three;
-                // that key goes only for an English word (`beeep` → `beep`, `aaa` stays).
+                // (`passs` → `pass`). A third `a`, `e`, `o` or `d` undoes its mark and
+                // always goes, so the word ends as the screen shows it (`aaa` → `aa`,
+                // `dddl` → `ddl`, `beeep` → `beep`).
                 let cancel = self.word.cancel_keys();
+                // A common English word spelt with three in a row (`ieee`) keeps them.
+                let spelt_so = auto_restore::is_common_english(&raw);
+                let third_press = |index: usize, ch: char| !spelt_so && self.is_third_press(index, ch);
                 let typed: String = self
                     .raw
                     .iter()
@@ -178,7 +183,7 @@ impl Engine {
                         let run_of_three = index > 0
                             && self.raw[index - 1] == ch
                             && self.raw.get(index + 1) == Some(&ch);
-                        !(cancel.contains(&index) && run_of_three)
+                        !(cancel.contains(&index) && run_of_three) && !third_press(index, ch)
                     })
                     .map(|(_, &ch)| ch)
                     .collect();
@@ -191,28 +196,11 @@ impl Engine {
                         !(cancel.contains(&index)
                             && doubled
                             && matches!(ch.to_ascii_lowercase(), 's' | 'f' | 'r' | 'x' | 'j'))
+                            && !third_press(index, ch)
                     })
                     .map(|(_, &ch)| ch)
                     .collect();
-                let trimmed: String = self
-                    .raw
-                    .iter()
-                    .enumerate()
-                    .filter(|&(index, &ch)| {
-                        let last_of_three =
-                            index > 1 && self.raw[index - 1] == ch && self.raw[index - 2] == ch;
-                        !(cancel.contains(&index)
-                            && last_of_three
-                            && matches!(ch.to_ascii_lowercase(), 'a' | 'e' | 'o'))
-                    })
-                    .map(|(_, &ch)| ch)
-                    .collect();
-                let chosen = if trimmed.chars().count() != self.raw.len()
-                    && auto_restore::is_dictionary_english(&trimmed)
-                    && !auto_restore::is_dictionary_english(&typed)
-                {
-                    trimmed
-                } else if undone != typed
+                let chosen = if undone != typed
                     && auto_restore::is_common_english(&undone)
                     && !auto_restore::is_common_english(&typed)
                 {
@@ -245,17 +233,32 @@ impl Engine {
     // `HD9ND` → HĐND) are an abbreviation: there is no syllable to check, and
     // an English word typed in capitals has a vowel.
     fn is_stroke_abbreviation(&self, raw: &str) -> bool {
-        let stroke = match self.method {
-            InputMethod::Telex => "DD",
-            InputMethod::Vni => "D9",
-        };
-        self.rendered.contains('Đ')
-            && self.rendered.chars().count() >= 2
-            && self
+        if !self.rendered.contains('Đ')
+            || self.rendered.chars().count() < 2
+            || !self
                 .rendered
                 .chars()
                 .all(|c| c.is_uppercase() && !matches!(c, 'A' | 'E' | 'I' | 'O' | 'U' | 'Y'))
-            && raw.replace(stroke, "Đ") == self.rendered
+        {
+            return false;
+        }
+        let expected = match self.method {
+            // NUL stands in for a run the third `D` undid, so its `DD` isn't stroked.
+            InputMethod::Telex => raw.replace("DDD", "\0").replace("DD", "Đ").replace('\0', "DD"),
+            InputMethod::Vni => raw.replace("D9", "Đ"),
+        };
+        expected == self.rendered
+    }
+
+    // The third of exactly three `a`, `e`, `o` or `d` in a row, when it undid
+    // the mark the second one made (`aaa` shows aa, `ddd` shows dd).
+    fn is_third_press(&self, index: usize, ch: char) -> bool {
+        index > 1
+            && matches!(ch.to_ascii_lowercase(), 'a' | 'e' | 'o' | 'd')
+            && self.raw[index - 1].eq_ignore_ascii_case(&ch)
+            && self.raw[index - 2].eq_ignore_ascii_case(&ch)
+            && self.raw.get(index + 1).is_none_or(|next| !next.eq_ignore_ascii_case(&ch))
+            && self.word.cancel_keys().contains(&index)
     }
 
     /// Empties the word, keeping its buffers for the next one up to the kept sizes.
